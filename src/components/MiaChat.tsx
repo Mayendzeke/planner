@@ -363,7 +363,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       setFlashcards(latestCardReply ? extractFlashcards(latestCardReply.content) : []);
       setFlashcardIndex(0); setFlashcardFlipped(false);
       setConversationId(id); setMessages(restored.filter(row => !(row.role === "assistant" && extractFlashcards(row.content).length)));
-      setSiswatiMode([...restored].reverse().some(row => row.role === "user" && isSiSwatiActivity(row.content)));
+      setSiswatiMode(restored.slice(-4).some(row => isSiSwatiActivity(row.content)));
       setDraft([]); setError(""); setRestoreNotice(""); setNavigationOpenLocal(false);
       keepTranscriptAtBottomRef.current = true;
     } catch (reason) {
