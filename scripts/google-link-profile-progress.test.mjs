@@ -15,8 +15,21 @@ test("the Google invitation is feature-gated and waits for a hydrated learner wo
   assert.match(app, /profileProgressReady/);
   assert.match(app, /splashElapsed/);
   assert.match(app, /profileSetupPromptOpen/);
+  assert.match(app, /rpc\("claim_studyspace_daily_login_reward"\)/);
+  assert.match(app, /dailyLoginRewardComplete/);
+  assert.match(app, /setDailyLoginRewardOpen\(true\)/);
   assert.match(app, /setTimeout\(async \(\) =>/);
-  assert.match(app, /\}, 5200\)/);
+  assert.match(app, /\}, 350\)/);
+  assert.match(app, /googlePromptScheduledUserRef\.current = null/);
+});
+
+test("the daily XP animation completes before the Google invitation can appear", () => {
+  assert.match(app, /dailyLoginRewardOpen && !expiredAccess/);
+  assert.match(app, /DAILY LOGIN REWARD/);
+  assert.match(app, /dailyLoginRewardTotal\.toLocaleString\(\)/);
+  assert.match(styles, /daily-login-reward-card/);
+  assert.match(styles, /daily-reward-card-in/);
+  assert.match(styles, /prefers-reduced-motion:reduce\)\{\.daily-login-reward-backdrop/);
 });
 
 test("the Google invitation is shown only when the signed-in account has no Google identity", () => {
