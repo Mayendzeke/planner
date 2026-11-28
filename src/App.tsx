@@ -19,6 +19,7 @@ import NotificationPreferencesPanel from "./components/NotificationPreferencesPa
 import StudyspaceNotificationListener from "./components/StudyspaceNotificationListener";
 import StudyspaceDailyNudges from "./components/StudyspaceDailyNudges";
 import StudentAccess from "./components/StudentAccess";
+import GoogleRegistrationPage from "./components/GoogleRegistrationPage";
 import GuardianConsentPage from "./components/GuardianConsentPage";
 import TermsReviewPage from "./components/TermsReviewPage";
 import StudentLibrary from "./components/StudentLibrary";
@@ -162,6 +163,7 @@ export default function App() {
   const [googleLinkPromptOpen, setGoogleLinkPromptOpen] = useState(false);
   const [googleLinkPromptBusy, setGoogleLinkPromptBusy] = useState(false);
   const [googleLinkPromptError, setGoogleLinkPromptError] = useState("");
+  const [googleRegistrationRequired, setGoogleRegistrationRequired] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState("");
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
@@ -239,6 +241,7 @@ export default function App() {
           setProfileGoalDataSaved(false);
           setGoogleLinkPromptOpen(false);
           setGoogleLinkPromptError("");
+          setGoogleRegistrationRequired(false);
           setTermsAccepted(null);
           setAccessStatusError("");
         } else {
@@ -247,6 +250,7 @@ export default function App() {
           setProfileGoalDataSaved(false);
           setGoogleLinkPromptOpen(false);
           setGoogleLinkPromptError("");
+          setGoogleRegistrationRequired(false);
           setTrialReminder(false);
         }
       }
@@ -291,6 +295,7 @@ export default function App() {
       setExpiredAccess(false);
       setAdminAccountDetected(false);
       setAccessStatusError("");
+      setGoogleRegistrationRequired(false);
       return;
     }
     let alive = true;
@@ -323,8 +328,18 @@ export default function App() {
       }
       setAdminAccountDetected(false);
 
-      // Google OAuth may create a Supabase identity before the learner has linked it
-      // to an existing StudySpace Student ID. Never treat that bare profile as enrolment.
+      // A first-time Google identity receives a pending learner profile from the
+      // Auth trigger. Route it through the dedicated registration completion gate;
+      // never open the learning workspace before the server grants a Student ID.
+      if (data.role === "learner" && data.account_status === "pending" && !data.student_id) {
+        setGoogleRegistrationRequired(true);
+        setTermsAccepted(true);
+        setExpiredAccess(false);
+        setAccessLoading(false);
+        suppressCloudSyncRef.current = true;
+        return;
+      }
+      setGoogleRegistrationRequired(false);
       if (!data.student_id) {
         setAccessStatusError("This Google account is not linked to a StudySpace learner profile. Sign in with your Student ID and password first, then connect Google from Settings → Account security.");
         setTermsAccepted(true);
@@ -1133,6 +1148,7 @@ export default function App() {
     <StudentAccountSecurity required expectedUserId={cloudUserId ?? undefined} onPasswordChanged={() => setMustChangePassword(false)}/>
     <button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button>
   </section></main>;
+  if (googleRegistrationRequired) return <GoogleRegistrationPage onComplete={() => { setGoogleRegistrationRequired(false); setAccessRetry(value => value + 1); }} onSignOut={() => void signOutStudent()}/>;
   if (accessStatusError) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div><h1>Unable to verify access</h1><p>{accessStatusError}</p><button className="primary-button" onClick={() => setAccessRetry(value => value + 1)}>Retry access check</button><button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button></section></main>;
   if (termsAccepted === null) return <SplashScreen theme={theme} />;
   if (termsAccepted === false) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div>
