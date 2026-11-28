@@ -53,6 +53,7 @@ export default function AssignedAssessments({assignmentType,refreshKey}:Assigned
   const [submission,setSubmission] = useState<Submission|null>(null);
   const [attemptsByAssignment,setAttemptsByAssignment] = useState<Record<string,StoredAttempt>>({});
   const [draftSaveError,setDraftSaveError] = useState(false);
+  const [activitySyncError,setActivitySyncError] = useState("");
   const [learnerId,setLearnerId] = useState("");
   const refreshInFlight=useRef(false);
   const hasLoadedOnce=useRef(false);
@@ -144,6 +145,29 @@ export default function AssignedAssessments({assignmentType,refreshKey}:Assigned
 
   const active=assignments.find(item=>item.id===activeId);
   const setAnswer=(id:string,value:unknown)=>setAnswers(current=>({...current,[id]:value}));
+  const countAnswered=(item:Assignment,draft:Record<string,unknown>)=>item.questions.filter(question=>{
+    const value=draft[question.id];
+    if(["matching","match","match_the_following","drag_and_drop_matching","matching_question","match_question","match_the_following_question"].includes(normalizeQuestionType(question.question_type))){
+      const pairs=question.content?.pairs||[];
+      if(!pairs.length)return String(value??"").trim().length>0;
+      const record=value&&typeof value==="object"&&!Array.isArray(value)?value as Record<string,unknown>:{};
+      return pairs.every(pair=>String(record[pair.left]||"").trim().length>0);
+    }
+    return String(value??"").trim().length>0;
+  }).length;
+  const syncActivity=(item:Assignment,status:"in_progress"|"paused"|"submitted",answered:number)=>{
+    if(!supabase||!learnerId)return;
+    const now=new Date().toISOString();
+    void supabase.from("student_assessment_activity").upsert({
+      learner_id:learnerId, assignment_id:item.id, exercise_set_id:item.set.id, status,
+      total_questions:item.questions.length,
+      answered_count:Math.min(item.questions.length,Math.max(0,answered)),
+      last_activity_at:now, updated_at:now,
+      ...(status==="submitted"?{completed_at:now}:{completed_at:null}),
+    },{onConflict:"assignment_id"}).then(({error:syncError})=>{
+      setActivitySyncError(syncError?"Progress sync is unavailable. Your answers remain saved on this device.":"");
+    });
+  };
   const begin=(item:Assignment)=>{
     const availableAt = new Date(item.available_at).getTime();
     if (Number.isFinite(availableAt) && availableAt > Date.now()) return;
@@ -153,8 +177,10 @@ export default function AssignedAssessments({assignmentType,refreshKey}:Assigned
       if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)) restored=parsed as Record<string,unknown>;
     } catch { restored={}; }
     setActiveId(item.id);setAnswers(restored);setSubmission(null);setDraftSaveError(false);
+    syncActivity(item,"in_progress",countAnswered(item,restored));
   };
   const back=()=>{
+    if(active)syncActivity(active,"paused",countAnswered(active,answers));
     setActiveId("");setAnswers({});setSubmission(null);setDraftSaveError(false);
   };
 
@@ -167,6 +193,12 @@ export default function AssignedAssessments({assignmentType,refreshKey}:Assigned
       setDraftSaveError(true);
     }
   },[activeId,answers,submission]);
+
+  useEffect(()=>{
+    if(!active||submission)return;
+    const timer=window.setTimeout(()=>syncActivity(active,"in_progress",countAnswered(active,answers)),1200);
+    return()=>window.clearTimeout(timer);
+  },[activeId,answers,submission,learnerId]);
 
   const isAnswered=(question:Question)=>{
     const value=answers[question.id];
@@ -189,7 +221,8 @@ export default function AssignedAssessments({assignmentType,refreshKey}:Assigned
       if(invokeError) throw invokeError;
       if(!data?.success) throw new Error(data?.error||"Your answers could not be submitted.");
       try { localStorage.removeItem(studentStorageKey("studyspace-assessment-draft:"+active.id)); } catch { /* The submitted result is already saved securely. */ }
-      setSubmission({score:Number(data.score||0),totalPoints:Number(data.totalPoints||0),percentage:Number(data.percentage||0),manualReview:Number(data.manualReview||0),aiMarked:Number(data.aiMarked||0),markingStatus:String(data.markingStatus||"not_required"),markingNotice:String(data.markingNotice||""),results:data.results||{}});
+      syncActivity(active,"submitted",active.questions.length);
+       setSubmission({score:Number(data.score||0),totalPoints:Number(data.totalPoints||0),percentage:Number(data.percentage||0),manualReview:Number(data.manualReview||0),aiMarked:Number(data.aiMarked||0),markingStatus:String(data.markingStatus||"not_required"),markingNotice:String(data.markingNotice||""),results:data.results||{}});
       setAttemptsByAssignment(current=>({...current,[active.id]:{
         score:Number(data.score||0),total_points:Number(data.totalPoints||0),
         submitted_at:String(data.submittedAt||new Date().toISOString()),marked_at:null,teacher_feedback:"",
