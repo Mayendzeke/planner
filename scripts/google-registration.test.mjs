@@ -53,5 +53,7 @@ test("the server reuses the existing enrolment transaction, 168-hour trial and g
   assert.match(edge, /trialHours: 168/);
   assert.match(edge, /2026-11-24-v9/);
   assert.match(edge, /studyspace_enrolment_capacity_available/);
+  assert.match(edge, /completed === "capacity_reached"/);
+  assert.match(edge, /crypto\.randomUUID\(\)/);
   assert.match(edge, /student_auth_attempts/);
 });
