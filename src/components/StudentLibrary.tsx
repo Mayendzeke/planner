@@ -70,7 +70,7 @@ function canStudyWithMia(name: string, size: number) {
     && [".pdf", ".txt", ".md", ".csv", ".json", ".xml", ".html", ".docx", ".pptx", ".xlsx", ".jpg", ".jpeg", ".png", ".webp"].includes(extension);
 }
 
-export default function StudentLibrary({ subjects = [], onAskMia }: { subjects?: Subject[]; onAskMia: (file: File, prompt: string) => void }) {
+export default function StudentLibrary({ subjects = [], onAskMia, initialSearchTerm = "" }: { subjects?: Subject[]; onAskMia: (file: File, prompt: string) => void; initialSearchTerm?: string }) {
   const [files, setFiles] = useState<StudentResource[]>([]);
   const [teacherFiles, setTeacherFiles] = useState<TeacherResource[]>([]);
   const [studyPacks, setStudyPacks] = useState<LearnerStudyPack[]>([]);
@@ -86,7 +86,8 @@ export default function StudentLibrary({ subjects = [], onAskMia }: { subjects?:
   const [topic, setTopic] = useState("");
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [dragging, setDragging] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
+  useEffect(() => { setSearchTerm(initialSearchTerm); }, [initialSearchTerm]);
   const [filterSubject, setFilterSubject] = useState("All");
   const [filterType, setFilterType] = useState("All");
   const [filterSource, setFilterSource] = useState("All");
