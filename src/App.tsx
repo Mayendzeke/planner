@@ -1299,7 +1299,7 @@ export default function App() {
         { label: "Learn", page: "Learning Studio" as Page, icon: Target, active: ["Learning Studio", "Today's Session", "Subjects", "Labs", "Study Materials & Resources", "Languages"].includes(page) },
         { label: "Planner", page: "Planner" as Page, icon: CalendarDays, active: ["Planner", "Timetable", "Academic Calendar"].includes(page) },
         { label: "Tests", page: "Study & Exams" as Page, icon: GraduationCap, active: page === "Study & Exams" },
-        { label: "MIΛ", page: "MIΛ" as Page, icon: Brain, active: page === "MIΛ" },
+        { label: "MIΛ", page: "MIΛ" as Page, icon: Brain, active: false },
         { label: "Messages", page: "Messages" as Page, icon: MessageCircle, active: page === "Messages" },
       ].map(item => <button type="button" key={item.label} className={"mobile-bottom-nav-item" + (item.active ? " active" : "")} aria-current={item.active ? "page" : undefined} onClick={() => setPage(item.page)}>
         <item.icon size={19}/><span>{item.label}</span>
