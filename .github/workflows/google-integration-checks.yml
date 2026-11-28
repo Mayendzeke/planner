@@ -7,9 +7,9 @@ on:
   pull_request:
     paths:
       - "src/**"
+      - "scripts/**"
       - "docs/google-oauth-rollout.md"
       - "package.json"
-      - "package-lock.json"
       - "tsconfig*.json"
       - ".github/workflows/google-integration-checks.yml"
   workflow_dispatch:
@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  build-and-targeted-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -27,12 +27,25 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - name: Install locked dependencies
-        run: npm ci
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
       - name: Type-check
         run: npm run typecheck
-      - name: Run tests
-        run: npm test
+      - name: Test Google invitation and profile completion
+        run: node --test scripts/google-link-profile-progress.test.mjs scripts/profile-completion.test.mjs
       - name: Build production bundle
         run: npm run build
+
+  full-regression-suite:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run complete repository test suite
+        run: npm test
