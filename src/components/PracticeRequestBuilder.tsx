@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, CheckCircle2, Clock3, LoaderCircle, RefreshCw, Sparkles } from "lucide-react";
+import { BookOpen, CheckCircle2, Clock3, LoaderCircle, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
 import type { Subject } from "../data/db";
 import { supabase } from "../lib/supabase";
-import { prepareAssessmentProgramme } from "../lib/cloudSync";
 
 type PracticeRequest = {
   id: string;
@@ -14,12 +13,14 @@ type PracticeRequest = {
   error_message: string | null;
   created_at: string;
   language?: string;
+  updated_at?: string;
 };
 
 const statusLabel: Record<string,string> = {
-  queued: "Preparing with the central assessment engine",
-  waiting_for_material: "Legacy request · retry required",
-  waiting_for_study_pack: "Legacy request · retry required",
+  queued: "Waiting for the central assessment engine",
+  processing: "Preparing your test",
+  waiting_for_material: "Waiting for learning material",
+  waiting_for_study_pack: "Waiting for learning material",
   ready: "Stored practice test ready",
   failed: "Could not be prepared",
   cancelled: "Cancelled",
@@ -42,6 +43,7 @@ export default function PracticeRequestBuilder({
   const [submitting,setSubmitting] = useState(false);
   const [notice,setNotice] = useState("");
   const [error,setError] = useState("");
+  const [retryingId,setRetryingId] = useState<string|null>(null);
   const processInFlight = useRef(false);
 
   async function loadRequests() {
@@ -50,12 +52,14 @@ export default function PracticeRequestBuilder({
       const {data:authState,error:authError} = await supabase.auth.getUser();
       if (authError || !authState.user) { setRequests([]); return; }
       const {data,error:queryError} = await supabase.from("learner_practice_requests")
-        .select("id,subject_name,topic,question_count,language,status,exercise_assignment_id,error_message,created_at")
+        .select("id,subject_name,topic,question_count,language,status,exercise_assignment_id,error_message,created_at,updated_at")
         .eq("learner_id",authState.user.id).order("created_at",{ascending:false}).limit(12);
       if (queryError) throw queryError;
       const nextRequests=(data || []) as PracticeRequest[];
       setRequests(nextRequests);
-      if(nextRequests.some(item=>item.status==="queued")&&!processInFlight.current){
+      setLoading(false);
+      const shouldProcess=nextRequests.some(item=>item.status==="queued" || (item.status==="processing" && Date.now()-Date.parse(item.updated_at||item.created_at)>4*60*1000));
+      if(shouldProcess&&!processInFlight.current){
         processInFlight.current=true;
         try{
           const {error:processError}=await supabase.functions.invoke("assessment-scheduler",{body:{action:"process_practice_requests"}});
@@ -131,13 +135,29 @@ export default function PracticeRequestBuilder({
       if(!data?.success)throw new Error(data?.error||"The practice request could not be saved.");
       setTopic("");
       setNotice(String(data.message||"Your practice request has been saved."));
-      await prepareAssessmentProgramme();
-      await loadRequests();
+      void loadRequests();
       onRefreshAssignments();
     } catch(reason) {
       setError(reason instanceof Error?reason.message:"The practice request could not be saved. Try again.");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function retryRequest(requestId:string) {
+    if(!supabase||retryingId)return;
+    setRetryingId(requestId);setError("");setNotice("");
+    try{
+      const {data,error:invokeError}=await supabase.functions.invoke("assessment-scheduler",{body:{action:"retry_practice_request",requestId}});
+      if(invokeError)throw invokeError;
+      if(!data?.success)throw new Error(data?.error||"This request could not be returned to the queue.");
+      setNotice("Your saved practice test has been returned to the queue.");
+      void loadRequests();
+      onRefreshAssignments();
+    }catch(reason){
+      setError(reason instanceof Error?reason.message:"The saved practice request could not be retried.");
+    }finally{
+      setRetryingId(null);
     }
   }
 
@@ -186,7 +206,13 @@ export default function PracticeRequestBuilder({
       {loading?<div className="practice-request-empty"><LoaderCircle size={17}/> Loading your practice requests…</div>
       :requests.length?<div className="practice-request-list">{requests.map(item=><article key={item.id} className="practice-request-row">
         <div><strong>{item.subject_name}{item.topic?" · "+item.topic:""}</strong><p>{item.question_count} questions · {item.language||"English"} · {formatDate(item.created_at)}</p>{item.error_message&&item.status==="failed"&&<small>{item.error_message}</small>}</div>
-        <span className={"practice-request-status status-"+item.status}><i/>{statusLabel[item.status]||item.status}</span>
+        <div className="practice-request-row-actions">
+          <span className={"practice-request-status status-"+item.status}><i/>{statusLabel[item.status]||item.status}</span>
+          {item.status==="failed"&&<button type="button" className="secondary-button practice-request-retry" onClick={()=>void retryRequest(item.id)} disabled={retryingId!==null}>
+            {retryingId===item.id?<LoaderCircle size={13} className="practice-request-spin"/>:<RotateCcw size={13}/>}
+            {retryingId===item.id?"Retrying…":"Retry test"}
+          </button>}
+        </div>
       </article>)}</div>
       :<div className="practice-request-empty"><Clock3 size={18}/><span>Your requested practice tests will appear here after you submit one.</span></div>}
       <p className="practice-request-footnote">Tests, questions, answer keys, attempts and progress are stored separately from your MIΛ chat history and are visible in Monitor for oversight.</p>
