@@ -34,7 +34,7 @@ test("learning actions remain available after a student opens a conversation", (
   for (const action of ["Understand a topic", "Homework help", "Exam revision", "My study materials", "Plan my study week", "Create flashcards", "Make revision notes", "Language practice", "Improve my writing", "Coding & ICT help"]) {
     assert.ok(mia.includes(action), "Missing student action: " + action);
   }
-  assert.match(mia, /sendMessage\(option\.prompt\)/);
+  assert.match(mia, /sendMessage\(siswatiMode \? "Ngicela uphendvule ngesiSwati kuphela\. " \+ option\.prompt : option\.prompt\)/);
 });
 
 test("the student chat client no longer displays an artificial rolling daily allowance", () => {
