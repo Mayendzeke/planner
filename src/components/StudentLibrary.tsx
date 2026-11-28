@@ -20,7 +20,7 @@ type LearnerStudyPack = {
 };
 type TeacherResource = {
   id: string; title: string; description: string; subject_name: string; topic?: string;
-  resource_type?: string; storage_path: string; mime_type: string; file_size: number; created_at: string; updated_at?: string;
+  resource_type?: string; storage_path: string; mime_type: string; file_size: number; created_at: string; updated_at?: string; metadata?: Record<string, any>;
 };
 type PreviewState = StudyMaterialPreview | { kind: "loading" } | { kind: "pdf" } | { kind: "image" } | { kind: "powerpoint" } | { kind: "word" };
 type StorageStatus = { used_bytes: number; quota_bytes: number; reserved_bytes: number; available_bytes: number; used_percent: number };
@@ -136,7 +136,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
       const ids = (assignments ?? []).map(row => row.resource_id).filter(Boolean);
       if (!ids.length) { setTeacherFiles([]); return; }
       const { data, error } = await supabase.from("learning_resources")
-        .select("id,title,description,subject_name,topic,resource_type,storage_path,mime_type,file_size,created_at,updated_at")
+        .select("id,title,description,subject_name,topic,resource_type,storage_path,mime_type,file_size,created_at,updated_at,metadata")
         .in("id", ids).order("created_at", { ascending: false });
       if (error) throw error;
       setTeacherFiles((data ?? []) as TeacherResource[]);
@@ -371,7 +371,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     setMessage("");
     setMessageIsError(false);
     try {
-      const { data, error } = await supabase.storage.from("studyspace-resources").download(resource.storage_path);
+      const { data, error } = await supabase.storage.from(resource.metadata?.storage_bucket || "studyspace-resources").download(resource.storage_path);
       if (error) throw error;
       const file = new File([data], resource.title, { type: resource.mime_type || data.type || "application/octet-stream" });
       onAskMia(file, MIA_STUDY_PROMPT);
@@ -386,7 +386,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     setTeacherBusyId(resource.id);
     setMessage("");
     try {
-      const { data, error } = await supabase.storage.from("studyspace-resources").download(resource.storage_path);
+      const { data, error } = await supabase.storage.from(resource.metadata?.storage_bucket || "studyspace-resources").download(resource.storage_path);
       if (error) throw error;
       setViewing({
         id: Date.now(),
