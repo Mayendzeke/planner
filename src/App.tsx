@@ -881,9 +881,10 @@ export default function App() {
         if(supabase){
           const {data:authState}=await supabase.auth.getUser();
           if(authState.user){
-            const [resourceLinks,assessmentLinks]=await Promise.all([
+            const [resourceLinks,assessmentLinks,ownAssessmentRows]=await Promise.all([
               supabase.from("resource_assignments").select("resource_id").eq("learner_id",authState.user.id).limit(100),
               supabase.from("exercise_assignments").select("exercise_set_id").eq("learner_id",authState.user.id).limit(100),
+              supabase.from("exercise_sets").select("id,title,subject_name,education_level,grade").eq("created_by",authState.user.id).limit(100),
             ]);
             const resourceIds=[...new Set((resourceLinks.data||[]).map((row:any)=>String(row.resource_id)).filter(Boolean))];
             const assessmentIds=[...new Set((assessmentLinks.data||[]).map((row:any)=>String(row.exercise_set_id)).filter(Boolean))];
@@ -891,7 +892,8 @@ export default function App() {
               resourceIds.length?supabase.from("learning_resources").select("id,title,subject_name,topic,resource_type").in("id",resourceIds):Promise.resolve({data:[]}),
               assessmentIds.length?supabase.from("exercise_sets").select("id,title,subject_name,education_level,grade").in("id",assessmentIds):Promise.resolve({data:[]}),
             ]);
-            remoteResources=resourceRows.data||[];remoteAssessments=assessmentRows.data||[];
+            remoteResources=resourceRows.data||[];
+            remoteAssessments=[...(ownAssessmentRows.data||[]),...(assessmentRows.data||[])].filter((row:any,index:number,all:any[])=>all.findIndex(item=>String(item.id)===String(row.id))===index);
           }
         }
         if(!active)return;
