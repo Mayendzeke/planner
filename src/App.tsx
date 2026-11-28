@@ -158,6 +158,10 @@ export default function App() {
   const [profileProgressGraceUserId, setProfileProgressGraceUserId] = useState<string | null>(null);
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [profileSetupPromptOpen, setProfileSetupPromptOpen] = useState(false);
+  const [profileGoalDataSaved, setProfileGoalDataSaved] = useState(false);
+  const [googleLinkPromptOpen, setGoogleLinkPromptOpen] = useState(false);
+  const [googleLinkPromptBusy, setGoogleLinkPromptBusy] = useState(false);
+  const [googleLinkPromptError, setGoogleLinkPromptError] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
@@ -201,6 +205,8 @@ export default function App() {
   const [syncRequested, setSyncRequested] = useState(0);
   const suppressCloudSyncRef = useRef(false);
   const lastAuthUserIdRef = useRef<string | null>(null);
+  const googlePromptScheduledUserRef = useRef<string | null>(null);
+  const googleOAuthEnabled = import.meta.env.VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED === "true";
   // The fixed app shell owns its scroll position. Reset only that surface when
   // changing tabs; do not alter document scroll restoration or window scroll.
   useLayoutEffect(() => {
@@ -230,11 +236,17 @@ export default function App() {
         if (session) {
           suppressCloudSyncRef.current = false;
           setExpiredAccess(false);
+          setProfileGoalDataSaved(false);
+          setGoogleLinkPromptOpen(false);
+          setGoogleLinkPromptError("");
           setTermsAccepted(null);
           setAccessStatusError("");
         } else {
           setTermsAccepted(null);
           setExpiredAccess(false);
+          setProfileGoalDataSaved(false);
+          setGoogleLinkPromptOpen(false);
+          setGoogleLinkPromptError("");
           setTrialReminder(false);
         }
       }
@@ -389,6 +401,35 @@ export default function App() {
   const profileReady = Boolean(cloudUserId && profile && profileOwnerId === cloudUserId);
   const profileProgressReady = Boolean(profileReady && ready);
 
+  // Offer Google linking only after the signed-in learner workspace is fully
+  // hydrated. The delay leaves the splash and initial entry/reward animation clear.
+  useEffect(() => {
+    if (!googleOAuthEnabled || !supabase || !cloudUserId || !profileProgressReady || !splashElapsed
+      || profileSetupPromptOpen || expiredAccess || accessLoading || accessStatusError
+      || termsAccepted !== true || adminAccountDetected || page !== "Overview"
+      || googlePromptScheduledUserRef.current === cloudUserId) return;
+
+    const learnerId = cloudUserId;
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      try {
+        const { data, error: userError } = await supabase!.auth.getUser();
+        if (!active || userError || !data.user || data.user.id !== learnerId) return;
+        const alreadyLinked = Boolean(data.user.identities?.some(identity => identity.provider === "google"));
+        if (alreadyLinked) {
+          googlePromptScheduledUserRef.current = learnerId;
+          return;
+        }
+        googlePromptScheduledUserRef.current = learnerId;
+        setGoogleLinkPromptError("");
+        setGoogleLinkPromptOpen(true);
+      } catch {
+        // A transient identity lookup failure must not interrupt sign-in or learning.
+      }
+    }, 3200);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [googleOAuthEnabled, cloudUserId, profileProgressReady, splashElapsed, profileSetupPromptOpen, expiredAccess, accessLoading, accessStatusError, termsAccepted, adminAccountDetected, page]);
+
   // Maintain the learner's stored assessment queue and assigned study packs even when
   // Study & Exams or the Library is not opened manually.
   useEffect(() => {
@@ -434,12 +475,14 @@ export default function App() {
       setProfile(null);
       setProfileSetupPromptOpen(false);
       setProfileOwnerId(null);
+      setProfileGoalDataSaved(false);
       return;
     }
     if (termsAccepted !== true) {
       setProfile(null);
       setProfileSetupPromptOpen(false);
       setProfileOwnerId(cloudUserId);
+      setProfileGoalDataSaved(false);
       return;
     }
     let alive = true;
@@ -479,6 +522,7 @@ export default function App() {
         if (subjectsResult.error) throw subjectsResult.error;
         const cloud = profileResult.data;
         const goalData = goalResult.data;
+        if (alive) setProfileGoalDataSaved(Boolean(goalData));
         const fullName = String(cloud.full_name || "");
         const preferredName = String(cloud.preferred_name || "");
         const cloudSubjects = (subjectsResult.data || []).map(item => String(item.name)).filter(Boolean);
@@ -795,6 +839,7 @@ export default function App() {
         updated_at: new Date().toISOString()
       }, { onConflict: "learner_id" });
       if (goalError) throw new Error("Your profile was saved, but your study goals could not be synced: " + goalError.message);
+      setProfileGoalDataSaved(true);
       if (profileToSave.timetableEntries?.length) {
         const timetableRows = profileToSave.timetableEntries.map(entry => ({
           learner_id: authState.session!.user.id,
@@ -860,15 +905,22 @@ export default function App() {
   const weekSessions = sessions.filter(s => new Date(s.date) >= weekStart);
   const weekMinutes = weekSessions.reduce((n,s) => n + s.minutes, 0);
   const weeklyHours = weekMinutes / 60;
+  const profileTargetMark = Number(profile?.targetMark);
+  const profileWeeklyHours = Number(profile?.weeklyHours);
   const profileRequirements = [
-    Boolean(profile?.fullName?.trim() || profile?.preferredName?.trim()),
+    Boolean(profile?.fullName?.trim()),
+    profile?.sex === "male" || profile?.sex === "female",
     Boolean(profile?.level?.trim()),
     Boolean(profile?.grade?.trim()),
     Boolean(profile?.academicYear?.trim()),
-    subjects.length > 0,
     ...(isTertiaryLevel(profile?.level || "")
       ? [Boolean(profile?.institutionType?.trim()), Boolean(profile?.qualificationLevel?.trim()), Boolean(profile?.course?.trim())]
-      : [Boolean(profile?.curriculum?.trim())])
+      : [Boolean(profile?.curriculum?.trim())]),
+    subjects.length > 0 || Boolean(profile?.subjects?.length),
+    profileGoalDataSaved && Boolean(profile?.goals?.trim()),
+    profileGoalDataSaved && Number.isFinite(profileTargetMark) && profileTargetMark >= 0 && profileTargetMark <= 100,
+    profileGoalDataSaved && Number.isFinite(profileWeeklyHours) && profileWeeklyHours >= 0 && profileWeeklyHours <= 168,
+    profileGoalDataSaved && Boolean(profile?.preferredDays?.length),
   ];
   const profileCompletion = Math.round(profileRequirements.filter(Boolean).length / profileRequirements.length * 100);
   const visibleTasks = tasks.filter(t => {
@@ -1039,6 +1091,35 @@ export default function App() {
     }
   }
 
+  async function connectGoogleFromPrompt() {
+    if (!supabase || !cloudUserId || googleLinkPromptBusy || !googleOAuthEnabled) return;
+    setGoogleLinkPromptBusy(true);
+    setGoogleLinkPromptError("");
+    try {
+      const { data: current, error: currentError } = await supabase.auth.getUser();
+      if (currentError || !current.user || current.user.id !== cloudUserId) {
+        throw new Error("Your StudySpace session could not be verified. Sign in again before connecting Google.");
+      }
+      if (current.user.identities?.some(identity => identity.provider === "google")) {
+        setGoogleLinkPromptOpen(false);
+        return;
+      }
+      const { data, error: linkError } = await supabase.auth.linkIdentity({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin + window.location.pathname,
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (linkError) throw linkError;
+      if (!data?.url) throw new Error("Google did not return an authorisation page. Try again from Settings → Account security.");
+      window.location.assign(data.url);
+    } catch (reason) {
+      setGoogleLinkPromptError(reason instanceof Error ? reason.message : "Google could not be connected right now. Try again later.");
+      setGoogleLinkPromptBusy(false);
+    }
+  }
+
   async function acceptCurrentTerms() {
     if (!supabase || !termsConsentChecked || termsAcceptedByName.trim().length < 2) return;
     setError("");
@@ -1156,16 +1237,17 @@ export default function App() {
       </header>
       <div key={page} data-page={page} className={"page-content "+(expiredAccess && page!=="Subscription" ? "access-locked-content" : "")} aria-disabled={expiredAccess && page!=="Subscription"}>
         <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR PERSONAL STUDY SPACE</div><h1>{page==="Learning Studio"?"Your learning studio.":page==="Languages"?"Grow your language skills.":page==="Settings"?"Your account and preferences.":page==="My profile"?"Your profile.":page==="Overview"?`${new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening"}, ${profile.preferredName.trim()||profile.fullName.split(" ")[0]||"there"}.`:page==="Today's Session"?"Your classroom is ready.":page==="Subjects"?"Your subjects.":page==="Labs"?"Explore your subject labs.":page==="Planner"?"Your study plan.":page==="Timetable"?"Your timetable, organised.":page==="MIΛ"?"Your learning companion.":page==="Testimonials"?"Your StudySpace story.":page==="Study & Exams"?"Test your knowledge.":page==="Study Materials & Resources"?"Your study materials, organised.":page==="Academic Calendar"?"Your academic year.":page==="Progress"?"Progress you can measure.":page==="Messages"?"Your conversations.":page==="Friends"?"Your StudySpace friends.":page==="Help & feedback"?"We are here to help.":page==="Subscription"?"Your Studyspace plan.":"Make it yours."}</h1><p className="welcome-subtitle">{page==="Learning Studio"?"Study, practise, build visual understanding and keep your revision moving.":page==="Languages"?"Practise SiSwati vocabulary, grammar, reading, writing and examination skills with MIΛ.":page==="Settings"?"Manage your appearance, reminders, privacy, account security and data backups.":page==="My profile"?"View and update the details you choose to share.":page==="Overview"?"Welcome back. Let’s make today count.":page==="Today's Session"?"Continue your lesson, work through the worksheet, review notes and manage homework.":page==="Subjects"?"Organise the subjects that shape your learning.":page==="Labs"?"Interactive tools matched to your enrolled subjects and assigned modules.":page==="Planner"?"Keep deadlines, assignments and study tasks together.":page==="Timetable"?"View your school lessons and personal study availability in one place.":page==="MIΛ"?"Educational support for your subjects, homework, revision and study planning.":page==="Testimonials"?"Share how StudySpace has helped you learn. Your testimonial stays private unless separate marketing permission is given and it is approved.":page==="Study & Exams"?"Complete teacher assignments, practise by subject and prepare for examinations.":page==="Study Materials & Resources"?"Keep your own notes and teacher-assigned learning materials together, ready to preview and study.":page==="Academic Calendar"?"Keep school terms, holidays and examinations in one place.":page==="Progress"?"Your results, learning history and MIΛ guidance.":page==="Messages"?"Contact your teacher, ask for help or connect with approved classmates.":page==="Friends"?"Find learners, manage friend requests and message accepted connections.":page==="Help & feedback"?"Send a private report, share an idea or contact the Studyspace team directly.":page==="Subscription"?"View your current access and choose a plan to request.":"Control your appearance, privacy and backups."}</p></div>{(page==="Overview"||page==="Planner")&&<button className="primary-button" onClick={() => openNewTask()}><Plus size={17}/> Add a task</button>}{page==="Subjects"&&<button className="primary-button" onClick={()=>setSubjectOpen(true)}><Plus size={17}/> Add subject</button>}{page==="Learning Studio"&&<div className="welcome-actions"><button type="button" className="secondary-button" onClick={()=>setPage("Study Materials & Resources")}><BookOpen size={15}/> Resources</button><button type="button" className="primary-button" onClick={()=>setPage("Study & Exams")}><GraduationCap size={15}/> Assessments</button></div>}{page==="Today's Session"&&<button type="button" className="secondary-button" onClick={()=>setPage("MIΛ")}><Brain size={15}/> Ask MIΛ</button>}</section>
-        {profileProgressReady && !profileSetupPromptOpen && page !== "Subscription" && (profileCompletion < 100 || page === "My profile" || profileProgressGraceUserId === cloudUserId) && <section className={"profile-completion-card " + (profileCompletion === 100 ? "is-complete" : "")}>
+        {profileProgressReady && !profileSetupPromptOpen && page !== "Subscription" && (profileCompletion < 100 || page === "Settings") && <section className={"profile-completion-card " + (profileCompletion === 100 ? "is-complete" : "")}>
           <div className="profile-completion-top">
             <div>
               <span className="eyebrow">{profileCompletion === 100 ? "PROFILE COMPLETE" : "YOUR PROFILE"}</span>
               <strong>{profileCompletion}% complete</strong>
               <p>{profileCompletion === 100
-                ? "Your learning profile is ready. You can review or update your details below."
-                : (100 - profileCompletion) + "% left · Add your school details and subjects to personalise MIΛ and your study plan."}</p>
+                ? "All required identity, academic and study-plan details are saved. This completion summary now lives in Settings."
+                : (100 - profileCompletion) + "% left · Complete the missing identity, academic and study-plan details to personalise MIΛ and your timetable."}</p>
             </div>
             {profileCompletion < 100 && page !== "My profile" && <button type="button" className="secondary-button" onClick={() => setPage(subjects.length ? "My profile" : "Subjects")}>{subjects.length ? "Continue setup" : "Add subjects"}</button>}
+            {profileCompletion === 100 && page === "Settings" && <button type="button" className="secondary-button" onClick={() => setPage("My profile")}>Review profile</button>}
           </div>
           <div className="profile-completion-track" role="progressbar" aria-label="Profile setup progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={profileCompletion}><span style={{width: profileCompletion + "%"}} /></div>
         </section>}
@@ -1217,7 +1299,7 @@ export default function App() {
         {page==="Study & Exams"&&<StudyExamsErrorBoundary><StudyExamsPage subjects={subjects}/></StudyExamsErrorBoundary>}
         {page==="Testimonials"&&<StudentFeedback currentPage="Testimonials" initialCategory="Testimonial" lockCategory/>}
         {page==="Help & feedback"&&<StudentFeedback currentPage={page}/> }
-        {page==="My profile"&&profile&&<><StudentProfileEditor profile={profile} avatarUrl={avatarUrl} onSaved={next => { setProfile(next); if (cloudUserId) { try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); } catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); } } setSyncRequested(value => value + 1); }}/><StudentProfileEngagementCard /></>} 
+        {page==="My profile"&&profile&&<><StudentProfileEditor profile={profile} avatarUrl={avatarUrl} onSaved={next => { setProfile(next); setProfileGoalDataSaved(true); if (cloudUserId) { try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); } catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); } } setSyncRequested(value => value + 1); }}/><StudentProfileEngagementCard /></>} 
         {page==="Subscription"&&<StudentSubscription onAccessRestored={() => setAccessRetry(value => value + 1)}/>} 
         {page==="Study Materials & Resources"&&<StudentLibrary subjects={subjects} onAskMia={startMiaWithResource}/>}
         {page==="Timetable"&&<StudentTimetable subjects={subjects}/>}
@@ -1253,6 +1335,19 @@ export default function App() {
     </nav>}
     {taskOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setTaskOpen(false);}}><section className="task-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="task-modal-title"><div className="modal-heading"><div><span className="eyebrow">YOUR NEXT STEP</span><h2 id="task-modal-title">{editingTask===null?"Add a study task":"Edit study task"}</h2></div><button className="icon-button" aria-label="Close form" onClick={()=>setTaskOpen(false)}><X size={19}/></button></div><form onSubmit={e=>void saveTask(e)}><label className="field-label">Task title<input autoFocus required maxLength={160} value={taskForm.title} onChange={e=>setTaskForm({...taskForm,title:e.target.value})} placeholder="e.g. Revise chapter 3"/></label><div className="form-grid"><label className="field-label">Subject<select value={taskForm.subjectId} onChange={e=>setTaskForm({...taskForm,subjectId:e.target.value})}><option value="">No subject</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><label className="field-label">Task type<select value={taskForm.kind} onChange={e=>setTaskForm({...taskForm,kind:e.target.value as PlannerTask["kind"]})}>{["Study","Assignment","Exam","Reading","Other"].map(v=><option key={v}>{v}</option>)}</select></label><label className="field-label">Deadline<input type="datetime-local" value={taskForm.dueAt} onChange={e=>setTaskForm({...taskForm,dueAt:e.target.value})}/></label><label className="field-label">Estimated minutes<input type="number" min="5" max="1440" step="5" value={taskForm.minutes} onChange={e=>setTaskForm({...taskForm,minutes:e.target.value})}/></label><label className="field-label">Priority<select value={taskForm.priority} onChange={e=>setTaskForm({...taskForm,priority:e.target.value as PlannerTask["priority"]})}>{["High","Medium","Low"].map(v=><option key={v}>{v}</option>)}</select></label></div><label className="field-label">Notes (optional)<textarea rows={3} maxLength={1500} value={taskForm.notes} onChange={e=>setTaskForm({...taskForm,notes:e.target.value})} placeholder="Add instructions or details"/></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setTaskOpen(false)}>Cancel</button><button type="submit" className="primary-button"><Check size={16}/>{editingTask===null?"Save task":"Save changes"}</button></div></form><p className="privacy-hint"><span className="status-dot"/> Saved on this device and synchronised to your Studyspace account when online.</p></section></div>}
     {subjectOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSubjectOpen(false);}}><section className="task-modal glass-panel subject-modal" role="dialog" aria-modal="true" aria-labelledby="subject-modal-title"><div className="modal-heading"><div><span className="eyebrow">BUILD YOUR WORKSPACE</span><h2 id="subject-modal-title">Add a subject</h2></div><button className="icon-button" aria-label="Close form" onClick={()=>setSubjectOpen(false)}><X size={19}/></button></div><form onSubmit={e=>void addSubject(e)}><label className="field-label">Subject name<input autoFocus required maxLength={80} value={subjectName} onChange={e=>setSubjectName(e.target.value)} placeholder="e.g. Biology"/></label><div className="field-label">Choose a colour<div className="color-options">{colors.map(c=><button type="button" key={c} aria-label={"Choose "+c} aria-pressed={subjectColor===c} className={subjectColor===c?"color-choice active-color":"color-choice"} style={{background:c}} onClick={()=>setSubjectColor(c)}/>)}</div></div><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setSubjectOpen(false)}>Cancel</button><button type="submit" className="primary-button"><Plus size={16}/> Add subject</button></div></form></section></div>}
+    {googleLinkPromptOpen && !expiredAccess && <div className="google-link-prompt-backdrop" role="dialog" aria-modal="true" aria-labelledby="google-link-prompt-title">
+      <section className="google-link-prompt glass-panel">
+        <button type="button" className="icon-button google-link-prompt-close" aria-label="Close Google connection prompt" onClick={() => setGoogleLinkPromptOpen(false)}><X size={18}/></button>
+        <div className="google-link-prompt-mark" aria-hidden="true">G</div>
+        <span className="eyebrow">CONNECTED ACCOUNTS</span>
+        <h2 id="google-link-prompt-title">Connect your Google account</h2>
+        <p>Link Google to your existing StudySpace account for easier sign-in. Your Student ID, learning history, subscription and saved work stay with the same StudySpace account.</p>
+        <div className="google-link-prompt-note"><Cloud size={16}/><span>Google Drive backup and other Google services will be offered separately when those integrations are enabled.</span></div>
+        {googleLinkPromptError && <p className="inline-message error-message" role="alert">{googleLinkPromptError}</p>}
+        <button type="button" className="primary-button google-link-prompt-primary" disabled={googleLinkPromptBusy} onClick={() => void connectGoogleFromPrompt()}>{googleLinkPromptBusy ? "Opening Google…" : "Connect Google account"}</button>
+        <button type="button" className="text-button google-link-prompt-later" onClick={() => setGoogleLinkPromptOpen(false)}>Maybe later</button>
+      </section>
+    </div>}
     {profileSetupPromptOpen && profile && !expiredAccess && page !== "MIΛ" && page !== "My profile" && <div className="profile-setup-overlay" role="dialog" aria-modal="true" aria-labelledby="profile-setup-title">
       <section className="profile-setup-dialog glass-panel">
         <div className="profile-setup-dialog-heading">
@@ -1261,9 +1356,21 @@ export default function App() {
         </div>
         <StudentProfileEditor profile={profile} avatarUrl={avatarUrl} startEditing={true} onSaved={next => {
           setProfile(next);
-          const complete = Boolean(next.fullName.trim() && next.level && next.grade && next.academicYear && next.subjects.length
-            && (isTertiaryLevel(next.level) ? next.institutionType && next.qualificationLevel && next.course : next.curriculum));
-          if (complete) setProfileSetupPromptOpen(false);
+          setProfileGoalDataSaved(true);
+          const nextRequirements = [
+            Boolean(next.fullName.trim()),
+            next.sex === "male" || next.sex === "female",
+            Boolean(next.level.trim()),
+            Boolean(next.grade.trim()),
+            Boolean(next.academicYear.trim()),
+            ...(isTertiaryLevel(next.level) ? [Boolean(next.institutionType), Boolean(next.qualificationLevel), Boolean(next.course)] : [Boolean(next.curriculum)]),
+            next.subjects.length > 0,
+            Boolean(next.goals.trim()),
+            Number.isFinite(Number(next.targetMark)) && Number(next.targetMark) >= 0 && Number(next.targetMark) <= 100,
+            Number.isFinite(Number(next.weeklyHours)) && Number(next.weeklyHours) >= 0 && Number(next.weeklyHours) <= 168,
+            next.preferredDays.length > 0,
+          ];
+          if (Math.round(nextRequirements.filter(Boolean).length / nextRequirements.length * 100) === 100) setProfileSetupPromptOpen(false);
           if (cloudUserId) {
             try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); }
             catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); }
