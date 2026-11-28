@@ -8,6 +8,9 @@ test("MIΛ detects SiSwati activity and applies SiSwati chat language mode", () 
   assert.match(chat, /function isSiSwatiActivity/);
   assert.match(chat, /setSiswatiMode\(isSiSwatiActivity\(value\)\)/);
   assert.match(chat, /data\.learningLanguage === "SiSwati"/);
+  assert.match(chat, /learningLanguage: nextSiswatiMode \? "SiSwati" : undefined/);
+  assert.match(chat, /const nextSiswatiMode = isSiSwatiActivity\(value\) \? true : explicitlySwitchesToEnglish \? false : siswatiMode/);
+  assert.match(chat, /setSiswatiMode\(false\)/);
   assert.match(chat, /Buyela eStudySpace/);
   assert.match(chat, /Bhalela MIΛ ngaloko lokufundzako/);
   assert.match(chat, /Kusetjentiswa ekufundzeni kuphela/);
