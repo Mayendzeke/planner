@@ -16,6 +16,7 @@ test("student top-bar search opens a cross-workspace finder", () => {
   assert.match(app, /exercise_assignments/);
   assert.match(app, /learning_resources/);
   assert.match(app, /exercise_sets/);
+  assert.match(app, /eq\("created_by",authState.user.id\)/);
   assert.match(app, /initialSearchTerm=\{librarySearchTerm\}/);
   assert.match(app, /openGlobalSearchResult/);
   assert.match(app, /event\.key==="\/"/);
