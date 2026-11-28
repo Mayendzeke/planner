@@ -618,6 +618,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   function newChat() {
     keepTranscriptAtBottomRef.current = false;
     setNavigationOpenLocal(false);
+    setSiswatiMode(false);
     setConversationId(null); setMessages([]); setDraft([]); setError(""); setRestoreNotice(""); setSaved(false); setFlashcards([]); setFlashcardIndex(0); setFlashcardFlipped(false);
   }
 
