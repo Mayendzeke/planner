@@ -3,9 +3,27 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+const papers = readFileSync(new URL("../src/components/PastPaperLibrary.tsx", import.meta.url), "utf8");
+const library = readFileSync(new URL("../src/components/StudentLibrary.tsx", import.meta.url), "utf8");
+const cloudSync = readFileSync(new URL("../src/lib/cloudSync.ts", import.meta.url), "utf8");
+const examsPage = readFileSync(new URL("../src/components/StudyExamsPage.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 const toast = readFileSync(new URL("../src/components/DailyXpRewardToast.tsx", import.meta.url), "utf8");
 const toastStyles = readFileSync(new URL("../src/components/DailyXpRewardToast.css", import.meta.url), "utf8");
+
+test("students can browse approved assigned exam papers and open the PDF attempt workspace", () => {
+  assert.match(examsPage, /PastPaperLibrary/);
+  assert.match(papers, /studyspace_exam_papers/);
+  assert.match(papers, /verification_status", "approved"/);
+  assert.match(papers, /studyspace-exam-papers/);
+  assert.match(papers, /PdfViewer/);
+  assert.match(papers, /resourceKey=\{"exam-paper:"/);
+  assert.match(papers, /studyspace_curriculum_offerings/);
+  assert.match(papers, /ena\.gov\.sz\/library\/library\.php/);
+  assert.match(papers, /cs\.uneswa\.ac\.sz\/newspapers/);
+  assert.match(library, /metadata\?\.storage_bucket/);
+  assert.match(cloudSync, /metadata\?\.storage_bucket/);
+});
 
 test("student top-bar search opens a cross-workspace finder", () => {
   assert.match(app, /aria-label="Search tasks and subjects across Study Space"/);
