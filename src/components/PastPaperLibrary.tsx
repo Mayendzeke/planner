@@ -181,7 +181,13 @@ export default function PastPaperLibrary() {
           ))}
         </div>
       ) : <div className="past-paper-empty compact">No official ECESWA subject pages match this search.</div>}
-      <p className="past-paper-rights-note">Some examination papers are copyright-protected or require examination-board permission. Study Space only distributes uploaded papers after administrator review and appropriate rights checks.</p>
+      <div className="past-paper-section-heading official"><BookOpen size={18}/><div><h4>Historical newspaper and examination archives</h4><p>These official catalogues are useful starting points for researching older school notices, results and university examination papers. Individual records may require archive access and are not guaranteed to be digitised.</p></div></div>
+      <div className="past-paper-source-list">
+        <a className="past-paper-source-row" href="https://ena.gov.sz/library/library.php" target="_blank" rel="noreferrer"><span><strong>Eswatini National Archives</strong><small>Library catalogue and historical newspaper holdings</small></span><ExternalLink size={16}/></a>
+        <a className="past-paper-source-row" href="https://www.cs.uneswa.ac.sz/newspapers/" target="_blank" rel="noreferrer"><span><strong>UNESWA historical newspaper archive</strong><small>Historical newspaper archive catalogue</small></span><ExternalLink size={16}/></a>
+        <a className="past-paper-source-row" href="https://www.library.uneswa.ac.sz/er.html" target="_blank" rel="noreferrer"><span><strong>UNESWA Library examination papers</strong><small>University past examination paper catalogue</small></span><ExternalLink size={16}/></a>
+      </div>
+      <p className="past-paper-rights-note">Some examination papers are copyright-protected or require examination-board permission. Study Space only distributes uploaded papers after administrator review and appropriate rights checks. Historical newspaper catalogues do not guarantee that old school-result tables are available online.</p>
     </section>
   );
 }
