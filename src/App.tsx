@@ -1299,7 +1299,7 @@ export default function App() {
         {page==="Study & Exams"&&<StudyExamsErrorBoundary><StudyExamsPage subjects={subjects}/></StudyExamsErrorBoundary>}
         {page==="Testimonials"&&<StudentFeedback currentPage="Testimonials" initialCategory="Testimonial" lockCategory/>}
         {page==="Help & feedback"&&<StudentFeedback currentPage={page}/> }
-        {page==="My profile"&&profile&&<><StudentProfileEditor profile={profile} avatarUrl={avatarUrl} onSaved={next => { setProfile(next); setProfileGoalDataSaved(true); if (cloudUserId) { try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); } catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); } } setSyncRequested(value => value + 1); }}/><StudentProfileEngagementCard /></>} 
+        {page==="My profile"&&profile&&<><StudentProfileEditor profile={profile} avatarUrl={avatarUrl} onSaved={(next, planSaved) => { setProfile(next); if (planSaved) setProfileGoalDataSaved(true); if (cloudUserId) { try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); } catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); } } setSyncRequested(value => value + 1); }}/><StudentProfileEngagementCard /></>} 
         {page==="Subscription"&&<StudentSubscription onAccessRestored={() => setAccessRetry(value => value + 1)}/>} 
         {page==="Study Materials & Resources"&&<StudentLibrary subjects={subjects} onAskMia={startMiaWithResource}/>}
         {page==="Timetable"&&<StudentTimetable subjects={subjects}/>}
@@ -1354,9 +1354,9 @@ export default function App() {
           <div><span className="eyebrow">YOUR LEARNING PROFILE</span><h2 id="profile-setup-title">Complete your profile</h2><p>Confirm your education stage, grade or year, curriculum or qualification details, and subjects so MIΛ and your study plan can use the right academic context. You can do this now or choose Later and return to it.</p></div>
           <button type="button" className="secondary-button" onClick={() => setProfileSetupPromptOpen(false)}>Later</button>
         </div>
-        <StudentProfileEditor profile={profile} avatarUrl={avatarUrl} startEditing={true} onSaved={next => {
+        <StudentProfileEditor profile={profile} avatarUrl={avatarUrl} startEditing={true} onSaved={(next, planSaved) => {
           setProfile(next);
-          setProfileGoalDataSaved(true);
+          if (planSaved) setProfileGoalDataSaved(true);
           const nextRequirements = [
             Boolean(next.fullName.trim()),
             next.sex === "male" || next.sex === "female",
