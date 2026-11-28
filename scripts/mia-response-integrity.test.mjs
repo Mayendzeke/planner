@@ -2,23 +2,33 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const weekly = readFileSync(new URL("../src/components/WeeklyTest.tsx", import.meta.url), "utf8");
-const assistant = readFileSync(new URL("../supabase/functions/mia-assistant/index.ts", import.meta.url), "utf8");
-const provider = readFileSync(new URL("../supabase/functions/mia-assistant/provider.ts", import.meta.url), "utf8");
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const assistant = read("../supabase/functions/mia-assistant/index.ts");
+const provider = read("../supabase/functions/mia-assistant/provider.ts");
+const builder = read("../src/components/PracticeRequestBuilder.tsx");
+const chat = read("../src/components/MiaChat.tsx");
+const studio = read("../src/components/LearningStudio.tsx");
 
-test("student topic-test requests have a matching MIΛ Edge Function action", () => {
-  assert.ok(weekly.includes('action: "generate_topic_test"'));
-  assert.ok(assistant.includes('if (action === "generate_topic_test")'));
-  assert.ok(assistant.includes("success: true, questions,"));
-  assert.ok(weekly.includes("data?.questions"));
+test("legacy direct MIΛ test generation is disabled and redirects to the Assessment Centre", () => {
+  assert.match(assistant, /body\.action === "generate_topic_test"/);
+  assert.match(assistant, /return json\(410/);
+  assert.match(assistant, /central assessment engine creates, saves, marks and tracks/);
+  assert.doesNotMatch(assistant, /if \(action === "generate_topic_test"\)/);
+  assert.doesNotMatch(assistant, /mia_topic_test/);
 });
 
-test("subjects without a pre-authored local bank can generate topic, weekly and examination tests with MIΛ", () => {
-  assert.ok(weekly.includes("A ready-made question bank is not available for {subject} yet"));
-  assert.ok(weekly.includes("Generate with MIΛ"));
-  assert.ok(weekly.includes("Full subject review — weekly test"));
-  assert.ok(weekly.includes("Full subject review — examination paper"));
-  assert.ok(weekly.includes("generateTopicTest(path ==="));
+test("student practice requests use the central scheduler and retain saved status", () => {
+  assert.match(builder, /functions\.invoke\("assessment-scheduler"/);
+  assert.match(builder, /action:\s*"request_practice"/);
+  assert.match(builder, /learner_practice_requests/);
+  assert.match(builder, /exercise_assignment_id/);
+});
+
+test("MIΛ UI does not offer test or quiz generation", () => {
+  assert.doesNotMatch(chat, /id: "practice"|adaptive practice quiz/);
+  assert.match(chat, /Study & Exams > Practice & exams/);
+  assert.match(studio, /Create a saved assessment/);
+  assert.doesNotMatch(studio, /Create five adaptive practice questions/);
 });
 
 test("MIΛ responses are no longer silently cut to 1,200 or 4,000 characters", () => {
