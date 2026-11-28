@@ -186,6 +186,8 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [globalSearchOpen,setGlobalSearchOpen] = useState(false);
   const [globalSearchQuery,setGlobalSearchQuery] = useState("");
+  const [globalSearchMaterials,setGlobalSearchMaterials] = useState<{id:string;label:string;description:string;page:Page;kind:"resource"|"assessment";value:string}[]>([]);
+  const [librarySearchTerm,setLibrarySearchTerm] = useState("");
   const [filter, setFilter] = useState("All");
   const [plannerMode, setPlannerMode] = useState<"list" | "week">("week");
   const [weekOffset, setWeekOffset] = useState(0);
@@ -868,20 +870,63 @@ export default function App() {
       : [Boolean(profile?.curriculum?.trim())])
   ];
   const profileCompletion = Math.round(profileRequirements.filter(Boolean).length / profileRequirements.length * 100);
+  useEffect(()=>{
+    let active=true;
+    const query=globalSearchQuery.trim().toLocaleLowerCase();
+    if(!globalSearchOpen||query.length<2){setGlobalSearchMaterials([]);return;}
+    const timer=window.setTimeout(()=>{void (async()=>{
+      try{
+        const localResources=await plannerDb.resources.toArray();
+        let remoteResources:any[]=[];let remoteAssessments:any[]=[];
+        if(supabase){
+          const {data:authState}=await supabase.auth.getUser();
+          if(authState.user){
+            const [resourceLinks,assessmentLinks]=await Promise.all([
+              supabase.from("resource_assignments").select("resource_id").eq("learner_id",authState.user.id).limit(100),
+              supabase.from("exercise_assignments").select("exercise_set_id").eq("learner_id",authState.user.id).limit(100),
+            ]);
+            const resourceIds=[...new Set((resourceLinks.data||[]).map((row:any)=>String(row.resource_id)).filter(Boolean))];
+            const assessmentIds=[...new Set((assessmentLinks.data||[]).map((row:any)=>String(row.exercise_set_id)).filter(Boolean))];
+            const [resourceRows,assessmentRows]=await Promise.all([
+              resourceIds.length?supabase.from("learning_resources").select("id,title,subject_name,topic,resource_type").in("id",resourceIds):Promise.resolve({data:[]}),
+              assessmentIds.length?supabase.from("exercise_sets").select("id,title,subject_name,education_level,grade").in("id",assessmentIds):Promise.resolve({data:[]}),
+            ]);
+            remoteResources=resourceRows.data||[];remoteAssessments=assessmentRows.data||[];
+          }
+        }
+        if(!active)return;
+        const matches:{id:string;label:string;description:string;page:Page;kind:"resource"|"assessment";value:string}[]=[];
+        const seen=new Set<string>();
+        for(const item of [...localResources.map(item=>({id:"local-resource-"+item.id,label:item.name,subject:subjects.find(s=>s.id===item.subjectId)?.name||"",topic:item.topic||"",type:item.resourceType||"Personal resource"})),...remoteResources.map(item=>({id:"cloud-resource-"+item.id,label:String(item.title||"Learning resource"),subject:String(item.subject_name||""),topic:String(item.topic||""),type:String(item.resource_type||"Assigned resource")}))]){
+          const haystack=[item.label,item.subject,item.topic,item.type].join(" ").toLocaleLowerCase();
+          if(haystack.includes(query)&&!seen.has(item.id)){seen.add(item.id);matches.push({id:item.id,label:item.label,description:[item.subject,item.topic,item.type].filter(Boolean).join(" · ")||"Open study resource",page:"Study Materials & Resources",kind:"resource",value:item.label});}
+        }
+        for(const item of remoteAssessments){
+          const label=String(item.title||"Assessment");const subject=String(item.subject_name||"");
+          if((label+" "+subject+" "+String(item.education_level||"")+" "+String(item.grade||"")).toLocaleLowerCase().includes(query))matches.push({id:"assessment-"+item.id,label,description:[subject,item.grade,item.education_level].filter(Boolean).join(" · ")||"Assigned assessment",page:"Study & Exams",kind:"assessment",value:label});
+        }
+        setGlobalSearchMaterials(matches.slice(0,8));
+      }catch{if(active)setGlobalSearchMaterials([]);}
+    })();},220);
+    return ()=>{active=false;window.clearTimeout(timer);};
+  },[globalSearchOpen,globalSearchQuery,subjects]);
+
   const globalSearchResults = useMemo(() => {
     const query=globalSearchQuery.trim().toLocaleLowerCase();
-    const results:{id:string;label:string;description:string;page:Page;kind:"page"|"subject"|"task";value:string}[]=[];
+    const results:{id:string;label:string;description:string;page:Page;kind:"page"|"subject"|"task"|"resource"|"assessment";value:string}[]=[];
     const navMatches=pages.filter(item=>!query||item.name.toLocaleLowerCase().includes(query));
     for(const item of navMatches.slice(0,query?8:6)) results.push({id:"page-"+item.name,label:item.name,description:"Open this Study Space section",page:item.name,kind:"page",value:item.name});
     if(query){
       for(const subject of subjects.filter(item=>item.name.toLocaleLowerCase().includes(query)).slice(0,4)) results.push({id:"subject-"+subject.id,label:subject.name,description:"Open your registered subjects",page:"Subjects",kind:"subject",value:subject.name});
       for(const task of tasks.filter(item=>(item.title+" "+(subjectById.get(item.subjectId??-1)?.name||"")+" "+item.notes).toLocaleLowerCase().includes(query)).slice(0,4)) results.push({id:"task-"+task.id,label:task.title,description:"Open this planner task",page:"Planner",kind:"task",value:task.title});
+      for(const item of globalSearchMaterials.slice(0,8)) results.push(item);
     }
     return results.slice(0,12);
-  },[globalSearchQuery,subjects,tasks,subjectById]);
-  function openGlobalSearchResult(result:{page:Page;kind:"page"|"subject"|"task";value:string}){
+  },[globalSearchQuery,subjects,tasks,subjectById,globalSearchMaterials]);
+  function openGlobalSearchResult(result:{page:Page;kind:"page"|"subject"|"task"|"resource"|"assessment";value:string}){
     setGlobalSearchOpen(false);
     if(result.kind==="task"){setSearch(result.value);setPage("Planner");return;}
+    if(result.kind==="resource"){setLibrarySearchTerm(result.value);setPage("Study Materials & Resources");return;}
     setPage(result.page);
   }
   async function copyStudentNumber(){
@@ -1275,7 +1320,7 @@ export default function App() {
         {page==="Help & feedback"&&<StudentFeedback currentPage={page}/> }
         {page==="My profile"&&profile&&<><StudentProfileEditor profile={profile} avatarUrl={avatarUrl} onSaved={next => { setProfile(next); if (cloudUserId) { try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); } catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); } } setSyncRequested(value => value + 1); }}/><StudentProfileEngagementCard /></>} 
         {page==="Subscription"&&<StudentSubscription onAccessRestored={() => setAccessRetry(value => value + 1)}/>} 
-        {page==="Study Materials & Resources"&&<StudentLibrary subjects={subjects} onAskMia={startMiaWithResource}/>}
+        {page==="Study Materials & Resources"&&<StudentLibrary subjects={subjects} onAskMia={startMiaWithResource} initialSearchTerm={librarySearchTerm}/>}
         {page==="Timetable"&&<StudentTimetable subjects={subjects}/>}
         {page==="Planner"&&<section className="glass-panel planner-panel"><div className="section-heading"><div><h2>Study calendar</h2><p>Plan around your deadlines. Select a day to add a task.</p></div><span className="count-chip">{visibleTasks.length} shown</span></div><div className="filter-row"><div className="filter-tabs">{["All","Open","Overdue","Completed"].map(v=><button key={v} className={filter===v?"selected":""} onClick={()=>setFilter(v)}>{v}</button>)}</div><div className="filter-tabs"><button className={plannerMode==="week"?"selected":""} onClick={()=>setPlannerMode("week")}>Week view</button><button className={plannerMode==="list"?"selected":""} onClick={()=>setPlannerMode("list")}>List view</button><button className="primary-button compact-button" onClick={()=>openNewTask()}><Plus size={15}/> Add task</button></div></div>{plannerMode==="week"&&<WeekCalendar tasks={visibleTasks} subjects={subjectById} offset={weekOffset} onOffset={setWeekOffset} onAdd={openNewTask} onEdit={openEditTask}/ >}{plannerMode==="list"&&(visibleTasks.length?<TaskList tasks={visibleTasks} subjects={subjectById} onToggle={toggleTask} onEdit={openEditTask} onDelete={deleteTask}/>:<Empty icon={<CalendarDays size={22}/>} title={search||filter!=="All"?"No tasks match this view":"Your planner is ready"} text={search||filter!=="All"?"Try changing your search or filter.":"Add a task with a deadline, subject and priority to start planning."} action="Add a task" onAction={()=>openNewTask()}/>)}</section>}
         {page==="Academic Calendar"&&<><UpcomingCalendar tasks={tasks}/><AcademicCalendar/></>}
@@ -1311,11 +1356,11 @@ export default function App() {
     {globalSearchOpen&&<div className="global-search-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setGlobalSearchOpen(false);}}>
       <section className="global-search-dialog glass-panel" role="dialog" aria-modal="true" aria-labelledby="global-search-title">
         <div className="global-search-heading"><span className="global-search-mark"><Search size={18}/></span><div><span className="eyebrow">STUDYSPACE FINDER</span><h2 id="global-search-title">Where would you like to go?</h2></div><button type="button" className="icon-button" onClick={()=>setGlobalSearchOpen(false)} aria-label="Close search"><X size={18}/></button></div>
-        <input className="global-search-input" autoFocus value={globalSearchQuery} onChange={event=>setGlobalSearchQuery(event.target.value)} placeholder="Search pages, subjects or tasks…" aria-label="Search pages, subjects or tasks" onKeyDown={event=>{if(event.key==="Enter"&&globalSearchResults[0])openGlobalSearchResult(globalSearchResults[0]);}}/>
-        <div className="global-search-hint">Search Study Space sections, registered subjects and planner tasks. Press Enter to open the first match.</div>
+        <input className="global-search-input" autoFocus value={globalSearchQuery} onChange={event=>setGlobalSearchQuery(event.target.value)} placeholder="Search pages, subjects, tasks, materials or tests…" aria-label="Search pages, subjects, tasks, materials or tests" onKeyDown={event=>{if(event.key==="Enter"&&globalSearchResults[0])openGlobalSearchResult(globalSearchResults[0]);}}/>
+        <div className="global-search-hint">Search Study Space sections, registered subjects, planner tasks, saved resources and assigned tests. Press Enter to open the first match.</div>
         <div className="global-search-results" aria-label="Search results">
           {globalSearchResults.length?globalSearchResults.map(result=><button type="button" key={result.id} className="global-search-result" onClick={()=>openGlobalSearchResult(result)}>
-            <span className="global-search-result-icon">{result.kind==="page"?<LayoutDashboard size={16}/>:result.kind==="subject"?<BookOpen size={16}/>:<ClipboardList size={16}/>}</span>
+            <span className="global-search-result-icon">{result.kind==="page"?<LayoutDashboard size={16}/>:result.kind==="subject"||result.kind==="resource"?<BookOpen size={16}/>:<ClipboardList size={16}/>}</span>
             <span><strong>{result.label}</strong><small>{result.description}</small></span><ChevronRight size={15}/>
           </button>):<div className="global-search-no-results">No matching pages, subjects or tasks. Try another search.</div>}
         </div>
