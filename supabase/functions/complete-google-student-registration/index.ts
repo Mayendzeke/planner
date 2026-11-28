@@ -134,7 +134,7 @@ Deno.serve(async request => {
     ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
     ?? "unknown";
   const sourceHash = await digest(ratePepper + ":" + source);
-  const identifierHash = await digest(ratePepper + ":google-enrol:" + user.id);
+  const identifierHash = await digest(ratePepper + ":google-enrol:" + source + ":" + crypto.randomUUID());
   const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
   const { count, error: rateError } = await admin.from("student_auth_attempts")
     .select("id", { count: "exact", head: true })
@@ -181,6 +181,10 @@ Deno.serve(async request => {
       p_acceptance_role: isAdult ? "adult_learner" : null,
     });
 
+    if (!completionError && completed === "capacity_reached") {
+      await recordAttempt(false);
+      return json(409, { error: "StudySpace has reached its current enrolment limit. Existing learners can continue using their accounts." });
+    }
     if (completionError && /already in use/i.test(completionError.message) && attempt < 4) continue;
     if (completionError || !["active", "pending_guardian_verification"].includes(String(completed))) {
       await recordAttempt(false);
