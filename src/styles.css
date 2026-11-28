@@ -3046,3 +3046,20 @@ textarea:focus-visible {
 .google-mark{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:800 17px Arial,sans-serif;color:#4285f4;background:#fff}
 @media(max-width:520px){.google-link-prompt{padding:23px 19px;border-radius:19px}.google-link-prompt-note{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.google-link-prompt-backdrop{scroll-behavior:auto}}
+
+.google-registration-card{width:min(760px,100%);display:grid;gap:12px}
+.google-registration-card .terms-gate-brand{margin-bottom:4px}
+.google-registration-card .onboarding-fields{display:grid;gap:13px}
+.google-registration-email{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:var(--panel);color:var(--text)}
+.google-registration-email>svg{flex:none;color:var(--mint)}
+.google-registration-email>div{display:grid;gap:3px;min-width:0}
+.google-registration-email strong{font-size:12px;overflow-wrap:anywhere}
+.google-registration-email span{font-size:10px;color:var(--muted)}
+.google-registration-guardian-note{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid color-mix(in srgb,var(--blue) 30%,var(--border));border-radius:13px;background:color-mix(in srgb,var(--blue) 7%,var(--panel));color:var(--muted)}
+.google-registration-guardian-note svg{flex:none;color:var(--blue);margin-top:2px}
+.google-registration-guardian-note p{margin:0;font-size:11px;line-height:1.6}
+.google-registration-student-id{display:grid;gap:7px;padding:17px;border:1px solid color-mix(in srgb,var(--mint) 36%,var(--border));border-radius:15px;background:color-mix(in srgb,var(--mint) 7%,var(--panel))}
+.google-registration-student-id span{font-size:9px;font-weight:800;letter-spacing:1px;color:var(--muted)}
+.google-registration-student-id strong{font:800 clamp(22px,5vw,30px) Manrope,sans-serif;letter-spacing:1.2px;color:var(--text)}
+.google-registration-student-id small{font-size:10px;line-height:1.5;color:var(--muted)}
+@media(max-width:560px){.google-registration-card{padding:17px}.google-registration-card .form-grid{grid-template-columns:1fr}}
