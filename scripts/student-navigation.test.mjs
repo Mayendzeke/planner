@@ -28,10 +28,10 @@ test("SiSwati language learning is available in the LEARN navigation group", () 
 
 test("mobile quick navigation exposes core student destinations and More", () => {
   assert.match(app, /className="mobile-bottom-nav"/);
-  for (const label of ["Home", "Learn", "Planner", "Tests", "MIΛ", "More"]) {
+  for (const label of ["Home", "Learn", "Planner", "Tests", "MIΛ", "Messages", "More"]) {
     assert.ok(app.includes('label: "' + label + '"') || app.includes("<span>" + label + "</span>"), "Missing mobile destination: " + label);
   }
-  assert.match(styles, /\.mobile-bottom-nav[\s\S]*?grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+  assert.match(styles, /\.mobile-bottom-nav[\s\S]*?grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
 });
 
 test("MIΛ exit and mobile navigation controls remain accessible", () => {
