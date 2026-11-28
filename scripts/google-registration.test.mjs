@@ -28,7 +28,7 @@ test("the Google registration screen collects verified email, age, legal/preferr
   assert.match(registration, /What should we call you\?/);
   assert.match(registration, /Date of birth/);
   assert.match(registration, /Country/);
-  assert.match(registration, /Select Male or Female/);
+  assert.match(registration, /Select your sex to complete registration/);
 });
 
 test("adult learners accept current terms; minors are sent to guardian verification and under-9 accounts are rejected", () => {
