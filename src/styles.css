@@ -3029,3 +3029,40 @@ textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .topbar-brand-home .brand-logo-image, .studyspace-splash-logo { view-transition-name: none; }
 }
+
+/* Global finder, copyable learner identity and bottom message access. */
+.search-launch-button{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--muted)}
+.search-launch-button:hover{background:color-mix(in srgb,var(--mint) 10%,transparent);color:var(--mint)}
+.search-launch-button:disabled{cursor:not-allowed}
+.profile-card-with-id{align-items:flex-start;gap:9px}
+.profile-card-with-id .profile-copy{flex:1;min-width:0;gap:4px}
+.profile-name-link{display:block;padding:0;border:0;background:transparent;color:inherit;text-align:left;font-size:11px}
+.profile-name-link strong{font-weight:750}
+.profile-student-number{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:8px;color:var(--muted);margin-top:2px}
+.profile-student-number>span{color:var(--subtle)}
+.profile-student-number strong{font-size:9px;letter-spacing:.35px;color:var(--mint);overflow-wrap:anywhere}
+.student-id-copy{width:22px;height:22px;display:grid;place-items:center;margin-left:2px;border:1px solid var(--border);border-radius:7px;background:color-mix(in srgb,var(--panel) 85%,transparent);color:var(--mint)}
+.profile-card-open{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted)}
+.profile-card-open:hover{background:color-mix(in srgb,var(--mint) 12%,transparent);color:var(--mint)}
+.global-search-backdrop{position:fixed;z-index:100;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:11vh 18px 24px;background:rgba(3,8,18,.66);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:global-search-fade .18s ease both}
+.global-search-dialog{width:min(640px,100%);max-height:min(76vh,720px);overflow:auto;padding:22px;border-color:color-mix(in srgb,var(--mint) 24%,var(--border));box-shadow:0 30px 90px rgba(0,0,0,.4)}
+.global-search-heading{display:flex;align-items:center;gap:12px;margin-bottom:17px}
+.global-search-heading>div{flex:1;min-width:0}
+.global-search-heading h2{font:800 18px Manrope,sans-serif;margin:5px 0 0}
+.global-search-mark{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:13px;background:color-mix(in srgb,var(--mint) 12%,var(--panel));color:var(--mint)}
+.global-search-input{width:100%;height:48px;padding:0 15px;border:1px solid color-mix(in srgb,var(--mint) 32%,var(--border));border-radius:12px;background:var(--panel-strong);color:var(--text);font-size:13px}
+.global-search-hint{margin:9px 2px 13px;color:var(--subtle);font-size:9px;line-height:1.5}
+.global-search-results{display:grid;gap:4px;max-height:48vh;overflow:auto}
+.global-search-result{width:100%;display:flex;align-items:center;gap:11px;padding:11px 10px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--text);text-align:left}
+.global-search-result:hover,.global-search-result:focus-visible{border-color:var(--border);background:color-mix(in srgb,var(--mint) 7%,var(--panel))}
+.global-search-result>span:nth-child(2){display:grid;gap:4px;flex:1;min-width:0}
+.global-search-result strong{font-size:11px;overflow-wrap:anywhere}
+.global-search-result small{font-size:9px;color:var(--muted)}
+.global-search-result-icon{width:32px;height:32px;display:grid;place-items:center;flex:0 0 32px;border-radius:10px;background:color-mix(in srgb,var(--blue) 12%,var(--panel));color:var(--blue)}
+.global-search-result>svg:last-child{color:var(--subtle)}
+.global-search-no-results{padding:25px 12px;text-align:center;color:var(--muted);font-size:11px}
+.global-search-footer{display:flex;align-items:center;gap:7px;padding-top:14px;margin-top:11px;border-top:1px solid var(--border);color:var(--subtle);font-size:9px}
+.global-search-footer kbd{padding:4px 6px;border:1px solid var(--border);border-radius:5px;background:var(--panel);color:var(--muted)}
+@keyframes global-search-fade{from{opacity:0}to{opacity:1}}
+@media(max-width:650px){.global-search-backdrop{padding:7vh 11px 18px}.global-search-dialog{padding:16px;border-radius:17px}.global-search-heading h2{font-size:15px}.search-box{gap:5px}.search-box kbd{display:none}.profile-student-number strong{max-width:120px}}
+@media(prefers-reduced-motion:reduce){.global-search-backdrop{animation:none}}
