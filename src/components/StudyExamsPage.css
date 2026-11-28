@@ -27,3 +27,12 @@
  .study-exams-tab-intro{align-items:flex-start}
  .study-exams-error{padding:17px}
 }
+
+.practice-request-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.practice-request-retry{padding:7px 10px;font-size:9px}
+.practice-request-row small{display:block;margin-top:6px;color:var(--danger);font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+.practice-request-status.status-processing{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 30%,var(--border));background:color-mix(in srgb,var(--blue) 8%,var(--panel))}
+.practice-request-status.status-processing i{background:var(--blue);animation:practice-status-pulse 1.2s ease-in-out infinite}
+@keyframes practice-status-pulse{50%{opacity:.35;transform:scale(.75)}}
+@media(max-width:620px){.practice-request-row-actions{justify-content:flex-start}.practice-request-retry{min-height:34px}}
+@media(prefers-reduced-motion:reduce){.practice-request-status.status-processing i{animation:none}}
