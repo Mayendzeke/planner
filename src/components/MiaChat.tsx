@@ -624,14 +624,14 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   return <section className={"mia-shell " + (isFloating ? "mia-floating-shell" : "mia-studio-shell")} aria-label="MIΛ learning assistant">
     <header className="mia-header">
       <div className="mia-header-leading">
-        {onExit && <button type="button" className="mia-icon-button mia-exit-button" onClick={onExit} aria-label="Back to StudySpace home" title="Back to StudySpace"><Home size={18}/><span>Study Space</span></button>}
-        <button type="button" className="mia-icon-button mia-navigation-menu" onClick={() => setNavigationOpenLocal(true)} aria-expanded={navigationOpenLocal} aria-controls="mia-history-drawer" aria-label="Open MIΛ navigation" title="Open navigation"><Menu size={19}/></button>
+        {onExit && <button type="button" className="mia-icon-button mia-exit-button" onClick={onExit} aria-label={siswatiMode ? "Buyela ekhasini lasekhaya leStudySpace" : "Back to StudySpace home"} title={siswatiMode ? "Buyela eStudySpace" : "Back to StudySpace"}><Home size={18}/><span>{siswatiMode ? "Buyela" : "Study Space"}</span></button>}
+        <button type="button" className="mia-icon-button mia-navigation-menu" onClick={() => setNavigationOpenLocal(true)} aria-expanded={navigationOpenLocal} aria-controls="mia-history-drawer" aria-label={siswatiMode ? "Vula imenyu yeMIΛ" : "Open MIΛ navigation"} title={siswatiMode ? "Vula imenyu" : "Open navigation"}><Menu size={19}/></button>
         <div className="mia-brand-mark">Λ</div>
-        <div className="mia-brand-copy"><strong>MIΛ</strong><span>YOUR LEARNING COMPANION · STUDY SPACE</span></div>
+        <div className="mia-brand-copy"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WAKHO WEKUFUNDZA · IMODI YESISWATI" : "YOUR LEARNING COMPANION · STUDY SPACE"}</span></div>
       </div>
       <div className="mia-header-actions">
-        <button type="button" className="mia-icon-button mia-new-chat-button" onClick={newChat} title="New chat" aria-label="Start a new chat"><Plus size={17}/><span>New chat</span></button>
-        {onClose && <button type="button" className="mia-icon-button" onClick={onClose} aria-label="Close MIΛ"><X size={18}/></button>}
+        <button type="button" className="mia-icon-button mia-new-chat-button" onClick={newChat} title={siswatiMode ? "Cala incociswano lensha" : "New chat"} aria-label={siswatiMode ? "Cala incociswano lensha" : "Start a new chat"}><Plus size={17}/><span>{siswatiMode ? "Incociswano lensha" : "New chat"}</span></button>
+        {onClose && <button type="button" className="mia-icon-button" onClick={onClose} aria-label={siswatiMode ? "Vala MIΛ" : "Close MIΛ"}><X size={18}/></button>}
       </div>
     </header>
     {navigationOpenLocal && <div className="mia-navigation-layer">
