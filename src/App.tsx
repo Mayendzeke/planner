@@ -3,7 +3,7 @@ import {
   AlarmClock, ArrowDownRight, BookOpen, CalendarDays, Check, Cloud, RefreshCw,
   ChevronRight, CircleHelp, Clock3, Download, GraduationCap, ClipboardList, LayoutDashboard, LockKeyhole,
   LifeBuoy, Menu, Moon, Plus, Search, Settings2, Sparkles, Brain, Sun, Target, MessageCircle, FlaskConical,
-  Trash2, TrendingUp, Upload, X, Flame, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy
+  Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
 import { setStudentStorageOwner, studentStorageKey } from "./lib/studentStorage";
@@ -1202,7 +1202,7 @@ export default function App() {
         <button type="button" className="topbar-brand-home" onClick={() => { setPage("Overview"); setSidebarCollapsed(false); setMobileMenu(false); }} aria-label="Study Space home" title="Study Space home"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></button>
         <div className="topbar-actions">
           <div className="search-box">
-            <button type="button" className="search-launch-button" aria-label="Search all Study Space" title="Search all Study Space" onClick={()=>{setGlobalSearchQuery("");setGlobalSearchOpen(true);}} disabled={expiredAccess}><Search size={16}/></button>
+            <button type="button" className="search-launch-button" aria-label="Search tasks and subjects across Study Space" title="Search Study Space" onClick={()=>{setGlobalSearchQuery("");setGlobalSearchOpen(true);}} disabled={expiredAccess}><Search size={16}/></button>
             <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Filter planner tasks…" aria-label="Filter planner tasks" disabled={expiredAccess}/>
             <kbd>/</kbd>
           </div>
