@@ -37,3 +37,10 @@
 - Monitor administrator role and TOTP MFA checks pass after Google OAuth.
 - Learner account status, guardian verification, Student ID and subscription/trial records remain unchanged.
 - Disconnect/revocation and OAuth error cases are handled without deleting the StudySpace account.
+
+
+## Student login invitation and feature flag
+
+The Student App shows the post-login Google-linking invitation only when the Google provider and manual identity linking are configured. After configuring Google in Supabase, add the GitHub Actions repository variable `VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED=true` to the `Mayendzeke/planner` repository. The deployment workflow passes this variable to the Vite build. It defaults to `false`, so the prompt and Google controls remain hidden until the administrator enables the integration. Existing Student ID sign-in remains available either way.
+
+The invitation is scheduled after the student workspace is hydrated and the initial splash/entry sequence has completed. It is shown only for an authenticated learner who has not linked Google, and it can be dismissed with **Maybe later**. The persistent connection control remains in Settings → Account security.
