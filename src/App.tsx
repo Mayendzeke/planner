@@ -3,7 +3,7 @@ import {
   AlarmClock, ArrowDownRight, BookOpen, CalendarDays, Check, Cloud, RefreshCw,
   ChevronRight, CircleHelp, Clock3, Download, GraduationCap, ClipboardList, LayoutDashboard, LockKeyhole,
   LifeBuoy, Menu, Moon, Plus, Search, Settings2, Sparkles, Brain, Sun, Target, MessageCircle, FlaskConical,
-  Trash2, TrendingUp, Upload, X, Flame, CreditCard, ShieldCheck, UserRound, Users, Languages
+  Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
 import { setStudentStorageOwner, studentStorageKey } from "./lib/studentStorage";
@@ -47,6 +47,7 @@ import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./c
 import SplashScreen from "./components/SplashScreen";
 import { supabase } from "./lib/supabase";
 import { runLogoHandoff } from "./lib/logoTransition";
+import DailyXpRewardToast from "./components/DailyXpRewardToast";
 
 
 class MiaChatErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
@@ -157,6 +158,8 @@ export default function App() {
   const [mustChangePassword, setMustChangePassword] = useState(false);
   const cloudAuthenticated = Boolean(cloudUserId);
   const [profileOwnerId, setProfileOwnerId] = useState<string | null>(null);
+  const [studentNumber,setStudentNumber] = useState("");
+  const [studentNumberCopied,setStudentNumberCopied] = useState(false);
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [profileSetupPromptOpen, setProfileSetupPromptOpen] = useState(false);
   const [profileGoalDataSaved, setProfileGoalDataSaved] = useState(false);
@@ -191,6 +194,10 @@ export default function App() {
   });
   const [goal, setGoal] = useState(8);
   const [search, setSearch] = useState("");
+  const [globalSearchOpen,setGlobalSearchOpen] = useState(false);
+  const [globalSearchQuery,setGlobalSearchQuery] = useState("");
+  const [globalSearchMaterials,setGlobalSearchMaterials] = useState<{id:string;label:string;description:string;page:Page;kind:"resource"|"assessment"|"institution"|"curriculum";value:string}[]>([]);
+  const [librarySearchTerm,setLibrarySearchTerm] = useState("");
   const [filter, setFilter] = useState("All");
   const [plannerMode, setPlannerMode] = useState<"list" | "week">("week");
   const [weekOffset, setWeekOffset] = useState(0);
@@ -301,6 +308,7 @@ export default function App() {
 
   useEffect(() => {
     if (!cloudUserId || !supabase) {
+      setStudentNumber("");
       setAccessLoading(false);
       setTermsAccepted(null);
       setExpiredAccess(false);
@@ -322,6 +330,7 @@ export default function App() {
 
       if (!alive) return;
       if (checkError || !data) {
+        setStudentNumber("");
         setAccessStatusError("StudySpace could not verify this account’s access status. Reconnect and retry. Learning features remain unavailable until access is verified.");
         setAccessLoading(false);
         setExpiredAccess(true);
@@ -329,6 +338,7 @@ export default function App() {
         return;
       }
 
+      setStudentNumber(String(data.student_id || ""));
       if (data.role === "admin") {
         setAdminAccountDetected(true);
         setTermsAccepted(true);
@@ -969,6 +979,110 @@ export default function App() {
     subjects.length,
     isTertiaryLevel(profile?.level || "")
   ).percent;
+  useEffect(()=>{
+    let active=true;
+    const query=globalSearchQuery.trim().toLocaleLowerCase();
+    if(!globalSearchOpen||query.length<2){setGlobalSearchMaterials([]);return;}
+    const timer=window.setTimeout(()=>{void (async()=>{
+      try{
+        const localResources=await plannerDb.resources.toArray();
+        let remoteResources:any[]=[];let remoteAssessments:any[]=[];let remoteInstitutions:any[]=[];let remoteCurriculum:any[]=[];
+        if(supabase){
+          const {data:authState}=await supabase.auth.getUser();
+          if(authState.user){
+            const [resourceLinks,assessmentLinks,ownAssessmentRows]=await Promise.all([
+              supabase.from("resource_assignments").select("resource_id").eq("learner_id",authState.user.id).limit(100),
+              supabase.from("exercise_assignments").select("exercise_set_id").eq("learner_id",authState.user.id).limit(100),
+              supabase.from("exercise_sets").select("id,title,subject_name,education_level,grade").eq("created_by",authState.user.id).limit(100),
+            ]);
+            const resourceIds=[...new Set((resourceLinks.data||[]).map((row:any)=>String(row.resource_id)).filter(Boolean))];
+            const assessmentIds=[...new Set((assessmentLinks.data||[]).map((row:any)=>String(row.exercise_set_id)).filter(Boolean))];
+            const [resourceRows,assessmentRows,institutionRows,curriculumRows]=await Promise.all([
+              resourceIds.length?supabase.from("learning_resources").select("id,title,subject_name,topic,resource_type").in("id",resourceIds):Promise.resolve({data:[]}),
+              assessmentIds.length?supabase.from("exercise_sets").select("id,title,subject_name,education_level,grade").in("id",assessmentIds):Promise.resolve({data:[]}),
+              supabase.from("studyspace_institutions").select("id,name,institution_type,region,town,registration_status").eq("country","Eswatini").eq("verification_status","verified").limit(100),
+              supabase.from("studyspace_curriculum_offerings").select("id,subject_name,course_name,module_name,module_code,curriculum_name,qualification_level,grade_or_form").eq("country","Eswatini").eq("verification_status","verified").limit(500),
+            ]);
+            remoteResources=resourceRows.data||[];
+            remoteAssessments=[...(ownAssessmentRows.data||[]),...(assessmentRows.data||[])].filter((row:any,index:number,all:any[])=>all.findIndex(item=>String(item.id)===String(row.id))===index);
+            remoteInstitutions=institutionRows.data||[];remoteCurriculum=curriculumRows.data||[];
+          }
+        }
+        if(!active)return;
+        const matches:{id:string;label:string;description:string;page:Page;kind:"resource"|"assessment"|"institution"|"curriculum";value:string}[]=[];
+        const seen=new Set<string>();
+        for(const item of [...localResources.map(item=>({id:"local-resource-"+item.id,label:item.name,subject:subjects.find(s=>s.id===item.subjectId)?.name||"",topic:item.topic||"",type:item.resourceType||"Personal resource"})),...remoteResources.map(item=>({id:"cloud-resource-"+item.id,label:String(item.title||"Learning resource"),subject:String(item.subject_name||""),topic:String(item.topic||""),type:String(item.resource_type||"Assigned resource")}))]){
+          const haystack=[item.label,item.subject,item.topic,item.type].join(" ").toLocaleLowerCase();
+          if(haystack.includes(query)&&!seen.has(item.id)){seen.add(item.id);matches.push({id:item.id,label:item.label,description:[item.subject,item.topic,item.type].filter(Boolean).join(" · ")||"Open study resource",page:"Study Materials & Resources",kind:"resource",value:item.label});}
+        }
+        for(const item of remoteInstitutions){
+          const label=String(item.name||"Institution");
+          if((label+" "+String(item.region||"")+" "+String(item.town||"")+" "+String(item.registration_status||"")).toLocaleLowerCase().includes(query))matches.push({id:"institution-"+item.id,label,description:[item.institution_type,String(item.registration_status||""),String(item.region||"")].filter(Boolean).join(" · ")||"Eswatini institution",page:"My profile",kind:"institution",value:label});
+        }
+        for(const item of remoteCurriculum){
+          const label=String(item.course_name||item.subject_name||item.module_name||"Curriculum offering");
+          const subject=String(item.subject_name||"");const course=String(item.course_name||"");
+          const details=[item.curriculum_name,item.qualification_level,item.grade_or_form,item.module_code,item.module_name].filter(Boolean).join(" ");
+          if((label+" "+subject+" "+course+" "+details).toLocaleLowerCase().includes(query))matches.push({id:"curriculum-"+item.id,label,description:details||"Verified curriculum subject or programme",page:"Study & Exams",kind:"curriculum",value:label});
+        }
+        for(const item of remoteAssessments){
+          const label=String(item.title||"Assessment");const subject=String(item.subject_name||"");
+          if((label+" "+subject+" "+String(item.education_level||"")+" "+String(item.grade||"")).toLocaleLowerCase().includes(query))matches.push({id:"assessment-"+item.id,label,description:[subject,item.grade,item.education_level].filter(Boolean).join(" · ")||"Assigned assessment",page:"Study & Exams",kind:"assessment",value:label});
+        }
+        setGlobalSearchMaterials(matches.slice(0,8));
+      }catch{if(active)setGlobalSearchMaterials([]);}
+    })();},220);
+    return ()=>{active=false;window.clearTimeout(timer);};
+  },[globalSearchOpen,globalSearchQuery,subjects]);
+
+  const globalSearchResults = useMemo(() => {
+    const query=globalSearchQuery.trim().toLocaleLowerCase();
+    const results:{id:string;label:string;description:string;page:Page;kind:"page"|"subject"|"task"|"resource"|"assessment"|"institution"|"curriculum";value:string}[]=[];
+    const navMatches=pages.filter(item=>!query||item.name.toLocaleLowerCase().includes(query));
+    for(const item of navMatches.slice(0,query?8:6)) results.push({id:"page-"+item.name,label:item.name,description:"Open this Study Space section",page:item.name,kind:"page",value:item.name});
+    if(query){
+      for(const subject of subjects.filter(item=>item.name.toLocaleLowerCase().includes(query)).slice(0,4)) results.push({id:"subject-"+subject.id,label:subject.name,description:"Open your registered subjects",page:"Subjects",kind:"subject",value:subject.name});
+      for(const task of tasks.filter(item=>(item.title+" "+(subjectById.get(item.subjectId??-1)?.name||"")+" "+item.notes).toLocaleLowerCase().includes(query)).slice(0,4)) results.push({id:"task-"+task.id,label:task.title,description:"Open this planner task",page:"Planner",kind:"task",value:task.title});
+      for(const item of globalSearchMaterials.slice(0,8)) results.push(item);
+    }
+    return results.slice(0,12);
+  },[globalSearchQuery,subjects,tasks,subjectById,globalSearchMaterials]);
+  function openGlobalSearchResult(result:{page:Page;kind:"page"|"subject"|"task"|"resource"|"assessment"|"institution"|"curriculum";value:string}){
+    setGlobalSearchOpen(false);
+    if(result.kind==="task"){setSearch(result.value);setPage("Planner");return;}
+    if(result.kind==="resource"){setLibrarySearchTerm(result.value);setPage("Study Materials & Resources");return;}
+    if(result.kind==="institution"){setPage("My profile");return;}
+    if(result.kind==="curriculum"){setPage("Study & Exams");return;}
+    setPage(result.page);
+  }
+  async function copyStudentNumber(){
+    if(!studentNumber)return;
+    try{
+      if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(studentNumber);
+      else{
+        const field=document.createElement("textarea");
+        field.value=studentNumber;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";
+        document.body.appendChild(field);field.select();
+        const copied=document.execCommand("copy");field.remove();
+        if(!copied)throw new Error("Copy is not available in this browser.");
+      }
+      setStudentNumberCopied(true);
+      window.setTimeout(()=>setStudentNumberCopied(false),1800);
+    }catch{
+      setError("Your Student ID could not be copied. Select and copy it manually from the menu.");
+    }
+  }
+  useEffect(()=>{
+    const onKeyDown=(event:KeyboardEvent)=>{
+      const target=event.target as HTMLElement|null;
+      const typing=Boolean(target&&(target.isContentEditable||["INPUT","TEXTAREA","SELECT"].includes(target.tagName)));
+      if(event.key==="Escape"){setGlobalSearchOpen(false);return;}
+      if((event.metaKey||event.ctrlKey)&&event.key.toLocaleLowerCase()==="k"){event.preventDefault();setGlobalSearchOpen(true);return;}
+      if(event.key==="/"&&!typing&&!event.metaKey&&!event.ctrlKey&&!event.altKey){event.preventDefault();setGlobalSearchOpen(true);}
+    };
+    window.addEventListener("keydown",onKeyDown);
+    return()=>window.removeEventListener("keydown",onKeyDown);
+  },[]);
   const visibleTasks = tasks.filter(t => {
     const sub = subjectById.get(t.subjectId ?? -1)?.name ?? "";
     const matches = (t.title + " " + sub + " " + t.kind + " " + t.notes).toLowerCase().includes(search.toLowerCase());
@@ -1245,11 +1359,22 @@ export default function App() {
     <StudentAssignmentNotifications userId={cloudUserId} />
     <StudyspaceNotificationListener />
     <StudyspaceDailyNudges />
+    <DailyXpRewardToast learnerId={cloudUserId} enabled={Boolean(profileProgressReady && !expiredAccess && termsAccepted === true && !profileSetupPromptOpen)} />
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
     <aside id="student-navigation-drawer" className={"sidebar glass-panel " + (mobileMenu ? "sidebar-open" : "")}>
       <div className="brand"><button type="button" className="brand-home-link" onClick={() => { setPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">studyspace<span className="brand-dot">.</span></span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className={"desktop-sidebar-toggle " + (sidebarCollapsed ? "is-collapsed" : "")} aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setSidebarCollapsed(value => !value)}><ChevronRight size={16}/></button><button type="button" className="icon-button mobile-close" aria-label="Close navigation" onClick={() => setMobileMenu(false)}><X size={18}/></button></div>
       <div className="workspace-label">YOUR WORKSPACE</div>
-      <button type="button" className="profile-card profile-card-button" onClick={()=>{setPage("My profile");setMobileMenu(false);}} aria-label="View and edit my profile"><div className="avatar">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</div><div className="profile-copy"><strong>{profile?.preferredName || profile?.fullName || "My study space"}</strong><span>{profile?.institution || profile?.level || (subjects.length + " subjects · " + openTasks.length + " open tasks")}</span><small>View / edit profile</small></div><UserRound className="profile-open-icon" size={15}/></button>
+      <div className="profile-card profile-card-with-id">
+        <div className="avatar">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</div>
+        <div className="profile-copy">
+          <button type="button" className="profile-name-link" aria-label="View and edit my profile" onClick={()=>{setPage("My profile");setMobileMenu(false);}}><strong>{profile?.preferredName || profile?.fullName || "My study space"}</strong></button>
+          <span>{profile?.institution || profile?.level || (subjects.length + " subjects · " + openTasks.length + " open tasks")}</span>
+          <div className="profile-student-number"><span>Student ID</span><strong>{studentNumber || "Pending"}</strong>
+            {studentNumber&&<button type="button" className="student-id-copy" onClick={()=>void copyStudentNumber()} aria-label={studentNumberCopied?"Student ID copied":"Copy Student ID"} title={studentNumberCopied?"Copied":"Copy Student ID"}>{studentNumberCopied?<Check size={13}/>:<Copy size={13}/>}</button>}
+          </div>
+        </div>
+        <button type="button" className="profile-open-icon profile-card-open" onClick={()=>{setPage("My profile");setMobileMenu(false);}} aria-label="Open profile"><UserRound size={15}/></button>
+      </div>
       <div className="nav-label">STUDY</div>
       <div className="sidebar-nav-slot">
         <nav className="main-nav" aria-label="Main navigation">
@@ -1270,14 +1395,18 @@ export default function App() {
           })}
         </nav>
       </div>
-      <div className="sidebar-bottom">{!expiredAccess && <><div className="streak-card"><div className="streak-icon"><Flame size={18}/></div><div><strong>Keep showing up</strong><p>Every session counts.</p></div></div><button type="button" className={"nav-item settings-link "+(page==="Settings"?"active":"")} aria-label="Settings and backup" title="Settings and backup" onClick={()=>{setPage("Settings");setMobileMenu(false);}}><Settings2 size={18}/><span>Settings &amp; backup</span></button><button type="button" className="nav-item install-app-link" aria-label="Install StudySpace" title="Install StudySpace" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install StudySpace":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install StudySpace</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Access paused · renew to continue":error?"Storage issue":syncStatus==="syncing"?"Syncing to Studyspace…":syncStatus==="synced"?"Synced to Studyspace":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to StudySpace":"Opening workspace"}</div></div>
+      <div className="sidebar-bottom">{!expiredAccess && <><button type="button" className={"nav-item settings-link "+(page==="Settings"?"active":"")} aria-label="Settings and backup" title="Settings and backup" onClick={()=>{setPage("Settings");setMobileMenu(false);}}><Settings2 size={18}/><span>Settings &amp; backup</span></button><button type="button" className="nav-item install-app-link" aria-label="Install StudySpace" title="Install StudySpace" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install StudySpace":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install StudySpace</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Access paused · renew to continue":error?"Storage issue":syncStatus==="syncing"?"Syncing to Studyspace…":syncStatus==="synced"?"Synced to Studyspace":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to StudySpace":"Opening workspace"}</div></div>
     </aside>
     {mobileMenu&&<button className="mobile-scrim" aria-label="Close navigation overlay" onClick={()=>setMobileMenu(false)}/>}
     <main className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
       <header className="topbar" aria-label="Student workspace toolbar">
         <button type="button" className="topbar-brand-home" onClick={() => { setPage("Overview"); setSidebarCollapsed(false); setMobileMenu(false); }} aria-label="Study Space home" title="Study Space home"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></button>
         <div className="topbar-actions">
-          <label className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search tasks and subjects…" aria-label="Search tasks and subjects" disabled={expiredAccess}/><kbd>/</kbd></label>
+          <div className="search-box">
+            <button type="button" className="search-launch-button" aria-label="Search tasks and subjects across Study Space" title="Search Study Space" onClick={()=>{setGlobalSearchQuery("");setGlobalSearchOpen(true);}} disabled={expiredAccess}><Search size={16}/></button>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Filter planner tasks…" aria-label="Filter planner tasks" disabled={expiredAccess}/>
+            <kbd>/</kbd>
+          </div>
           <StudentNotificationCenter onNavigate={destination=>{setPage(destination as Page);setMobileMenu(false);}}/>
           <button type="button" className="top-avatar top-avatar-button" onClick={()=>setPage("My profile")} aria-label="Open my profile">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</button>
         </div>
@@ -1348,7 +1477,7 @@ export default function App() {
         {page==="Help & feedback"&&<StudentFeedback currentPage={page}/> }
         {page==="My profile"&&profile&&<><StudentProfileEditor profile={profile} avatarUrl={avatarUrl} onSaved={(next, planSaved) => { setProfile(next); if (planSaved) setProfileGoalDataSaved(true); if (cloudUserId) { try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); } catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); } } setSyncRequested(value => value + 1); }}/><StudentProfileEngagementCard /></>} 
         {page==="Subscription"&&<StudentSubscription onAccessRestored={() => setAccessRetry(value => value + 1)}/>} 
-        {page==="Study Materials & Resources"&&<StudentLibrary subjects={subjects} onAskMia={startMiaWithResource}/>}
+        {page==="Study Materials & Resources"&&<StudentLibrary subjects={subjects} onAskMia={startMiaWithResource} initialSearchTerm={librarySearchTerm}/>}
         {page==="Timetable"&&<StudentTimetable subjects={subjects}/>}
         {page==="Planner"&&<section className="glass-panel planner-panel"><div className="section-heading"><div><h2>Study calendar</h2><p>Plan around your deadlines. Select a day to add a task.</p></div><span className="count-chip">{visibleTasks.length} shown</span></div><div className="filter-row"><div className="filter-tabs">{["All","Open","Overdue","Completed"].map(v=><button key={v} className={filter===v?"selected":""} onClick={()=>setFilter(v)}>{v}</button>)}</div><div className="filter-tabs"><button className={plannerMode==="week"?"selected":""} onClick={()=>setPlannerMode("week")}>Week view</button><button className={plannerMode==="list"?"selected":""} onClick={()=>setPlannerMode("list")}>List view</button><button className="primary-button compact-button" onClick={()=>openNewTask()}><Plus size={15}/> Add task</button></div></div>{plannerMode==="week"&&<WeekCalendar tasks={visibleTasks} subjects={subjectById} offset={weekOffset} onOffset={setWeekOffset} onAdd={openNewTask} onEdit={openEditTask}/ >}{plannerMode==="list"&&(visibleTasks.length?<TaskList tasks={visibleTasks} subjects={subjectById} onToggle={toggleTask} onEdit={openEditTask} onDelete={deleteTask}/>:<Empty icon={<CalendarDays size={22}/>} title={search||filter!=="All"?"No tasks match this view":"Your planner is ready"} text={search||filter!=="All"?"Try changing your search or filter.":"Add a task with a deadline, subject and priority to start planning."} action="Add a task" onAction={()=>openNewTask()}/>)}</section>}
         {page==="Academic Calendar"&&<><UpcomingCalendar tasks={tasks}/><AcademicCalendar/></>}
@@ -1373,6 +1502,7 @@ export default function App() {
         { label: "Planner", page: "Planner" as Page, icon: CalendarDays, active: ["Planner", "Timetable", "Academic Calendar"].includes(page) },
         { label: "Tests", page: "Study & Exams" as Page, icon: GraduationCap, active: page === "Study & Exams" },
         { label: "MIΛ", page: "MIΛ" as Page, icon: Brain, active: false },
+        { label: "Messages", page: "Messages" as Page, icon: MessageCircle, active: page === "Messages" },
       ].map(item => <button type="button" key={item.label} className={"mobile-bottom-nav-item" + (item.active ? " active" : "")} aria-current={item.active ? "page" : undefined} onClick={() => setPage(item.page)}>
         <item.icon size={19}/><span>{item.label}</span>
       </button>)}
@@ -1380,30 +1510,24 @@ export default function App() {
         <Menu size={19}/><span>More</span>
       </button>
     </nav>}
+    {globalSearchOpen&&<div className="global-search-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setGlobalSearchOpen(false);}}>
+      <section className="global-search-dialog glass-panel" role="dialog" aria-modal="true" aria-labelledby="global-search-title">
+        <div className="global-search-heading"><span className="global-search-mark"><Search size={18}/></span><div><span className="eyebrow">STUDYSPACE FINDER</span><h2 id="global-search-title">Where would you like to go?</h2></div><button type="button" className="icon-button" onClick={()=>setGlobalSearchOpen(false)} aria-label="Close search"><X size={18}/></button></div>
+        <input className="global-search-input" autoFocus value={globalSearchQuery} onChange={event=>setGlobalSearchQuery(event.target.value)} placeholder="Search pages, subjects, tasks, materials or tests…" aria-label="Search pages, subjects, tasks, materials or tests" onKeyDown={event=>{if(event.key==="Enter"&&globalSearchResults[0])openGlobalSearchResult(globalSearchResults[0]);}}/>
+        <div className="global-search-hint">Search Study Space sections, registered subjects, planner tasks, saved resources and assigned tests. Press Enter to open the first match.</div>
+        <div className="global-search-results" aria-label="Search results">
+          {globalSearchResults.length?globalSearchResults.map(result=><button type="button" key={result.id} className="global-search-result" onClick={()=>openGlobalSearchResult(result)}>
+            <span className="global-search-result-icon">{result.kind==="page"?<LayoutDashboard size={16}/>:result.kind==="institution"?<GraduationCap size={16}/>:result.kind==="subject"||result.kind==="resource"||result.kind==="curriculum"?<BookOpen size={16}/>:<ClipboardList size={16}/>}</span>
+            <span><strong>{result.label}</strong><small>{result.description}</small></span><ChevronRight size={15}/>
+          </button>):<div className="global-search-no-results">No matching pages, subjects or tasks. Try another search.</div>}
+        </div>
+        <div className="global-search-footer"><kbd>Esc</kbd><span>Close</span><kbd>Ctrl</kbd><kbd>K</kbd><span>Open search</span></div>
+      </section>
+    </div>}
     {taskOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setTaskOpen(false);}}><section className="task-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="task-modal-title"><div className="modal-heading"><div><span className="eyebrow">YOUR NEXT STEP</span><h2 id="task-modal-title">{editingTask===null?"Add a study task":"Edit study task"}</h2></div><button className="icon-button" aria-label="Close form" onClick={()=>setTaskOpen(false)}><X size={19}/></button></div><form onSubmit={e=>void saveTask(e)}><label className="field-label">Task title<input autoFocus required maxLength={160} value={taskForm.title} onChange={e=>setTaskForm({...taskForm,title:e.target.value})} placeholder="e.g. Revise chapter 3"/></label><div className="form-grid"><label className="field-label">Subject<select value={taskForm.subjectId} onChange={e=>setTaskForm({...taskForm,subjectId:e.target.value})}><option value="">No subject</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><label className="field-label">Task type<select value={taskForm.kind} onChange={e=>setTaskForm({...taskForm,kind:e.target.value as PlannerTask["kind"]})}>{["Study","Assignment","Exam","Reading","Other"].map(v=><option key={v}>{v}</option>)}</select></label><label className="field-label">Deadline<input type="datetime-local" value={taskForm.dueAt} onChange={e=>setTaskForm({...taskForm,dueAt:e.target.value})}/></label><label className="field-label">Estimated minutes<input type="number" min="5" max="1440" step="5" value={taskForm.minutes} onChange={e=>setTaskForm({...taskForm,minutes:e.target.value})}/></label><label className="field-label">Priority<select value={taskForm.priority} onChange={e=>setTaskForm({...taskForm,priority:e.target.value as PlannerTask["priority"]})}>{["High","Medium","Low"].map(v=><option key={v}>{v}</option>)}</select></label></div><label className="field-label">Notes (optional)<textarea rows={3} maxLength={1500} value={taskForm.notes} onChange={e=>setTaskForm({...taskForm,notes:e.target.value})} placeholder="Add instructions or details"/></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setTaskOpen(false)}>Cancel</button><button type="submit" className="primary-button"><Check size={16}/>{editingTask===null?"Save task":"Save changes"}</button></div></form><p className="privacy-hint"><span className="status-dot"/> Saved on this device and synchronised to your Studyspace account when online.</p></section></div>}
     {subjectOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSubjectOpen(false);}}><section className="task-modal glass-panel subject-modal" role="dialog" aria-modal="true" aria-labelledby="subject-modal-title"><div className="modal-heading"><div><span className="eyebrow">BUILD YOUR WORKSPACE</span><h2 id="subject-modal-title">Add a subject</h2></div><button className="icon-button" aria-label="Close form" onClick={()=>setSubjectOpen(false)}><X size={19}/></button></div><form onSubmit={e=>void addSubject(e)}><label className="field-label">Subject name<input autoFocus required maxLength={80} value={subjectName} onChange={e=>setSubjectName(e.target.value)} placeholder="e.g. Biology"/></label><div className="field-label">Choose a colour<div className="color-options">{colors.map(c=><button type="button" key={c} aria-label={"Choose "+c} aria-pressed={subjectColor===c} className={subjectColor===c?"color-choice active-color":"color-choice"} style={{background:c}} onClick={()=>setSubjectColor(c)}/>)}</div></div><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setSubjectOpen(false)}>Cancel</button><button type="submit" className="primary-button"><Plus size={16}/> Add subject</button></div></form></section></div>}
     {dailyLoginRewardOpen && !expiredAccess && <div className="daily-login-reward-backdrop" role="status" aria-live="polite" aria-label={"Daily login reward: plus " + dailyLoginRewardPoints + " XP"}>
-      <section className="daily-login-reward-card">
-        <div className="daily-login-reward-burst"><span>+{dailyLoginRewardPoints}</span><small>XP</small></div>
-        <span className="eyebrow">DAILY LOGIN REWARD</span>
-        <h2>Welcome back!</h2>
-        <p>You earned {dailyLoginRewardPoints} XP for showing up to learn today.</p>
-        <strong className="daily-login-reward-total">{dailyLoginRewardTotal.toLocaleString()} total XP</strong>
-      </section>
-    </div>}
     {googleLinkPromptOpen && !expiredAccess && <div className="google-link-prompt-backdrop" role="dialog" aria-modal="true" aria-labelledby="google-link-prompt-title">
-      <section className="google-link-prompt glass-panel">
-        <button type="button" className="icon-button google-link-prompt-close" aria-label="Close Google connection prompt" onClick={() => setGoogleLinkPromptOpen(false)}><X size={18}/></button>
-        <div className="google-link-prompt-mark" aria-hidden="true">G</div>
-        <span className="eyebrow">CONNECTED ACCOUNTS</span>
-        <h2 id="google-link-prompt-title">Connect your Google account</h2>
-        <p>Link Google to your existing StudySpace account for easier sign-in. Your Student ID, learning history, subscription and saved work stay with the same StudySpace account.</p>
-        <div className="google-link-prompt-note"><Cloud size={16}/><span>Google Drive backup and other Google services will be offered separately when those integrations are enabled.</span></div>
-        {googleLinkPromptError && <p className="inline-message error-message" role="alert">{googleLinkPromptError}</p>}
-        <button type="button" className="primary-button google-link-prompt-primary" disabled={googleLinkPromptBusy} onClick={() => void connectGoogleFromPrompt()}>{googleLinkPromptBusy ? "Opening Google…" : "Connect Google account"}</button>
-        <button type="button" className="text-button google-link-prompt-later" onClick={() => setGoogleLinkPromptOpen(false)}>Maybe later</button>
-      </section>
-    </div>}
     {profileSetupPromptOpen && profile && !expiredAccess && page !== "MIΛ" && page !== "My profile" && <div className="profile-setup-overlay" role="dialog" aria-modal="true" aria-labelledby="profile-setup-title">
       <section className="profile-setup-dialog glass-panel">
         <div className="profile-setup-dialog-heading">
@@ -1413,12 +1537,7 @@ export default function App() {
         <StudentProfileEditor profile={profile} avatarUrl={avatarUrl} startEditing={true} onSaved={(next, planSaved) => {
           setProfile(next);
           if (planSaved) setProfileGoalDataSaved(true);
-          const nextCompletion = calculateProfileCompletion(
-            next,
-            Boolean(planSaved || profileGoalDataSaved),
-            next.subjects.length,
-            isTertiaryLevel(next.level)
-          );
+          const nextCompletion = calculateProfileCompletion(next, Boolean(planSaved || profileGoalDataSaved), next.subjects.length, isTertiaryLevel(next.level));
           if (nextCompletion.percent === 100) setProfileSetupPromptOpen(false);
           if (cloudUserId) {
             try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); }
