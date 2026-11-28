@@ -25,7 +25,7 @@
 
 ## Explicitly not enabled by this change
 
-- New student self-registration using Google is not enabled yet. It requires a dedicated completion path that validates date of birth, the minimum age, guardian consent for under-18 learners, Student ID generation, enrolment capacity, terms acceptance and the exact 168-hour trial rules before activating the learner.
+- Google-first learner registration now has a dedicated completion screen and a new `complete-google-student-registration` Edge Function source. It verifies the signed-in Google identity and confirmed email, validates date of birth (9+), collects legal/preferred name, sex and country, applies adult Terms v9 or the existing under-18 guardian-verification gate, checks enrolment capacity, generates a Student ID and reuses the existing 168-hour trial transaction. The function source is in the repository but has not been deployed to Supabase.
 - Google Drive backup, Docs, Sheets and Calendar data access are not enabled yet. These need separate least-privilege consent, token lifecycle handling, storage ownership rules and backup/restore tests.
 - No Supabase provider settings, production secrets, database schema, Edge Functions or production deployment are changed by this frontend branch.
 
@@ -44,3 +44,14 @@
 The Student App shows the post-login Google-linking invitation only when the Google provider and manual identity linking are configured. After configuring Google in Supabase, add the GitHub Actions repository variable `VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED=true` to the `Mayendzeke/planner` repository. The deployment workflow passes this variable to the Vite build. It defaults to `false`, so the prompt and Google controls remain hidden until the administrator enables the integration. Existing Student ID sign-in remains available either way.
 
 The invitation is scheduled after the student workspace is hydrated and the initial splash/entry sequence has completed. It is shown only for an authenticated learner who has not linked Google, and it can be dismissed with **Maybe later**. The persistent connection control remains in Settings → Account security.
+
+
+## Google-first student registration
+
+- The enrolment screen offers **Sign up with Google** only when the Google feature flag is enabled.
+- A new Google Auth profile is created in the existing pending state. It cannot enter the learner workspace.
+- The app routes pending Google-created learner profiles to `GoogleRegistrationPage`, which collects full legal name, preferred name, date of birth, sex and country, while showing the Google-verified email.
+- Adult learners must read and accept the current Terms v9 in their own full legal name. Learners aged 9–17 remain locked in `pending_guardian_verification` until the existing guardian workflow approves them. Under-9 registrations are rejected.
+- The new Edge Function verifies the Bearer JWT with Supabase Auth, verifies that the identity is Google and the email is confirmed, rate-limits attempts, checks capacity and calls the existing `complete_public_studyspace_enrolment` transaction. It does not create a password or grant admin privileges.
+- After an adult learner is activated, the existing StudySpace academic-profile setup collects preferred learning context, education level, grade, curriculum/qualification and subjects.
+- The new Edge Function must be deployed with JWT verification disabled only because it explicitly verifies the user JWT itself using `auth.getUser(token)`. Do not deploy it until the CI and production review gates pass.
