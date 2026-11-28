@@ -1166,7 +1166,7 @@ export default function App() {
       <div className="profile-card profile-card-with-id">
         <div className="avatar">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</div>
         <div className="profile-copy">
-          <button type="button" className="profile-name-link" onClick={()=>{setPage("My profile");setMobileMenu(false);}}><strong>{profile?.preferredName || profile?.fullName || "My study space"}</strong></button>
+          <button type="button" className="profile-name-link" aria-label="View and edit my profile" onClick={()=>{setPage("My profile");setMobileMenu(false);}}><strong>{profile?.preferredName || profile?.fullName || "My study space"}</strong></button>
           <span>{profile?.institution || profile?.level || (subjects.length + " subjects · " + openTasks.length + " open tasks")}</span>
           <div className="profile-student-number"><span>Student ID</span><strong>{studentNumber || "Pending"}</strong>
             {studentNumber&&<button type="button" className="student-id-copy" onClick={()=>void copyStudentNumber()} aria-label={studentNumberCopied?"Student ID copied":"Copy Student ID"} title={studentNumberCopied?"Copied":"Copy Student ID"}>{studentNumberCopied?<Check size={13}/>:<Copy size={13}/>}</button>}
