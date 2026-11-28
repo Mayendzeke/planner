@@ -61,3 +61,7 @@ The invitation is scheduled after the student workspace is hydrated and the init
 - The new Edge Function verifies the Bearer JWT with Supabase Auth, verifies that the identity is Google and the email is confirmed, rate-limits attempts, checks capacity and calls the existing `complete_public_studyspace_enrolment` transaction. It does not create a password or grant admin privileges.
 - After an adult learner is activated, the existing StudySpace academic-profile setup collects preferred learning context, education level, grade, curriculum/qualification and subjects.
 - The new Edge Function must be deployed with JWT verification disabled only because it explicitly verifies the user JWT itself using `auth.getUser(token)`. Do not deploy it until the CI and production review gates pass.
+- Before deployment, set Supabase Edge Function secrets:
+  - `APP_ORIGIN=https://mayendzeke.github.io` (the exact browser origin; do not include `/planner/`).
+  - `AUTH_RATE_LIMIT_PEPPER` to a randomly generated 32-byte or stronger secret. Generate it locally (for example, `openssl rand -hex 32`) and paste it directly into Supabase Dashboard → Edge Functions → Secrets. Never commit it or send it in chat.
+- After deployment, test a new Google registration for an adult and a learner under 18. Verify that the adult Terms v9 acceptance and the guardian-verification lock are enforced, and that the trial is exactly 168 hours.
