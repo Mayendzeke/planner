@@ -1,0 +1,63 @@
+# Google identity integration rollout
+
+## Implemented in this development branch
+
+- Monitor offers Google OAuth sign-in alongside the existing administrator email/password sign-in.
+- Monitor account settings lets the currently authenticated administrator link a Google identity to the existing Supabase user.
+- The existing Monitor authorization check remains authoritative: the Supabase user must have an active `admin` profile.
+- Mandatory Supabase TOTP MFA remains required after either sign-in method.
+- Student account security lets an authenticated learner link a Google identity to the existing Supabase user.
+- Student access offers Google sign-in for an already-linked identity. A Google-created profile without an existing StudySpace Student ID is denied learner workspace access; it is not silently treated as an enrolled learner.
+- Existing Student ID/password authentication and enrolment are unchanged.
+
+## Supabase configuration required (manual, not performed by this branch)
+
+1. Reuse the existing Study Space Google Cloud project already used for Study Space AI services.
+2. Open Google Auth Platform → Branding. Set the app name to **Study Space**, add the support email and the privacy-policy URL `https://mayendzeke.github.io/studyspace-website/privacy.html`.
+3. Open Google Auth Platform → Audience. Select **External** and keep the app in **Testing** while validating. Add the test accounts that will run the first end-to-end checks.
+4. Open Google Auth Platform → Data Access. Request only `openid`, `email` and `profile`. Do not request Drive, Gmail, Calendar, Contacts, Docs or Sheets scopes for basic sign-in.
+5. Open Google Auth Platform → Clients → Create client → **Web application**. Name it **Study Space Web**.
+6. Add `https://mayendzeke.github.io` under **Authorized JavaScript origins** (origin only; no path or trailing slash).
+7. Add exactly `https://tibcoottzstnqkfpwabk.supabase.co/auth/v1/callback` under **Authorized redirect URIs**.
+8. Create the client and copy the **Client ID** and **Client Secret**. Store them securely; never commit them to GitHub, place them in Vite variables, or send the secret in chat.
+9. In Supabase Dashboard → Authentication → URL Configuration, set Site URL to `https://mayendzeke.github.io/planner/` and add these redirect URLs:
+   - `https://mayendzeke.github.io/planner/`
+   - `https://mayendzeke.github.io/studyspace-monitor/`
+   - Exact localhost URLs only while local development is in use.
+10. In Supabase Dashboard → Authentication → Providers → Google, enable Google, paste the Client ID and Client Secret, then save.
+11. Keep `VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED` false until provider configuration is saved and end-to-end tests pass. Then enable it as a GitHub Actions repository variable in both app repositories.
+12. Never place the Client Secret in frontend code or GitHub Actions variables. Keep it only in Supabase's Google provider configuration.
+13. Google Drive, Docs, Sheets and Calendar access remains separate and disabled until a learner or administrator explicitly opts into a separately disclosed integration.
+
+## Explicitly not enabled by this change
+
+- Google-first learner registration now has a dedicated completion screen and a new `complete-google-student-registration` Edge Function source. It verifies the signed-in Google identity and confirmed email, validates date of birth (9+), collects legal/preferred name, sex and country, applies adult Terms v9 or the existing under-18 guardian-verification gate, checks enrolment capacity, generates a Student ID and reuses the existing 168-hour trial transaction. The function source is in the repository but has not been deployed to Supabase.
+- Google Drive backup, Docs, Sheets and Calendar data access are not enabled yet. These need separate least-privilege consent, token lifecycle handling, storage ownership rules and backup/restore tests.
+- No Supabase provider settings, production secrets, database schema, Edge Functions or production deployment are changed by this frontend branch.
+
+## Production acceptance checks
+
+- Existing email/password sign-in still works.
+- A previously linked Google identity resolves to the same Supabase user ID and existing StudySpace profile.
+- An unlinked Google account cannot enter Monitor or a learner workspace without the correct existing role/profile.
+- Monitor administrator role and TOTP MFA checks pass after Google OAuth.
+- Learner account status, guardian verification, Student ID and subscription/trial records remain unchanged.
+- Disconnect/revocation and OAuth error cases are handled without deleting the StudySpace account.
+
+
+## Student login invitation and feature flag
+
+The Student App shows the post-login Google-linking invitation only when the Google provider and manual identity linking are configured. After configuring Google in Supabase, add the GitHub Actions repository variable `VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED=true` to the `Mayendzeke/planner` repository. The deployment workflow passes this variable to the Vite build. It defaults to `false`, so the prompt and Google controls remain hidden until the administrator enables the integration. Existing Student ID sign-in remains available either way.
+
+The invitation is scheduled after the student workspace is hydrated and the initial splash/entry sequence has completed. It is shown only for an authenticated learner who has not linked Google, and it can be dismissed with **Maybe later**. The persistent connection control remains in Settings → Account security.
+
+
+## Google-first student registration
+
+- The enrolment screen offers **Sign up with Google** only when the Google feature flag is enabled.
+- A new Google Auth profile is created in the existing pending state. It cannot enter the learner workspace.
+- The app routes pending Google-created learner profiles to `GoogleRegistrationPage`, which collects full legal name, preferred name, date of birth, sex and country, while showing the Google-verified email.
+- Adult learners must read and accept the current Terms v9 in their own full legal name. Learners aged 9–17 remain locked in `pending_guardian_verification` until the existing guardian workflow approves them. Under-9 registrations are rejected.
+- The new Edge Function verifies the Bearer JWT with Supabase Auth, verifies that the identity is Google and the email is confirmed, rate-limits attempts, checks capacity and calls the existing `complete_public_studyspace_enrolment` transaction. It does not create a password or grant admin privileges.
+- After an adult learner is activated, the existing StudySpace academic-profile setup collects preferred learning context, education level, grade, curriculum/qualification and subjects.
+- The new Edge Function must be deployed with JWT verification disabled only because it explicitly verifies the user JWT itself using `auth.getUser(token)`. Do not deploy it until the CI and production review gates pass.
