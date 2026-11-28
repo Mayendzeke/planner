@@ -499,7 +499,9 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   async function sendMessage(overrideText?: string) {
     const value = (overrideText ?? text).trim();
     if ((!value && !attachment) || busy) return;
-    if (value) setSiswatiMode(isSiSwatiActivity(value));
+    const explicitlySwitchesToEnglish = /\b(?:switch|change|use|reply|answer|speak)\b.{0,35}\benglish\b|\benglish\b.{0,35}\b(?:instead|please|now)\b/i.test(value);
+    const nextSiswatiMode = isSiSwatiActivity(value) ? true : explicitlySwitchesToEnglish ? false : siswatiMode;
+    if (value) setSiswatiMode(nextSiswatiMode);
     if (!supabase) {
       setError("MIΛ is temporarily unavailable because the secure StudySpace connection could not be loaded. Refresh the app or contact your StudySpace administrator.");
       return;
@@ -516,7 +518,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       const uploaded = file ? await filePayload(file) : null;
       if (uploaded?.textContent && !value) setText("");
       const { data, error: invokeError } = await invokeMiaAssistant({
-        action: "chat", message: displayMessage + (uploaded?.textContent ? "\n\nATTACHED FILE (" + uploaded.name + "):\n" + uploaded.textContent : ""), attachment: uploaded?.data ? uploaded : null, conversationId,
+        action: "chat", message: displayMessage + (uploaded?.textContent ? "\n\nATTACHED FILE (" + uploaded.name + "):\n" + uploaded.textContent : ""), attachment: uploaded?.data ? uploaded : null, conversationId, learningLanguage: nextSiswatiMode ? "SiSwati" : undefined,
       });
       if (invokeError) throw new Error(await functionErrorMessage(invokeError));
       if (!data?.success || typeof data.reply !== "string") throw new Error(data?.error || "MIΛ could not reply. Please try again.");
@@ -666,7 +668,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     </div>}
     {messages.length > 0 && <nav className="mia-quick-actions" aria-label="MIΛ learning actions">
       {helpOptions.filter(option => !option.tertiaryOnly || isTertiaryLearner).map(option => (
-        <button type="button" key={option.id} disabled={busy} title={option.description} onClick={() => { void sendMessage(siswatiMode ? "Ngicela uphendvule ngesiSwati kuphela. " + option.prompt : option.prompt); }}>{option.title}</button>
+        <button type="button" key={option.id} disabled={busy} title={option.description} onClick={() => { void sendMessage(option.prompt); }}>{option.title}</button>
       ))}
     </nav>}
     <div className="mia-messages" ref={scrollRef} onScroll={handleTranscriptScroll} tabIndex={0} aria-label="MIΛ conversation history">
@@ -731,7 +733,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
             <div className="mia-help-options-grid">
               {options.map(option=>{
                 const Icon=option.icon;
-                return <button type="button" className="mia-help-option" key={option.id} disabled={busy} aria-busy={busy} onClick={()=>{void sendMessage(siswatiMode ? "Ngicela uphendvule ngesiSwati kuphela. " + option.prompt : option.prompt);}}>
+                return <button type="button" className="mia-help-option" key={option.id} disabled={busy} aria-busy={busy} onClick={()=>{void sendMessage(option.prompt);}}>
                   <span className={"mia-help-option-icon "+option.id}><Icon size={18}/></span>
                   <span className="mia-help-option-copy"><strong>{option.title}</strong><small>{option.description}</small></span>
                   <span className="mia-help-option-arrow" aria-hidden="true">↗</span>
