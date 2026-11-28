@@ -45,6 +45,7 @@ import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./c
 import SplashScreen from "./components/SplashScreen";
 import { supabase } from "./lib/supabase";
 import { runLogoHandoff } from "./lib/logoTransition";
+import DailyXpRewardToast from "./components/DailyXpRewardToast";
 
 
 class MiaChatErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
