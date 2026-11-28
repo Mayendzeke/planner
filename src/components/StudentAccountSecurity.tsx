@@ -66,14 +66,15 @@ export default function StudentAccountSecurity({ required = false, expectedUserI
   const [linkingGoogle, setLinkingGoogle] = useState(false);
 
   useEffect(() => {
+    const client = supabase;
+    if (!client) return;
     let active = true;
     const loadGoogleIdentity = async () => {
-      if (!supabase) return;
-      const { data, error: userError } = await supabase.auth.getUser();
+      const { data, error: userError } = await client.auth.getUser();
       if (active && !userError) setGoogleLinked(Boolean(data.user?.identities?.some(identity => identity.provider === "google")));
     };
     void loadGoogleIdentity();
-    const { data: { subscription } } = supabase?.auth.onAuthStateChange(() => { void loadGoogleIdentity(); }) ?? { data: { subscription: { unsubscribe: () => undefined } } };
+    const { data: { subscription } } = client.auth.onAuthStateChange(() => { void loadGoogleIdentity(); });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
 
