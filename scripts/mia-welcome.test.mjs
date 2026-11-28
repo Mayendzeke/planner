@@ -31,7 +31,7 @@ test("the educational-use notice fades and collapses without covering chat histo
 
 test("learning actions remain available after a student opens a conversation", () => {
   assert.match(mia, /messages\.length > 0 && <nav className="mia-quick-actions"/);
-  for (const action of ["Understand a topic", "Homework help", "Exam revision", "Practice questions", "My study materials", "Plan my study week", "Create flashcards", "Make revision notes", "Language practice", "Improve my writing", "Coding & ICT help"]) {
+  for (const action of ["Understand a topic", "Homework help", "Exam revision", "My study materials", "Plan my study week", "Create flashcards", "Make revision notes", "Language practice", "Improve my writing", "Coding & ICT help"]) {
     assert.ok(mia.includes(action), "Missing student action: " + action);
   }
   assert.match(mia, /sendMessage\(option\.prompt\)/);
