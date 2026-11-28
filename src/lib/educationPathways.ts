@@ -77,6 +77,7 @@ export const ESWATINI_HIGHER_EDUCATION_INSTITUTIONS = [
   "Eswatini College of Technology (ECOT)",
   "Eswatini Cooperative Development College (ECODEC)",
   "Gwamile Vocational and Commercial Training Institute",
+  "Hillside College",
 ] as const;
 
 export const CURRICULA_BY_LEVEL: Record<EducationLevel, string[]> = {
