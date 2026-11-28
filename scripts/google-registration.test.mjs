@@ -10,7 +10,7 @@ const edge = read("supabase/functions/complete-google-student-registration/index
 
 test("Google sign-up is offered on the existing enrolment screen without replacing Student ID enrolment", () => {
   assert.match(access, /mode === "enrol" \? "Sign up with Google"/);
-  assert.match(access, /mode === "signin" \? "Continue with Google"/);
+  assert.match(access, /mode === "enrol" \? "Sign up with Google" : "Continue with Google"/);
   assert.match(access, /VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED === "true"/);
   assert.match(access, /Create student account/);
 });
