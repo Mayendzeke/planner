@@ -5,12 +5,13 @@ import { readFileSync } from "node:fs";
 const read = path => readFileSync(path, "utf8");
 const app = read("src/App.tsx");
 const page = read("src/components/StudyExamsPage.tsx");
-const weekly = read("src/components/WeeklyTest.tsx");
 const assigned = read("src/components/AssignedAssessments.tsx");
 const homework = read("src/components/SchoolHomeworkHelp.tsx");
 const styles = read("src/components/StudyExamsPage.css");
 const backend = read("supabase/functions/mia-assistant/index.ts");
-const provider = read("supabase/functions/mia-assistant/provider.ts");
+const miaChat = read("src/components/MiaChat.tsx");
+const studio = read("src/components/LearningStudio.tsx");
+const scheduler = read("supabase/functions/assessment-scheduler/index.ts");
 
 test("Study & Exams is isolated behind a recovery boundary", () => {
   assert.match(app, /StudyExamsErrorBoundary><StudyExamsPage subjects=\{subjects\}\/>/);
@@ -20,17 +21,17 @@ test("Study & Exams is isolated behind a recovery boundary", () => {
   assert.match(page, /Reload StudySpace/);
 });
 
-test("Assessment workspace separates practice, teacher assignments and school help", () => {
+test("Assessment workspace separates central practice, teacher assignments and school help", () => {
   for (const tab of ['"practice"', '"assigned"', '"help"']) assert.ok(page.includes(tab), "Missing assessment tab: " + tab);
   assert.match(page, /role="tablist"/);
   assert.match(page, /role="tabpanel"/);
-  assert.match(page, /<WeeklyTest subjects=\{subjects\} \/>/);
+  assert.match(page, /PracticeRequestBuilder/);
+  assert.doesNotMatch(page, /WeeklyTest|Generate with MIΛ/);
   assert.match(page, /<AssignedAssessments assignmentType="non_practice" \/>/);
   assert.match(page, /<SchoolHomeworkHelp \/>/);
 });
 
 test("Teacher assignments are mounted once, not duplicated inside the practice panel", () => {
-  assert.doesNotMatch(weekly, /AssignedAssessments/);
   assert.match(page, /activeTab === "assigned" && <AssignedAssessments assignmentType="non_practice" \/>/);
   assert.match(page, /<AssignedAssessments assignmentType="practice" refreshKey=\{practiceRefreshKey\} \/>/);
   assert.match(assigned, /refreshInFlight/);
@@ -61,32 +62,34 @@ test("Assessment workspace provides responsive, keyboard-visible tab controls", 
   assert.match(styles, /grid-template-columns:1fr/);
 });
 
-
-test("MIΛ topic tests support all five question formats for every registered subject", () => {
-  for (const format of ["multiple_choice", "true_false", "fill_blank", "word_puzzle", "matching"]) {
-    assert.ok(backend.includes(format), "Missing generated question format: " + format);
-  }
-  assert.ok(backend.includes("Core concepts and key principles across the registered subject"));
-  assert.ok(backend.includes("assessment questions on the requested subject and topic"));
-  assert.ok(weekly.includes("item.question_type"));
-  assert.ok(weekly.includes('mode === "True or false" ? ["True", "False"]'));
-  assert.ok(weekly.includes('question.mode === "Word puzzle"'));
+test("All formal practice tests, scheduled tests and examinations belong to the central assessment engine", () => {
+  assert.match(scheduler, /action==="request_practice"/);
+  assert.match(scheduler, /action==="process_practice_requests"/);
+  assert.match(scheduler, /processPracticeRequests/);
+  assert.match(scheduler, /generateQuestions/);
+  assert.match(scheduler, /from\("exercise_questions"\)/);
+  assert.match(scheduler, /from\("exercise_answer_keys"\)/);
+  assert.match(scheduler, /assignment_type:"practice"/);
+  assert.match(scheduler, /assignment_type:"scheduled_assessment"/);
+  assert.match(page, /PracticeRequestBuilder/);
+  assert.match(page, /central assessment engine/);
 });
 
-test("Every enrolled subject can request a weekly test or examination from MIΛ", () => {
-  assert.ok(weekly.includes("Full subject review — weekly test"));
-  assert.ok(weekly.includes("Full subject review — examination paper"));
-  assert.ok(weekly.includes("generateTopicTest(requestedTopic?: string)"));
-  assert.ok(weekly.includes("const activePool = generatedQuestions.length ? generatedQuestions"));
+test("MIΛ is conversational and redirects formal assessment requests to Study & Exams", () => {
+  assert.match(backend, /MIΛ is a conversational learning companion, not an assessment generator/);
+  assert.match(backend, /body\.action === "generate_topic_test"/);
+  assert.match(backend, /return json\(410/);
+  assert.doesNotMatch(backend, /if \(action === "generate_topic_test"\)/);
+  assert.doesNotMatch(backend, /learner-facing educational assessment generator/);
+  assert.doesNotMatch(miaChat, /id: "practice"|adaptive practice quiz/);
+  assert.match(miaChat, /Study & Exams > Practice & exams/);
+  assert.match(studio, /Create a saved assessment/);
+  assert.doesNotMatch(studio, /Create five adaptive practice questions/);
 });
 
-test("Completed practice tests offer same-test retakes and a new-topic path", () => {
-  assert.ok(weekly.includes("Retake same test"));
-  assert.ok(weekly.includes("Try another topic"));
-  assert.ok(weekly.includes("setGeneratedQuestions([])"));
-});
-
-test("MIΛ structured test generation has enough output capacity for a complete mixed paper", () => {
-  assert.ok(provider.includes("Math.min(6000"));
-  assert.ok(backend.includes("maxTokens: 5200"));
+test("Student assessment work is independent of MIΛ chat history", () => {
+  assert.match(page, /Practice & exams/);
+  assert.match(page, /assessment engine/);
+  assert.match(assigned, /student_assessment_activity/);
+  assert.match(assigned, /syncActivity/);
 });
