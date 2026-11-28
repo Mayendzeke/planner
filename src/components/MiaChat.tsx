@@ -363,6 +363,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       setFlashcards(latestCardReply ? extractFlashcards(latestCardReply.content) : []);
       setFlashcardIndex(0); setFlashcardFlipped(false);
       setConversationId(id); setMessages(restored.filter(row => !(row.role === "assistant" && extractFlashcards(row.content).length)));
+      setSiswatiMode([...restored].reverse().some(row => row.role === "user" && isSiSwatiActivity(row.content)));
       setDraft([]); setError(""); setRestoreNotice(""); setNavigationOpenLocal(false);
       keepTranscriptAtBottomRef.current = true;
     } catch (reason) {
@@ -664,7 +665,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     </div>}
     {messages.length > 0 && <nav className="mia-quick-actions" aria-label="MIΛ learning actions">
       {helpOptions.filter(option => !option.tertiaryOnly || isTertiaryLearner).map(option => (
-        <button type="button" key={option.id} disabled={busy} title={option.description} onClick={() => { void sendMessage(option.prompt); }}>{option.title}</button>
+        <button type="button" key={option.id} disabled={busy} title={option.description} onClick={() => { void sendMessage(siswatiMode ? "Ngicela uphendvule ngesiSwati kuphela. " + option.prompt : option.prompt); }}>{option.title}</button>
       ))}
     </nav>}
     <div className="mia-messages" ref={scrollRef} onScroll={handleTranscriptScroll} tabIndex={0} aria-label="MIΛ conversation history">
@@ -729,7 +730,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
             <div className="mia-help-options-grid">
               {options.map(option=>{
                 const Icon=option.icon;
-                return <button type="button" className="mia-help-option" key={option.id} disabled={busy} aria-busy={busy} onClick={()=>{void sendMessage(option.prompt);}}>
+                return <button type="button" className="mia-help-option" key={option.id} disabled={busy} aria-busy={busy} onClick={()=>{void sendMessage(siswatiMode ? "Ngicela uphendvule ngesiSwati kuphela. " + option.prompt : option.prompt);}}>
                   <span className={"mia-help-option-icon "+option.id}><Icon size={18}/></span>
                   <span className="mia-help-option-copy"><strong>{option.title}</strong><small>{option.description}</small></span>
                   <span className="mia-help-option-arrow" aria-hidden="true">↗</span>
