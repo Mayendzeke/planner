@@ -311,6 +311,17 @@ export default function App() {
       }
       setAdminAccountDetected(false);
 
+      // Google OAuth may create a Supabase identity before the learner has linked it
+      // to an existing StudySpace Student ID. Never treat that bare profile as enrolment.
+      if (!data.student_id) {
+        setAccessStatusError("This Google account is not linked to a StudySpace learner profile. Sign in with your Student ID and password first, then connect Google from Settings → Account security.");
+        setTermsAccepted(true);
+        setExpiredAccess(true);
+        setAccessLoading(false);
+        suppressCloudSyncRef.current = true;
+        return;
+      }
+
       if (!learnerMeetsApprovedAge(data.date_of_birth)) {
         setAccessStatusError("StudySpace can only be used by learners aged 9 or older. This account’s date of birth has not yet been verified. Please contact the administrator to record it using the approved age-verification method. Access is paused until eligibility is confirmed.");
         setTermsAccepted(false);
