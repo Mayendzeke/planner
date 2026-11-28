@@ -29,7 +29,7 @@ test("the Google invitation is shown only when the signed-in account has no Goog
 
 test("Google sign-in and account linking stay hidden until OAuth is enabled", () => {
   assert.match(access, /VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED === "true"/);
-  assert.match(access, /mode === "signin" && googleOAuthEnabled/);
+  assert.match(access, /googleOAuthEnabled && \(mode === "signin" \|\| mode === "enrol"\)/);
   assert.match(security, /VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED === "true"/);
   assert.match(security, /!required && googleOAuthEnabled/);
   assert.match(deploy, /VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED: \$\{\{ vars\.VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED \|\| 'false' \}\}/);
