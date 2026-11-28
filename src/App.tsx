@@ -186,7 +186,7 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [globalSearchOpen,setGlobalSearchOpen] = useState(false);
   const [globalSearchQuery,setGlobalSearchQuery] = useState("");
-  const [globalSearchMaterials,setGlobalSearchMaterials] = useState<{id:string;label:string;description:string;page:Page;kind:"resource"|"assessment";value:string}[]>([]);
+  const [globalSearchMaterials,setGlobalSearchMaterials] = useState<{id:string;label:string;description:string;page:Page;kind:"resource"|"assessment"|"institution"|"curriculum";value:string}[]>([]);
   const [librarySearchTerm,setLibrarySearchTerm] = useState("");
   const [filter, setFilter] = useState("All");
   const [plannerMode, setPlannerMode] = useState<"list" | "week">("week");
@@ -877,7 +877,7 @@ export default function App() {
     const timer=window.setTimeout(()=>{void (async()=>{
       try{
         const localResources=await plannerDb.resources.toArray();
-        let remoteResources:any[]=[];let remoteAssessments:any[]=[];
+        let remoteResources:any[]=[];let remoteAssessments:any[]=[];let remoteInstitutions:any[]=[];let remoteCurriculum:any[]=[];
         if(supabase){
           const {data:authState}=await supabase.auth.getUser();
           if(authState.user){
@@ -888,20 +888,33 @@ export default function App() {
             ]);
             const resourceIds=[...new Set((resourceLinks.data||[]).map((row:any)=>String(row.resource_id)).filter(Boolean))];
             const assessmentIds=[...new Set((assessmentLinks.data||[]).map((row:any)=>String(row.exercise_set_id)).filter(Boolean))];
-            const [resourceRows,assessmentRows]=await Promise.all([
+            const [resourceRows,assessmentRows,institutionRows,curriculumRows]=await Promise.all([
               resourceIds.length?supabase.from("learning_resources").select("id,title,subject_name,topic,resource_type").in("id",resourceIds):Promise.resolve({data:[]}),
               assessmentIds.length?supabase.from("exercise_sets").select("id,title,subject_name,education_level,grade").in("id",assessmentIds):Promise.resolve({data:[]}),
+              supabase.from("studyspace_institutions").select("id,name,institution_type,region,town,registration_status").eq("country","Eswatini").eq("verification_status","verified").limit(100),
+              supabase.from("studyspace_curriculum_offerings").select("id,subject_name,course_name,module_name,module_code,curriculum_name,qualification_level,grade_or_form").eq("country","Eswatini").eq("verification_status","verified").limit(500),
             ]);
             remoteResources=resourceRows.data||[];
             remoteAssessments=[...(ownAssessmentRows.data||[]),...(assessmentRows.data||[])].filter((row:any,index:number,all:any[])=>all.findIndex(item=>String(item.id)===String(row.id))===index);
+            remoteInstitutions=institutionRows.data||[];remoteCurriculum=curriculumRows.data||[];
           }
         }
         if(!active)return;
-        const matches:{id:string;label:string;description:string;page:Page;kind:"resource"|"assessment";value:string}[]=[];
+        const matches:{id:string;label:string;description:string;page:Page;kind:"resource"|"assessment"|"institution"|"curriculum";value:string}[]=[];
         const seen=new Set<string>();
         for(const item of [...localResources.map(item=>({id:"local-resource-"+item.id,label:item.name,subject:subjects.find(s=>s.id===item.subjectId)?.name||"",topic:item.topic||"",type:item.resourceType||"Personal resource"})),...remoteResources.map(item=>({id:"cloud-resource-"+item.id,label:String(item.title||"Learning resource"),subject:String(item.subject_name||""),topic:String(item.topic||""),type:String(item.resource_type||"Assigned resource")}))]){
           const haystack=[item.label,item.subject,item.topic,item.type].join(" ").toLocaleLowerCase();
           if(haystack.includes(query)&&!seen.has(item.id)){seen.add(item.id);matches.push({id:item.id,label:item.label,description:[item.subject,item.topic,item.type].filter(Boolean).join(" · ")||"Open study resource",page:"Study Materials & Resources",kind:"resource",value:item.label});}
+        }
+        for(const item of remoteInstitutions){
+          const label=String(item.name||"Institution");
+          if((label+" "+String(item.region||"")+" "+String(item.town||"")+" "+String(item.registration_status||"")).toLocaleLowerCase().includes(query))matches.push({id:"institution-"+item.id,label,description:[item.institution_type,String(item.registration_status||""),String(item.region||"")].filter(Boolean).join(" · ")||"Eswatini institution",page:"My profile",kind:"institution",value:label});
+        }
+        for(const item of remoteCurriculum){
+          const label=String(item.course_name||item.subject_name||item.module_name||"Curriculum offering");
+          const subject=String(item.subject_name||"");const course=String(item.course_name||"");
+          const details=[item.curriculum_name,item.qualification_level,item.grade_or_form,item.module_code,item.module_name].filter(Boolean).join(" ");
+          if((label+" "+subject+" "+course+" "+details).toLocaleLowerCase().includes(query))matches.push({id:"curriculum-"+item.id,label,description:details||"Verified curriculum subject or programme",page:"Study & Exams",kind:"curriculum",value:label});
         }
         for(const item of remoteAssessments){
           const label=String(item.title||"Assessment");const subject=String(item.subject_name||"");
@@ -915,7 +928,7 @@ export default function App() {
 
   const globalSearchResults = useMemo(() => {
     const query=globalSearchQuery.trim().toLocaleLowerCase();
-    const results:{id:string;label:string;description:string;page:Page;kind:"page"|"subject"|"task"|"resource"|"assessment";value:string}[]=[];
+    const results:{id:string;label:string;description:string;page:Page;kind:"page"|"subject"|"task"|"resource"|"assessment"|"institution"|"curriculum";value:string}[]=[];
     const navMatches=pages.filter(item=>!query||item.name.toLocaleLowerCase().includes(query));
     for(const item of navMatches.slice(0,query?8:6)) results.push({id:"page-"+item.name,label:item.name,description:"Open this Study Space section",page:item.name,kind:"page",value:item.name});
     if(query){
@@ -925,10 +938,12 @@ export default function App() {
     }
     return results.slice(0,12);
   },[globalSearchQuery,subjects,tasks,subjectById,globalSearchMaterials]);
-  function openGlobalSearchResult(result:{page:Page;kind:"page"|"subject"|"task"|"resource"|"assessment";value:string}){
+  function openGlobalSearchResult(result:{page:Page;kind:"page"|"subject"|"task"|"resource"|"assessment"|"institution"|"curriculum";value:string}){
     setGlobalSearchOpen(false);
     if(result.kind==="task"){setSearch(result.value);setPage("Planner");return;}
     if(result.kind==="resource"){setLibrarySearchTerm(result.value);setPage("Study Materials & Resources");return;}
+    if(result.kind==="institution"){setPage("My profile");return;}
+    if(result.kind==="curriculum"){setPage("Study & Exams");return;}
     setPage(result.page);
   }
   async function copyStudentNumber(){
@@ -1362,7 +1377,7 @@ export default function App() {
         <div className="global-search-hint">Search Study Space sections, registered subjects, planner tasks, saved resources and assigned tests. Press Enter to open the first match.</div>
         <div className="global-search-results" aria-label="Search results">
           {globalSearchResults.length?globalSearchResults.map(result=><button type="button" key={result.id} className="global-search-result" onClick={()=>openGlobalSearchResult(result)}>
-            <span className="global-search-result-icon">{result.kind==="page"?<LayoutDashboard size={16}/>:result.kind==="subject"||result.kind==="resource"?<BookOpen size={16}/>:<ClipboardList size={16}/>}</span>
+            <span className="global-search-result-icon">{result.kind==="page"?<LayoutDashboard size={16}/>:result.kind==="institution"?<GraduationCap size={16}/>:result.kind==="subject"||result.kind==="resource"||result.kind==="curriculum"?<BookOpen size={16}/>:<ClipboardList size={16}/>}</span>
             <span><strong>{result.label}</strong><small>{result.description}</small></span><ChevronRight size={15}/>
           </button>):<div className="global-search-no-results">No matching pages, subjects or tasks. Try another search.</div>}
         </div>
