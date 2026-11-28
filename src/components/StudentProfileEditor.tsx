@@ -21,7 +21,7 @@ function calculatedAge(dateOfBirth?: string): number | null {
 
 export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "", startEditing = false }: {
   profile: StudentProfile;
-  onSaved: (next: StudentProfile) => void;
+  onSaved: (next: StudentProfile, planSaved?: boolean) => void;
   avatarUrl?: string;
   startEditing?: boolean;
 }) {
@@ -202,7 +202,7 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
         subjects: [...desired],
         avatarPath: savedAvatarPath || undefined,
       };
-      onSaved(next);
+      onSaved(next, true);
       setDraft(next);
       setAvatarFile(null);
       setRemoveAvatar(false);
