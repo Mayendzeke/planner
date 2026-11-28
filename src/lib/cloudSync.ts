@@ -526,7 +526,7 @@ export function prepareAssignedTeacherStudyPacks():Promise<void> {
     const ids=(assignments||[]).map(row=>row.resource_id).filter(Boolean);
     if(!ids.length)return;
     const [{data:resources,error:resourceError},{data:packs,error:packError}]=await Promise.all([
-      supabase.from("learning_resources").select("id,title,subject_name,topic,storage_path,mime_type,file_size,created_at,updated_at").in("id",ids),
+      supabase.from("learning_resources").select("id,title,subject_name,topic,storage_path,mime_type,file_size,created_at,updated_at,metadata").in("id",ids),
       supabase.from("learner_study_packs").select("learning_resource_id,status,updated_at")
         .eq("learner_id",learnerId).not("learning_resource_id","is",null).order("updated_at",{ascending:false}),
     ]);
@@ -546,7 +546,7 @@ export function prepareAssignedTeacherStudyPacks():Promise<void> {
     }).slice(0,2);
     for(const resource of candidates){
       try{
-        const {data:file,error:downloadError}=await supabase.storage.from("studyspace-resources").download(resource.storage_path);
+        const {data:file,error:downloadError}=await supabase.storage.from(resource.metadata?.storage_bucket||"studyspace-resources").download(resource.storage_path);
         if(downloadError||!file)continue;
         const preview=await readStudyMaterialPreview(file,resource.title);
         const extractedText=studyMaterialText(preview);
