@@ -164,6 +164,10 @@ export default function App() {
   const [googleLinkPromptBusy, setGoogleLinkPromptBusy] = useState(false);
   const [googleLinkPromptError, setGoogleLinkPromptError] = useState("");
   const [googleRegistrationRequired, setGoogleRegistrationRequired] = useState(false);
+  const [dailyLoginRewardComplete, setDailyLoginRewardComplete] = useState(false);
+  const [dailyLoginRewardOpen, setDailyLoginRewardOpen] = useState(false);
+  const [dailyLoginRewardPoints, setDailyLoginRewardPoints] = useState(0);
+  const [dailyLoginRewardTotal, setDailyLoginRewardTotal] = useState(0);
   const [avatarUrl, setAvatarUrl] = useState("");
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
@@ -208,6 +212,7 @@ export default function App() {
   const suppressCloudSyncRef = useRef(false);
   const lastAuthUserIdRef = useRef<string | null>(null);
   const googlePromptScheduledUserRef = useRef<string | null>(null);
+  const dailyLoginRewardUserRef = useRef<string | null>(null);
   const googleOAuthEnabled = import.meta.env.VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED === "true";
   // The fixed app shell owns its scroll position. Reset only that surface when
   // changing tabs; do not alter document scroll restoration or window scroll.
@@ -236,6 +241,11 @@ export default function App() {
       if (identityChanged) {
         lastAuthUserIdRef.current = nextUserId;
         googlePromptScheduledUserRef.current = null;
+        dailyLoginRewardUserRef.current = null;
+        setDailyLoginRewardComplete(false);
+        setDailyLoginRewardOpen(false);
+        setDailyLoginRewardPoints(0);
+        setDailyLoginRewardTotal(0);
         if (session) {
           suppressCloudSyncRef.current = false;
           setExpiredAccess(false);
@@ -417,12 +427,57 @@ export default function App() {
   const profileReady = Boolean(cloudUserId && profile && profileOwnerId === cloudUserId);
   const profileProgressReady = Boolean(profileReady && ready);
 
-  // Offer Google linking only after the signed-in learner workspace is fully
-  // hydrated. The delay leaves the splash and initial entry/reward animation clear.
+  // Award the existing, server-guarded daily login reward after the learner's
+  // account and profile are ready. The RPC is idempotent per Eswatini calendar day.
+  useEffect(() => {
+    if (!supabase || !cloudUserId || !profileProgressReady || !splashElapsed
+      || profileSetupPromptOpen || expiredAccess || accessLoading || accessStatusError
+      || termsAccepted !== true || adminAccountDetected || googleRegistrationRequired
+      || dailyLoginRewardUserRef.current === cloudUserId) return;
+
+    const learnerId = cloudUserId;
+    dailyLoginRewardUserRef.current = learnerId;
+    let active = true;
+    let timer: number | undefined;
+    const claimDailyReward = async () => {
+      try {
+        const { data, error: rewardError } = await supabase!.rpc("claim_studyspace_daily_login_reward");
+        if (!active) return;
+        if (rewardError) {
+          setDailyLoginRewardComplete(true);
+          return;
+        }
+        const reward = Array.isArray(data) ? data[0] : data;
+        if (reward?.awarded === true && Number(reward.points) > 0) {
+          setDailyLoginRewardPoints(Number(reward.points));
+          setDailyLoginRewardTotal(Number(reward.total_xp) || 0);
+          setDailyLoginRewardOpen(true);
+          timer = window.setTimeout(() => {
+            if (!active) return;
+            setDailyLoginRewardOpen(false);
+            setDailyLoginRewardComplete(true);
+          }, 2400);
+        } else {
+          setDailyLoginRewardComplete(true);
+        }
+      } catch {
+        if (active) setDailyLoginRewardComplete(true);
+      }
+    };
+    void claimDailyReward();
+    return () => {
+      active = false;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [cloudUserId, profileProgressReady, splashElapsed, profileSetupPromptOpen, expiredAccess, accessLoading, accessStatusError, termsAccepted, adminAccountDetected, googleRegistrationRequired]);
+
+  // Only offer Google after the daily XP reward has finished. If today's reward
+  // was already claimed, the server returns awarded=false and this prompt follows
+  // the normal entry sequence without replaying the XP animation.
   useEffect(() => {
     if (!googleOAuthEnabled || !supabase || !cloudUserId || !profileProgressReady || !splashElapsed
-      || profileSetupPromptOpen || expiredAccess || accessLoading || accessStatusError
-      || termsAccepted !== true || adminAccountDetected || page !== "Overview"
+      || !dailyLoginRewardComplete || profileSetupPromptOpen || expiredAccess || accessLoading || accessStatusError
+      || termsAccepted !== true || adminAccountDetected || googleRegistrationRequired || page !== "Overview"
       || googlePromptScheduledUserRef.current === cloudUserId) return;
 
     const learnerId = cloudUserId;
@@ -442,9 +497,9 @@ export default function App() {
       } catch {
         // A transient identity lookup failure must not interrupt sign-in or learning.
       }
-    }, 5200);
+    }, 350);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [googleOAuthEnabled, cloudUserId, profileProgressReady, splashElapsed, profileSetupPromptOpen, expiredAccess, accessLoading, accessStatusError, termsAccepted, adminAccountDetected, page]);
+  }, [googleOAuthEnabled, cloudUserId, profileProgressReady, splashElapsed, dailyLoginRewardComplete, profileSetupPromptOpen, expiredAccess, accessLoading, accessStatusError, termsAccepted, adminAccountDetected, googleRegistrationRequired, page]);
 
   // Maintain the learner's stored assessment queue and assigned study packs even when
   // Study & Exams or the Library is not opened manually.
@@ -1326,6 +1381,15 @@ export default function App() {
     </nav>}
     {taskOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setTaskOpen(false);}}><section className="task-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="task-modal-title"><div className="modal-heading"><div><span className="eyebrow">YOUR NEXT STEP</span><h2 id="task-modal-title">{editingTask===null?"Add a study task":"Edit study task"}</h2></div><button className="icon-button" aria-label="Close form" onClick={()=>setTaskOpen(false)}><X size={19}/></button></div><form onSubmit={e=>void saveTask(e)}><label className="field-label">Task title<input autoFocus required maxLength={160} value={taskForm.title} onChange={e=>setTaskForm({...taskForm,title:e.target.value})} placeholder="e.g. Revise chapter 3"/></label><div className="form-grid"><label className="field-label">Subject<select value={taskForm.subjectId} onChange={e=>setTaskForm({...taskForm,subjectId:e.target.value})}><option value="">No subject</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><label className="field-label">Task type<select value={taskForm.kind} onChange={e=>setTaskForm({...taskForm,kind:e.target.value as PlannerTask["kind"]})}>{["Study","Assignment","Exam","Reading","Other"].map(v=><option key={v}>{v}</option>)}</select></label><label className="field-label">Deadline<input type="datetime-local" value={taskForm.dueAt} onChange={e=>setTaskForm({...taskForm,dueAt:e.target.value})}/></label><label className="field-label">Estimated minutes<input type="number" min="5" max="1440" step="5" value={taskForm.minutes} onChange={e=>setTaskForm({...taskForm,minutes:e.target.value})}/></label><label className="field-label">Priority<select value={taskForm.priority} onChange={e=>setTaskForm({...taskForm,priority:e.target.value as PlannerTask["priority"]})}>{["High","Medium","Low"].map(v=><option key={v}>{v}</option>)}</select></label></div><label className="field-label">Notes (optional)<textarea rows={3} maxLength={1500} value={taskForm.notes} onChange={e=>setTaskForm({...taskForm,notes:e.target.value})} placeholder="Add instructions or details"/></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setTaskOpen(false)}>Cancel</button><button type="submit" className="primary-button"><Check size={16}/>{editingTask===null?"Save task":"Save changes"}</button></div></form><p className="privacy-hint"><span className="status-dot"/> Saved on this device and synchronised to your Studyspace account when online.</p></section></div>}
     {subjectOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSubjectOpen(false);}}><section className="task-modal glass-panel subject-modal" role="dialog" aria-modal="true" aria-labelledby="subject-modal-title"><div className="modal-heading"><div><span className="eyebrow">BUILD YOUR WORKSPACE</span><h2 id="subject-modal-title">Add a subject</h2></div><button className="icon-button" aria-label="Close form" onClick={()=>setSubjectOpen(false)}><X size={19}/></button></div><form onSubmit={e=>void addSubject(e)}><label className="field-label">Subject name<input autoFocus required maxLength={80} value={subjectName} onChange={e=>setSubjectName(e.target.value)} placeholder="e.g. Biology"/></label><div className="field-label">Choose a colour<div className="color-options">{colors.map(c=><button type="button" key={c} aria-label={"Choose "+c} aria-pressed={subjectColor===c} className={subjectColor===c?"color-choice active-color":"color-choice"} style={{background:c}} onClick={()=>setSubjectColor(c)}/>)}</div></div><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setSubjectOpen(false)}>Cancel</button><button type="submit" className="primary-button"><Plus size={16}/> Add subject</button></div></form></section></div>}
+    {dailyLoginRewardOpen && !expiredAccess && <div className="daily-login-reward-backdrop" role="status" aria-live="polite" aria-label={"Daily login reward: plus " + dailyLoginRewardPoints + " XP"}>
+      <section className="daily-login-reward-card">
+        <div className="daily-login-reward-burst"><span>+{dailyLoginRewardPoints}</span><small>XP</small></div>
+        <span className="eyebrow">DAILY LOGIN REWARD</span>
+        <h2>Welcome back!</h2>
+        <p>You earned {dailyLoginRewardPoints} XP for showing up to learn today.</p>
+        <strong className="daily-login-reward-total">{dailyLoginRewardTotal.toLocaleString()} total XP</strong>
+      </section>
+    </div>}
     {googleLinkPromptOpen && !expiredAccess && <div className="google-link-prompt-backdrop" role="dialog" aria-modal="true" aria-labelledby="google-link-prompt-title">
       <section className="google-link-prompt glass-panel">
         <button type="button" className="icon-button google-link-prompt-close" aria-label="Close Google connection prompt" onClick={() => setGoogleLinkPromptOpen(false)}><X size={18}/></button>
