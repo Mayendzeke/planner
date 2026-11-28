@@ -148,7 +148,7 @@ export default function GoogleRegistrationPage({ onComplete, onSignOut }: { onCo
     <p>Your Google email is verified. Confirm the important account details below. Your Student ID will be generated automatically, then you can choose your education level, subjects and study preferences.</p>
     <div className="google-registration-email"><ShieldCheck size={16}/><div><strong>{email || "Google account"}</strong><span>Verified by Google · used for account contact and recovery</span></div></div>
     <form className="onboarding-fields" onSubmit={event => void submit(event)}>
-      <label className="field-label">Full legal name<input required maxLength={120} autoComplete="name" value={fullName} onChange={event => setFullName(event.target.value)} placeholder="Your full name"/></label>
+      <label className="field-label">Full legal name<input required maxLength={120} autoComplete="name" value={fullName} onChange={event => { setFullName(event.target.value); setAccepted(false); setAcceptedByName(event.target.value); }} placeholder="Your full name"/></label>
       <label className="field-label">What should we call you?<input required maxLength={80} value={preferredName} onChange={event => setPreferredName(event.target.value)} placeholder="Your preferred name"/></label>
       <div className="form-grid">
         <label className="field-label">Date of birth<input required type="date" max={new Date().toISOString().slice(0, 10)} value={dateOfBirth} onChange={event => setDateOfBirth(event.target.value)}/>{age !== null && <small>{age} years old</small>}</label>
