@@ -10,7 +10,13 @@ const toastStyles = readFileSync(new URL("../src/components/DailyXpRewardToast.c
 test("student top-bar search opens a cross-workspace finder", () => {
   assert.match(app, /aria-label="Search tasks and subjects across Study Space"/);
   assert.match(app, /globalSearchResults/);
-  assert.match(app, /Search pages, subjects or tasks/);
+  assert.match(app, /Search pages, subjects, tasks, materials or tests/);
+  assert.match(app, /globalSearchMaterials/);
+  assert.match(app, /resource_assignments/);
+  assert.match(app, /exercise_assignments/);
+  assert.match(app, /learning_resources/);
+  assert.match(app, /exercise_sets/);
+  assert.match(app, /initialSearchTerm=\{librarySearchTerm\}/);
   assert.match(app, /openGlobalSearchResult/);
   assert.match(app, /event\.key==="\/"/);
   assert.match(styles, /\.global-search-dialog/);
