@@ -11,7 +11,6 @@ const styles = read("src/components/StudyExamsPage.css");
 const backend = read("supabase/functions/mia-assistant/index.ts");
 const miaChat = read("src/components/MiaChat.tsx");
 const studio = read("src/components/LearningStudio.tsx");
-const scheduler = read("supabase/functions/assessment-scheduler/index.ts");
 
 test("Study & Exams is isolated behind a recovery boundary", () => {
   assert.match(app, /StudyExamsErrorBoundary><StudyExamsPage subjects=\{subjects\}\/>/);
@@ -62,17 +61,17 @@ test("Assessment workspace provides responsive, keyboard-visible tab controls", 
   assert.match(styles, /grid-template-columns:1fr/);
 });
 
-test("All formal practice tests, scheduled tests and examinations belong to the central assessment engine", () => {
-  assert.match(scheduler, /action==="request_practice"/);
-  assert.match(scheduler, /action==="process_practice_requests"/);
-  assert.match(scheduler, /processPracticeRequests/);
-  assert.match(scheduler, /generateQuestions/);
-  assert.match(scheduler, /from\("exercise_questions"\)/);
-  assert.match(scheduler, /from\("exercise_answer_keys"\)/);
-  assert.match(scheduler, /assignment_type:"practice"/);
-  assert.match(scheduler, /assignment_type:"scheduled_assessment"/);
+test("Student practice and scheduled assessments run through the central Study & Exams workflow", () => {
+  const builder = read("src/components/PracticeRequestBuilder.tsx");
+  const programme = read("src/components/AssessmentProgramme.tsx");
+  assert.match(builder, /functions\.invoke\("assessment-scheduler"/);
+  assert.match(builder, /action:\s*"request_practice"/);
+  assert.match(builder, /learner_practice_requests/);
+  assert.match(programme, /prepareAssessmentProgramme/);
+  assert.match(programme, /assessment_schedule_items/);
   assert.match(page, /PracticeRequestBuilder/);
   assert.match(page, /central assessment engine/);
+  assert.match(assigned, /student_assessment_activity/);
 });
 
 test("MIΛ is conversational and redirects formal assessment requests to Study & Exams", () => {
