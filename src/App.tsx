@@ -235,6 +235,7 @@ export default function App() {
       const identityChanged = nextUserId !== lastAuthUserIdRef.current;
       if (identityChanged) {
         lastAuthUserIdRef.current = nextUserId;
+        googlePromptScheduledUserRef.current = null;
         if (session) {
           suppressCloudSyncRef.current = false;
           setExpiredAccess(false);
