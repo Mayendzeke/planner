@@ -9,6 +9,7 @@ import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type Study
 import { setStudentStorageOwner, studentStorageKey } from "./lib/studentStorage";
 import { prepareAssessmentProgramme, prepareAssignedTeacherStudyPacks, syncStudentWorkspace } from "./lib/cloudSync";
 import { isTertiaryLevel, normalizeEducationLevel, normalizeInstitutionType } from "./lib/educationPathways";
+import { calculateProfileCompletion } from "./lib/profileCompletion.js";
 import StudentOnboarding, { type StudentProfile } from "./components/StudentOnboarding";
 import StudentProfileEditor from "./components/StudentProfileEditor";
 import StudentProfileEngagementCard from "./components/StudentProfileEngagementCard";
@@ -425,7 +426,7 @@ export default function App() {
       } catch {
         // A transient identity lookup failure must not interrupt sign-in or learning.
       }
-    }, 3200);
+    }, 5200);
     return () => { active = false; window.clearTimeout(timer); };
   }, [googleOAuthEnabled, cloudUserId, profileProgressReady, splashElapsed, profileSetupPromptOpen, expiredAccess, accessLoading, accessStatusError, termsAccepted, adminAccountDetected, page]);
 
@@ -890,24 +891,12 @@ export default function App() {
   const weekSessions = sessions.filter(s => new Date(s.date) >= weekStart);
   const weekMinutes = weekSessions.reduce((n,s) => n + s.minutes, 0);
   const weeklyHours = weekMinutes / 60;
-  const profileTargetMark = Number(profile?.targetMark);
-  const profileWeeklyHours = Number(profile?.weeklyHours);
-  const profileRequirements = [
-    Boolean(profile?.fullName?.trim()),
-    profile?.sex === "male" || profile?.sex === "female",
-    Boolean(profile?.level?.trim()),
-    Boolean(profile?.grade?.trim()),
-    Boolean(profile?.academicYear?.trim()),
-    ...(isTertiaryLevel(profile?.level || "")
-      ? [Boolean(profile?.institutionType?.trim()), Boolean(profile?.qualificationLevel?.trim()), Boolean(profile?.course?.trim())]
-      : [Boolean(profile?.curriculum?.trim())]),
-    subjects.length > 0 || Boolean(profile?.subjects?.length),
-    profileGoalDataSaved && Boolean(profile?.goals?.trim()),
-    profileGoalDataSaved && Number.isFinite(profileTargetMark) && profileTargetMark >= 0 && profileTargetMark <= 100,
-    profileGoalDataSaved && Number.isFinite(profileWeeklyHours) && profileWeeklyHours >= 0 && profileWeeklyHours <= 168,
-    profileGoalDataSaved && Boolean(profile?.preferredDays?.length),
-  ];
-  const profileCompletion = Math.round(profileRequirements.filter(Boolean).length / profileRequirements.length * 100);
+  const profileCompletion = calculateProfileCompletion(
+    profile,
+    profileGoalDataSaved,
+    subjects.length,
+    isTertiaryLevel(profile?.level || "")
+  ).percent;
   const visibleTasks = tasks.filter(t => {
     const sub = subjectById.get(t.subjectId ?? -1)?.name ?? "";
     const matches = (t.title + " " + sub + " " + t.kind + " " + t.notes).toLowerCase().includes(search.toLowerCase());
@@ -1342,20 +1331,13 @@ export default function App() {
         <StudentProfileEditor profile={profile} avatarUrl={avatarUrl} startEditing={true} onSaved={(next, planSaved) => {
           setProfile(next);
           if (planSaved) setProfileGoalDataSaved(true);
-          const nextRequirements = [
-            Boolean(next.fullName.trim()),
-            next.sex === "male" || next.sex === "female",
-            Boolean(next.level.trim()),
-            Boolean(next.grade.trim()),
-            Boolean(next.academicYear.trim()),
-            ...(isTertiaryLevel(next.level) ? [Boolean(next.institutionType), Boolean(next.qualificationLevel), Boolean(next.course)] : [Boolean(next.curriculum)]),
-            next.subjects.length > 0,
-            Boolean(next.goals.trim()),
-            Number.isFinite(Number(next.targetMark)) && Number(next.targetMark) >= 0 && Number(next.targetMark) <= 100,
-            Number.isFinite(Number(next.weeklyHours)) && Number(next.weeklyHours) >= 0 && Number(next.weeklyHours) <= 168,
-            next.preferredDays.length > 0,
-          ];
-          if (planSaved && Math.round(nextRequirements.filter(Boolean).length / nextRequirements.length * 100) === 100) setProfileSetupPromptOpen(false);
+          const nextCompletion = calculateProfileCompletion(
+            next,
+            Boolean(planSaved || profileGoalDataSaved),
+            next.subjects.length,
+            isTertiaryLevel(next.level)
+          );
+          if (nextCompletion.percent === 100) setProfileSetupPromptOpen(false);
           if (cloudUserId) {
             try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); }
             catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); }
