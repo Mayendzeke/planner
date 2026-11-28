@@ -432,7 +432,7 @@ export default function App() {
   useEffect(() => {
     if (!supabase || !cloudUserId || !profileProgressReady || !splashElapsed
       || profileSetupPromptOpen || expiredAccess || accessLoading || accessStatusError
-      || termsAccepted !== true || adminAccountDetected || googleRegistrationRequired
+      || termsAccepted !== true || adminAccountDetected || googleRegistrationRequired || dailyLoginRewardComplete
       || dailyLoginRewardUserRef.current === cloudUserId) return;
 
     const learnerId = cloudUserId;
@@ -468,8 +468,9 @@ export default function App() {
     return () => {
       active = false;
       if (timer !== undefined) window.clearTimeout(timer);
+      if (!dailyLoginRewardComplete && dailyLoginRewardUserRef.current === learnerId) dailyLoginRewardUserRef.current = null;
     };
-  }, [cloudUserId, profileProgressReady, splashElapsed, profileSetupPromptOpen, expiredAccess, accessLoading, accessStatusError, termsAccepted, adminAccountDetected, googleRegistrationRequired]);
+  }, [cloudUserId, profileProgressReady, splashElapsed, profileSetupPromptOpen, expiredAccess, accessLoading, accessStatusError, termsAccepted, adminAccountDetected, googleRegistrationRequired, dailyLoginRewardComplete]);
 
   // Only offer Google after the daily XP reward has finished. If today's reward
   // was already claimed, the server returns awarded=false and this prompt follows
