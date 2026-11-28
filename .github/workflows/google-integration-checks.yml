@@ -32,7 +32,7 @@ jobs:
       - name: Type-check
         run: npm run typecheck
       - name: Test Google invitation and profile completion
-        run: node --test scripts/google-link-profile-progress.test.mjs scripts/profile-completion.test.mjs
+        run: node --test scripts/google-link-profile-progress.test.mjs scripts/profile-completion.test.mjs scripts/google-registration.test.mjs
       - name: Build production bundle
         run: npm run build
 
