@@ -155,7 +155,6 @@ export default function App() {
   const [mustChangePassword, setMustChangePassword] = useState(false);
   const cloudAuthenticated = Boolean(cloudUserId);
   const [profileOwnerId, setProfileOwnerId] = useState<string | null>(null);
-  const [profileProgressGraceUserId, setProfileProgressGraceUserId] = useState<string | null>(null);
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [profileSetupPromptOpen, setProfileSetupPromptOpen] = useState(false);
   const [profileGoalDataSaved, setProfileGoalDataSaved] = useState(false);
@@ -453,20 +452,6 @@ export default function App() {
     };
   }, [cloudUserId, profileProgressReady, termsAccepted, expiredAccess, accessStatusError]);
 
-
-  useEffect(() => {
-    if (!profileProgressReady || !cloudUserId) {
-      setProfileProgressGraceUserId(current => current === cloudUserId ? null : current);
-      return;
-    }
-    // Keep the 100% completion confirmation visible briefly after sign-in.
-    // Incomplete profiles remain visible until the learner finishes setup.
-    setProfileProgressGraceUserId(cloudUserId);
-    const timer = window.setTimeout(() => {
-      setProfileProgressGraceUserId(current => current === cloudUserId ? null : current);
-    }, 15000);
-    return () => window.clearTimeout(timer);
-  }, [cloudUserId, profileProgressReady]);
 
   // Restore the cloud profile when a student signs in on a new device.
   // The local profile remains a fast cache, not the only copy of account setup.
@@ -1370,7 +1355,7 @@ export default function App() {
             Number.isFinite(Number(next.weeklyHours)) && Number(next.weeklyHours) >= 0 && Number(next.weeklyHours) <= 168,
             next.preferredDays.length > 0,
           ];
-          if (Math.round(nextRequirements.filter(Boolean).length / nextRequirements.length * 100) === 100) setProfileSetupPromptOpen(false);
+          if (planSaved && Math.round(nextRequirements.filter(Boolean).length / nextRequirements.length * 100) === 100) setProfileSetupPromptOpen(false);
           if (cloudUserId) {
             try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); }
             catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); }
