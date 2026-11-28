@@ -1,0 +1,20 @@
+.daily-xp-toast{position:fixed;z-index:90;top:82px;right:26px;width:min(390px,calc(100vw - 32px));display:flex;align-items:center;gap:15px;overflow:hidden;padding:16px 42px 16px 15px;border:1px solid color-mix(in srgb,var(--mint) 34%,var(--border));border-radius:20px;background:linear-gradient(125deg,color-mix(in srgb,var(--panel-strong) 96%,rgba(112,215,182,.12)),color-mix(in srgb,var(--panel) 94%,rgba(169,154,251,.09)));box-shadow:0 24px 70px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%);animation:daily-xp-arrive .65s cubic-bezier(.2,.9,.2,1) both}
+.daily-xp-art{position:relative;width:66px;height:66px;flex:0 0 66px;display:grid;place-items:center}
+.daily-xp-orbit{position:absolute;inset:3px;border:1px solid rgba(112,215,182,.44);border-radius:50%;animation:daily-xp-orbit 5s linear infinite}
+.daily-xp-orbit-two{inset:9px 0;border-color:rgba(169,154,251,.5);transform:rotate(55deg);animation-direction:reverse}
+.daily-xp-core{width:45px;height:45px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(140deg,#a3f0d7,#8d83e9);color:#14273a;box-shadow:0 8px 24px rgba(112,215,182,.32);animation:daily-xp-pop .72s cubic-bezier(.2,1.4,.3,1) both}
+.daily-xp-spark{position:absolute;color:var(--mint);font-size:16px;animation:daily-xp-twinkle 1.6s ease-in-out infinite}
+.daily-xp-spark-one{top:-1px;right:5px}.daily-xp-spark-two{bottom:1px;left:0;color:var(--violet)}
+.daily-xp-copy{display:grid;gap:3px;min-width:0}
+.daily-xp-kicker{font-size:8px;font-weight:800;letter-spacing:1.15px;color:var(--mint)}
+.daily-xp-copy strong{font:800 25px/1.15 Manrope,sans-serif;letter-spacing:-.8px;color:var(--text)}
+.daily-xp-copy>span:last-child{font-size:9px;line-height:1.5;color:var(--muted)}
+.daily-xp-dismiss{position:absolute;top:8px;right:8px;width:27px;height:27px;display:grid;place-items:center;border:1px solid var(--border);border-radius:9px;background:transparent;color:var(--muted)}
+.daily-xp-progress{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:left;background:linear-gradient(90deg,var(--mint),var(--blue),var(--violet));animation:daily-xp-timer 7.2s linear forwards}
+@keyframes daily-xp-arrive{0%{opacity:0;transform:translate3d(0,-18px,0) scale(.97)}70%{opacity:1;transform:translate3d(0,2px,0) scale(1.01)}100%{opacity:1;transform:none}}
+@keyframes daily-xp-pop{0%{opacity:0;transform:scale(.45) rotate(-25deg)}72%{opacity:1;transform:scale(1.12) rotate(7deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes daily-xp-orbit{to{transform:rotate(360deg)}}
+@keyframes daily-xp-twinkle{0%,100%{opacity:.45;transform:scale(.8)}50%{opacity:1;transform:scale(1.18)}}
+@keyframes daily-xp-timer{to{transform:scaleX(0)}}
+@media(max-width:650px){.daily-xp-toast{top:68px;right:12px;left:12px;width:auto;padding:13px 38px 13px 12px;gap:11px;border-radius:17px}.daily-xp-art{width:56px;height:56px;flex-basis:56px}.daily-xp-core{width:39px;height:39px;border-radius:14px}.daily-xp-copy strong{font-size:22px}.daily-xp-copy>span:last-child{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.daily-xp-toast,.daily-xp-orbit,.daily-xp-core,.daily-xp-spark,.daily-xp-progress{animation:none!important}.daily-xp-progress{transform:scaleX(0);transform-origin:left}}
