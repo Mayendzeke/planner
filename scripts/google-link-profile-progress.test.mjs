@@ -16,7 +16,7 @@ test("the Google invitation is feature-gated and waits for a hydrated learner wo
   assert.match(app, /splashElapsed/);
   assert.match(app, /profileSetupPromptOpen/);
   assert.match(app, /setTimeout\(async \(\) =>/);
-  assert.match(app, /\}, 3200\)/);
+  assert.match(app, /\}, 5200\)/);
 });
 
 test("the Google invitation is shown only when the signed-in account has no Google identity", () => {
@@ -35,14 +35,20 @@ test("Google sign-in and account linking stay hidden until OAuth is enabled", ()
   assert.match(deploy, /VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED: \$\{\{ vars\.VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED \|\| 'false' \}\}/);
 });
 
-test("profile completion includes the required identity, academic and saved study-plan fields", () => {
-  assert.match(app, /profile\?\.sex === "male" \|\| profile\?\.sex === "female"/);
-  assert.match(app, /profile\?\.academicYear\?\.trim\(\)/);
-  assert.match(app, /profileGoalDataSaved && Boolean\(profile\?\.goals\?\.trim\(\)\)/);
-  assert.match(app, /profileGoalDataSaved && Number\.isFinite\(profileTargetMark\)/);
-  assert.match(app, /profileGoalDataSaved && Number\.isFinite\(profileWeeklyHours\)/);
-  assert.match(app, /profileGoalDataSaved && Boolean\(profile\?\.preferredDays\?\.length\)/);
-  assert.doesNotMatch(app, /profileProgressGraceUserId/);
+test("profile completion uses one shared calculation for dashboard and profile-save flows", () => {
+  assert.match(app, /calculateProfileCompletion\(\s*profile,/);
+  assert.match(app, /calculateProfileCompletion\(\s*next,/);
+  assert.match(app, /nextCompletion\.percent === 100/);
+  assert.match(app, /profileCompletion < 100 \|\| page === "Settings"/);
+  assert.doesNotMatch(app, /profileRequirements = \[/);
+});
+
+test("the completion calculation accepts the learner's preferred name and only counts saved goals", () => {
+  const completion = read("src/lib/profileCompletion.js");
+  assert.match(completion, /value\(profile\?\.fullName\) \|\| value\(profile\?\.preferredName\)/);
+  assert.match(completion, /goalDataSaved && value\(profile\?\.goals\)/);
+  assert.match(completion, /goalDataSaved && Number\.isFinite\(targetMark\)/);
+  assert.match(completion, /goalDataSaved && Number\.isFinite\(weeklyHours\)/);
 });
 
 test("a completed profile summary is hidden outside Settings and remains reviewable in Settings", () => {
@@ -56,7 +62,7 @@ test("one-time identity entry does not falsely mark study-plan preferences as sa
   assert.match(profileEditor, /onSaved\(next\);/);
   assert.match(app, /onSaved=\{\(next, planSaved\) =>/);
   assert.match(app, /if \(planSaved\) setProfileGoalDataSaved\(true\)/);
-  assert.match(app, /if \(planSaved && Math\.round\(nextRequirements/);
+  assert.match(app, /if \(nextCompletion\.percent === 100\)/);
 });
 
 test("the Google invitation is responsive and respects reduced motion", () => {
