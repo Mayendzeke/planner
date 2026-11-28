@@ -9,7 +9,7 @@ const miaStyles = readFileSync(new URL("../src/components/MiaFullscreen.css", im
 
 test("MIΛ provides a persistent return path to the student dashboard", () => {
   assert.match(app, /onExit=\{\(\) => \{ setPage\("Overview"\); setMobileMenu\(false\); \}\}/);
-  assert.match(mia, /aria-label="Back to StudySpace home"/);
+  assert.match(mia, /aria-label=\{siswatiMode \? "Buyela ekhasini lasekhaya leStudySpace" : "Back to StudySpace home"\}/);
   assert.match(mia, /Back to StudySpace/);
   assert.match(miaStyles, /\.mia-exit-button/);
 });
@@ -35,7 +35,7 @@ test("mobile quick navigation exposes core student destinations and More", () =>
 });
 
 test("MIΛ exit and mobile navigation controls remain accessible", () => {
-  assert.match(mia, /title="Back to StudySpace"/);
+  assert.match(mia, /title=\{siswatiMode \? "Buyela eStudySpace" : "Back to StudySpace"\}/);
   assert.match(app, /aria-controls="student-navigation-drawer"/);
   assert.match(app, /aria-label="Quick navigation"/);
 });
