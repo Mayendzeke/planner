@@ -136,7 +136,7 @@ export default function GoogleRegistrationPage({ onComplete, onSignOut }: { onCo
       <div className="eyebrow"><CheckCircle2 size={14}/> GOOGLE REGISTRATION</div>
       <h1>{result.accountStatus === "active" ? "Your StudySpace account is ready." : "Guardian verification is required."}</h1>
       <p>{result.message}</p>
-      <div className="google-registration-student-id"><span>YOUR STUDENT ID</span><strong>{result.studentId}</strong><small>Save this ID. You can use it with your password if you ever need to sign in without Google.</small></div>
+      <div className="google-registration-student-id"><span>YOUR STUDENT ID</span><strong>{result.studentId}</strong><small>Save this ID. It is your permanent StudySpace learner reference for support and account recovery.</small></div>
       {result.accountStatus === "active" ? <button type="button" className="primary-button terms-accept-button" onClick={onComplete}>Continue to academic setup <ArrowRight size={16}/></button> : <button type="button" className="secondary-button" onClick={onSignOut}>Sign out while your guardian completes verification</button>}
     </section></main>;
   }
