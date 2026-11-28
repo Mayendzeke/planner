@@ -73,6 +73,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
   const publicEnrolmentEnabled = import.meta.env.VITE_STUDYSPACE_PUBLIC_ENROLMENT_ENABLED === "true";
   const inviteEnrolmentEnabled = import.meta.env.VITE_STUDYSPACE_INVITE_ENROLMENT_ENABLED === "true";
   const enrolmentEnabled = publicEnrolmentEnabled || inviteEnrolmentEnabled;
+  const googleOAuthEnabled = import.meta.env.VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED === "true";
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
 
   useEffect(() => {
@@ -86,7 +87,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
   }, []);
 
   async function signInWithLinkedGoogle() {
-    if (!supabase || googleBusy || mode !== "signin" || !navigator.onLine) return;
+    if (!googleOAuthEnabled || !supabase || googleBusy || mode !== "signin" || !navigator.onLine) return;
     setError(""); setNotice(""); setGoogleBusy(true);
     try {
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
@@ -343,7 +344,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
         </>}
         <button className="student-access-submit" type="submit" disabled={busy || !supabase || !online || (mode === "enrol" && !enrolmentEnabled)}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : !publicEnrolmentEnabled && inviteEnrolmentEnabled ? "Redeem invitation" : "Create student account"}</button>
       </form>
-      {mode === "signin" && <div className="student-google-signin"><div className="auth-divider"><span>OR</span></div><button type="button" className="secondary-button" onClick={() => void signInWithLinkedGoogle()} disabled={googleBusy || busy || !supabase || !online}><span aria-hidden="true" className="google-mark">G</span>{googleBusy ? "Connecting to Google…" : "Continue with linked Google account"}</button><small>Connect Google from Settings → Account security after signing in with your Student ID. Google sign-in is for accounts already linked to a StudySpace learner profile.</small></div>}
+      {mode === "signin" && googleOAuthEnabled && <div className="student-google-signin"><div className="auth-divider"><span>OR</span></div><button type="button" className="secondary-button" onClick={() => void signInWithLinkedGoogle()} disabled={googleBusy || busy || !supabase || !online}><span aria-hidden="true" className="google-mark">G</span>{googleBusy ? "Connecting to Google…" : "Continue with linked Google account"}</button><small>Connect Google from Settings → Account security after signing in with your Student ID. Google sign-in is for accounts already linked to a StudySpace learner profile.</small></div>}
       {notice && <div className="student-access-notice" role="status"><ShieldCheck size={17}/><p>{notice}</p></div>}
       {expiredReason && <div className="access-expiry-backdrop" role="presentation">
         <section className="access-expiry-dialog" role="alertdialog" aria-modal="true" aria-labelledby="access-expiry-title">
