@@ -17,7 +17,7 @@ function getSecretKey(): string {
 }
 
 const TERMS_VERSION = "2026-11-24-v9";
-const allowedOrigin = Deno.env.get("APP_ORIGIN");
+const allowedOrigin = Deno.env.get("APP_ORIGIN") ?? "https://mayendzeke.github.io";
 const headers = {
   "Access-Control-Allow-Origin": allowedOrigin ?? "null",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -68,7 +68,7 @@ Deno.serve(async request => {
   const url = Deno.env.get("SUPABASE_URL");
   const anonKey = getPublishableKey();
   const serviceKey = getSecretKey();
-  const ratePepper = Deno.env.get("AUTH_RATE_LIMIT_PEPPER");
+  const ratePepper = Deno.env.get("AUTH_RATE_LIMIT_PEPPER") ?? serviceKey;
   if (!url || !anonKey || !serviceKey || !ratePepper) {
     return json(500, { error: "Google registration service configuration is incomplete." });
   }
