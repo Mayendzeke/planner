@@ -9,17 +9,23 @@ export default function DailyXpRewardToast({ learnerId, enabled }: { learnerId: 
   const [reward,setReward] = useState<DailyReward|null>(null);
 
   useEffect(()=>{
-    if(!enabled||!learnerId||!supabase)return;
+    const client=supabase;
+    if(!enabled||!learnerId||!client)return;
     let active=true;
-    void supabase.rpc("claim_studyspace_daily_login_reward").then(({data,error})=>{
-      if(!active)return;
-      if(error){console.error("[StudySpace XP] Daily reward could not be claimed:",error.message);return;}
-      const row=(Array.isArray(data)?data[0]:data) as {awarded?:boolean;points?:number;total_xp?:number}|null;
-      if(row?.awarded===true&&Number(row.points)>0){
-        setReward({points:Number(row.points),totalXp:Number(row.total_xp||0)});
-        window.dispatchEvent(new CustomEvent("studyspace:xp-awarded",{detail:{points:Number(row.points),totalXp:Number(row.total_xp||0)}}));
+    void (async()=>{
+      try{
+        const {data,error}=await client.rpc("claim_studyspace_daily_login_reward");
+        if(!active)return;
+        if(error){console.error("[StudySpace XP] Daily reward could not be claimed:",error.message);return;}
+        const row=(Array.isArray(data)?data[0]:data) as {awarded?:boolean;points?:number;total_xp?:number}|null;
+        if(row?.awarded===true&&Number(row.points)>0){
+          setReward({points:Number(row.points),totalXp:Number(row.total_xp||0)});
+          window.dispatchEvent(new CustomEvent("studyspace:xp-awarded",{detail:{points:Number(row.points),totalXp:Number(row.total_xp||0)}}));
+        }
+      }catch(reason){
+        if(active)console.error("[StudySpace XP] Daily reward request failed:",reason);
       }
-    }).catch(reason=>console.error("[StudySpace XP] Daily reward request failed:",reason));
+    })();
     return()=>{active=false;};
   },[learnerId,enabled]);
 
