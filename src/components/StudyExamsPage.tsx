@@ -77,6 +77,7 @@ export default function StudyExamsPage({ subjects }: { subjects: Subject[] }) {
           <span className="eyebrow">STUDYSPACE ASSESSMENT CENTRE</span>
           <h2>Exams, tests and assignments.</h2>
           <p>One organised place for practice, formal assessments, results and teacher support.</p>
+          <p className="study-exams-engine-note">The central assessment engine prepares, saves, schedules and marks practice assessments independently of MIΛ chat. You can request revision even when you have no uploaded notes.</p>
         </div>
         <div className="study-exams-secure-label"><ShieldCheck size={16} /><span>Student account protected</span></div>
       </header>
