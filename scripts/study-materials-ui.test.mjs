@@ -112,7 +112,7 @@ test('Learning Studio connects study tools without replacing existing student wo
   assert.ok(app.includes('page==="Learning Studio"&&profile&&<LearningStudio'));
   assert.ok(studio.includes('onOpenAssessments'));
   assert.ok(studio.includes('onOpenMaterials'));
-  for (const action of ['Explain this topic','Teach me step by step','Quiz me','Make flashcards','Visual explanation','Build revision plan']) {
+  for (const action of ['Explain this topic','Teach me step by step','Create a saved assessment','Make flashcards','Visual explanation','Build revision plan']) {
     assert.ok(studio.includes(action), 'Learning Studio must offer ' + action);
   }
   assert.ok(studio.includes('studyspace-learning-studio-v1'));
