@@ -9,7 +9,7 @@ import type { StudentProfile } from "./StudentOnboarding";
 import type { Subject } from "../data/db";
 
 function isSiSwatiActivity(value: string): boolean {
-  return /\b(?:siswati|si\s*swati|ngicela|ngiyabonga|ngiyafuna|ngiyati|ngikhulume|ngikhuluma|ngibhale|ngifundze|sichazele|chaza|yebo|cha|unjani|yini|njani|umusho|imisho|emabito|tento|sento|sikhatsi|kubhala|kufundza|kuhlatiya|kuhumusha|luhlolo|inkondlo|tindzaba|silulumagama)\b/i.test(value);
+  return /\b(?:siswati|si\s*swati|ngicela|ngiyabonga|ngiyafuna|ngiyati|ngikhulume|ngikhuluma|ngibhale|ngifundze|ngisite|sichazele|chaza|yebo|cha|unjani|yini|njani|ngabe|kutsi|kakhulu|ngoba|umusho|imisho|emabito|emagama|tento|sento|sikhatsi|kubhala|kufundza|kuhlatiya|kuhumusha|luhlolo|luhlaka|inkondlo|tinkondlo|tindzaba|taga|tisho|imvumelwano|silulumagama)\b/i.test(value);
 }
 type ChatMessage = {
   id: string;
