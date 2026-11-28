@@ -20,7 +20,8 @@ test("students can browse approved assigned exam papers and open the PDF attempt
   assert.match(papers, /resourceKey=\{"exam-paper:"/);
   assert.match(papers, /studyspace_curriculum_offerings/);
   assert.match(papers, /ena\.gov\.sz\/library\/library\.php/);
-  assert.match(papers, /cs\.uneswa\.ac\.sz\/newspapers/);
+  assert.match(papers, /library\.uneswa\.ac\.sz\/er\.html/);
+  assert.match(papers, /library\.uneswa\.ac\.sz\/papers\.html/);
   assert.match(library, /metadata\?\.storage_bucket/);
   assert.match(cloudSync, /metadata\?\.storage_bucket/);
 });
