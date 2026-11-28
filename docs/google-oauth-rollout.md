@@ -12,16 +12,22 @@
 
 ## Supabase configuration required (manual, not performed by this branch)
 
-1. In Supabase Dashboard → Authentication → Providers, enable Google.
-2. Create a Google OAuth client in Google Cloud Console.
-3. Set the Google authorised redirect URI to:
-   `https://tibcoottzstnqkfpwabk.supabase.co/auth/v1/callback`
-4. Add these Supabase Site URL / redirect allow-list entries:
+1. Reuse the existing Study Space Google Cloud project already used for Study Space AI services.
+2. Open Google Auth Platform → Branding. Set the app name to **Study Space**, add the support email and the privacy-policy URL `https://mayendzeke.github.io/studyspace-website/privacy.html`.
+3. Open Google Auth Platform → Audience. Select **External** and keep the app in **Testing** while validating. Add the test accounts that will run the first end-to-end checks.
+4. Open Google Auth Platform → Data Access. Request only `openid`, `email` and `profile`. Do not request Drive, Gmail, Calendar, Contacts, Docs or Sheets scopes for basic sign-in.
+5. Open Google Auth Platform → Clients → Create client → **Web application**. Name it **Study Space Web**.
+6. Add `https://mayendzeke.github.io` under **Authorized JavaScript origins** (origin only; no path or trailing slash).
+7. Add exactly `https://tibcoottzstnqkfpwabk.supabase.co/auth/v1/callback` under **Authorized redirect URIs**.
+8. Create the client and copy the **Client ID** and **Client Secret**. Store them securely; never commit them to GitHub, place them in Vite variables, or send the secret in chat.
+9. In Supabase Dashboard → Authentication → URL Configuration, set Site URL to `https://mayendzeke.github.io/planner/` and add these redirect URLs:
    - `https://mayendzeke.github.io/planner/`
    - `https://mayendzeke.github.io/studyspace-monitor/`
-   - The exact local development origins used by the maintainers, if required.
-5. Enter the Google client ID and client secret only in Supabase Dashboard. Never commit either value to the repository or expose them as Vite variables.
-6. Start with OpenID Connect identity scopes only (`openid email profile`). Drive and Calendar scopes must be requested separately, only when the student/admin enables those features.
+   - Exact localhost URLs only while local development is in use.
+10. In Supabase Dashboard → Authentication → Providers → Google, enable Google, paste the Client ID and Client Secret, then save.
+11. Keep `VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED` false until provider configuration is saved and end-to-end tests pass. Then enable it as a GitHub Actions repository variable in both app repositories.
+12. Never place the Client Secret in frontend code or GitHub Actions variables. Keep it only in Supabase's Google provider configuration.
+13. Google Drive, Docs, Sheets and Calendar access remains separate and disabled until a learner or administrator explicitly opts into a separately disclosed integration.
 
 ## Explicitly not enabled by this change
 
