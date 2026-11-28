@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookOpen, CheckCircle2, Clock3, LoaderCircle, RefreshCw, Sparkles } from "lucide-react";
 import type { Subject } from "../data/db";
 import { supabase } from "../lib/supabase";
@@ -17,9 +17,9 @@ type PracticeRequest = {
 };
 
 const statusLabel: Record<string,string> = {
-  queued: "Queued for preparation",
-  waiting_for_material: "Awaiting Monitor approval",
-  waiting_for_study_pack: "Preparing study material",
+  queued: "Preparing with the central assessment engine",
+  waiting_for_material: "Legacy request · retry required",
+  waiting_for_study_pack: "Legacy request · retry required",
   ready: "Stored practice test ready",
   failed: "Could not be prepared",
   cancelled: "Cancelled",
@@ -42,6 +42,7 @@ export default function PracticeRequestBuilder({
   const [submitting,setSubmitting] = useState(false);
   const [notice,setNotice] = useState("");
   const [error,setError] = useState("");
+  const processInFlight = useRef(false);
 
   async function loadRequests() {
     if (!supabase) { setRequests([]); setLoading(false); return; }
@@ -52,7 +53,25 @@ export default function PracticeRequestBuilder({
         .select("id,subject_name,topic,question_count,language,status,exercise_assignment_id,error_message,created_at")
         .eq("learner_id",authState.user.id).order("created_at",{ascending:false}).limit(12);
       if (queryError) throw queryError;
-      setRequests((data || []) as PracticeRequest[]);
+      const nextRequests=(data || []) as PracticeRequest[];
+      setRequests(nextRequests);
+      if(nextRequests.some(item=>item.status==="queued")&&!processInFlight.current){
+        processInFlight.current=true;
+        try{
+          const {error:processError}=await supabase.functions.invoke("assessment-scheduler",{body:{action:"process_practice_requests"}});
+          if(processError)throw processError;
+          const {data:latest,error:latestError}=await supabase.from("learner_practice_requests")
+            .select("id,subject_name,topic,question_count,language,status,exercise_assignment_id,error_message,created_at")
+            .eq("learner_id",authState.user.id).order("created_at",{ascending:false}).limit(12);
+          if(latestError)throw latestError;
+          setRequests((latest||[]) as PracticeRequest[]);
+          onRefreshAssignments();
+        }catch(processError){
+          setError(processError instanceof Error?processError.message:"Queued practice requests could not be processed.");
+        }finally{
+          processInFlight.current=false;
+        }
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Practice requests could not be refreshed.");
     } finally {
@@ -128,7 +147,7 @@ export default function PracticeRequestBuilder({
       <div className="practice-request-heading">
         <span className="practice-request-icon"><Sparkles size={19}/></span>
         <div><span className="eyebrow">PERSONALISED PRACTICE</span><h3>Request a stored practice test</h3>
-          <p>Choose a registered subject and topic. Study Space prepares a saved test from your approved learning material. When material is missing, it is requested through Monitor review.</p>
+          <p>Choose a registered subject and topic. The central StudySpace assessment engine prepares and saves your test using approved learning material when available, or clearly labelled general revision when it is not. Monitor can inspect the activity, but does not approve your personal practice tests.</p>
         </div>
       </div>
       <form className="practice-request-form" onSubmit={requestPractice}>
@@ -163,14 +182,14 @@ export default function PracticeRequestBuilder({
       {error&&<p className="practice-request-message error" role="alert">{error}</p>}
     </section>
     <section className="practice-request-history">
-      <div className="practice-request-history-heading"><div><span className="eyebrow">YOUR SAVED REQUESTS</span><h3>Practice test queue</h3></div><button className="text-button" type="button" onClick={()=>void loadRequests()}><RefreshCw size={14}/> Refresh</button></div>
+      <div className="practice-request-history-heading"><div><span className="eyebrow">YOUR SAVED REQUESTS</span><h3>Saved practice tests</h3></div><button className="text-button" type="button" onClick={()=>void loadRequests()}><RefreshCw size={14}/> Refresh</button></div>
       {loading?<div className="practice-request-empty"><LoaderCircle size={17}/> Loading your practice requests…</div>
       :requests.length?<div className="practice-request-list">{requests.map(item=><article key={item.id} className="practice-request-row">
         <div><strong>{item.subject_name}{item.topic?" · "+item.topic:""}</strong><p>{item.question_count} questions · {item.language||"English"} · {formatDate(item.created_at)}</p>{item.error_message&&item.status==="failed"&&<small>{item.error_message}</small>}</div>
         <span className={"practice-request-status status-"+item.status}><i/>{statusLabel[item.status]||item.status}</span>
       </article>)}</div>
       :<div className="practice-request-empty"><Clock3 size={18}/><span>Your requested practice tests will appear here after you submit one.</span></div>}
-      <p className="practice-request-footnote">Tests are saved in your account and remain available independently of your MIΛ chat history.</p>
+      <p className="practice-request-footnote">Tests, questions, answer keys, attempts and progress are stored separately from your MIΛ chat history and are visible in Monitor for oversight.</p>
     </section>
   </section>;
 }
