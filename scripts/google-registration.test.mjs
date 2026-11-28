@@ -56,4 +56,6 @@ test("the server reuses the existing enrolment transaction, 168-hour trial and g
   assert.match(edge, /completed === "capacity_reached"/);
   assert.match(edge, /crypto\.randomUUID\(\)/);
   assert.match(edge, /student_auth_attempts/);
+  assert.match(edge, /Deno\.env\.get\("APP_ORIGIN"\) \?\? "https:\/\/mayendzeke\.github\.io"/);
+  assert.match(edge, /Deno\.env\.get\("AUTH_RATE_LIMIT_PEPPER"\) \?\? serviceKey/);
 });
