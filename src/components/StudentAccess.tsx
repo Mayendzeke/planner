@@ -87,7 +87,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
   }, []);
 
   async function signInWithLinkedGoogle() {
-    if (!googleOAuthEnabled || !supabase || googleBusy || mode !== "signin" || !navigator.onLine) return;
+    if (!googleOAuthEnabled || !supabase || googleBusy || (mode !== "signin" && mode !== "enrol") || !navigator.onLine) return;
     setError(""); setNotice(""); setGoogleBusy(true);
     try {
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
@@ -344,7 +344,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
         </>}
         <button className="student-access-submit" type="submit" disabled={busy || !supabase || !online || (mode === "enrol" && !enrolmentEnabled)}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : !publicEnrolmentEnabled && inviteEnrolmentEnabled ? "Redeem invitation" : "Create student account"}</button>
       </form>
-      {mode === "signin" && googleOAuthEnabled && <div className="student-google-signin"><div className="auth-divider"><span>OR</span></div><button type="button" className="secondary-button" onClick={() => void signInWithLinkedGoogle()} disabled={googleBusy || busy || !supabase || !online}><span aria-hidden="true" className="google-mark">G</span>{googleBusy ? "Connecting to Google…" : "Continue with linked Google account"}</button><small>Connect Google from Settings → Account security after signing in with your Student ID. Google sign-in is for accounts already linked to a StudySpace learner profile.</small></div>}
+      {googleOAuthEnabled && (mode === "signin" || mode === "enrol") && <div className="student-google-signin"><div className="auth-divider"><span>OR</span></div><button type="button" className="secondary-button" onClick={() => void signInWithLinkedGoogle()} disabled={googleBusy || busy || !supabase || !online}><span aria-hidden="true" className="google-mark">G</span>{googleBusy ? "Connecting to Google…" : mode === "enrol" ? "Sign up with Google" : "Continue with Google"}</button><small>{mode === "enrol" ? "Use your Google account to verify your email. StudySpace will then collect your age and essential registration details before opening your academic profile." : "For existing learners, Google must already be linked to your StudySpace Student ID. You can link it from Settings → Account security."}</small></div>}
       {notice && <div className="student-access-notice" role="status"><ShieldCheck size={17}/><p>{notice}</p></div>}
       {expiredReason && <div className="access-expiry-backdrop" role="presentation">
         <section className="access-expiry-dialog" role="alertdialog" aria-modal="true" aria-labelledby="access-expiry-title">
