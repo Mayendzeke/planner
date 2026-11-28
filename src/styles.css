@@ -3029,3 +3029,20 @@ textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .topbar-brand-home .brand-logo-image, .studyspace-splash-logo { view-transition-name: none; }
 }
+
+
+/* Post-login Google account invitation: shown after the student workspace settles. */
+.google-link-prompt-backdrop{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;background:rgba(5,10,22,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overflow-y:auto}
+.google-link-prompt{position:relative;width:min(100%,460px);padding:28px;display:grid;gap:13px;background:var(--panel-strong);border-color:color-mix(in srgb,var(--blue) 24%,var(--border));box-shadow:0 28px 100px rgba(0,0,0,.42);text-align:left}
+.google-link-prompt-close{position:absolute;top:12px;right:12px}
+.google-link-prompt-mark{width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--border);border-radius:15px;background:var(--panel);font:800 28px Arial,sans-serif;color:#4285f4}
+.google-link-prompt h2{margin:0;font:800 clamp(21px,5vw,25px)/1.18 Manrope,sans-serif;letter-spacing:-.6px;color:var(--text)}
+.google-link-prompt>p{margin:0;color:var(--muted);font-size:12px;line-height:1.65}
+.google-link-prompt .eyebrow{margin-top:3px}
+.google-link-prompt-note{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--panel) 78%,var(--blue) 5%);color:var(--muted);font-size:10px;line-height:1.55}
+.google-link-prompt-note svg{flex:none;color:var(--blue);margin-top:1px}
+.google-link-prompt-primary{width:100%;min-height:44px;margin-top:2px}
+.google-link-prompt-later{justify-self:center;padding:7px 12px}
+.google-mark{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:800 17px Arial,sans-serif;color:#4285f4;background:#fff}
+@media(max-width:520px){.google-link-prompt{padding:23px 19px;border-radius:19px}.google-link-prompt-note{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.google-link-prompt-backdrop{scroll-behavior:auto}}
