@@ -8,6 +8,9 @@ import { supabase } from "../lib/supabase";
 import type { StudentProfile } from "./StudentOnboarding";
 import type { Subject } from "../data/db";
 
+function isSiSwatiActivity(value: string): boolean {
+  return /\b(?:siswati|si\s*swati|ngicela|ngiyabonga|ngiyafuna|ngiyati|ngikhulume|ngikhuluma|ngibhale|ngifundze|sichazele|chaza|yebo|cha|unjani|yini|njani|umusho|imisho|emabito|tento|sento|sikhatsi|kubhala|kufundza|kuhlatiya|kuhumusha|luhlolo|inkondlo|tindzaba|silulumagama)\b/i.test(value);
+}
 type ChatMessage = {
   id: string;
   role: "user" | "assistant";
@@ -285,6 +288,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const [historyError, setHistoryError] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
+  const [siswatiMode, setSiswatiMode] = useState(false);
   const [attachment, setAttachment] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -494,6 +498,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   async function sendMessage(overrideText?: string) {
     const value = (overrideText ?? text).trim();
     if ((!value && !attachment) || busy) return;
+    if (value) setSiswatiMode(isSiSwatiActivity(value));
     if (!supabase) {
       setError("MIΛ is temporarily unavailable because the secure StudySpace connection could not be loaded. Refresh the app or contact your StudySpace administrator.");
       return;
@@ -515,6 +520,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       if (invokeError) throw new Error(await functionErrorMessage(invokeError));
       if (!data?.success || typeof data.reply !== "string") throw new Error(data?.error || "MIΛ could not reply. Please try again.");
       setConversationId(data.conversationId);
+      if (data.learningLanguage === "SiSwati") setSiswatiMode(true);
       void refreshConversationHistory();
       const providerNotice = typeof data.providerNotice === "string" && data.providerNotice.trim() ? [{ id: crypto.randomUUID(), role: "assistant" as const, content: data.providerNotice }] : [];
       const cards = extractFlashcards(data.reply);
@@ -631,26 +637,26 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       <button type="button" className="mia-navigation-backdrop" aria-label="Close MIΛ navigation" onClick={() => setNavigationOpenLocal(false)}/>
       <aside id="mia-history-drawer" className="mia-history-drawer" aria-label="MIΛ navigation and conversation history">
         <div className="mia-history-top"><div className="mia-history-brand"><span>Λ</span><div><strong>MIΛ</strong><small>STUDYSPACE</small></div></div><button type="button" className="mia-icon-button" onClick={() => setNavigationOpenLocal(false)} aria-label="Close navigation"><PanelLeftClose size={18}/></button></div>
-        <button type="button" className="mia-history-home" onClick={() => { setNavigationOpenLocal(false); onExit?.(); }}><Home size={16}/> Back to StudySpace</button>
-        <button type="button" className="mia-history-new" onClick={newChat}><Plus size={17}/> New chat</button>
-        <label className="mia-history-search"><Search size={16}/><input value={historySearch} onChange={event => setHistorySearch(event.target.value)} placeholder="Search conversations…" aria-label="Search MIΛ history"/></label>
-        <div className="mia-history-section-label"><span>RECENT</span><span>{conversations.length}</span></div>
+        <button type="button" className="mia-history-home" onClick={() => { setNavigationOpenLocal(false); onExit?.(); }}><Home size={16}/> {siswatiMode ? "Buyela eStudySpace" : "Back to StudySpace"}</button>
+        <button type="button" className="mia-history-new" onClick={newChat}><Plus size={17}/> {siswatiMode ? "Cala incociswano lensha" : "New chat"}</button>
+        <label className="mia-history-search"><Search size={16}/><input value={historySearch} onChange={event => setHistorySearch(event.target.value)} placeholder={siswatiMode ? "Funa tincociswano…" : "Search conversations…"} aria-label={siswatiMode ? "Funa umlando weMIΛ" : "Search MIΛ history"}/></label>
+        <div className="mia-history-section-label"><span>{siswatiMode ? "KWANYALO" : "RECENT"}</span><span>{conversations.length}</span></div>
         <div className="mia-history-list">
-          {historyLoading && <div className="mia-history-empty">Loading your conversations…</div>}
+          {historyLoading && <div className="mia-history-empty">{siswatiMode ? "Kulayishwa tincociswano takho…" : "Loading your conversations…"}</div>}
           {!historyLoading && conversations.filter(item => item.title.toLowerCase().includes(historySearch.trim().toLowerCase())).map(item => <div key={item.id} className={"mia-history-item" + (conversationId === item.id ? " is-current" : "")}>
             {renamingId === item.id ? <form className="mia-history-rename" onSubmit={event => { event.preventDefault(); void saveConversationTitle(item.id); }}><input autoFocus value={renameValue} maxLength={80} onChange={event => setRenameValue(event.target.value)} aria-label="Conversation title"/><button type="submit" aria-label="Save title">Save</button><button type="button" onClick={() => setRenamingId(null)} aria-label="Cancel rename">×</button></form> : <>
               <button type="button" className="mia-history-open" onClick={() => void openSavedConversation(item.id)} disabled={busy}><MessageCircle size={15}/><span>{item.title || "New MIΛ chat"}<small><Clock3 size={11}/> {new Date(item.updated_at).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</small></span></button>
               <div className="mia-history-item-actions"><button type="button" onClick={() => {setRenamingId(item.id);setRenameValue(item.title);}} aria-label="Rename conversation" title="Rename"><Pencil size={13}/></button><button type="button" onClick={() => void deleteSavedConversation(item.id)} aria-label="Delete conversation" title="Delete"><Trash2 size={13}/></button></div>
             </>}
           </div>)}
-          {!historyLoading && conversations.filter(item => item.title.toLowerCase().includes(historySearch.trim().toLowerCase())).length === 0 && <div className="mia-history-empty">{historySearch ? "No conversations match your search." : "Your conversations will appear here after you chat with MIΛ."}</div>}
+          {!historyLoading && conversations.filter(item => item.title.toLowerCase().includes(historySearch.trim().toLowerCase())).length === 0 && <div className="mia-history-empty">{historySearch ? siswatiMode ? "Kute tincociswano letihambisana nalokufunile." : "No conversations match your search." : siswatiMode ? "Tincociswano takho titawuvela lapha nawucala kukhuluma naMIΛ." : "Your conversations will appear here after you chat with MIΛ."}</div>}
         </div>
         {historyError && <div className="mia-history-error" role="status">{historyError}<button type="button" onClick={() => setHistoryError("")}>Dismiss</button></div>}
-        <div className="mia-history-footer"><span className="mia-history-status-dot"/><span>Your history is private to your StudySpace account</span></div>
+        <div className="mia-history-footer"><span className="mia-history-status-dot"/><span>{siswatiMode ? "Umlando wakho uyimfihlo ku-akhawunti yakho yeStudySpace" : "Your history is private to your StudySpace account"}</span></div>
       </aside>
     </div>}
-    <div className="mia-context-strip"><BookOpen size={14}/><span>{learnerLevel || "Your learning"} · {learnerGrade || "Grade not set"} · {learnerCurriculum || "Curriculum not set"}</span><span className="mia-context-dot"/> <span>{subjects.length} subjects</span></div>
-    {learningNoticeVisible && <div className={"mia-learning-only-notice" + (learningNoticeFading ? " is-fading" : "")} role="note"><strong>Educational use only.</strong> Use MIΛ for explanations, homework understanding, revision guidance and study conversations. Create and complete saved tests and examinations in Study & Exams. Do not enter names, Student IDs, contact details or other personal information.</div>}
+    <div className="mia-context-strip"><BookOpen size={14}/><span>{learnerLevel || (siswatiMode ? "Kufundza kwakho" : "Your learning")} · {learnerGrade || (siswatiMode ? "Libanga alikakhetswa" : "Grade not set")} · {learnerCurriculum || (siswatiMode ? "Kharikhulamu ayikakhetswa" : "Curriculum not set")}</span><span className="mia-context-dot"/> <span>{subjects.length} subjects</span></div>
+    {learningNoticeVisible && <div className={"mia-learning-only-notice" + (learningNoticeFading ? " is-fading" : "")} role="note"><strong>{siswatiMode ? "Kusetjentiswa ekufundzeni kuphela." : "Educational use only."}</strong> {siswatiMode ? "Sebentisa MIΛ kuchaza tifundvo, kucondza umsebenti wasekhaya, kulungiselela tivivinyo nekukhuluma ngekufundza. Yakha uphindze wente tivivinyo letigcinwako kuStudy & Exams. Ungafaki emagama, tinombolo tebafundzi, imininingwane yekutsintsana noma lenye imininingwane yemuntfu." : "Use MIΛ for explanations, homework understanding, revision guidance and study conversations. Create and complete saved tests and examinations in Study & Exams. Do not enter names, Student IDs, contact details or other personal information."}</div>}
     {welcomeVisible && <div className={"mia-welcome-toast" + (welcomeFading ? " is-fading" : "")} role="status" aria-live="polite">
       <span className="mia-welcome-toast-mark"><Sparkles size={16}/></span>
       <span className="mia-welcome-toast-copy">{welcomeText}</span>
@@ -740,9 +746,9 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     <form className="mia-composer" onSubmit={event=>{event.preventDefault(); void sendMessage();}}>
       <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json,application/xml,.txt,.md,.csv,.json,.xml,.html,.pdf,.docx,.pptx,.xlsx" hidden onChange={event=>{const file=event.target.files?.[0];if(file){const ext=file.name.split(".").pop()?.toLowerCase()||"";const allowed=file.type.startsWith("image/")&&["image/jpeg","image/png","image/webp"].includes(file.type)||["pdf","txt","md","csv","json","xml","html","docx","pptx","xlsx"].includes(ext);if(!allowed){setError("Attach an image, PDF, DOCX, PPTX, XLSX, TXT, Markdown, CSV, JSON or XML file.");}else if(file.size>4*1024*1024){setError("Choose a file smaller than 4 MB.");}else{setError("");setAttachment(file);}}event.currentTarget.value="";}}/>
       <button type="button" className="mia-attach-button" onClick={()=>fileRef.current?.click()} title="Attach an image, PDF or text file" aria-label="Attach a file"><Paperclip size={19}/></button>
-      <textarea ref={inputRef} value={text} onChange={event=>setText(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();void sendMessage();}}} placeholder="Message MIΛ about your studies…" rows={1} maxLength={3000}/>
+      <textarea ref={inputRef} value={text} onChange={event=>setText(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();void sendMessage();}}} placeholder={siswatiMode ? "Bhalela MIΛ ngaloko lokufundzako…" : "Message MIΛ about your studies…"} rows={1} maxLength={3000}/>
       <button type="submit" className="mia-send-button" disabled={busy || (!text.trim() && !attachment)} title={attachment ? "Send attachment" : "Send message"} aria-label={attachment ? "Send attachment" : "Send message"}>{busy?<LoaderCircle size={18} className="mia-spin"/>:<Send size={18}/>}</button>
     </form>
-    <div className="mia-footnote">Study-focused · Short answers · Learning support</div>
+    <div className="mia-footnote">{siswatiMode ? "Kugcilisa ekufundzeni · Timphendvulo letimfisha · Lusito lwekufundza" : "Study-focused · Short answers · Learning support"}</div>
   </section>;
 }
