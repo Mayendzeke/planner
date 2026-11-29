@@ -23,8 +23,8 @@ test("Learning Studio reflects and persists the latest selected study action", (
   assert.match(learn, /localStorage\.setItem\(studentStorageKey\(ACTION_STORAGE_KEY\), studyAction\)/);
   assert.match(learn, /const clearFocus = \(\) => \{/);
   assert.match(learn, /const changeSubject = \(nextId: number \| ""\) => \{/);
-  assert.match(learn, /setTopic\("");/);
-  assert.match(learn, /setAnswerDraft\("");/);
+  assert.ok(learn.includes('setTopic("");'));
+  assert.ok(learn.includes('setAnswerDraft("");'));
 });
 test("IGCSE subject selection uses verified syllabus codes and syncs codes to the cloud", () => {
   assert.match(subjects, /"Agriculture":"0600"/);
