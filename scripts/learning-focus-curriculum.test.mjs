@@ -14,16 +14,18 @@ test("MIΛ Learn group has a real Practice a topic action", () => {
   assert.match(mia, /Study & Exams > Practice & exams/);
 });
 
-test("Learning Studio shows the actual current subject and topic and can clear stale focus", () => {
-  assert.match(learn, /className="learning-studio-focus-chip"/);
-  assert.match(learn, /\{selectedSubject\?\.name \|\| "Choose a subject"\}/);
-  assert.match(learn, /\{topic\.trim\(\) \? " · " \+ topic\.trim\(\) : " · Choose a topic"\}/);
+test("Learning Studio reflects and persists the latest selected study action", () => {
+  assert.match(learn, /ACTION_STORAGE_KEY = "studyspace-learning-studio-action-v1"/);
+  assert.match(learn, /readLastAction/);
+  assert.match(learn, /LATEST STUDY ACTION/);
+  assert.match(learn, /\{studyAction\}/);
+  assert.match(learn, /Create flashcards with MIΛ/);
+  assert.match(learn, /localStorage\.setItem\(studentStorageKey\(ACTION_STORAGE_KEY\), studyAction\)/);
   assert.match(learn, /const clearFocus = \(\) => \{/);
   assert.match(learn, /const changeSubject = \(nextId: number \| ""\) => \{/);
-  assert.match(learn, /setTopic\(""\);/);
-  assert.match(learn, /setAnswerDraft\(""\);/);
+  assert.match(learn, /setTopic\("";\)/);
+  assert.match(learn, /setAnswerDraft\("";\)/);
 });
-
 test("IGCSE subject selection uses verified syllabus codes and syncs codes to the cloud", () => {
   assert.match(subjects, /"Agriculture":"0600"/);
   assert.match(subjects, /"Biology":"0610"/);
