@@ -82,6 +82,7 @@ export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) 
 
   useEffect(() => {
     if (!selectedSubject || !supabase) return;
+    const client = supabase;
     let active = true;
     const ensurePaperFive = async () => {
       if (paperFiveInFlight.current) return;
@@ -89,10 +90,10 @@ export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) 
       setPaperFiveGenerating(true);
       setPaperFiveError("");
       try {
-        const {data:authState,error:authError}=await supabase.auth.getUser();
+        const {data:authState,error:authError}=await client.auth.getUser();
         if(authError||!authState.user)throw new Error("Sign in again to prepare your MIΛ mock paper.");
         const learnerId=authState.user.id;
-        const {data:requests,error:requestError}=await supabase.from("learner_practice_requests")
+        const {data:requests,error:requestError}=await client.from("learner_practice_requests")
           .select("id,status,exercise_assignment_id,created_at,updated_at")
           .eq("learner_id",learnerId)
           .eq("subject_name",selectedSubject)
@@ -102,7 +103,7 @@ export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) 
         if(requestError)throw requestError;
         const latest=requests?.[0]??null;
         const invoke=async(action:string,extra:Record<string,unknown>={})=>{
-          const {data,error}=await supabase.functions.invoke("assessment-scheduler",{body:{action,...extra}});
+          const {data,error}=await client.functions.invoke("assessment-scheduler",{body:{action,...extra}});
           if(error)throw error;
           if(data?.success===false)throw new Error(String(data.error||"MIΛ could not prepare the mock paper."));
           return data;
@@ -121,7 +122,7 @@ export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) 
           return;
         }
         if(latest?.status==="ready"&&latest.exercise_assignment_id){
-          const {data:submitted,error:attemptError}=await supabase.from("exercise_attempts")
+          const {data:submitted,error:attemptError}=await client.from("exercise_attempts")
             .select("id,submitted_at")
             .eq("learner_id",learnerId)
             .eq("assignment_id",latest.exercise_assignment_id)
