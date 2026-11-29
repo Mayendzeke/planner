@@ -3125,3 +3125,7 @@ textarea:focus-visible {
 .learning-studio-focus-chip button{flex:0 0 auto;min-height:32px;padding:7px 10px;font-size:10px}
 .mia-help-option-icon.practice{background:linear-gradient(145deg,color-mix(in srgb,var(--brand-primary) 70%,white),var(--brand-primary-strong));color:#17132f}
 @media(max-width:560px){.learning-studio-focus-chip{align-items:flex-start;flex-wrap:wrap}.learning-studio-focus-chip>div{min-width:calc(100% - 28px)}.learning-studio-focus-chip button{margin-left:20px}}
+
+
+/* Keep the live Learn-tab action label readable in both themes. */
+.learning-studio-focus-chip small{color:var(--muted);font-size:9px;line-height:1.45;overflow-wrap:anywhere}

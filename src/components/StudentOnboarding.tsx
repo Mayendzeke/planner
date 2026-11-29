@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ImagePlus, Plus, Sparkles, Trash2, UserRound } from "lucide-react";
 import { EDUCATION_PATHWAYS, ESWATINI_HIGHER_EDUCATION_INSTITUTIONS, INSTITUTION_TYPES, OTHER_GRADE_VALUE, QUALIFICATION_LEVELS, TERTIARY_SUBJECTS, ESWATINI_CURRICULUM_SOURCE_URL, curriculaFor, curriculumSubjectsFor, gradeOptionsFor, isTertiaryLevel, subjectCatalogNote, tertiaryProgrammesFor, tertiaryInstitutionStatus } from "../lib/educationPathways";
+import { supabase } from "../lib/supabase";
 
 export type OnboardingTimetableEntry = { subject_name: string; title: string; day_of_week: number; starts_at: string; ends_at: string; location: string; notes: string; timetable_kind?: "school" | "personal" };
 
@@ -35,6 +36,7 @@ const emptyProfile: StudentProfile = {
 };
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+type InstitutionSuggestion = { name:string; institution_type:string; region:string|null; town:string|null };
 
 export default function StudentOnboarding({ onComplete, initialFullName = "" }: { onComplete: (profile: StudentProfile, avatarFile?: File | null, skipSetup?: boolean) => Promise<void> | void; initialFullName?: string }) {
   const [step, setStep] = useState(0);
@@ -47,6 +49,7 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
   const [customSubject, setCustomSubject] = useState("");
   const [error, setError] = useState("");
   const [timetableEntries, setTimetableEntries] = useState<OnboardingTimetableEntry[]>([]);
+  const [institutionDirectory,setInstitutionDirectory] = useState<InstitutionSuggestion[]>([]);
   const [timetableDraft, setTimetableDraft] = useState<OnboardingTimetableEntry>({ subject_name: "", title: "", day_of_week: 1, starts_at: "08:00", ends_at: "09:00", location: "", notes: "" });
 
   useEffect(() => {
@@ -58,6 +61,21 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
       preferredName: current.preferredName.trim() || name
     });
   }, [initialFullName]);
+
+  useEffect(() => {
+    if(!supabase)return;
+    let active=true;
+    void supabase.from("studyspace_institutions")
+      .select("name,institution_type,region,town")
+      .eq("country",profile.country||"Eswatini")
+      .eq("verification_status","verified")
+      .order("name")
+      .limit(1500)
+      .then(({data,error:directoryError})=>{
+        if(active&&!directoryError)setInstitutionDirectory((data||[]) as InstitutionSuggestion[]);
+      });
+    return()=>{active=false;};
+  },[profile.country]);
 
   useEffect(() => {
     if (!avatarFile) { setAvatarPreview(""); return; }
@@ -84,6 +102,14 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
   const gradeOptions = gradeOptionsFor(profile.level);
   const curriculumOptions = curriculaFor(profile.level, profile.country);
   const tertiaryProgrammeOptions = tertiaryProgrammesFor(profile.institution);
+  const institutionOptions = (() => {
+    const isSchool=!isTertiaryLevel(profile.level);
+    const allowed = institutionDirectory.filter(item=>isSchool
+      ? ["primary_school","secondary_school","combined_school"].includes(item.institution_type)
+      : ["university","college","tvet","adult_learning","other"].includes(item.institution_type));
+    const staticHigher = isTertiaryLevel(profile.level)?ESWATINI_HIGHER_EDUCATION_INSTITUTIONS:[];
+    return [...new Set([...allowed.map(item=>item.name),...staticHigher])].sort((a,b)=>a.localeCompare(b));
+  })();
   const filteredSubjects = availableSubjects.filter(name => name.toLocaleLowerCase().includes(subjectSearch.trim().toLocaleLowerCase()));
 
   function toggleSubject(name: string) {
@@ -210,7 +236,7 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
         <label className="field-label">Student's full name<input autoFocus value={profile.fullName} onChange={e => update("fullName", e.target.value)} placeholder="Enter full name" maxLength={100}/></label>
         <label className="field-label">Preferred name <span className="field-optional">OPTIONAL</span><input value={profile.preferredName} onChange={e => update("preferredName", e.target.value)} placeholder="What should we call you?" maxLength={60}/></label>
         <label className="field-label">Country<input value={profile.country} onChange={e => update("country", e.target.value)} placeholder="e.g. Eswatini" maxLength={80}/></label>
-        <label className="field-label">School or institution <span className="field-optional">OPTIONAL</span><input list="studyspace-institutions" value={profile.institution} onChange={e => update("institution", e.target.value)} placeholder="Search or enter your school / institution" maxLength={120}/><datalist id="studyspace-institutions">{ESWATINI_HIGHER_EDUCATION_INSTITUTIONS.map(item => <option key={item} value={item}/>)}</datalist></label>
+        <label className="field-label">School or institution <span className="field-optional">OPTIONAL</span><input list="studyspace-institutions" value={profile.institution} onChange={e => update("institution", e.target.value)} placeholder="Search or enter your school / institution" maxLength={120}/><datalist id="studyspace-institutions">{institutionOptions.map(item => <option key={item} value={item}/>)}</datalist><small className="field-help">Verified school and institution entries are suggested here. You can still enter the name manually when your school is not listed.</small></label>
       </div>}
 
       {step === 1 && <div className="onboarding-fields">

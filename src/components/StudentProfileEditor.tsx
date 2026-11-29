@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase";
 import { EDUCATION_PATHWAYS, ESWATINI_HIGHER_EDUCATION_INSTITUTIONS, INSTITUTION_TYPES, OTHER_GRADE_VALUE, QUALIFICATION_LEVELS, TERTIARY_SUBJECTS, ESWATINI_CURRICULUM_SOURCE_URL, curriculaFor, curriculumSubjectsFor, gradeOptionsFor, isStandardGrade, isTertiaryLevel, normalizeEducationLevel, normalizeInstitutionType } from "../lib/educationPathways";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+type InstitutionSuggestion = { name:string; institution_type:string; region:string|null; town:string|null };
 function calculatedAge(dateOfBirth?: string): number | null {
   if (!dateOfBirth || !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return null;
   const [year, month, day] = dateOfBirth.split("-").map(Number);
@@ -38,9 +39,34 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
   const [removeAvatar, setRemoveAvatar] = useState(false);
   const [sexChoice, setSexChoice] = useState<"male" | "female" | "">("");
   const [savingSex, setSavingSex] = useState(false);
+  const [institutionDirectory,setInstitutionDirectory] = useState<InstitutionSuggestion[]>([]);
   const gradeOptions = gradeOptionsFor(draft.level);
   const curriculumOptions = curriculaFor(draft.level, draft.country);
   const availableSubjectEntries = curriculumSubjectsFor(draft.level, draft.curriculum, draft.grade, draft.country);
+
+  useEffect(() => {
+    if(!supabase)return;
+    let active=true;
+    void supabase.from("studyspace_institutions")
+      .select("name,institution_type,region,town")
+      .eq("country",draft.country||"Eswatini")
+      .eq("verification_status","verified")
+      .order("name")
+      .limit(1500)
+      .then(({data,error:directoryError})=>{
+        if(active&&!directoryError)setInstitutionDirectory((data||[]) as InstitutionSuggestion[]);
+      });
+    return()=>{active=false;};
+  },[draft.country]);
+
+  const institutionOptions = (() => {
+    const isSchool=!isTertiaryLevel(draft.level);
+    const allowed = institutionDirectory.filter(item=>isSchool
+      ? ["primary_school","secondary_school","combined_school"].includes(item.institution_type)
+      : ["university","college","tvet","adult_learning","other"].includes(item.institution_type));
+    const staticHigher = isTertiaryLevel(draft.level)?ESWATINI_HIGHER_EDUCATION_INSTITUTIONS:[];
+    return [...new Set([...allowed.map(item=>item.name),...staticHigher])].sort((a,b)=>a.localeCompare(b));
+  })();
 
   useEffect(() => {
     if (!avatarFile) { setAvatarPreview(""); return; }
@@ -263,7 +289,7 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
         <label className="field-label">Full name<input readOnly value={draft.fullName} aria-readonly="true"/></label>
         <label className="field-label">Preferred name<input maxLength={80} value={draft.preferredName} onChange={event => update("preferredName", event.target.value)}/></label>
         <label className="field-label">Country<input readOnly value={draft.country} aria-readonly="true"/></label>
-        <label className="field-label">School / institution<input list="studyspace-profile-institutions" maxLength={160} value={draft.institution} onChange={event => update("institution", event.target.value)}/><datalist id="studyspace-profile-institutions">{ESWATINI_HIGHER_EDUCATION_INSTITUTIONS.map(item => <option key={item} value={item}/>)}</datalist></label>
+        <label className="field-label">School / institution<input list="studyspace-profile-institutions" maxLength={160} value={draft.institution} onChange={event => update("institution", event.target.value)}/><datalist id="studyspace-profile-institutions">{institutionOptions.map(item => <option key={item} value={item}/>)}</datalist><small className="field-help">Verified {isTertiaryLevel(draft.level)?"institution":"school"} names are suggested from the directory. You can still enter your school manually if it is not listed.</small></label>
         <label className="field-label">Education stage<select value={draft.level} onChange={event => {
           const level = event.target.value;
           setDraft(current => ({ ...current, level, grade: "", course: "", institutionType: level === "Tertiary" ? "" : "School", qualificationLevel: "", curriculum: "" }));

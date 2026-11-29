@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, BookOpen, FileText, Search, ShieldCheck } from "lucide-react";
 import type { Subject } from "../data/db";
 import { supabase } from "../lib/supabase";
@@ -24,7 +24,18 @@ type ExamPaper = {
 };
 
 const MINIMUM_OFFICIAL_PAPERS = 4;
+const PAPER_FIVE_PREFIX = "Paper 5 - MIΛ original mock examination";
 const normalize = (value: string) => value.trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ");
+
+const PAPER_SOURCES = [
+  { id:"epc", title:"Grade 7 · EPC", provider:"MTN Khanyisa / MoET–ECESWA archive", level:"Primary", url:"https://www.khanyisa.online/educare/exampapers/grade7/", detail:"Subject papers and downloadable PDFs for 2018–2021." },
+  { id:"jc", title:"Form 3 · Junior Certificate", provider:"MTN Khanyisa / MoET–ECESWA archive", level:"Secondary", url:"https://www.khanyisa.online/educare/exampapers/form3/", detail:"Subject papers and downloadable PDFs for 2018–2021." },
+  { id:"egcse", title:"Form 5 · EGCSE", provider:"MTN Khanyisa / MoET–ECESWA archive", level:"Secondary", url:"https://www.khanyisa.online/educare/exampapers/form5/", detail:"Subject papers and downloadable PDFs for 2018–2021." },
+  { id:"uneswa-course", title:"UNESWA · Search by course code", provider:"University of Eswatini Library", level:"Tertiary", url:"https://www.library.uneswa.ac.sz/pastpapers.php", detail:"Search the university's indexed past-paper catalogue by course code." },
+  { id:"uneswa-ligugu", title:"UNESWA · Digital repository", provider:"University of Eswatini · LibuGu", level:"Tertiary", url:"https://ligugu.uniswa.sz/pastpapers/", detail:"Browse past papers by faculty, department, year and course." },
+  { id:"uneswa-network", title:"UNESWA · Library archive", provider:"University of Eswatini Library", level:"Tertiary", url:"https://www.library.uneswa.ac.sz/papers.html", detail:"Historic archive; access may require the university network." },
+  { id:"idm", title:"IDM Eswatini · Student library", provider:"Institute of Development Management", level:"Tertiary", url:"https://idme.ac.sz/", detail:"Open the IDM Library service; some papers are available to registered students only." },
+] as const;
 
 export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) {
   const [papers, setPapers] = useState<ExamPaper[]>([]);
@@ -32,6 +43,12 @@ export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("");
+  const [paperFiveRefreshKey,setPaperFiveRefreshKey] = useState(0);
+  const [paperFiveStatus,setPaperFiveStatus] = useState("");
+  const [paperFiveError,setPaperFiveError] = useState("");
+  const [paperFiveGenerating,setPaperFiveGenerating] = useState(false);
+  const [generationTrigger,setGenerationTrigger] = useState(0);
+  const paperFiveInFlight=useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -62,6 +79,102 @@ export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) 
     void load();
     return () => { active = false; };
   }, [subjects]);
+
+  useEffect(() => {
+    if (!selectedSubject || !supabase) return;
+    const client = supabase;
+    let active = true;
+    const ensurePaperFive = async () => {
+      if (paperFiveInFlight.current) return;
+      paperFiveInFlight.current=true;
+      setPaperFiveGenerating(true);
+      setPaperFiveError("");
+      try {
+        const {data:authState,error:authError}=await client.auth.getUser();
+        if(authError||!authState.user)throw new Error("Sign in again to prepare your MIΛ mock paper.");
+        const learnerId=authState.user.id;
+        const {data:requests,error:requestError}=await client.from("learner_practice_requests")
+          .select("id,status,exercise_assignment_id,created_at,updated_at")
+          .eq("learner_id",learnerId)
+          .eq("subject_name",selectedSubject)
+          .like("topic",PAPER_FIVE_PREFIX+"%")
+          .order("created_at",{ascending:false})
+          .limit(50);
+        if(requestError)throw requestError;
+        const latest=requests?.[0]??null;
+        const invoke=async(action:string,extra:Record<string,unknown>={})=>{
+          const {data,error}=await client.functions.invoke("assessment-scheduler",{body:{action,...extra}});
+          if(error)throw error;
+          if(data?.success===false)throw new Error(String(data.error||"MIΛ could not prepare the mock paper."));
+          return data;
+        };
+        if(latest&&["queued","processing","waiting_for_material","waiting_for_study_pack"].includes(latest.status)){
+          setPaperFiveStatus("MIΛ is preparing Paper 5 from the registered subject and verified syllabus context.");
+          await invoke("process_practice_requests");
+          if(active)setPaperFiveRefreshKey(value=>value+1);
+          return;
+        }
+        if(latest?.status==="failed"){
+          setPaperFiveStatus("A previous Paper 5 request needs to be retried.");
+          await invoke("retry_practice_request",{requestId:latest.id});
+          await invoke("process_practice_requests");
+          if(active)setPaperFiveRefreshKey(value=>value+1);
+          return;
+        }
+        if(latest?.status==="ready"&&latest.exercise_assignment_id){
+          const {data:submitted,error:attemptError}=await client.from("exercise_attempts")
+            .select("id,submitted_at")
+            .eq("learner_id",learnerId)
+            .eq("assignment_id",latest.exercise_assignment_id)
+            .not("submitted_at","is",null)
+            .limit(1);
+          if(attemptError)throw attemptError;
+          if(!submitted?.length){
+            setPaperFiveStatus("Paper 5 is ready in the MIΛ-generated section. It is an original mock examination, not a historical past paper.");
+            return;
+          }
+        }
+        const version=(requests?.length??0)+1;
+        const topic=PAPER_FIVE_PREFIX+" #"+version;
+        setPaperFiveStatus("MIΛ is generating the next Paper 5 because no unattempted mock paper is waiting.");
+        await invoke("request_practice",{
+          subjectName:selectedSubject,
+          topic,
+          questionCount:20,
+          difficulty:"adaptive",
+        });
+        await invoke("process_practice_requests");
+        if(active)setPaperFiveRefreshKey(value=>value+1);
+      } catch(reason) {
+        if(active)setPaperFiveError(reason instanceof Error?reason.message:"MIΛ Paper 5 could not be prepared right now.");
+      } finally {
+        paperFiveInFlight.current=false;
+        if(active)setPaperFiveGenerating(false);
+      }
+    };
+    void ensurePaperFive();
+    return()=>{active=false;};
+  },[selectedSubject,generationTrigger]);
+
+  useEffect(()=>{
+    if(!supabase||!selectedSubject)return;
+    const client=supabase;
+    let channel:ReturnType<typeof client.channel>|null=null;
+    let alive=true;
+    void (async()=>{
+      const {data}=await client.auth.getUser();
+      if(!alive||!data.user)return;
+      channel=client.channel("paper-five-replenishment-"+data.user.id)
+        .on("postgres_changes",{event:"*",schema:"public",table:"exercise_attempts",filter:"learner_id=eq."+data.user.id},()=>{
+          setGenerationTrigger(value=>value+1);
+        })
+        .subscribe();
+    })();
+    return()=>{
+      alive=false;
+      if(channel)void client.removeChannel(channel);
+    };
+  },[selectedSubject]);
 
   const subjectsWithPapers = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
@@ -106,10 +219,26 @@ export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) 
             <div className="past-paper-coverage-track"><span style={{ width: Math.min(100, active.total / MINIMUM_OFFICIAL_PAPERS * 100) + "%" }} /></div>
             <p>{active.total >= MINIMUM_OFFICIAL_PAPERS
               ? "The minimum archive target has been reached for this subject."
-              : "The archive target is at least four authentic, rights-cleared past examination papers. Monitor must add and approve the missing papers; Study Space will not invent or mislabel generated questions as historical examinations."}</p>
+              : "Authentic historical papers are currently listed below through their original provider archives. MIΛ prepares a separate original Paper 5 for revision; generated questions are never presented as an old examination."}</p>
           </div>
           <div className="past-paper-section-heading"><FileText size={18}/><div><h4>Available papers for this subject</h4><p>Select a paper below to open its questions in the Study Space answer workspace. Type into the answer boxes, save your progress and submit when finished.</p></div></div>
-          <div className="past-paper-section-heading official"><BookOpen size={18}/><div><h4>Answer papers inside Study Space</h4><p>Choose a published interactive paper below. Type directly into each answer box, save progress and submit when finished.</p></div></div>
+          <div className="past-paper-section-heading official"><BookOpen size={18}/><div><h4>Official papers and source archives</h4><p>Open original examination papers from their issuing or recognised provider. Where a provider restricts redistribution, Study Space opens the source instead of copying its PDF into our storage.</p></div></div>
+          <section className="past-paper-source-panel" aria-label="Verified past-paper sources">
+            <div className="past-paper-source-grid">
+              {PAPER_SOURCES.filter(source=>source.level!=="Tertiary").map(source=><article className="past-paper-source-card" key={source.id}>
+                <span className="past-paper-source-level">{source.level}</span><strong>{source.title}</strong><small>{source.provider}</small><p>{source.detail}</p><a href={source.url} target="_blank" rel="noreferrer">Open paper archive <span aria-hidden="true">↗</span></a>
+              </article>)}
+            </div>
+            <div className="past-paper-tertiary-heading"><strong>Tertiary examination collections</strong><span>Availability and sign-in requirements are set by each institution.</span></div>
+            <div className="past-paper-source-grid">
+              {PAPER_SOURCES.filter(source=>source.level==="Tertiary").map(source=><article className="past-paper-source-card" key={source.id}>
+                <span className="past-paper-source-level">{source.level}</span><strong>{source.title}</strong><small>{source.provider}</small><p>{source.detail}</p><a href={source.url} target="_blank" rel="noreferrer">Open paper archive <span aria-hidden="true">↗</span></a>
+              </article>)}
+            </div>
+          </section>
+          <div className="past-paper-section-heading generated"><BookOpen size={18}/><div><h4>Paper 5 · MIΛ-generated original mock examination</h4><p>For each selected subject, Study Space automatically prepares an original 20-question mock paper using the learner's level and available verified course context. It is clearly distinguished from historical papers.</p></div></div>
+          <p className="past-paper-generator-status" role="status">{paperFiveGenerating?"Preparing Paper 5…":paperFiveStatus||"MIΛ will keep one unattempted Paper 5 available for this subject."}</p>
+          {paperFiveError&&<p className="past-paper-error" role="alert">{paperFiveError}</p>}
           <AssignedAssessments
             assignmentType="past_paper"
             subjectFilter={active.subject.name}
@@ -120,6 +249,7 @@ export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) 
           <div className="past-paper-section-heading generated"><BookOpen size={18}/><div><h4>MIΛ-generated practice tests</h4><p>Original practice questions based on your subject, grade, available syllabus references and learning objectives. These are clearly kept separate from authentic historical papers.</p></div></div>
           <AssignedAssessments
             assignmentType="practice"
+            refreshKey={paperFiveRefreshKey}
             subjectFilter={active.subject.name}
             heading={active.subject.name + " · MIΛ practice tests"}
             description="Open a saved practice test and answer it inside Study Space. These are generated revision assessments, not historical examination papers."
