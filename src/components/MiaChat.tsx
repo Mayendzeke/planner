@@ -537,7 +537,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     const nextSiswatiMode = isSiSwatiActivity(value) ? true : explicitlySwitchesToEnglish ? false : siswatiMode;
     if (value) setSiswatiMode(nextSiswatiMode);
     if (!supabase) {
-      setError("MIΛ is temporarily unavailable because the secure StudySpace connection could not be loaded. Refresh the app or contact your StudySpace administrator.");
+      setError(nextSiswatiMode ? "MIΛ ayitfolakali kwesikhashana ngoba luchumano loluphephile lweStudySpace alukakhoni kuvulwa. Vuselela i-app noma utsintse umphatsi weStudySpace." : "MIΛ is temporarily unavailable because the secure StudySpace connection could not be loaded. Refresh the app or contact your StudySpace administrator.");
       return;
     }
     setError("");
@@ -555,7 +555,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
         action: "chat", message: displayMessage + (uploaded?.textContent ? "\n\nATTACHED FILE (" + uploaded.name + "):\n" + uploaded.textContent : ""), attachment: uploaded?.data ? uploaded : null, conversationId, learningLanguage: nextSiswatiMode ? "SiSwati" : undefined,
       });
       if (invokeError) throw new Error(await functionErrorMessage(invokeError));
-      if (!data?.success || typeof data.reply !== "string") throw new Error(data?.error || "MIΛ could not reply. Please try again.");
+      if (!data?.success || typeof data.reply !== "string") throw new Error(data?.error || (nextSiswatiMode ? "MIΛ ayikakhoni kuphendvula. Phindza wetame." : "MIΛ could not reply. Please try again."));
       setConversationId(data.conversationId);
       if (data.learningLanguage === "SiSwati") setSiswatiMode(true);
       void refreshConversationHistory();
@@ -698,7 +698,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     {welcomeVisible && <div className={"mia-welcome-toast" + (welcomeFading ? " is-fading" : "")} role="status" aria-live="polite">
       <span className="mia-welcome-toast-mark"><Sparkles size={16}/></span>
       <span className="mia-welcome-toast-copy">{welcomeText}</span>
-      <button type="button" className="mia-icon-button" onClick={dismissWelcome} aria-label="Dismiss welcome message"><X size={15}/></button>
+      <button type="button" className="mia-icon-button" onClick={dismissWelcome} aria-label={siswatiMode ? "Vala umlayeto wekwemukela" : "Dismiss welcome message"}><X size={15}/></button>
     </div>}
     {messages.length > 0 && <nav className="mia-quick-actions" aria-label={siswatiMode ? "Tindlela tekufundza teMIΛ" : "MIΛ learning actions"}>
       {helpOptions.filter(option => !option.tertiaryOnly || isTertiaryLearner).map(option => (
@@ -730,7 +730,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       {draft.length > 0 && <section className="mia-timetable-review">
         <div className="mia-review-heading"><CalendarDays size={17}/><div><strong>{siswatiMode ? "Hlola luhlelo lwetifundvo lolutfolakele" : "Review extracted timetable"}</strong><span>{draft.length} {siswatiMode ? "tintfo letitfolakele · Akukagcinwa lutfo" : "entries detected · Nothing saved yet"}</span></div></div>
         <div className="mia-table-scroll"><table><thead><tr><th>{siswatiMode ? "Lilanga" : "Day"}</th><th>{siswatiMode ? "Sifundvo / umsebenti" : "Subject / activity"}</th><th>{siswatiMode ? "Sikhatsi" : "Time"}</th></tr></thead><tbody>{draft.map((entry,i)=><tr key={i}>
-          <td><select aria-label={siswatiMode ? "Lungisa lilanga leluhlelo" : "Edit timetable day"} value={entry.day_of_week} onChange={e=>setDraft(current=>current.map((row,index)=>index===i?{...row,day_of_week:Number(e.target.value)}:row))}>{days.map((day,index)=><option key={day} value={index}>{day}</option>)}</select></td>
+          <td><select aria-label={siswatiMode ? "Lungisa lilanga leluhlelo" : "Edit timetable day"} value={entry.day_of_week} onChange={e=>setDraft(current=>current.map((row,index)=>index===i?{...row,day_of_week:Number(e.target.value)}:row))}>{days.map((day,index)=><option key={day} value={index}>{siswatiMode ? ["Lisontfo","uMsombuluko","uLwesibili","uLwesitsatfu","uLwesine","uLwesihlanu","uMgcibelo"][index] : day}</option>)}</select></td>
           <td><select aria-label={siswatiMode ? "Lungisa sifundvo seluhlelo" : "Edit timetable subject"} value={entry.subject_name || entry.title} onChange={e=>setDraft(current=>current.map((row,index)=>index===i?{...row,subject_name:e.target.value,title:e.target.value}:row))}><option value={entry.subject_name || entry.title}>{entry.subject_name || entry.title || (siswatiMode ? "Khetsa sifundvo" : "Choose subject")}</option>{subjects.filter(subject=>subject.name!==(entry.subject_name||entry.title)).map(subject=><option key={subject.id} value={subject.name}>{subject.name}</option>)}</select></td>
           <td><div className="mia-time-edit"><input aria-label={siswatiMode ? "Sikhatsi sekucala" : "Start time"} type="time" value={entry.starts_at} onChange={e=>setDraft(current=>current.map((row,index)=>index===i?{...row,starts_at:e.target.value}:row))}/><input aria-label={siswatiMode ? "Sikhatsi sekuphela" : "End time"} type="time" value={entry.ends_at} onChange={e=>setDraft(current=>current.map((row,index)=>index===i?{...row,ends_at:e.target.value}:row))}/></div></td>
           <td><button type="button" className="mia-remove-entry" onClick={()=>setDraft(current=>current.filter((_,index)=>index!==i))} aria-label={siswatiMode ? "Susa lokufakiwe eluhlelweni" : "Remove timetable entry"}>×</button></td>
@@ -741,7 +741,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       </section>}
       {flashcards.length > 0 && <section className="mia-visual-flashcards" aria-label={siswatiMode ? "Emakhadi ekukhumbula" : "Interactive flashcards"}>
         <div className="mia-flashcard-heading"><div><span><Brain size={15}/> {siswatiMode ? "KUKHUMBULA NGEKUTIJWAYETA" : "ACTIVE RECALL"}</span><strong>{siswatiMode ? "Emakhadi ekukhumbula" : "Visual flashcards"}</strong><small>{siswatiMode ? "Cindzetela likhadi kute ubone imphendvulo" : "Tap the card to reveal the answer"}</small></div><span className="mia-flashcard-count">{flashcardIndex+1} / {flashcards.length}</span></div>
-        <button type="button" className={"mia-flashcard "+(flashcardFlipped?"flipped":"")} onClick={()=>setFlashcardFlipped(value=>!value)} aria-label="Flip flashcard">
+        <button type="button" className={"mia-flashcard "+(flashcardFlipped?"flipped":"")} onClick={()=>setFlashcardFlipped(value=>!value)} aria-label={siswatiMode ? "Phendvula likhadi" : "Flip flashcard"}>
           <span className="mia-flashcard-decoration"><Sparkles size={19}/><i/><i/><i/></span>
           <span className="mia-flashcard-cue">{flashcards[flashcardIndex].visualCue || "🧠"} <small>{siswatiMode ? "LUSITO LWESITHOMBE SEKUKHUMBULA" : "VISUAL MEMORY CUE"}</small></span>
           <span className="mia-flashcard-side">{flashcardFlipped?(siswatiMode?"KHUMBULA LOKU":"REMEMBER THIS"):(siswatiMode?"CABANGA NGALOKU":"THINK ABOUT IT")}</span>
@@ -782,7 +782,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     </div>
     {attachment && <div className="mia-attachment-preview"><Paperclip size={15}/><span>{attachment.name}</span>{attachment.type.startsWith("image/") && <button type="button" onClick={()=>void reviewTimetable()} title={siswatiMode ? "Sebentisa lesitfombe njengeluhlelo" : "Import this image as a timetable"}>{siswatiMode ? "Funda luhlelo" : "Read timetable"}</button>}<button type="button" onClick={()=>setAttachment(null)} aria-label={siswatiMode ? "Susa lifayela" : "Remove attachment"}><X size={14}/></button></div>}
     <form className="mia-composer" onSubmit={event=>{event.preventDefault(); void sendMessage();}}>
-      <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json,application/xml,.txt,.md,.csv,.json,.xml,.html,.pdf,.docx,.pptx,.xlsx" hidden onChange={event=>{const file=event.target.files?.[0];if(file){const ext=file.name.split(".").pop()?.toLowerCase()||"";const allowed=file.type.startsWith("image/")&&["image/jpeg","image/png","image/webp"].includes(file.type)||["pdf","txt","md","csv","json","xml","html","docx","pptx","xlsx"].includes(ext);if(!allowed){setError("Attach an image, PDF, DOCX, PPTX, XLSX, TXT, Markdown, CSV, JSON or XML file.");}else if(file.size>4*1024*1024){setError("Choose a file smaller than 4 MB.");}else{setError("");setAttachment(file);}}event.currentTarget.value="";}}/>
+      <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json,application/xml,.txt,.md,.csv,.json,.xml,.html,.pdf,.docx,.pptx,.xlsx" hidden onChange={event=>{const file=event.target.files?.[0];if(file){const ext=file.name.split(".").pop()?.toLowerCase()||"";const allowed=file.type.startsWith("image/")&&["image/jpeg","image/png","image/webp"].includes(file.type)||["pdf","txt","md","csv","json","xml","html","docx","pptx","xlsx"].includes(ext);if(!allowed){setError(siswatiMode ? "Namatsisela sitfombe noma lifayela le-PDF, DOCX, PPTX, XLSX, TXT, Markdown, CSV, JSON noma XML." : "Attach an image, PDF, DOCX, PPTX, XLSX, TXT, Markdown, CSV, JSON or XML file.");}else if(file.size>4*1024*1024){setError(siswatiMode ? "Khetsa lifayela lelingaphansi kwa-4 MB." : "Choose a file smaller than 4 MB.");}else{setError("");setAttachment(file);}}event.currentTarget.value="";}}/>
       <button type="button" className="mia-attach-button" onClick={()=>fileRef.current?.click()} title={siswatiMode ? "Namatsisela sitfombe, PDF noma lifayela lombhalo" : "Attach an image, PDF or text file"} aria-label={siswatiMode ? "Namatsisela lifayela" : "Attach a file"}><Paperclip size={19}/></button>
       <textarea ref={inputRef} value={text} onChange={event=>setText(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();void sendMessage();}}} placeholder={siswatiMode ? "Bhalela MIΛ ngaloko lokufundzako…" : "Message MIΛ about your studies…"} rows={1} maxLength={3000}/>
       <button type="submit" className="mia-send-button" disabled={busy || (!text.trim() && !attachment)} title={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")} aria-label={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")}>{busy?<LoaderCircle size={18} className="mia-spin"/>:<Send size={18}/>}</button>
