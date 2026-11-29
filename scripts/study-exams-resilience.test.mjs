@@ -80,7 +80,8 @@ test("MIΛ is conversational and redirects formal assessment requests to Study &
   assert.match(backend, /return json\(410/);
   assert.doesNotMatch(backend, /if \(action === "generate_topic_test"\)/);
   assert.doesNotMatch(backend, /learner-facing educational assessment generator/);
-  assert.doesNotMatch(miaChat, /id: "practice"|adaptive practice quiz/);
+  assert.match(miaChat, /id: "practice", title: "Practice a topic"/);
+  assert.match(miaChat, /Do not create a quiz or test inside this MIΛ chat/);
   assert.match(miaChat, /Study & Exams > Practice & exams/);
   assert.match(studio, /Create a saved assessment/);
   assert.doesNotMatch(studio, /Create five adaptive practice questions/);
