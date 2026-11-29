@@ -23,3 +23,10 @@ test("SiSwati mode translates file and navigation instructions", () => {
   assert.match(source, /Vala umlayeto wekwemukela/);
   assert.match(source, /Tindlela tekufundza teMIΛ/);
 });
+
+test("rendered MIΛ accessibility labels and tooltips are language-aware", () => {
+  const renderedUi = source.slice(source.indexOf("return <section"));
+  assert.doesNotMatch(renderedUi, /aria-label="|title="/);
+  assert.match(source, /Umsiti wekufundza weMIΛ/);
+  assert.match(source, /Shintja sihloko sencociswano/);
+});
