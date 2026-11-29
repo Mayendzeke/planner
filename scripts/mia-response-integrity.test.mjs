@@ -25,7 +25,8 @@ test("student practice requests use the central scheduler and retain saved statu
 });
 
 test("MIΛ UI does not offer test or quiz generation", () => {
-  assert.doesNotMatch(chat, /id: "practice"|adaptive practice quiz/);
+  assert.match(chat, /id: "practice", title: "Practice a topic"/);
+  assert.match(chat, /Do not create a quiz or test inside this MIΛ chat/);
   assert.match(chat, /Study & Exams > Practice & exams/);
   assert.match(studio, /Create a saved assessment/);
   assert.doesNotMatch(studio, /Create five adaptive practice questions/);
