@@ -167,8 +167,8 @@ export default function LearningStudio({
   const recordAction = (label: string) => setStudyAction(label);
 
   const ask = (goal: string, actionLabel = "Ask MIΛ for learning support") => {
-    if (!requireTopic()) return;
     recordAction(actionLabel);
+    if (!requireTopic()) return;
     onAskMia("Use the learner context below to support learning. Teach at the learner's level, use clear language and one relevant example. Do not invent curriculum-specific facts; ask if context is missing.\n\n" + context + "\n\nLearning request: " + goal);
   };
 
@@ -273,7 +273,7 @@ export default function LearningStudio({
             <button type="button" className="primary-button" onClick={() => ask("Explain this topic step by step, define essential terms, show one worked example, and check my understanding with one question.", "Explain this topic")}><Lightbulb size={15}/> Explain this topic</button>
             <button type="button" className="secondary-button" onClick={() => ask("Teach me step by step using guided questions. Start with what I already know, give one hint at a time, and let me attempt each step before revealing the next.", "Guided teaching with MIΛ")}><Brain size={15}/> Teach me step by step</button>
             <button type="button" className="secondary-button" onClick={() => { recordAction("Create a saved assessment"); onOpenAssessments(); }}><FileQuestion size={15}/> Create a saved assessment</button>
-            <button type="button" className="secondary-button" onClick={() => ask("Create up to 12 concise revision flashcards for this topic. Format every card exactly as Front: and Back:, include a simple memory cue when useful, and cover key definitions, methods and common mistakes.", "Create flashcards with MIΛ")}><Layers3 size={15}/> Make flashcards</button>
+            <button type="button" className="secondary-button" onClick={() => ask("Create up to 12 concise revision flashcards for this topic. Format every card exactly as Front: and Back:, include a simple memory cue when useful, and cover key definitions, methods and common mistakes.", "Create flashcards")}><Layers3 size={15}/> Make flashcards</button>
             <button type="button" className="secondary-button" onClick={() => ask("Help me understand this topic visually. Describe a labelled concept map or diagram, explain how each part relates, and give a simple way to draw or interpret it. For mathematics, show the steps and relationships; for geography or science, explain the relevant process or spatial relationships.", "Create a visual explanation")}><Compass size={15}/> Visual explanation</button>
             <button type="button" className="secondary-button" onClick={() => ask("Build a realistic revision plan for this topic using spaced repetition. List the key concepts to revisit, a manageable review sequence and suggested study sessions. Do not create a quiz, test or scored assessment.", "Build a revision plan")}><CalendarClock size={15}/> Build revision plan</button>
             <button type="button" className="secondary-button" onClick={() => ask("Choose one important idea from this topic and explain it with a simple example that matches my grade and curriculum. Keep it conversational and help me understand it without creating a test or quiz.", "Explain one key idea")}><Target size={15}/> Explain one key idea</button>
