@@ -27,17 +27,34 @@ const MINIMUM_OFFICIAL_PAPERS = 4;
 const PAPER_FIVE_PREFIX = "Paper 5 - MIΛ original mock examination";
 const normalize = (value: string) => value.trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ");
 
-const PAPER_SOURCES = [
-  { id:"epc", title:"Grade 7 · EPC", provider:"MTN Khanyisa / MoET–ECESWA archive", level:"Primary", url:"https://www.khanyisa.online/educare/exampapers/grade7/", detail:"Subject papers and downloadable PDFs for 2018–2021." },
-  { id:"jc", title:"Form 3 · Junior Certificate", provider:"MTN Khanyisa / MoET–ECESWA archive", level:"Secondary", url:"https://www.khanyisa.online/educare/exampapers/form3/", detail:"Subject papers and downloadable PDFs for 2018–2021." },
-  { id:"egcse", title:"Form 5 · EGCSE", provider:"MTN Khanyisa / MoET–ECESWA archive", level:"Secondary", url:"https://www.khanyisa.online/educare/exampapers/form5/", detail:"Subject papers and downloadable PDFs for 2018–2021." },
-  { id:"uneswa-course", title:"UNESWA · Search by course code", provider:"University of Eswatini Library", level:"Tertiary", url:"https://www.library.uneswa.ac.sz/pastpapers.php", detail:"Search the university's indexed past-paper catalogue by course code." },
-  { id:"uneswa-ligugu", title:"UNESWA · Digital repository", provider:"University of Eswatini · LibuGu", level:"Tertiary", url:"https://ligugu.uniswa.sz/pastpapers/", detail:"Browse past papers by faculty, department, year and course." },
-  { id:"uneswa-network", title:"UNESWA · Library archive", provider:"University of Eswatini Library", level:"Tertiary", url:"https://www.library.uneswa.ac.sz/papers.html", detail:"Historic archive; access may require the university network." },
-  { id:"idm", title:"IDM Eswatini · Student library", provider:"Institute of Development Management", level:"Tertiary", url:"https://idme.ac.sz/", detail:"Open the IDM Library service; some papers are available to registered students only." },
-] as const;
+type PaperSource = {
+  id: string;
+  title: string;
+  provider: string;
+  level: "Primary" | "Secondary" | "Tertiary";
+  curriculum?: string;
+  url: string;
+  detail: string;
+};
 
-export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) {
+const PAPER_SOURCES: PaperSource[] = [
+  { id:"epc", title:"Grade 7 · EPC", provider:"MTN Khanyisa / MoET–ECESWA archive", level:"Primary", curriculum:"EPC", url:"https://www.khanyisa.online/educare/exampapers/grade7/", detail:"Ministry/ECESWA subject papers and downloadable PDFs for 2018–2021." },
+  { id:"jc", title:"Form 3 · Junior Certificate", provider:"MTN Khanyisa / MoET–ECESWA archive", level:"Secondary", curriculum:"JC", url:"https://www.khanyisa.online/educare/exampapers/form3/", detail:"Ministry/ECESWA subject papers and downloadable PDFs for 2018–2021." },
+  { id:"egcse", title:"Form 5 · EGCSE", provider:"MTN Khanyisa / MoET–ECESWA archive", level:"Secondary", curriculum:"EGCSE", url:"https://www.khanyisa.online/educare/exampapers/form5/", detail:"Ministry/ECESWA subject papers and downloadable PDFs for 2018–2021." },
+  { id:"cambridge-igcse", title:"Cambridge IGCSE · Official subject papers", provider:"Cambridge International Education", level:"Secondary", curriculum:"IGCSE", url:"https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-upper-secondary/cambridge-igcse/", detail:"Choose your syllabus to open official past papers, examiner reports and specimen papers. Some additional resources are restricted to registered schools." },
+  { id:"uneswa-course", title:"UNESWA · Search by course code", provider:"University of Eswatini Library", level:"Tertiary", url:"https://www.library.uneswa.ac.sz/pastpapers.php", detail:"Search the university's indexed 2022–2024 past-paper catalogue by course code." },
+  { id:"uneswa-network", title:"UNESWA · Library archive", provider:"University of Eswatini Library", level:"Tertiary", url:"https://www.library.uneswa.ac.sz/papers.html", detail:"Historic archive from 2005 onward; access requires the university network." },
+];
+
+export default function PastPaperLibrary({ subjects, curriculum = "", educationLevel = "" }: { subjects: Subject[]; curriculum?: string; educationLevel?: string }) {
+  const curriculumKey = normalize(curriculum);
+  const levelKey = normalize(educationLevel);
+  const isTertiary = /tertiary|university|college/.test(levelKey);
+  const matchingSources = PAPER_SOURCES.filter(source => source.level === "Tertiary"
+    ? isTertiary
+    : Boolean(source.curriculum) && curriculumKey.includes(normalize(source.curriculum || "")));
+  const schoolSources = matchingSources.filter(source => source.level !== "Tertiary");
+  const tertiarySources = matchingSources.filter(source => source.level === "Tertiary");
   const [papers, setPapers] = useState<ExamPaper[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
@@ -224,17 +241,19 @@ export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) 
           <div className="past-paper-section-heading"><FileText size={18}/><div><h4>Available papers for this subject</h4><p>Select a paper below to open its questions in the Study Space answer workspace. Type into the answer boxes, save your progress and submit when finished.</p></div></div>
           <div className="past-paper-section-heading official"><BookOpen size={18}/><div><h4>Official papers and source archives</h4><p>Open original examination papers from their issuing or recognised provider. Where a provider restricts redistribution, Study Space opens the source instead of copying its PDF into our storage.</p></div></div>
           <section className="past-paper-source-panel" aria-label="Verified past-paper sources">
-            <div className="past-paper-source-grid">
-              {PAPER_SOURCES.filter(source=>source.level!=="Tertiary").map(source=><article className="past-paper-source-card" key={source.id}>
+            {schoolSources.length ? <div className="past-paper-source-grid">
+              {schoolSources.map(source=><article className="past-paper-source-card" key={source.id}>
                 <span className="past-paper-source-level">{source.level}</span><strong>{source.title}</strong><small>{source.provider}</small><p>{source.detail}</p><a href={source.url} target="_blank" rel="noreferrer">Open paper archive <span aria-hidden="true">↗</span></a>
               </article>)}
-            </div>
-            <div className="past-paper-tertiary-heading"><strong>Tertiary examination collections</strong><span>Availability and sign-in requirements are set by each institution.</span></div>
-            <div className="past-paper-source-grid">
-              {PAPER_SOURCES.filter(source=>source.level==="Tertiary").map(source=><article className="past-paper-source-card" key={source.id}>
-                <span className="past-paper-source-level">{source.level}</span><strong>{source.title}</strong><small>{source.provider}</small><p>{source.detail}</p><a href={source.url} target="_blank" rel="noreferrer">Open paper archive <span aria-hidden="true">↗</span></a>
-              </article>)}
-            </div>
+            </div> : <p className="past-paper-source-empty">No verified external archive is currently linked to {curriculum ? "the " + curriculum + " curriculum" : "your selected curriculum"}. MIΛ-generated practice remains available separately below.</p>}
+            {tertiarySources.length > 0 && <>
+              <div className="past-paper-tertiary-heading"><strong>Tertiary examination collections</strong><span>Availability and sign-in requirements are set by each institution.</span></div>
+              <div className="past-paper-source-grid">
+                {tertiarySources.map(source=><article className="past-paper-source-card" key={source.id}>
+                  <span className="past-paper-source-level">{source.level}</span><strong>{source.title}</strong><small>{source.provider}</small><p>{source.detail}</p><a href={source.url} target="_blank" rel="noreferrer">Open paper archive <span aria-hidden="true">↗</span></a>
+                </article>)}
+              </div>
+            </>}
           </section>
           <div className="past-paper-section-heading generated"><BookOpen size={18}/><div><h4>Paper 5 · MIΛ-generated original mock examination</h4><p>For each selected subject, Study Space automatically prepares an original 20-question mock paper using the learner's level and available verified course context. It is clearly distinguished from historical papers.</p></div></div>
           <p className="past-paper-generator-status" role="status">{paperFiveGenerating?"Preparing Paper 5…":paperFiveStatus||"MIΛ will keep one unattempted Paper 5 available for this subject."}</p>
