@@ -127,7 +127,7 @@ export default function StudyExamsPage({ subjects }: { subjects: Subject[] }) {
             <AssignedAssessments assignmentType="practice" refreshKey={practiceRefreshKey} />
           </>}
           {activeTab === "assigned" && <AssignedAssessments assignmentType="non_practice" />}
-          {activeTab === "papers" && <PastPaperLibrary />}
+          {activeTab === "papers" && <PastPaperLibrary subjects={subjects} />}
           {activeTab === "help" && <SchoolHomeworkHelp />}
         </StudyExamsErrorBoundary>
       </div>

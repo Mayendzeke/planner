@@ -41,9 +41,9 @@ function getQuestionOptions(question: Question): string[] {
   }).filter(Boolean);
 }
 
-type AssignedAssessmentsProps={assignmentType?:"teacher_assignment"|"scheduled_assessment"|"practice"|"non_practice";refreshKey?:number};
+type AssignedAssessmentsProps={assignmentType?:"teacher_assignment"|"scheduled_assessment"|"practice"|"past_paper"|"non_practice";refreshKey?:number;subjectFilter?:string;heading?:string;description?:string;compact?:boolean};
 
-export default function AssignedAssessments({assignmentType,refreshKey}:AssignedAssessmentsProps={}) {
+export default function AssignedAssessments({assignmentType,refreshKey,subjectFilter,heading,description,compact=false}:AssignedAssessmentsProps={}) {
   const [assignments,setAssignments] = useState<Assignment[]>([]);
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState("");
@@ -73,7 +73,7 @@ export default function AssignedAssessments({assignmentType,refreshKey}:Assigned
         .eq("learner_id",authState.user.id)
         .order("available_at",{ascending:true});
       if(assignmentError) throw assignmentError;
-      const rows=(assigned||[]).filter(row=>!assignmentType||(assignmentType==="non_practice"?row.assignment_type!=="practice":row.assignment_type===assignmentType));
+      const rows=(assigned||[]).filter(row=>!assignmentType||(assignmentType==="non_practice"?row.assignment_type!=="practice"&&row.assignment_type!=="past_paper":row.assignment_type===assignmentType));
       if(!rows.length){setAssignments([]);setAttemptsByAssignment({});setLoading(false);return;}
       const ids=[...new Set(rows.map(row=>row.exercise_set_id))];
       const [{data:sets,error:setError},{data:questions,error:questionError},{data:attemptRows,error:attemptError}]=await Promise.all([
@@ -143,7 +143,8 @@ export default function AssignedAssessments({assignmentType,refreshKey}:Assigned
     }:current);
   },[activeId,attemptsByAssignment,submission]);
 
-  const active=assignments.find(item=>item.id===activeId);
+  const visibleAssignments=subjectFilter?assignments.filter(item=>item.set.subject_name.trim().toLocaleLowerCase()===subjectFilter.trim().toLocaleLowerCase()):assignments;
+  const active=visibleAssignments.find(item=>item.id===activeId);
   const setAnswer=(id:string,value:unknown)=>setAnswers(current=>({...current,[id]:value}));
   const countAnswered=(item:Assignment,draft:Record<string,unknown>)=>item.questions.filter(question=>{
     const value=draft[question.id];
@@ -233,11 +234,11 @@ export default function AssignedAssessments({assignmentType,refreshKey}:Assigned
     finally{setBusy(false);}
   };
 
-  return <section className="assigned-assessments glass-panel">
-    <div className="section-heading">
-      <div><span className="eyebrow">FROM YOUR TEACHER</span><h2>Assigned by my teacher</h2><p>Interactive homework and assessments published to your StudySpace account.</p></div>
+  return <section className={"assigned-assessments glass-panel"+(compact?" assigned-assessments-compact":"")}>
+    {!compact&&<div className="section-heading">
+      <div><span className="eyebrow">{heading?"IN-APP EXAMINATION WORKSPACE":"FROM YOUR TEACHER"}</span><h2>{heading||"Assigned by my teacher"}</h2><p>{description||"Interactive homework and assessments published to your StudySpace account."}</p></div>
       <div className="assigned-assessment-actions"><button type="button" className="icon-button" title="Refresh assignments" aria-label="Refresh assignments" onClick={()=>void refresh()} disabled={loading}><LoaderCircle size={17}/></button><ClipboardCheck size={21}/></div>
-    </div>
+    </div>}
     {error&&<div className="assigned-assessment-error" role="alert"><AlertCircle size={16}/><span>{error}</span><button type="button" className="secondary-button" onClick={()=>void refresh()} disabled={loading}>Try again</button></div>}
     {loading?<div className="assigned-assessment-empty"><LoaderCircle className="assigned-spinner" size={22}/><span>Loading your assignments…</span></div>:
       active?<div className="assigned-assessment-detail">
@@ -287,11 +288,11 @@ export default function AssignedAssessments({assignmentType,refreshKey}:Assigned
         {submission?<div className="assigned-submission-result"><Trophy size={24}/><div><strong>{submission.score} / {submission.totalPoints} marks {submission.manualReview?"· provisional":"· "+submission.percentage+"%"}</strong><span>{submission.manualReview?submission.manualReview+" written response(s) are awaiting a final teacher mark. Your percentage will update after review.":submission.markingStatus==="teacher_marked"?"Your teacher has finalised the mark. This result is saved to your academic record.":submission.aiMarked?"MIΛ marked "+submission.aiMarked+" written response(s). Your final result is saved to your academic record.":"Your objective answers have been marked and saved to your academic record."}</span>{submission.teacherFeedback&&<small>Teacher feedback: {submission.teacherFeedback}</small>}{submission.markingNotice&&<small>{submission.markingNotice}</small>}</div><button type="button" className="secondary-button" onClick={back}>Close</button></div>:
           <div className="assigned-submit-row"><span>Your answers are marked securely by Studyspace.</span><button type="button" className="primary-button" onClick={()=>void submit()} disabled={busy}>{busy?"Submitting…":"Submit assessment"} <Send size={15}/></button></div>}
       </div>:
-      assignments.length?<div className="assigned-assessment-list">{assignments.map(item=><article className="assigned-assessment-card" key={item.id}>
+      visibleAssignments.length?<div className="assigned-assessment-list">{visibleAssignments.map(item=><article className="assigned-assessment-card" key={item.id}>
         <div className="assigned-assessment-icon"><BookOpen size={19}/></div>
         <div className="assigned-assessment-copy"><strong>{item.set.title}</strong><span>{item.set.subject_name} · {item.questions.length} questions · {item.set.duration_minutes} min</span><small>{new Date(item.available_at).getTime()>Date.now()?"Available "+new Date(item.available_at).toLocaleString():item.due_at?"Due "+new Date(item.due_at).toLocaleDateString():"No due date"}</small>{attemptsByAssignment[item.id]&&<small>Last submitted: {Number(attemptsByAssignment[item.id].score)} / {Number(attemptsByAssignment[item.id].total_points)} · {attemptsByAssignment[item.id].marking_status==="teacher_marked"?"Teacher marked":attemptsByAssignment[item.id].marking_status==="ai_marked"?"MIΛ marked":attemptsByAssignment[item.id].teacher_review_required?"Teacher review pending":"Auto-marked"}</small>}{attemptsByAssignment[item.id]?.teacher_feedback&&<small>Teacher feedback: {attemptsByAssignment[item.id].teacher_feedback}</small>}</div>
         {item.available_at&&new Date(item.available_at).getTime()>Date.now()?<button type="button" className="secondary-button" disabled>Not available yet</button>:<button type="button" className="primary-button" onClick={()=>begin(item)}>{item.due_at&&new Date(item.due_at).getTime()<Date.now()?"Complete overdue":attemptsByAssignment[item.id]?"New attempt":"Start"} <ChevronRight size={15}/></button>}
       </article>)}</div>:
-      <div className="assigned-assessment-empty"><ShieldCheck size={27}/><strong>No assigned assessments</strong><span>When your teacher publishes a test or assignment to your account, it will appear here.</span></div>}
+      <div className="assigned-assessment-empty"><ShieldCheck size={27}/><strong>{assignmentType==="past_paper"?"No interactive paper questions yet":"No assigned assessments"}</strong><span>{assignmentType==="past_paper"?"Once Monitor approves and publishes the question version of a past paper to your account, you can answer every question here without another app.":"When your teacher publishes a test or assignment to your account, it will appear here."}</span></div>}
   </section>;
 }
