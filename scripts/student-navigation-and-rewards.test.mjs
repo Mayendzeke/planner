@@ -12,7 +12,7 @@ const toast = readFileSync(new URL("../src/components/DailyXpRewardToast.tsx", i
 const toastStyles = readFileSync(new URL("../src/components/DailyXpRewardToast.css", import.meta.url), "utf8");
 
 test("students can browse approved papers by selected subject and answer in the in-app assessment player", () => {
-  assert.match(examsPage, /<PastPaperLibrary subjects=\{subjects\} \/>/);
+  assert.match(examsPage, /<PastPaperLibrary subjects=\{subjects\} curriculum=\{curriculum\} educationLevel=\{educationLevel\} \/>/);
   assert.match(papers, /studyspace_exam_papers/);
   assert.match(papers, /verification_status", "approved"/);
   assert.match(papers, /paper_kind", "past_examination"/);
