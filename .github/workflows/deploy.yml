@@ -34,6 +34,8 @@ jobs:
         run: node --test scripts/mia-session-recovery.test.mjs
       - name: Verify automatic and restored MIΛ SiSwati mode
         run: node --test scripts/mia-siswati-mode.test.mjs
+      - name: Verify SiSwati practice-test language
+        run: node --test scripts/practice-siswati-language.test.mjs
       - name: Verify Study Materials & Resources and student navigation
         run: node --test scripts/study-materials-ui.test.mjs
       - name: Verify Friends, notifications and full-screen MIΛ
