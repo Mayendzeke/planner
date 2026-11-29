@@ -3114,3 +3114,14 @@ textarea:focus-visible {
 @keyframes global-search-fade{from{opacity:0}to{opacity:1}}
 @media(max-width:650px){.global-search-backdrop{padding:7vh 11px 18px}.global-search-dialog{padding:16px;border-radius:17px}.global-search-heading h2{font-size:15px}.search-box{gap:5px}.search-box kbd{display:none}.profile-student-number strong{max-width:120px}}
 @media(prefers-reduced-motion:reduce){.global-search-backdrop{animation:none}}
+
+/* Live Learn-tab focus label: the displayed subject and topic always follow the
+   current selection and remain legible in both themes. */
+.learning-studio-focus-chip{display:flex;align-items:center;gap:11px;min-width:0;padding:11px 12px;border:1px solid color-mix(in srgb,var(--brand-primary) 34%,var(--border));border-radius:13px;background:color-mix(in srgb,var(--brand-primary) 9%,var(--panel-strong));}
+.learning-studio-focus-indicator{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--brand-primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand-primary) 15%,transparent)}
+.learning-studio-focus-chip>div{display:grid;gap:3px;flex:1;min-width:0}
+.learning-studio-focus-chip .eyebrow{color:var(--brand-primary);font-size:8px}
+.learning-studio-focus-chip strong{color:var(--text);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.learning-studio-focus-chip button{flex:0 0 auto;min-height:32px;padding:7px 10px;font-size:10px}
+.mia-help-option-icon.practice{background:linear-gradient(145deg,color-mix(in srgb,var(--brand-primary) 70%,white),var(--brand-primary-strong));color:#17132f}
+@media(max-width:560px){.learning-studio-focus-chip{align-items:flex-start;flex-wrap:wrap}.learning-studio-focus-chip>div{min-width:calc(100% - 28px)}.learning-studio-focus-chip button{margin-left:20px}}
