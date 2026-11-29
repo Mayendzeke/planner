@@ -1472,7 +1472,7 @@ export default function App() {
          {page==="Languages"&&<LanguageLearningHub onStartPractice={startMiaWithPrompt} educationLevel={profile?.level||""} grade={profile?.grade||""} curriculum={profile?.curriculum||""} subjects={profile?.subjects||[]} onOpenProfile={()=>setPage("My profile")}/>}
         {page==="Labs"&&<SubjectLabs subjects={subjects} studentId={cloudUserId}/>}
         {page==="Subjects"&&<SubjectManager profile={profile} onSubjectsChanged={()=>void refresh()} onOpenPlanner={name=>{setPage("Planner");setSearch(name);}}/>}
-        {page==="Study & Exams"&&<StudyExamsErrorBoundary><StudyExamsPage subjects={subjects}/></StudyExamsErrorBoundary>}
+        {page==="Study & Exams"&&<StudyExamsErrorBoundary><StudyExamsPage subjects={subjects} curriculum={profile?.curriculum || ""} educationLevel={profile?.level || ""}/></StudyExamsErrorBoundary>}
         {page==="Testimonials"&&<StudentFeedback currentPage="Testimonials" initialCategory="Testimonial" lockCategory/>}
         {page==="Help & feedback"&&<StudentFeedback currentPage={page}/> }
         {page==="My profile"&&profile&&<><StudentProfileEditor profile={profile} avatarUrl={avatarUrl} onSaved={(next, planSaved) => { setProfile(next); if (planSaved) setProfileGoalDataSaved(true); if (cloudUserId) { try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); } catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); } } setSyncRequested(value => value + 1); }}/><StudentProfileEngagementCard /></>} 
