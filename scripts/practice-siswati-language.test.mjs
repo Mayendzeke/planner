@@ -12,3 +12,12 @@ test("SiSwati subject requests automatically use SiSwati questions and instructi
   assert.match(source, /disabled=\{subjectRequiresSiSwati\}/);
   assert.match(source, /Lesi sifundvo sisebentisa SiSwati kuyo yonkhe imibuto, timphendvulo nemiyalelo/);
 });
+
+test("the SiSwati practice form and saved-request instructions are localised", () => {
+  assert.match(source, /Sifundvo/);
+  assert.match(source, /Sihloko \(akukaphoqeleki\)/);
+  assert.match(source, /Lizinga lebumatima/);
+  assert.match(source, /statusLabelSiSwati/);
+  assert.match(source, /Tivivinyo loticelile titovela lapha/);
+  assert.match(source, /Tivivinyo, imibuto, timphendvulo/);
+});
