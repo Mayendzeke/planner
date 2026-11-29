@@ -38,6 +38,8 @@ jobs:
         run: node --test scripts/practice-siswati-language.test.mjs
       - name: Verify in-app past paper experience and theme contrast
         run: node --test scripts/in-app-past-paper-experience.test.mjs
+      - name: Verify Learn focus, MIΛ practice entry and subject-code sync
+        run: node --test scripts/learning-focus-curriculum.test.mjs
       - name: Verify Study Materials & Resources and student navigation
         run: node --test scripts/study-materials-ui.test.mjs
       - name: Verify Friends, notifications and full-screen MIΛ
