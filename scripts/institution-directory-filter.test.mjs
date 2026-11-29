@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const onboarding = readFileSync("src/components/StudentOnboarding.tsx", "utf8");
+const profile = readFileSync("src/components/StudentProfileEditor.tsx", "utf8");
+
+test("new student onboarding suggests verified schools for primary and secondary learners only", () => {
+  assert.match(onboarding, /studyspace_institutions/);
+  assert.match(onboarding, /\.eq\("verification_status","verified"\)/);
+  assert.match(onboarding, /\["primary_school","secondary_school","combined_school"\]/);
+  assert.match(onboarding, /\.in\("institution_type",allowedTypes\)/);
+  assert.match(onboarding, /\[profile\.country,profile\.level\]/);
+});
+
+test("new student onboarding suggests tertiary institutions and colleges for tertiary learners", () => {
+  assert.match(onboarding, /\["university","college","tvet","adult_learning","other"\]/);
+  assert.match(onboarding, /isTertiaryLevel\(profile\.level\)/);
+});
+
+test("profile editing filters verified directory suggestions by the learner's education stage", () => {
+  assert.match(profile, /studyspace_institutions/);
+  assert.match(profile, /\.eq\("verification_status","verified"\)/);
+  assert.match(profile, /\["primary_school","secondary_school","combined_school"\]/);
+  assert.match(profile, /\["university","college","tvet","adult_learning","other"\]/);
+  assert.match(profile, /\.in\("institution_type",allowedTypes\)/);
+  assert.match(profile, /\[draft\.country,draft\.level\]/);
+});
+
+test("unlisted schools can still be entered manually without blocking registration", () => {
+  assert.match(onboarding, /You can still enter the name manually/);
+  assert.match(profile, /You can still enter your school manually/);
+});

@@ -65,17 +65,21 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
   useEffect(() => {
     if(!supabase)return;
     let active=true;
+    const allowedTypes=isTertiaryLevel(profile.level)
+      ? ["university","college","tvet","adult_learning","other"]
+      : ["primary_school","secondary_school","combined_school"];
     void supabase.from("studyspace_institutions")
       .select("name,institution_type,region,town")
       .eq("country",profile.country||"Eswatini")
       .eq("verification_status","verified")
+      .in("institution_type",allowedTypes)
       .order("name")
       .limit(1500)
       .then(({data,error:directoryError})=>{
         if(active&&!directoryError)setInstitutionDirectory((data||[]) as InstitutionSuggestion[]);
       });
     return()=>{active=false;};
-  },[profile.country]);
+  },[profile.country,profile.level]);
 
   useEffect(() => {
     if (!avatarFile) { setAvatarPreview(""); return; }
