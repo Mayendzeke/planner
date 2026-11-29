@@ -143,7 +143,8 @@ export default function AssignedAssessments({assignmentType,refreshKey,subjectFi
     }:current);
   },[activeId,attemptsByAssignment,submission]);
 
-  const visibleAssignments=subjectFilter?assignments.filter(item=>item.set.subject_name.trim().toLocaleLowerCase()===subjectFilter.trim().toLocaleLowerCase()):assignments;\n  const active=visibleAssignments.find(item=>item.id===activeId);
+  const visibleAssignments=subjectFilter?assignments.filter(item=>item.set.subject_name.trim().toLocaleLowerCase()===subjectFilter.trim().toLocaleLowerCase()):assignments;
+  const active=visibleAssignments.find(item=>item.id===activeId);
   const setAnswer=(id:string,value:unknown)=>setAnswers(current=>({...current,[id]:value}));
   const countAnswered=(item:Assignment,draft:Record<string,unknown>)=>item.questions.filter(question=>{
     const value=draft[question.id];
