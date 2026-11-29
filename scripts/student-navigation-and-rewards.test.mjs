@@ -11,17 +11,15 @@ const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8
 const toast = readFileSync(new URL("../src/components/DailyXpRewardToast.tsx", import.meta.url), "utf8");
 const toastStyles = readFileSync(new URL("../src/components/DailyXpRewardToast.css", import.meta.url), "utf8");
 
-test("students can browse approved assigned exam papers and open the PDF attempt workspace", () => {
-  assert.match(examsPage, /PastPaperLibrary/);
+test("students can browse approved papers by selected subject and answer in the in-app assessment player", () => {
+  assert.match(examsPage, /<PastPaperLibrary subjects=\{subjects\} \/>/);
   assert.match(papers, /studyspace_exam_papers/);
   assert.match(papers, /verification_status", "approved"/);
-  assert.match(papers, /studyspace-exam-papers/);
-  assert.match(papers, /PdfViewer/);
-  assert.match(papers, /resourceKey=\{"exam-paper:"/);
-  assert.match(papers, /studyspace_curriculum_offerings/);
-  assert.match(papers, /ena\.gov\.sz\/library\/library\.php/);
-  assert.match(papers, /library\.uneswa\.ac\.sz\/er\.html/);
-  assert.match(papers, /library\.uneswa\.ac\.sz\/papers\.html/);
+  assert.match(papers, /paper_kind", "past_examination"/);
+  assert.match(papers, /assignmentType="past_paper"/);
+  assert.match(papers, /MINIMUM_OFFICIAL_PAPERS = 4/);
+  assert.doesNotMatch(papers, /PdfViewer|window\.open|target="_blank"/);
+  assert.match(papers, /Questions are completed in Study Space/);
   assert.match(library, /metadata\?\.storage_bucket/);
   assert.match(cloudSync, /metadata\?\.storage_bucket/);
 });
