@@ -117,7 +117,15 @@ export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) 
             description="Answer questions directly in Study Space. Your answers and results are saved to your learner record."
             compact
           />
-          <p className="past-paper-generated-note">Additional original practice examinations are generated separately by MIΛ using your curriculum, syllabus, subject learning objectives and the structure and difficulty of verified examination questions. They are labelled as generated practice—not authentic past papers.</p>
+          <div className="past-paper-section-heading generated"><BookOpen size={18}/><div><h4>MIΛ-generated practice tests</h4><p>Original practice questions based on your subject, grade, available syllabus references and learning objectives. These are clearly kept separate from authentic historical papers.</p></div></div>
+          <AssignedAssessments
+            assignmentType="practice"
+            subjectFilter={active.subject.name}
+            heading={active.subject.name + " · MIΛ practice tests"}
+            description="Open a saved practice test and answer it inside Study Space. These are generated revision assessments, not historical examination papers."
+            compact
+          />
+          <p className="past-paper-generated-note">MIΛ uses verified syllabus references and approved assessment patterns when available. Historical question wording is never copied into generated practice tests.</p>
         </>
       ) : (
         <>
