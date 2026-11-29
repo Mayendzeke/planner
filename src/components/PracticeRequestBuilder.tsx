@@ -45,6 +45,8 @@ export default function PracticeRequestBuilder({
   const [error,setError] = useState("");
   const [retryingId,setRetryingId] = useState<string|null>(null);
   const processInFlight = useRef(false);
+  const subjectRequiresSiSwati = /si\s*swati/i.test(subjectName);
+  const effectiveLanguage = subjectRequiresSiSwati ? "SiSwati" : language;
 
   async function loadRequests() {
     if (!supabase) { setRequests([]); setLoading(false); return; }
@@ -117,7 +119,7 @@ export default function PracticeRequestBuilder({
           topic:topic.trim(),
           questionCount:Number(questionCount),
           difficulty,
-          language,
+          language:effectiveLanguage,
         },
       });
       if(invokeError) {
@@ -189,11 +191,12 @@ export default function PracticeRequestBuilder({
             <option value="adaptive">Adapt to my progress</option><option value="foundation">Foundation</option><option value="standard">Standard</option><option value="challenge">Challenge</option>
           </select>
         </label>
-        <label>Questions &amp; instructions language
-          <select value={language} onChange={event=>setLanguage(event.target.value)}>
+        <label>{subjectRequiresSiSwati ? "Lulwimi lwemibuto nemiyalelo" : "Questions &amp; instructions language"}
+          <select value={effectiveLanguage} onChange={event=>setLanguage(event.target.value)} disabled={subjectRequiresSiSwati}>
             <option>English</option><option>SiSwati</option><option>French</option><option>Portuguese</option><option>Afrikaans</option><option>Arabic</option><option>Mandarin Chinese</option><option>Spanish</option>
           </select>
         </label>
+        {subjectRequiresSiSwati&&<small className="practice-request-language-note">Lesi sifundvo sisebentisa SiSwati kuyo yonkhe imibuto, timphendvulo nemiyalelo.</small>}
         <button className="primary-button practice-request-submit" type="submit" disabled={submitting||!subjects.length}>
           {submitting?<><LoaderCircle size={15} className="practice-request-spin"/> Preparing request…</>:<><BookOpen size={15}/> Prepare practice test</>}
         </button>
