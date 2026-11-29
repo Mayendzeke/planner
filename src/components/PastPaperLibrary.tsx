@@ -108,22 +108,7 @@ export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) 
               ? "The minimum archive target has been reached for this subject."
               : "The archive target is at least four authentic, rights-cleared past examination papers. Monitor must add and approve the missing papers; Study Space will not invent or mislabel generated questions as historical examinations."}</p>
           </div>
-          <div className="past-paper-section-heading"><FileText size={18}/><div><h4>Approved official papers</h4><p>Only papers verified by Study Space Monitor appear here.</p></div></div>
-          {loading ? <div className="past-paper-empty">Loading approved papers…</div> : active.papers.length ? (
-            <div className="past-paper-grid">
-              {active.papers.map(paper => (
-                <article className="past-paper-card" key={paper.id}>
-                  <div className="past-paper-card-top"><span className="past-paper-kind">Official past examination</span><span className="past-paper-year">{paper.examination_year || "Year not supplied"}</span></div>
-                  <h4>{paper.title}</h4>
-                  <p className="past-paper-subject">{paper.subject_name}</p>
-                  <div className="past-paper-meta">
-                    {[paper.examination_board,paper.curriculum_name,paper.qualification_level,paper.grade_or_form,paper.paper_number,paper.examination_session,paper.language,paper.duration_minutes ? paper.duration_minutes + " min" : "",paper.total_marks ? paper.total_marks + " marks" : ""].filter(Boolean).map((value,index) => <span key={index}>{value}</span>)}
-                  </div>
-                  <span className="past-paper-in-app-note"><ShieldCheck size={14}/> Questions are completed in Study Space when the interactive version is assigned.</span>
-                </article>
-              ))}
-            </div>
-          ) : <div className="past-paper-empty">No approved official papers are available for this subject yet. Monitor must upload authentic past examinations and clear their distribution rights.</div>}
+          <div className="past-paper-section-heading"><FileText size={18}/><div><h4>Available papers for this subject</h4><p>Select a paper below to open its questions in the Study Space answer workspace. Type into the answer boxes, save your progress and submit when finished.</p></div></div>
           <div className="past-paper-section-heading official"><BookOpen size={18}/><div><h4>Answer papers inside Study Space</h4><p>Choose a published interactive paper below. Type directly into each answer box, save progress and submit when finished.</p></div></div>
           <AssignedAssessments
             assignmentType="past_paper"
