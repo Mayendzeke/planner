@@ -80,7 +80,102 @@ export default function PastPaperLibrary({ subjects }: { subjects: Subject[] }) 
     return () => { active = false; };
   }, [subjects]);
 
+  useEffect(() => {
+    if (!selectedSubject || !supabase) return;
+    let active = true;
+    const ensurePaperFive = async () => {
+      if (paperFiveInFlight.current) return;
+      paperFiveInFlight.current=true;
+      setPaperFiveGenerating(true);
+      setPaperFiveError("");
+      try {
+        const {data:authState,error:authError}=await supabase.auth.getUser();
+        if(authError||!authState.user)throw new Error("Sign in again to prepare your MIΛ mock paper.");
+        const learnerId=authState.user.id;
+        const {data:requests,error:requestError}=await supabase.from("learner_practice_requests")
+          .select("id,status,exercise_assignment_id,created_at,updated_at")
+          .eq("learner_id",learnerId)
+          .eq("subject_name",selectedSubject)
+          .like("topic",PAPER_FIVE_PREFIX+"%")
+          .order("created_at",{ascending:false})
+          .limit(50);
+        if(requestError)throw requestError;
+        const latest=requests?.[0]??null;
+        const invoke=async(action:string,extra:Record<string,unknown>={})=>{
+          const {data,error}=await supabase.functions.invoke("assessment-scheduler",{body:{action,...extra}});
+          if(error)throw error;
+          if(data?.success===false)throw new Error(String(data.error||"MIΛ could not prepare the mock paper."));
+          return data;
+        };
+        if(latest&&["queued","processing","waiting_for_material","waiting_for_study_pack"].includes(latest.status)){
+          setPaperFiveStatus("MIΛ is preparing Paper 5 from the registered subject and verified syllabus context.");
+          await invoke("process_practice_requests");
+          if(active)setPaperFiveRefreshKey(value=>value+1);
+          return;
+        }
+        if(latest?.status==="failed"){
+          setPaperFiveStatus("A previous Paper 5 request needs to be retried.");
+          await invoke("retry_practice_request",{requestId:latest.id});
+          await invoke("process_practice_requests");
+          if(active)setPaperFiveRefreshKey(value=>value+1);
+          return;
+        }
+        if(latest?.status==="ready"&&latest.exercise_assignment_id){
+          const {data:submitted,error:attemptError}=await supabase.from("exercise_attempts")
+            .select("id,submitted_at")
+            .eq("learner_id",learnerId)
+            .eq("assignment_id",latest.exercise_assignment_id)
+            .not("submitted_at","is",null)
+            .limit(1);
+          if(attemptError)throw attemptError;
+          if(!submitted?.length){
+            setPaperFiveStatus("Paper 5 is ready in the MIΛ-generated section. It is an original mock examination, not a historical past paper.");
+            return;
+          }
+        }
+        const version=(requests?.length??0)+1;
+        const topic=PAPER_FIVE_PREFIX+" #"+version;
+        setPaperFiveStatus("MIΛ is generating the next Paper 5 because no unattempted mock paper is waiting.");
+        await invoke("request_practice",{
+          subjectName:selectedSubject,
+          topic,
+          questionCount:20,
+          difficulty:"adaptive",
+        });
+        await invoke("process_practice_requests");
+        if(active)setPaperFiveRefreshKey(value=>value+1);
+      } catch(reason) {
+        if(active)setPaperFiveError(reason instanceof Error?reason.message:"MIΛ Paper 5 could not be prepared right now.");
+      } finally {
+        paperFiveInFlight.current=false;
+        if(active)setPaperFiveGenerating(false);
+      }
+    };
+    void ensurePaperFive();
+    return()=>{active=false;};
+  },[selectedSubject,generationTrigger]);
 
+  useEffect(()=>{
+    if(!supabase||!selectedSubject)return;
+    const client=supabase;
+    let channel:ReturnType<typeof client.channel>|null=null;
+    let alive=true;
+    void (async()=>{
+      const {data}=await client.auth.getUser();
+      if(!alive||!data.user)return;
+      channel=client.channel("paper-five-replenishment-"+data.user.id)
+        .on("postgres_changes",{event:"*",schema:"public",table:"exercise_attempts",filter:"learner_id=eq."+data.user.id},()=>{
+          setGenerationTrigger(value=>value+1);
+        })
+        .subscribe();
+    })();
+    return()=>{
+      alive=false;
+      if(channel)void client.removeChannel(channel);
+    };
+  },[selectedSubject]);
+
+  const subjectsWithPapers = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
     return subjects.map(subject => {
       const subjectPapers = papers.filter(paper => normalize(paper.subject_name) === normalize(subject.name));
