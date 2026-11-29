@@ -45,7 +45,7 @@ export default function PracticeRequestBuilder({
   const [error,setError] = useState("");
   const [retryingId,setRetryingId] = useState<string|null>(null);
   const processInFlight = useRef(false);
-  const subjectRequiresSiSwati = /si\\s*swati/i.test(subjectName);
+  const subjectRequiresSiSwati = /si\s*swati/i.test(subjectName);
   const effectiveLanguage = subjectRequiresSiSwati ? "SiSwati" : language;
 
   async function loadRequests() {
