@@ -44,11 +44,3 @@
 .assigned-assessments-compact{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
 .assigned-assessments-compact .assigned-assessment-empty{background:var(--panel);border-color:var(--border);color:var(--muted)}
 @media(max-width:640px){.past-paper-library-header{display:grid}.past-paper-viewer-heading{display:grid}.past-paper-viewer-heading>div{margin:0;text-align:left}.past-paper-card{padding:14px}.past-paper-search{padding:10px 12px}.past-paper-subject-grid{grid-template-columns:1fr}}
-
-.past-paper-section-heading.generated{margin-top:18px}
-.past-paper-section-heading.generated>svg{color:var(--blue)}
-.past-paper-section-heading.official{margin-top:16px}
-.assigned-assessments-compact .assigned-assessment-list{display:grid;gap:10px}
-.assigned-assessments-compact .assigned-assessment-card{background:var(--panel);border-color:var(--border);color:var(--text)}
-.assigned-assessments-compact .assigned-assessment-card p,
-.assigned-assessments-compact .assigned-assessment-card small{color:var(--muted)}
