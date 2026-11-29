@@ -217,12 +217,12 @@ export default function PracticeRequestBuilder({
       <div className="practice-request-history-heading"><div><span className="eyebrow">{subjectRequiresSiSwati ? "TICELO TAKHO LETIGCINWE" : "YOUR SAVED REQUESTS"}</span><h3>{subjectRequiresSiSwati ? "Tivivinyo tekutetayeta letigciniwe" : "Saved practice tests"}</h3></div><button className="text-button" type="button" onClick={()=>void loadRequests()}><RefreshCw size={14}/>{subjectRequiresSiSwati ? "Vuselela" : "Refresh"}</button></div>
       {loading?<div className="practice-request-empty"><LoaderCircle size={17}/> {subjectRequiresSiSwati ? "Kulayishwa ticelo takho…" : "Loading your practice requests…"}</div>
       :requests.length?<div className="practice-request-list">{requests.map(item=><article key={item.id} className="practice-request-row">
-        <div><strong>{item.subject_name}{item.topic?" · "+item.topic:""}</strong><p>{item.question_count} { /si\\s*swati/i.test(item.subject_name) ? "imibuto" : "questions" } · {item.language||"English"} · {formatDate(item.created_at)}</p>{item.error_message&&item.status==="failed"&&<small>{/si\\s*swati/i.test(item.subject_name) ? "Sivivinyo asikakhoni kulungiswa. Phindza wetame." : item.error_message}</small>}</div>
+        <div><strong>{item.subject_name}{item.topic?" · "+item.topic:""}</strong><p>{item.question_count} { /si\s*swati/i.test(item.subject_name) ? "imibuto" : "questions" } · {item.language||"English"} · {formatDate(item.created_at)}</p>{item.error_message&&item.status==="failed"&&<small>{/si\s*swati/i.test(item.subject_name) ? "Sivivinyo asikakhoni kulungiswa. Phindza wetame." : item.error_message}</small>}</div>
         <div className="practice-request-row-actions">
-          <span className={"practice-request-status status-"+item.status}><i/>{/si\\s*swati/i.test(item.subject_name) ? (statusLabelSiSwati[item.status]||item.status) : (statusLabel[item.status]||item.status)}</span>
+          <span className={"practice-request-status status-"+item.status}><i/>{/si\s*swati/i.test(item.subject_name) ? (statusLabelSiSwati[item.status]||item.status) : (statusLabel[item.status]||item.status)}</span>
           {item.status==="failed"&&<button type="button" className="secondary-button practice-request-retry" onClick={()=>void retryRequest(item.id)} disabled={retryingId!==null}>
             {retryingId===item.id?<LoaderCircle size={13} className="practice-request-spin"/>:<RotateCcw size={13}/>}
-            {retryingId===item.id?(/si\\s*swati/i.test(item.subject_name)?"Kuyaphindvwa kuyetama…":"Retrying…"):(/si\\s*swati/i.test(item.subject_name)?"Phindza wetame sivivinyo":"Retry test")}
+            {retryingId===item.id?(/si\s*swati/i.test(item.subject_name)?"Kuyaphindvwa kuyetama…":"Retrying…"):(/si\s*swati/i.test(item.subject_name)?"Phindza wetame sivivinyo":"Retry test")}
           </button>}
         </div>
       </article>)}</div>
