@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const source = readFileSync("src/components/PracticeRequestBuilder.tsx", "utf8");
+
+test("SiSwati subject requests automatically use SiSwati questions and instructions", () => {
+  assert.match(source, /const subjectRequiresSiSwati = \/si\\s\*swati\/i\.test\(subjectName\)/);
+  assert.match(source, /const effectiveLanguage = subjectRequiresSiSwati \? "SiSwati" : language/);
+  assert.match(source, /language:effectiveLanguage/);
+  assert.match(source, /value=\{effectiveLanguage\}[^>]*disabled=\{subjectRequiresSiSwati\}/);
+  assert.match(source, /Lesi sifundvo sisebentisa SiSwati kuyo yonkhe imibuto, timphendvulo nemiyalelo/);
+});
