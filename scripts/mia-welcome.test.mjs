@@ -7,7 +7,7 @@ const styles = readFileSync("src/styles.css", "utf8");
 
 test("the student MIΛ greeting is temporary and stays out of chat history", () => {
   assert.match(mia, /useState<ChatMessage\[\]>\(\[\]\)/);
-  assert.match(mia, /const welcomeText = createWelcome\(profile, subjects\);/);
+  assert.match(mia, /const welcomeText = createWelcome\(profile, subjects, siswatiMode\);/);
   assert.match(mia, /mia-welcome-toast/);
   assert.match(mia, /setTimeout\(dismissWelcome,\s*4200\)/);
   assert.match(mia, /messages\.length === 0/);
