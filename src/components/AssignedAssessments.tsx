@@ -19,7 +19,9 @@ type Assignment = {
   questions: Question[];
 };
 type Submission = { score: number; totalPoints: number; percentage: number; manualReview: number; aiMarked: number; markingStatus: string; markingNotice: string; teacherFeedback?: string; results: Record<string,{correct:boolean|null;points:number;awarded:number;explanation?:string;markingMethod?:string;confidence?:number;status?:string}> };
-type StoredAttempt = { score:number; total_points:number; submitted_at:string; marked_at:string|null; teacher_feedback:string; marking_status:string; teacher_review_required:boolean; ai_marked_at:string|null; marking_details:Record<string,unknown>; manual_marks:Record<string,number> };
+type StoredAttempt = { score:number; total_points:number; submitted_at:string; marked_at:string|null; teacher_feedback:string; marking_status:string; teacher_review_required:boolean; ai_marked_at:string|null; marking_details:Record<string,unknown>; manual_marks:Record<string,number>; answers:Record<string,unknown>|null };
+type AssignmentActivity = { assignment_id:string; status:string; answered_count:number; total_questions:number; started_at:string|null; last_activity_at:string|null; completed_at:string|null };
+type PastPaperView = "available"|"in_progress"|"completed";
 
 function normalizeQuestionType(value: string): string {
   return String(value || "").trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
@@ -52,6 +54,9 @@ export default function AssignedAssessments({assignmentType,refreshKey,subjectFi
   const [busy,setBusy] = useState(false);
   const [submission,setSubmission] = useState<Submission|null>(null);
   const [attemptsByAssignment,setAttemptsByAssignment] = useState<Record<string,StoredAttempt>>({});
+  const [activityByAssignment,setActivityByAssignment] = useState<Record<string,AssignmentActivity>>({});
+  const [paperView,setPaperView] = useState<PastPaperView>("available");
+  const [reviewingId,setReviewingId] = useState("");
   const [draftSaveError,setDraftSaveError] = useState(false);
   const [activitySyncError,setActivitySyncError] = useState("");
   const [learnerId,setLearnerId] = useState("");
@@ -74,20 +79,24 @@ export default function AssignedAssessments({assignmentType,refreshKey,subjectFi
         .order("available_at",{ascending:true});
       if(assignmentError) throw assignmentError;
       const rows=(assigned||[]).filter(row=>!assignmentType||(assignmentType==="non_practice"?row.assignment_type!=="practice"&&row.assignment_type!=="past_paper":row.assignment_type===assignmentType));
-      if(!rows.length){setAssignments([]);setAttemptsByAssignment({});setLoading(false);return;}
+      if(!rows.length){setAssignments([]);setAttemptsByAssignment({});setActivityByAssignment({});setLoading(false);return;}
       const ids=[...new Set(rows.map(row=>row.exercise_set_id))];
-      const [{data:sets,error:setError},{data:questions,error:questionError},{data:attemptRows,error:attemptError}]=await Promise.all([
+      const [{data:sets,error:setError},{data:questions,error:questionError},{data:attemptRows,error:attemptError},{data:activityRows,error:activityError}]=await Promise.all([
         supabase.from("exercise_sets").select("id,title,subject_name,instructions,duration_minutes,grade,curriculum").in("id",ids).eq("is_published",true),
         supabase.from("exercise_questions").select("id,exercise_set_id,position,question_type,prompt,points,content").in("exercise_set_id",ids).order("position"),
-        supabase.from("exercise_attempts").select("assignment_id,score,total_points,submitted_at,marked_at,teacher_feedback,marking_status,teacher_review_required,ai_marked_at,marking_details,manual_marks")
+        supabase.from("exercise_attempts").select("assignment_id,score,total_points,submitted_at,marked_at,teacher_feedback,marking_status,teacher_review_required,ai_marked_at,marking_details,manual_marks,answers")
           .eq("learner_id",authState.user.id).in("assignment_id",rows.map(row=>row.id)).order("submitted_at",{ascending:false}),
+        supabase.from("student_assessment_activity").select("assignment_id,status,answered_count,total_questions,started_at,last_activity_at,completed_at")
+          .eq("learner_id",authState.user.id).in("assignment_id",rows.map(row=>row.id)),
       ]);
       if(setError) throw setError;
       if(questionError) throw questionError;
       if(attemptError) throw attemptError;
+      if(activityError) throw activityError;
       const latestAttempts:Record<string,StoredAttempt>={};
       for(const attempt of attemptRows||[]) if(!latestAttempts[attempt.assignment_id]) latestAttempts[attempt.assignment_id]=attempt as StoredAttempt;
       setAttemptsByAssignment(latestAttempts);
+      setActivityByAssignment(Object.fromEntries((activityRows||[]).map(row=>[row.assignment_id,row as AssignmentActivity])));
       const setMap=new Map((sets||[]).map(set=>[set.id,set]));
       const next:Assignment[]=[];
       for(const row of rows){
@@ -144,7 +153,22 @@ export default function AssignedAssessments({assignmentType,refreshKey,subjectFi
   },[activeId,attemptsByAssignment,submission]);
 
   const visibleAssignments=subjectFilter?assignments.filter(item=>item.set.subject_name.trim().toLocaleLowerCase()===subjectFilter.trim().toLocaleLowerCase()):assignments;
+  const paperStatus=(item:Assignment):PastPaperView=>{
+    const attempt=attemptsByAssignment[item.id];
+    const activity=activityByAssignment[item.id];
+    if(Boolean(attempt?.submitted_at)||activity?.status==="submitted")return "completed";
+    if(activity?.status==="in_progress"||activity?.status==="paused")return "in_progress";
+    return "available";
+  };
+  const availablePapers=visibleAssignments.filter(item=>paperStatus(item)==="available");
+  const inProgressPapers=visibleAssignments.filter(item=>paperStatus(item)==="in_progress");
+  const completedPapers=visibleAssignments.filter(item=>paperStatus(item)==="completed");
+  const displayedAssignments=assignmentType==="past_paper"
+    ? paperView==="available"?availablePapers:paperView==="in_progress"?inProgressPapers:completedPapers
+    : visibleAssignments;
   const active=visibleAssignments.find(item=>item.id===activeId);
+  const reviewingAssignment=completedPapers.find(item=>item.id===reviewingId);
+  const reviewingAttempt=reviewingId?attemptsByAssignment[reviewingId]:undefined;
   const setAnswer=(id:string,value:unknown)=>setAnswers(current=>({...current,[id]:value}));
   const countAnswered=(item:Assignment,draft:Record<string,unknown>)=>item.questions.filter(question=>{
     const value=draft[question.id];
@@ -177,7 +201,7 @@ export default function AssignedAssessments({assignmentType,refreshKey,subjectFi
       const parsed=JSON.parse(localStorage.getItem(studentStorageKey("studyspace-assessment-draft:"+item.id))||"{}");
       if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)) restored=parsed as Record<string,unknown>;
     } catch { restored={}; }
-    setActiveId(item.id);setAnswers(restored);setSubmission(null);setDraftSaveError(false);
+    setReviewingId("");setActiveId(item.id);setAnswers(restored);setSubmission(null);setDraftSaveError(false);
     syncActivity(item,"in_progress",countAnswered(item,restored));
   };
   const back=()=>{
@@ -224,11 +248,16 @@ export default function AssignedAssessments({assignmentType,refreshKey,subjectFi
       try { localStorage.removeItem(studentStorageKey("studyspace-assessment-draft:"+active.id)); } catch { /* The submitted result is already saved securely. */ }
       syncActivity(active,"submitted",active.questions.length);
        setSubmission({score:Number(data.score||0),totalPoints:Number(data.totalPoints||0),percentage:Number(data.percentage||0),manualReview:Number(data.manualReview||0),aiMarked:Number(data.aiMarked||0),markingStatus:String(data.markingStatus||"not_required"),markingNotice:String(data.markingNotice||""),results:data.results||{}});
+      const completedAt=String(data.submittedAt||new Date().toISOString());
       setAttemptsByAssignment(current=>({...current,[active.id]:{
         score:Number(data.score||0),total_points:Number(data.totalPoints||0),
-        submitted_at:String(data.submittedAt||new Date().toISOString()),marked_at:null,teacher_feedback:"",
+        submitted_at:completedAt,marked_at:null,teacher_feedback:"",
         marking_status:String(data.markingStatus||"not_required"),teacher_review_required:Number(data.manualReview||0)>0,
-        ai_marked_at:Number(data.aiMarked||0)>0?String(data.submittedAt||new Date().toISOString()):null,marking_details:{},manual_marks:{}
+        ai_marked_at:Number(data.aiMarked||0)>0?completedAt:null,marking_details:{},manual_marks:{},answers:{...answers}
+      }}));
+      setActivityByAssignment(current=>({...current,[active.id]:{
+        assignment_id:active.id,status:"submitted",answered_count:active.questions.length,total_questions:active.questions.length,
+        started_at:current[active.id]?.started_at||completedAt,last_activity_at:completedAt,completed_at:completedAt
       }}));
     }catch(reason){setError(reason instanceof Error?reason.message:"Your answers could not be submitted. Try again.");}
     finally{setBusy(false);}
@@ -240,6 +269,11 @@ export default function AssignedAssessments({assignmentType,refreshKey,subjectFi
       <div className="assigned-assessment-actions"><button type="button" className="icon-button" title="Refresh assignments" aria-label="Refresh assignments" onClick={()=>void refresh()} disabled={loading}><LoaderCircle size={17}/></button><ClipboardCheck size={21}/></div>
     </div>}
     {error&&<div className="assigned-assessment-error" role="alert"><AlertCircle size={16}/><span>{error}</span><button type="button" className="secondary-button" onClick={()=>void refresh()} disabled={loading}>Try again</button></div>}
+    {assignmentType==="past_paper"&&!loading&&!active&&!reviewingAssignment&&<div className="past-paper-status-tabs" role="tablist" aria-label="Past paper status">
+      <button type="button" role="tab" aria-selected={paperView==="available"} className={paperView==="available"?"active":""} onClick={()=>setPaperView("available")}>Available <span>{availablePapers.length}</span></button>
+      <button type="button" role="tab" aria-selected={paperView==="in_progress"} className={paperView==="in_progress"?"active":""} onClick={()=>setPaperView("in_progress")}>In progress <span>{inProgressPapers.length}</span></button>
+      <button type="button" role="tab" aria-selected={paperView==="completed"} className={paperView==="completed"?"active":""} onClick={()=>setPaperView("completed")}>Completed & revision <span>{completedPapers.length}</span></button>
+    </div>}
     {loading?<div className="assigned-assessment-empty"><LoaderCircle className="assigned-spinner" size={22}/><span>Loading your assignments…</span></div>:
       active?<div className="assigned-assessment-detail">
         <div className="assigned-assessment-detail-heading"><button type="button" className="subtle-button" onClick={back}><ChevronLeft size={15}/> Back to assignments</button><span className="assigned-assessment-subject">{active.set.subject_name}</span></div>
@@ -288,11 +322,31 @@ export default function AssignedAssessments({assignmentType,refreshKey,subjectFi
         {submission?<div className="assigned-submission-result"><Trophy size={24}/><div><strong>{submission.score} / {submission.totalPoints} marks {submission.manualReview?"· provisional":"· "+submission.percentage+"%"}</strong><span>{submission.manualReview?submission.manualReview+" written response(s) are awaiting a final teacher mark. Your percentage will update after review.":submission.markingStatus==="teacher_marked"?"Your teacher has finalised the mark. This result is saved to your academic record.":submission.aiMarked?"MIΛ marked "+submission.aiMarked+" written response(s). Your final result is saved to your academic record.":"Your objective answers have been marked and saved to your academic record."}</span>{submission.teacherFeedback&&<small>Teacher feedback: {submission.teacherFeedback}</small>}{submission.markingNotice&&<small>{submission.markingNotice}</small>}</div><button type="button" className="secondary-button" onClick={back}>Close</button></div>:
           <div className="assigned-submit-row"><span>Your answers are marked securely by Studyspace.</span><button type="button" className="primary-button" onClick={()=>void submit()} disabled={busy}>{busy?"Submitting…":"Submit assessment"} <Send size={15}/></button></div>}
       </div>:
-      visibleAssignments.length?<div className="assigned-assessment-list">{visibleAssignments.map(item=><article className="assigned-assessment-card" key={item.id}>
+      reviewingAssignment&&reviewingAttempt?<div className="assigned-assessment-detail assigned-assessment-review">
+        <div className="assigned-assessment-detail-heading"><button type="button" className="subtle-button" onClick={()=>setReviewingId("")}><ChevronLeft size={15}/> Back to completed papers</button><span className="assigned-assessment-subject">Completed paper</span></div>
+        <h3>{reviewingAssignment.set.title}</h3>
+        <p>{reviewingAssignment.set.subject_name} · Completed {reviewingAttempt.submitted_at?new Date(reviewingAttempt.submitted_at).toLocaleString():"date not recorded"}</p>
+        <div className="assigned-assessment-meta"><span>Score: {Number(reviewingAttempt.score)||0} / {Number(reviewingAttempt.total_points)||0}</span><span>{Number(reviewingAttempt.total_points)>0?Math.round(Number(reviewingAttempt.score)/Number(reviewingAttempt.total_points)*100)+"%":"Score pending"}</span><span>{reviewingAssignment.questions.length} questions</span></div>
+        {reviewingAttempt.teacher_feedback&&<p className="assigned-draft-saved">Feedback: {reviewingAttempt.teacher_feedback}</p>}
+        {reviewingAssignment.questions.map((question,index)=>{
+          const response=reviewingAttempt.answers?.[question.id];
+          const detail=reviewingAttempt.marking_details?.[question.id];
+          const detailRecord=detail&&typeof detail==="object"&&!Array.isArray(detail)?detail as Record<string,unknown>:{};
+          const mark=reviewingAttempt.manual_marks?.[question.id];
+          const responseText=response===undefined||response===null||response===""?"No answer recorded":typeof response==="string"?response:JSON.stringify(response);
+          return <article className="assigned-question assigned-review-question" key={question.id}>
+            <div className="assigned-question-top"><strong>Question {index+1}</strong><span>{mark===undefined?question.points+" marks":mark+" / "+question.points+" marks"}</span></div>
+            <p>{question.prompt}</p>
+            <div className="assigned-review-answer"><strong>Your submitted answer</strong><span>{responseText}</span></div>
+            {typeof detailRecord.feedback==="string"&&<p className="assigned-draft-saved">{detailRecord.feedback}</p>}
+          </article>;
+        })}
+      </div>:
+      displayedAssignments.length?<div className="assigned-assessment-list">{displayedAssignments.map(item=><article className="assigned-assessment-card" key={item.id}>
         <div className="assigned-assessment-icon"><BookOpen size={19}/></div>
         <div className="assigned-assessment-copy"><strong>{item.set.title}</strong><span>{item.set.subject_name} · {item.questions.length} questions · {item.set.duration_minutes} min</span><small>{new Date(item.available_at).getTime()>Date.now()?"Available "+new Date(item.available_at).toLocaleString():item.due_at?"Due "+new Date(item.due_at).toLocaleDateString():"No due date"}</small>{attemptsByAssignment[item.id]&&<small>Last submitted: {Number(attemptsByAssignment[item.id].score)} / {Number(attemptsByAssignment[item.id].total_points)} · {attemptsByAssignment[item.id].marking_status==="teacher_marked"?"Teacher marked":attemptsByAssignment[item.id].marking_status==="ai_marked"?"MIΛ marked":attemptsByAssignment[item.id].teacher_review_required?"Teacher review pending":"Auto-marked"}</small>}{attemptsByAssignment[item.id]?.teacher_feedback&&<small>Teacher feedback: {attemptsByAssignment[item.id].teacher_feedback}</small>}</div>
-        {item.available_at&&new Date(item.available_at).getTime()>Date.now()?<button type="button" className="secondary-button" disabled>Not available yet</button>:<button type="button" className="primary-button" onClick={()=>begin(item)}>{item.due_at&&new Date(item.due_at).getTime()<Date.now()?"Complete overdue":attemptsByAssignment[item.id]?"New attempt":"Start"} <ChevronRight size={15}/></button>}
+        {assignmentType==="past_paper"&&paperStatus(item)==="completed"?<button type="button" className="secondary-button" onClick={()=>setReviewingId(item.id)}>Review paper <ChevronRight size={15}/></button>:item.available_at&&new Date(item.available_at).getTime()>Date.now()?<button type="button" className="secondary-button" disabled>Not available yet</button>:<button type="button" className="primary-button" onClick={()=>begin(item)}>{assignmentType==="past_paper"&&paperStatus(item)==="in_progress"?"Resume paper":item.due_at&&new Date(item.due_at).getTime()<Date.now()?"Complete overdue":attemptsByAssignment[item.id]?"New attempt":"Start"} <ChevronRight size={15}/></button>}
       </article>)}</div>:
-      <div className="assigned-assessment-empty"><ShieldCheck size={27}/><strong>{assignmentType==="past_paper"?"No interactive paper questions yet":"No assigned assessments"}</strong><span>{assignmentType==="past_paper"?"Once Monitor approves and publishes the question version of a past paper to your account, you can answer every question here without another app.":"When your teacher publishes a test or assignment to your account, it will appear here."}</span></div>}
+      <div className="assigned-assessment-empty"><ShieldCheck size={27}/><strong>{assignmentType==="past_paper"?paperView==="available"?"No new papers waiting":paperView==="in_progress"?"No papers in progress":"No completed papers yet":"No assigned assessments"}</strong><span>{assignmentType==="past_paper"?paperView==="available"?"New, unattempted papers will appear here. Completed papers are moved into Completed & revision.":paperView==="in_progress"?"Resume an unfinished paper here. Your saved answers are retained.":"Your submitted papers, scores and answer reviews are stored here for revision.":"When your teacher publishes a test or assignment to your account, it will appear here."}</span></div>}
   </section>;
 }
