@@ -18,6 +18,7 @@ type ReviewRecord = {
 };
 type Rating = "again" | "hard" | "good" | "easy";
 const STORAGE_KEY = "studyspace-learning-studio-v1";
+const ACTION_STORAGE_KEY = "studyspace-learning-studio-action-v1";
 const intervals: Record<Rating, number> = {
   again: 10 * 60 * 1000,
   hard: 24 * 60 * 60 * 1000,
@@ -37,6 +38,12 @@ const readRecords = (): ReviewRecord[] => {
       && typeof item.topic === "string" && typeof item.nextReviewAt === "string"
       && ["learning", "practised", "mastered"].includes(item.mastery)));
   } catch { return []; }
+};
+const readLastAction = (): string => {
+  try {
+    const value = localStorage.getItem(studentStorageKey(ACTION_STORAGE_KEY));
+    return value && value.trim() ? value : "Choose a study action";
+  } catch { return "Choose a study action"; }
 };
 const formatDate = (value: string) => {
   const date = safeDate(value);
@@ -80,6 +87,7 @@ export default function LearningStudio({
   const [tab, setTab] = useState<"study" | "visual" | "revision" | "mastery">("study");
   const [storageWarning, setStorageWarning] = useState("");
   const [notice, setNotice] = useState("");
+  const [studyAction, setStudyAction] = useState<string>(readLastAction);
   const selectedSubject = subjects.find(item => item.id === subjectId);
 
   const clearFocus = () => {
@@ -126,6 +134,12 @@ export default function LearningStudio({
 
   useEffect(() => {
     try {
+      localStorage.setItem(studentStorageKey(ACTION_STORAGE_KEY), studyAction);
+    } catch { /* Keep the current action visible for this session. */ }
+  }, [studyAction]);
+
+  useEffect(() => {
+    try {
       localStorage.setItem(studentStorageKey(STORAGE_KEY), JSON.stringify(records));
       setStorageWarning("");
     } catch {
@@ -150,8 +164,11 @@ export default function LearningStudio({
     return true;
   };
 
-  const ask = (goal: string) => {
+  const recordAction = (label: string) => setStudyAction(label);
+
+  const ask = (goal: string, actionLabel = "Ask MIΛ for learning support") => {
     if (!requireTopic()) return;
+    recordAction(actionLabel);
     onAskMia("Use the learner context below to support learning. Teach at the learner's level, use clear language and one relevant example. Do not invent curriculum-specific facts; ask if context is missing.\n\n" + context + "\n\nLearning request: " + goal);
   };
 
@@ -244,7 +261,7 @@ export default function LearningStudio({
           </div>
           <div className="learning-studio-focus-chip" aria-live="polite">
             <span className="learning-studio-focus-indicator" aria-hidden="true"/>
-            <div><span className="eyebrow">CURRENT LEARNING FOCUS</span><strong>{selectedSubject?.name || "Choose a subject"}{topic.trim() ? " · " + topic.trim() : " · Choose a topic"}</strong></div>
+            <div><span className="eyebrow">LATEST STUDY ACTION</span><strong>{studyAction}</strong><small>{selectedSubject?.name || "Choose a subject"}{topic.trim() ? " · " + topic.trim() : " · No topic selected"}</small></div>
             <button type="button" className="secondary-button" onClick={clearFocus} disabled={!topic.trim() && !notes.trim() && !answerDraft.trim()} aria-label="Clear selected topic and answer">Clear topic</button>
           </div>
           <div className="learning-studio-objectives">
@@ -253,24 +270,24 @@ export default function LearningStudio({
             <div><RefreshCw size={16}/><span><strong>Remember</strong><small>Recall the idea again using a spaced review.</small></span></div>
           </div>
           <div className="learning-studio-actions">
-            <button type="button" className="primary-button" onClick={() => ask("Explain this topic step by step, define essential terms, show one worked example, and check my understanding with one question.")}><Lightbulb size={15}/> Explain this topic</button>
-            <button type="button" className="secondary-button" onClick={() => ask("Teach me step by step using guided questions. Start with what I already know, give one hint at a time, and let me attempt each step before revealing the next.")}><Brain size={15}/> Teach me step by step</button>
-            <button type="button" className="secondary-button" onClick={onOpenAssessments}><FileQuestion size={15}/> Create a saved assessment</button>
-            <button type="button" className="secondary-button" onClick={() => ask("Create up to 12 concise revision flashcards for this topic. Format every card exactly as Front: and Back:, include a simple memory cue when useful, and cover key definitions, methods and common mistakes.")}><Layers3 size={15}/> Make flashcards</button>
-            <button type="button" className="secondary-button" onClick={() => ask("Help me understand this topic visually. Describe a labelled concept map or diagram, explain how each part relates, and give a simple way to draw or interpret it. For mathematics, show the steps and relationships; for geography or science, explain the relevant process or spatial relationships.")}><Compass size={15}/> Visual explanation</button>
-            <button type="button" className="secondary-button" onClick={() => ask("Build a realistic revision plan for this topic using spaced repetition. List the key concepts to revisit, a manageable review sequence and suggested study sessions. Do not create a quiz, test or scored assessment.")}><CalendarClock size={15}/> Build revision plan</button>
-            <button type="button" className="secondary-button" onClick={() => ask("Choose one important idea from this topic and explain it with a simple example that matches my grade and curriculum. Keep it conversational and help me understand it without creating a test or quiz.")}><Target size={15}/> Explain one key idea</button>
-            <button type="button" className="secondary-button" onClick={() => ask("Review my saved topic recall history below. Identify up to three areas that appear least secure, explain the self-reported evidence and suggest a small next practice task. These are learner-rated recall signals only, not official assessment marks; do not infer or fabricate test scores. If there is too little history, ask me for recent marked work instead.")}><Brain size={15}/> Find my weak areas</button>
+            <button type="button" className="primary-button" onClick={() => ask("Explain this topic step by step, define essential terms, show one worked example, and check my understanding with one question.", "Explain this topic")}><Lightbulb size={15}/> Explain this topic</button>
+            <button type="button" className="secondary-button" onClick={() => ask("Teach me step by step using guided questions. Start with what I already know, give one hint at a time, and let me attempt each step before revealing the next.", "Guided teaching with MIΛ")}><Brain size={15}/> Teach me step by step</button>
+            <button type="button" className="secondary-button" onClick={() => { recordAction("Create a saved assessment"); onOpenAssessments(); }}><FileQuestion size={15}/> Create a saved assessment</button>
+            <button type="button" className="secondary-button" onClick={() => ask("Create up to 12 concise revision flashcards for this topic. Format every card exactly as Front: and Back:, include a simple memory cue when useful, and cover key definitions, methods and common mistakes.", "Create flashcards with MIΛ")}><Layers3 size={15}/> Make flashcards</button>
+            <button type="button" className="secondary-button" onClick={() => ask("Help me understand this topic visually. Describe a labelled concept map or diagram, explain how each part relates, and give a simple way to draw or interpret it. For mathematics, show the steps and relationships; for geography or science, explain the relevant process or spatial relationships.", "Create a visual explanation")}><Compass size={15}/> Visual explanation</button>
+            <button type="button" className="secondary-button" onClick={() => ask("Build a realistic revision plan for this topic using spaced repetition. List the key concepts to revisit, a manageable review sequence and suggested study sessions. Do not create a quiz, test or scored assessment.", "Build a revision plan")}><CalendarClock size={15}/> Build revision plan</button>
+            <button type="button" className="secondary-button" onClick={() => ask("Choose one important idea from this topic and explain it with a simple example that matches my grade and curriculum. Keep it conversational and help me understand it without creating a test or quiz.", "Explain one key idea")}><Target size={15}/> Explain one key idea</button>
+            <button type="button" className="secondary-button" onClick={() => ask("Review my saved topic recall history below. Identify up to three areas that appear least secure, explain the self-reported evidence and suggest a small next practice task. These are learner-rated recall signals only, not official assessment marks; do not infer or fabricate test scores. If there is too little history, ask me for recent marked work instead.", "Review my weak areas")}><Brain size={15}/> Find my weak areas</button>
           </div>
           <div className="learning-studio-answer-check">
             <label htmlFor="learning-studio-answer">Check my answer with MIΛ</label>
             <textarea id="learning-studio-answer" value={answerDraft} onChange={event => setAnswerDraft(event.target.value)} rows={3} maxLength={3000} placeholder="Write your answer or show the steps you used. MIΛ will review your reasoning and point out what to improve."/>
-            <button type="button" className="secondary-button" disabled={!answerDraft.trim()} onClick={() => ask("Check my answer below. First identify what I have understood correctly, then check the reasoning and calculations carefully. Point out the first incorrect or incomplete step, give me a hint, and ask me to correct it before revealing a complete worked solution.\n\nMy answer:\n" + answerDraft.trim())}><CheckCircle2 size={15}/> Check my answer</button>
+            <button type="button" className="secondary-button" disabled={!answerDraft.trim()} onClick={() => ask("Check my answer below. First identify what I have understood correctly, then check the reasoning and calculations carefully. Point out the first incorrect or incomplete step, give me a hint, and ask me to correct it before revealing a complete worked solution.\n\nMy answer:\n" + answerDraft.trim(), "Check my answer with MIΛ")}><CheckCircle2 size={15}/> Check my answer</button>
           </div>
           <div className="learning-studio-personal-notes">
             <label htmlFor="learning-studio-notes">My explanation and study notes</label>
             <textarea id="learning-studio-notes" value={notes} onChange={event => setNotes(event.target.value)} rows={4} maxLength={5000} placeholder="Write the main idea in your own words, add a worked example, or note what you still find difficult."/>
-            <div><span>Private to this browser profile · saved locally</span><button type="button" className="secondary-button" onClick={saveTopic}>Save topic notes</button></div>
+            <div><span>Private to this browser profile · saved locally</span><button type="button" className="secondary-button" onClick={() => { recordAction("Save topic notes"); saveTopic(); }}>Save topic notes</button></div>
           </div>
           <div className="learning-studio-recall">
             <div><span className="eyebrow">AFTER YOU HAVE STUDIED</span><h4>How well can you recall this topic without looking?</h4><p>Rate your confidence honestly. The next review date is set from your answer.</p></div>
@@ -286,10 +303,10 @@ export default function LearningStudio({
         <aside className="learning-studio-side">
           <section className="glass-panel learning-studio-card">
             <span className="eyebrow">YOUR STUDY TOOLKIT</span><h3>Continue learning</h3>
-            <button type="button" className="learning-studio-link" onClick={onOpenMaterials}><BookOpen size={17}/><span><strong>Open study materials</strong><small>Teacher resources and personal files</small></span></button>
-            <button type="button" className="learning-studio-link" onClick={onOpenAssessments}><FileQuestion size={17}/><span><strong>Practice assigned work</strong><small>Tests, worksheets and teacher feedback</small></span></button>
-            <button type="button" className="learning-studio-link" onClick={() => ask("Use my learning context to identify one useful next step. Ask me a short diagnostic question before recommending an activity.")}><Sparkles size={17}/><span><strong>Ask MIΛ for a next step</strong><small>Personalised guidance for this topic</small></span></button>
-<button type="button" className="learning-studio-link" onClick={() => onAskMia("Give me one short daily learning challenge based on my registered subjects and level. Ask one clear question about an important concept, wait for my answer, and then give concise feedback and one useful hint. Do not create or save a scored test; formal practice tests and exams are prepared separately in Study & Exams.")}><Trophy size={17}/><span><strong>Daily challenge</strong><small>One quick concept challenge with MIΛ</small></span></button>
+            <button type="button" className="learning-studio-link" onClick={() => { recordAction("Open study materials"); onOpenMaterials(); }}><BookOpen size={17}/><span><strong>Open study materials</strong><small>Teacher resources and personal files</small></span></button>
+            <button type="button" className="learning-studio-link" onClick={() => { recordAction("Open assigned assessments"); onOpenAssessments(); }}><FileQuestion size={17}/><span><strong>Practice assigned work</strong><small>Tests, worksheets and teacher feedback</small></span></button>
+            <button type="button" className="learning-studio-link" onClick={() => ask("Use my learning context to identify one useful next step. Ask me a short diagnostic question before recommending an activity.", "Ask MIΛ for my next step")}><Sparkles size={17}/><span><strong>Ask MIΛ for a next step</strong><small>Personalised guidance for this topic</small></span></button>
+<button type="button" className="learning-studio-link" onClick={() => { recordAction("Start daily learning challenge"); onAskMia("Give me one short daily learning challenge based on my registered subjects and level. Ask one clear question about an important concept, wait for my answer, and then give concise feedback and one useful hint. Do not create or save a scored test; formal practice tests and exams are prepared separately in Study & Exams."); }}><Trophy size={17}/><span><strong>Daily challenge</strong><small>One quick concept challenge with MIΛ</small></span></button>
           </section>
           <section className="glass-panel learning-studio-card learning-studio-due-card">
             <div className="learning-studio-card-heading"><div><span className="eyebrow">RECALL BUILDS MEMORY</span><h3>Next up for revision</h3></div><Clock3 size={19}/></div>
@@ -321,7 +338,7 @@ export default function LearningStudio({
             <button type="button" className="secondary-button" onClick={() => ask("Explain the integer " + numberLineValue + " on a number line. Show how positive and negative direction works, compare it to zero, then give me one short question about ordering or adding integers.")}>Explain {numberLineValue} on the number line</button>
           </div>
         )}
-        <div className="learning-studio-visual-actions"><button type="button" className="primary-button" onClick={() => ask("Create a labelled text diagram or concept map for this topic. Include the relationships, process flow or mathematical steps. Explain each label and give me one question that checks if I can read the diagram.")}><Compass size={15}/> Ask MIΛ to build my diagram</button><span>Use the topic-specific diagram prompt for biology, geography, business, science or mathematics.</span></div>
+        <div className="learning-studio-visual-actions"><button type="button" className="primary-button" onClick={() => ask("Create a labelled text diagram or concept map for this topic. Include the relationships, process flow or mathematical steps. Explain each label and give me one question that checks if I can read the diagram.", "Build a concept map")}><Compass size={15}/> Ask MIΛ to build my diagram</button><span>Use the topic-specific diagram prompt for biology, geography, business, science or mathematics.</span></div>
       </section>}
 
       {tab === "revision" && <section className="glass-panel learning-studio-card">
