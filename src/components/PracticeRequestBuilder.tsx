@@ -25,6 +25,15 @@ const statusLabel: Record<string,string> = {
   failed: "Could not be prepared",
   cancelled: "Cancelled",
 };
+const statusLabelSiSwati: Record<string,string> = {
+  queued: "Kulindwe injini yekuhlola",
+  processing: "Silungiselela sivivinyo sakho",
+  waiting_for_material: "Kulindwe tintfo tekufundza",
+  waiting_for_study_pack: "Kulindwe tintfo tekufundza",
+  ready: "Sivivinyo lesigciniwe silungile",
+  failed: "Asikakhoni kulungiswa",
+  cancelled: "Sikhanseliwe",
+};
 
 export default function PracticeRequestBuilder({
   subjects,
@@ -168,27 +177,27 @@ export default function PracticeRequestBuilder({
     <section className="practice-request-card">
       <div className="practice-request-heading">
         <span className="practice-request-icon"><Sparkles size={19}/></span>
-        <div><span className="eyebrow">PERSONALISED PRACTICE</span><h3>Request a stored practice test</h3>
-          <p>Choose a registered subject and topic. The central StudySpace assessment engine prepares and saves your test using approved learning material when available, or clearly labelled general revision when it is not. Monitor can inspect the activity, but does not approve your personal practice tests.</p>
+        <div><span className="eyebrow">{subjectRequiresSiSwati ? "KUTETAYETA LOKUHAMBISANA NAWE" : "PERSONALISED PRACTICE"}</span><h3>{subjectRequiresSiSwati ? "Cela sivivinyo sekutetayeta lesigciniwe" : "Request a stored practice test"}</h3>
+          <p>{subjectRequiresSiSwati ? "Khetsa sifundvo sakho nesihloko. Injini yekuhlola yeStudySpace ilungisa iphinde igcine sivivinyo sakho isebentisa tintfo tekufundza letivunyiwe nangabe tikhona; nangabe tingekho, isebentisa kubuyeketa lokubhalwe ngalokucacile njengelwati lwesifundvo jikelele. IMonitor ingahlola lomsebenti, kodvwa ayivumeli sivivinyo sakho sekutetayeta." : "Choose a registered subject and topic. The central StudySpace assessment engine prepares and saves your test using approved learning material when available, or clearly labelled general revision when it is not. Monitor can inspect the activity, but does not approve your personal practice tests."}</p>
         </div>
       </div>
       <form className="practice-request-form" onSubmit={requestPractice}>
-        <label>Subject
+        <label>{subjectRequiresSiSwati ? "Sifundvo" : "Subject"}
           <select value={subjectName} onChange={event=>setSubjectName(event.target.value)} required disabled={!subjects.length}>
             {subjects.map(item=><option key={item.id} value={item.name}>{item.name}</option>)}
           </select>
         </label>
-        <label>Topic (optional)
-          <input value={topic} onChange={event=>setTopic(event.target.value)} maxLength={180} placeholder="e.g. Linear equations, poetry analysis"/>
+        <label>{subjectRequiresSiSwati ? "Sihloko (akukaphoqeleki)" : "Topic (optional)"}
+          <input value={topic} onChange={event=>setTopic(event.target.value)} maxLength={180} placeholder={subjectRequiresSiSwati ? "sib. Tigaba Temabito, Taga, imisho" : "e.g. Linear equations, poetry analysis"}/>
         </label>
-        <label>Questions
+        <label>{subjectRequiresSiSwati ? "Imibuto" : "Questions"}
           <select value={questionCount} onChange={event=>setQuestionCount(event.target.value)}>
-            <option value="5">5 questions</option><option value="10">10 questions</option><option value="15">15 questions</option><option value="20">20 questions</option>
+            <option value="5">5 {subjectRequiresSiSwati ? "imibuto" : "questions"}</option><option value="10">10 {subjectRequiresSiSwati ? "imibuto" : "questions"}</option><option value="15">15 {subjectRequiresSiSwati ? "imibuto" : "questions"}</option><option value="20">20 {subjectRequiresSiSwati ? "imibuto" : "questions"}</option>
           </select>
         </label>
-        <label>Difficulty
+        <label>{subjectRequiresSiSwati ? "Lizinga lebumatima" : "Difficulty"}
           <select value={difficulty} onChange={event=>setDifficulty(event.target.value)}>
-            <option value="adaptive">Adapt to my progress</option><option value="foundation">Foundation</option><option value="standard">Standard</option><option value="challenge">Challenge</option>
+            <option value="adaptive">{subjectRequiresSiSwati ? "Kuhambisana nekuchubeka kwakho" : "Adapt to my progress"}</option><option value="foundation">{subjectRequiresSiSwati ? "Sisekelo" : "Foundation"}</option><option value="standard">{subjectRequiresSiSwati ? "Lokujwayelekile" : "Standard"}</option><option value="challenge">{subjectRequiresSiSwati ? "Inselele" : "Challenge"}</option>
           </select>
         </label>
         <label>{subjectRequiresSiSwati ? "Lulwimi lwemibuto nemiyalelo" : "Questions &amp; instructions language"}
@@ -198,27 +207,27 @@ export default function PracticeRequestBuilder({
         </label>
         {subjectRequiresSiSwati&&<small className="practice-request-language-note">Lesi sifundvo sisebentisa SiSwati kuyo yonkhe imibuto, timphendvulo nemiyalelo.</small>}
         <button className="primary-button practice-request-submit" type="submit" disabled={submitting||!subjects.length}>
-          {submitting?<><LoaderCircle size={15} className="practice-request-spin"/> Preparing request…</>:<><BookOpen size={15}/> Prepare practice test</>}
+          {submitting?<><LoaderCircle size={15} className="practice-request-spin"/> {subjectRequiresSiSwati ? "Silungiselela sicelo…" : "Preparing request…"}</>:<><BookOpen size={15}/> {subjectRequiresSiSwati ? "Lungisa sivivinyo sekutetayeta" : "Prepare practice test"}</>}
         </button>
       </form>
-      {notice&&<p className="practice-request-message success" role="status"><CheckCircle2 size={15}/>{notice}</p>}
-      {error&&<p className="practice-request-message error" role="alert">{error}</p>}
+      {notice&&<p className="practice-request-message success" role="status"><CheckCircle2 size={15}/>{subjectRequiresSiSwati ? "Sicelo sakho sigcinwe. Injini yekuhlola yeStudySpace isilungiselela sivivinyo sakho." : notice}</p>}
+      {error&&<p className="practice-request-message error" role="alert">{subjectRequiresSiSwati ? "Sicelo asikakhoni kulungiswa. Hlola luchumano uphindze wetame." : error}</p>}
     </section>
     <section className="practice-request-history">
-      <div className="practice-request-history-heading"><div><span className="eyebrow">YOUR SAVED REQUESTS</span><h3>Saved practice tests</h3></div><button className="text-button" type="button" onClick={()=>void loadRequests()}><RefreshCw size={14}/> Refresh</button></div>
-      {loading?<div className="practice-request-empty"><LoaderCircle size={17}/> Loading your practice requests…</div>
+      <div className="practice-request-history-heading"><div><span className="eyebrow">{subjectRequiresSiSwati ? "TICELO TAKHO LETIGCINWE" : "YOUR SAVED REQUESTS"}</span><h3>{subjectRequiresSiSwati ? "Tivivinyo tekutetayeta letigciniwe" : "Saved practice tests"}</h3></div><button className="text-button" type="button" onClick={()=>void loadRequests()}><RefreshCw size={14}/>{subjectRequiresSiSwati ? "Vuselela" : "Refresh"}</button></div>
+      {loading?<div className="practice-request-empty"><LoaderCircle size={17}/> {subjectRequiresSiSwati ? "Kulayishwa ticelo takho…" : "Loading your practice requests…"}</div>
       :requests.length?<div className="practice-request-list">{requests.map(item=><article key={item.id} className="practice-request-row">
-        <div><strong>{item.subject_name}{item.topic?" · "+item.topic:""}</strong><p>{item.question_count} questions · {item.language||"English"} · {formatDate(item.created_at)}</p>{item.error_message&&item.status==="failed"&&<small>{item.error_message}</small>}</div>
+        <div><strong>{item.subject_name}{item.topic?" · "+item.topic:""}</strong><p>{item.question_count} { /si\\s*swati/i.test(item.subject_name) ? "imibuto" : "questions" } · {item.language||"English"} · {formatDate(item.created_at)}</p>{item.error_message&&item.status==="failed"&&<small>{/si\\s*swati/i.test(item.subject_name) ? "Sivivinyo asikakhoni kulungiswa. Phindza wetame." : item.error_message}</small>}</div>
         <div className="practice-request-row-actions">
-          <span className={"practice-request-status status-"+item.status}><i/>{statusLabel[item.status]||item.status}</span>
+          <span className={"practice-request-status status-"+item.status}><i/>{/si\\s*swati/i.test(item.subject_name) ? (statusLabelSiSwati[item.status]||item.status) : (statusLabel[item.status]||item.status)}</span>
           {item.status==="failed"&&<button type="button" className="secondary-button practice-request-retry" onClick={()=>void retryRequest(item.id)} disabled={retryingId!==null}>
             {retryingId===item.id?<LoaderCircle size={13} className="practice-request-spin"/>:<RotateCcw size={13}/>}
-            {retryingId===item.id?"Retrying…":"Retry test"}
+            {retryingId===item.id?(/si\\s*swati/i.test(item.subject_name)?"Kuyaphindvwa kuyetama…":"Retrying…"):(/si\\s*swati/i.test(item.subject_name)?"Phindza wetame sivivinyo":"Retry test")}
           </button>}
         </div>
       </article>)}</div>
-      :<div className="practice-request-empty"><Clock3 size={18}/><span>Your requested practice tests will appear here after you submit one.</span></div>}
-      <p className="practice-request-footnote">Tests, questions, answer keys, attempts and progress are stored separately from your MIΛ chat history and are visible in Monitor for oversight.</p>
+      :<div className="practice-request-empty"><Clock3 size={18}/><span>{subjectRequiresSiSwati ? "Tivivinyo loticelile titovela lapha ngemva kwekutsi utfumele sicelo." : "Your requested practice tests will appear here after you submit one."}</span></div>}
+      <p className="practice-request-footnote">{subjectRequiresSiSwati ? "Tivivinyo, imibuto, timphendvulo, imizamo nekuchubeka kugcinwa ngehlukana nemlandvo wakho weMIΛ futsi kuyabonakala kuMonitor." : "Tests, questions, answer keys, attempts and progress are stored separately from your MIΛ chat history and are visible in Monitor for oversight."}</p>
     </section>
   </section>;
 }
