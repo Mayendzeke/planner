@@ -50,7 +50,7 @@ function extractFlashcards(reply: string): Flashcard[] {
 }
 type TimetableEntry = { day_of_week: number; subject_name: string; title: string; starts_at: string; ends_at: string; location: string; notes: string };
 const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const createWelcome = (profile: StudentProfile, subjects: Subject[]): string => {
+const createWelcome = (profile: StudentProfile, subjects: Subject[], siswati = false): string => {
   // Profile data may come from older offline caches. Treat it as untrusted so a
   // malformed optional field cannot crash the entire MIΛ screen during render.
   const preferredName = typeof profile?.preferredName === "string" ? profile.preferredName.trim() : "";
@@ -61,7 +61,10 @@ const createWelcome = (profile: StudentProfile, subjects: Subject[]): string => 
     .map(subject => subject.name.trim()).filter(Boolean).slice(0, 5);
   const level = typeof profile?.level === "string" ? profile.level.trim() : "";
   const grade = typeof profile?.grade === "string" ? profile.grade.trim() : "";
-  const context = [level, grade].filter(Boolean).join(" · ") || "your studies";
+  const context = [level, grade].filter(Boolean).join(" · ") || (siswati ? "tifundvo takho" : "your studies");
+  if (siswati) {
+    return "Sawubona" + (name ? " " + name : "") + ". NginguMIΛ, umngani wakho wekufundza. Ngikulungele kukusita nge " + context + (subjectNames.length ? " ku " + subjectNames.join(", ") : "") + ". Khetsa lusito loludzingako lapha ngentasi, noma ungibute nganoma yini lephathelene nekufundza kwakho.";
+  }
   return "Hello" + (name ? " " + name : "") + ". I’m MIΛ, your personal learning companion. I’m ready to help with " + context + (subjectNames.length ? " in " + subjectNames.join(", ") : "") + ". Choose the kind of help you need below, or ask me anything related to your learning.";
 };
 type HelpOption = { id: string; title: string; description: string; icon: typeof BookOpen; prompt: string; tertiaryOnly?: boolean };
@@ -108,6 +111,29 @@ const helpOptionGroups = [
     options: ["plan", "research"],
   },
 ] as const;
+
+const siswatiHelpCopy: Record<string, { title: string; description: string }> = {
+  topic: { title: "Chaza sihloko", description: "Tichazelo letihamba tinyatselo ngetinyatselo ezingeni lakho." },
+  homework: { title: "Lusito ngemsebenti wasekhaya", description: "Sebenta umbuto ngaphandle kwekweqa kufundza." },
+  revision: { title: "Kulungiselela tivivinyo", description: "Gcila etihlokweni nasemakhonweni ladzinga kutetayeta." },
+  "weak-areas": { title: "Tfola lapho usadzinga kutfutfuka", description: "Sebentisa imiphumela yakamuva ukhetse lokufanele kutetayetwe." },
+  materials: { title: "Tintfo takho tekufundza", description: "Tfola tifundvo, emanotsi netinsita letabelwe wena." },
+  "exam-materials": { title: "Emaphepha etivivinyo nemihlahlandlela yekumaka", description: "Sebentisa emaphepha eliciniso uma atfolakala." },
+  summary: { title: "Finyeta emanotsi akho", description: "Yenta sifinyeto lesicacile sesifundvo noma emanotsi." },
+  plan: { title: "Hlela liviki lakho lekufundza", description: "Yakha luhlelo loluhambisana netinjongo takho." },
+  research: { title: "Lucwaningo nemitfombo", description: "Fundza kutfola, kuhlola nekucaphuna imithombo yetemfundvo." },
+  flashcards: { title: "Yakha emakhadi ekukhumbula", description: "Guqula sihloko sibe yimibuto yekutikhumbuta." },
+  notes: { title: "Bhala emanotsi ekubuyeketa", description: "Hlela imibono lebalulekile, tinchazelo netibonelo." },
+  language: { title: "Kutetayeta lulwimi", description: "Tfutfukisa silulumagama, luhlelo nelikhono lekubhala." },
+  writing: { title: "Tfutfukisa kubhala kwakho", description: "Tfola timphendvulo ngesakhiwo, kucaca nelulwimi." },
+  coding: { title: "Kubhala tinhlelo ne-ICT", description: "Condza khodi bese ulungisa imisebenti yekufundza." },
+};
+const siswatiGroupCopy: Record<string, { title: string; description: string }> = {
+  learn: { title: "Funda uphindze ucondze", description: "Tfola inchazelo lecacile, lusito loluholwa noma timphendvulo ngemsebenti wakho." },
+  practise: { title: "Tetayeta uphindze ulungiselele", description: "Cinisa tihloko letimatima ulungele tivivinyo." },
+  "study-tools": { title: "Yakha emathuluzi ekufundza", description: "Guqula tifundvo takho tibe emanotsi, emakhadi netinsita letihlelekile." },
+  plan: { title: "Hlela uphindze wente lucwaningo", description: "Hlela sikhatsi sakho noma utfutfukise emakhono elucwaningo." },
+};
 
 function extractOfficeText(buffer: ArrayBuffer, extension: string): string {
   const archive = unzipSync(new Uint8Array(buffer));
@@ -289,6 +315,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
   const [siswatiMode, setSiswatiMode] = useState(() => subjects.length === 1 && /siswati/i.test(subjects[0]?.name || ""));
+  const welcomeText = createWelcome(profile, subjects, siswatiMode);
   const [attachment, setAttachment] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -307,7 +334,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const fileRef = useRef<HTMLInputElement>(null);
   const isFloating = variant === "floating";
   const isTertiaryLearner = /college|university|tertiary/i.test(learnerLevel);
-  const welcomeText = createWelcome(profile, subjects);
+
   const [learningNoticeVisible, setLearningNoticeVisible] = useState(true);
   const [learningNoticeFading, setLearningNoticeFading] = useState(false);
   const [welcomeVisible, setWelcomeVisible] = useState(true);
