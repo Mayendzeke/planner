@@ -81,6 +81,22 @@ export default function LearningStudio({
   const [storageWarning, setStorageWarning] = useState("");
   const [notice, setNotice] = useState("");
   const selectedSubject = subjects.find(item => item.id === subjectId);
+
+  const clearFocus = () => {
+    setTopic("");
+    setNotes("");
+    setAnswerDraft("");
+    setNotice("");
+    setNumberLineValue(0);
+  };
+  const changeSubject = (nextId: number | "") => {
+    setSubjectId(nextId);
+    setTopic("");
+    setNotes("");
+    setAnswerDraft("");
+    setNotice("");
+    setNumberLineValue(0);
+  };
   const topicKey = selectedSubject && topic.trim()
     ? String(selectedSubject.id) + ":" + topic.trim().toLocaleLowerCase()
     : "";
@@ -217,7 +233,7 @@ export default function LearningStudio({
           <div className="learning-studio-card-heading"><div><span className="eyebrow">START WITH A FOCUS</span><h3>What are you learning today?</h3><p>Choose a registered subject and one topic. MIΛ will receive the same context when you ask for help.</p></div><Target size={20}/></div>
           <div className="learning-studio-fields">
             <label>Subject
-              <select value={subjectId} onChange={event => setSubjectId(event.target.value ? Number(event.target.value) : "")}>
+              <select value={subjectId} onChange={event => changeSubject(event.target.value ? Number(event.target.value) : "")}>
                 <option value="">Choose a subject</option>
                 {subjects.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
               </select>
@@ -225,6 +241,11 @@ export default function LearningStudio({
             <label>Topic or chapter
               <input value={topic} onChange={event => setTopic(event.target.value)} maxLength={120} placeholder="e.g. Linear equations, cells, market segmentation"/>
             </label>
+          </div>
+          <div className="learning-studio-focus-chip" aria-live="polite">
+            <span className="learning-studio-focus-indicator" aria-hidden="true"/>
+            <div><span className="eyebrow">CURRENT LEARNING FOCUS</span><strong>{selectedSubject?.name || "Choose a subject"}{topic.trim() ? " · " + topic.trim() : " · Choose a topic"}</strong></div>
+            <button type="button" className="secondary-button" onClick={clearFocus} disabled={!topic.trim() && !notes.trim() && !answerDraft.trim()} aria-label="Clear selected topic and answer">Clear topic</button>
           </div>
           <div className="learning-studio-objectives">
             <div><CheckCircle2 size={16}/><span><strong>Understand</strong><small>Build a clear explanation in your own words.</small></span></div>
