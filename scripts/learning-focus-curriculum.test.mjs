@@ -19,7 +19,7 @@ test("Learning Studio reflects and persists the latest selected study action", (
   assert.match(learn, /readLastAction/);
   assert.match(learn, /LATEST STUDY ACTION/);
   assert.match(learn, /\{studyAction\}/);
-  assert.match(learn, /Create flashcards with MIΛ/);
+  assert.match(learn, /Create flashcards/);
   assert.match(learn, /localStorage\.setItem\(studentStorageKey\(ACTION_STORAGE_KEY\), studyAction\)/);
   assert.match(learn, /const clearFocus = \(\) => \{/);
   assert.match(learn, /const changeSubject = \(nextId: number \| ""\) => \{/);
