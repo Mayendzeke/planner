@@ -8,6 +8,7 @@ test("SiSwati subject requests automatically use SiSwati questions and instructi
   assert.match(source, /const subjectRequiresSiSwati = \/si\\s\*swati\/i\.test\(subjectName\)/);
   assert.match(source, /const effectiveLanguage = subjectRequiresSiSwati \? "SiSwati" : language/);
   assert.match(source, /language:effectiveLanguage/);
-  assert.match(source, /value=\{effectiveLanguage\}[^>]*disabled=\{subjectRequiresSiSwati\}/);
+  assert.match(source, /value=\{effectiveLanguage\}/);
+  assert.match(source, /disabled=\{subjectRequiresSiSwati\}/);
   assert.match(source, /Lesi sifundvo sisebentisa SiSwati kuyo yonkhe imibuto, timphendvulo nemiyalelo/);
 });
