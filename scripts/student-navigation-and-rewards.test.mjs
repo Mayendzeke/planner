@@ -18,7 +18,9 @@ test("students can browse approved papers by selected subject and answer in the 
   assert.match(papers, /paper_kind", "past_examination"/);
   assert.match(papers, /assignmentType="past_paper"/);
   assert.match(papers, /MINIMUM_OFFICIAL_PAPERS = 4/);
-  assert.doesNotMatch(papers, /PdfViewer|window\.open|target="_blank"/);
+  assert.doesNotMatch(papers, /PdfViewer|window\.open/);
+  assert.match(papers, /PAPER_SOURCES/);
+  assert.match(papers, /target="_blank"/);
   assert.match(papers, /Select a paper below to open its questions in the Study Space answer workspace/);
   assert.match(library, /metadata\?\.storage_bucket/);
   assert.match(cloudSync, /metadata\?\.storage_bucket/);
