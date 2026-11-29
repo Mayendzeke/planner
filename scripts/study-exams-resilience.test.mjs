@@ -13,7 +13,7 @@ const miaChat = read("src/components/MiaChat.tsx");
 const studio = read("src/components/LearningStudio.tsx");
 
 test("Study & Exams is isolated behind a recovery boundary", () => {
-  assert.match(app, /StudyExamsErrorBoundary><StudyExamsPage subjects=\{subjects\}\/>/);
+  assert.match(app, /StudyExamsErrorBoundary><StudyExamsPage subjects=\{subjects\} curriculum=\{profile\?\.curriculum \|\| ""\} educationLevel=\{profile\?\.level \|\| ""\}\/>/);
   assert.match(page, /componentDidCatch/);
   assert.match(page, /getDerivedStateFromError/);
   assert.match(page, /Try again/);
