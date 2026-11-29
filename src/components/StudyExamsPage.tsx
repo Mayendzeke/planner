@@ -52,7 +52,7 @@ const tabs: { id: AssessmentTab; label: string; description: string; icon: typeo
   { id: "help", label: "Ask my teacher", description: "Send a homework question or photo and follow the replies from your teacher and MIΛ.", icon: MessageCircle, kicker: "SCHOOL HOMEWORK SUPPORT" },
 ];
 
-export default function StudyExamsPage({ subjects }: { subjects: Subject[] }) {
+export default function StudyExamsPage({ subjects, curriculum = "", educationLevel = "" }: { subjects: Subject[]; curriculum?: string; educationLevel?: string }) {
   const [activeTab, setActiveTab] = useState<AssessmentTab>("programme");
   const [practiceRefreshKey,setPracticeRefreshKey] = useState(0);
   const active = tabs.find(tab => tab.id === activeTab) ?? tabs[0];
@@ -127,7 +127,7 @@ export default function StudyExamsPage({ subjects }: { subjects: Subject[] }) {
             <AssignedAssessments assignmentType="practice" refreshKey={practiceRefreshKey} />
           </>}
           {activeTab === "assigned" && <AssignedAssessments assignmentType="non_practice" />}
-          {activeTab === "papers" && <PastPaperLibrary subjects={subjects} />}
+          {activeTab === "papers" && <PastPaperLibrary subjects={subjects} curriculum={curriculum} educationLevel={educationLevel} />}
           {activeTab === "help" && <SchoolHomeworkHelp />}
         </StudyExamsErrorBoundary>
       </div>
