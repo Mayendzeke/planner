@@ -9,7 +9,7 @@ import type { StudentProfile } from "./StudentOnboarding";
 import type { Subject } from "../data/db";
 
 function isSiSwatiActivity(value: string): boolean {
-  return /\b(?:siswati|si\s*swati|ngicela|ngiyabonga|ngiyafuna|ngiyati|ngikhulume|ngikhuluma|ngibhale|ngifundze|ngisite|sichazele|chaza|yebo|cha|unjani|yini|njani|ngabe|kutsi|kakhulu|ngoba|umusho|imisho|emabito|emagama|tento|sento|sikhatsi|kubhala|kufundza|kuhlatiya|kuhumusha|luhlolo|luhlaka|inkondlo|tinkondlo|tindzaba|taga|tisho|imvumelwano|silulumagama)\b/i.test(value);
+  return /\b(?:siswati|si\s*swati|ngicela|ngiyabonga|ngiyafuna|ngiyati|ngikhulume|ngikhuluma|ngibhale|ngifundze|ngisite|sichazele|chaza|yebo|cha|unjani|yini|njani|ngabe|kutsi|kakhulu|ngoba|umusho|imisho|emabito|temabito|tigaba|tibongo|emagama|tento|sento|sikhatsi|sivumelwano|kubhala|kufundza|kuhlatiya|kuhumusha|luhlolo|luhlaka|inkondlo|tinkondlo|tindzaba|taga|tisho|imvumelwano|silulumagama)\b/i.test(value);
 }
 type ChatMessage = {
   id: string;
@@ -288,7 +288,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const [historyError, setHistoryError] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
-  const [siswatiMode, setSiswatiMode] = useState(false);
+  const [siswatiMode, setSiswatiMode] = useState(() => subjects.length === 1 && /siswati/i.test(subjects[0]?.name || ""));
   const [attachment, setAttachment] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -396,6 +396,12 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   useEffect(() => { void refreshConversationHistory(); }, []);
 
   useEffect(() => {
+    if (messages.length === 0 && subjects.length === 1 && /siswati/i.test(subjects[0]?.name || "")) {
+      setSiswatiMode(true);
+    }
+  }, [subjects.length, subjects[0]?.name, messages.length]);
+
+  useEffect(() => {
     if (!initialAttachment && !initialPrompt) return;
     if (initialAttachment) setAttachment(initialAttachment);
     if (initialPrompt) setText(initialPrompt);
@@ -446,6 +452,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
         if (data?.length) {
           // Fetch the newest messages first, then display them in chronological order.
           const restored = [...data].reverse().map(row => ({ id: String(row.id), role: row.role as "user" | "assistant", content: row.content }));
+          setSiswatiMode(restored.slice(-4).some(row => isSiSwatiActivity(row.content)));
           const latestCardReply = [...restored].reverse().find(row => row.role === "assistant" && extractFlashcards(row.content).length);
           if (latestCardReply) {
             setFlashcards(extractFlashcards(latestCardReply.content));
