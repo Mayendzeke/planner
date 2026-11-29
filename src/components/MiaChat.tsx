@@ -673,8 +673,8 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     </header>
     {navigationOpenLocal && <div className="mia-navigation-layer">
       <button type="button" className="mia-navigation-backdrop" aria-label="Close MIΛ navigation" onClick={() => setNavigationOpenLocal(false)}/>
-      <aside id="mia-history-drawer" className="mia-history-drawer" aria-label="MIΛ navigation and conversation history">
-        <div className="mia-history-top"><div className="mia-history-brand"><span>Λ</span><div><strong>MIΛ</strong><small>STUDYSPACE</small></div></div><button type="button" className="mia-icon-button" onClick={() => setNavigationOpenLocal(false)} aria-label="Close navigation"><PanelLeftClose size={18}/></button></div>
+      <aside id="mia-history-drawer" className="mia-history-drawer" aria-label={siswatiMode ? "Imenyu yeMIΛ nemlandvo wetincociswano" : "MIΛ navigation and conversation history"}>
+        <div className="mia-history-top"><div className="mia-history-brand"><span>Λ</span><div><strong>MIΛ</strong><small>STUDYSPACE</small></div></div><button type="button" className="mia-icon-button" onClick={() => setNavigationOpenLocal(false)} aria-label={siswatiMode ? "Vala imenyu" : "Close navigation"}><PanelLeftClose size={18}/></button></div>
         <button type="button" className="mia-history-home" onClick={() => { setNavigationOpenLocal(false); onExit?.(); }}><Home size={16}/> {siswatiMode ? "Buyela eStudySpace" : "Back to StudySpace"}</button>
         <button type="button" className="mia-history-new" onClick={newChat}><Plus size={17}/> {siswatiMode ? "Cala incociswano lensha" : "New chat"}</button>
         <label className="mia-history-search"><Search size={16}/><input value={historySearch} onChange={event => setHistorySearch(event.target.value)} placeholder={siswatiMode ? "Funa tincociswano…" : "Search conversations…"} aria-label={siswatiMode ? "Funa umlando weMIΛ" : "Search MIΛ history"}/></label>
@@ -682,41 +682,41 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
         <div className="mia-history-list">
           {historyLoading && <div className="mia-history-empty">{siswatiMode ? "Kulayishwa tincociswano takho…" : "Loading your conversations…"}</div>}
           {!historyLoading && conversations.filter(item => item.title.toLowerCase().includes(historySearch.trim().toLowerCase())).map(item => <div key={item.id} className={"mia-history-item" + (conversationId === item.id ? " is-current" : "")}>
-            {renamingId === item.id ? <form className="mia-history-rename" onSubmit={event => { event.preventDefault(); void saveConversationTitle(item.id); }}><input autoFocus value={renameValue} maxLength={80} onChange={event => setRenameValue(event.target.value)} aria-label="Conversation title"/><button type="submit" aria-label="Save title">Save</button><button type="button" onClick={() => setRenamingId(null)} aria-label="Cancel rename">×</button></form> : <>
+            {renamingId === item.id ? <form className="mia-history-rename" onSubmit={event => { event.preventDefault(); void saveConversationTitle(item.id); }}><input autoFocus value={renameValue} maxLength={80} onChange={event => setRenameValue(event.target.value)} aria-label={siswatiMode ? "Sihloko sencociswano" : "Conversation title"}/><button type="submit" aria-label={siswatiMode ? "Gcina sihloko" : "Save title"}>{siswatiMode ? "Gcina" : "Save"}</button><button type="button" onClick={() => setRenamingId(null)} aria-label={siswatiMode ? "Khansela kushintja libito" : "Cancel rename"}>×</button></form> : <>
               <button type="button" className="mia-history-open" onClick={() => void openSavedConversation(item.id)} disabled={busy}><MessageCircle size={15}/><span>{item.title || "New MIΛ chat"}<small><Clock3 size={11}/> {new Date(item.updated_at).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</small></span></button>
               <div className="mia-history-item-actions"><button type="button" onClick={() => {setRenamingId(item.id);setRenameValue(item.title);}} aria-label="Rename conversation" title="Rename"><Pencil size={13}/></button><button type="button" onClick={() => void deleteSavedConversation(item.id)} aria-label="Delete conversation" title="Delete"><Trash2 size={13}/></button></div>
             </>}
           </div>)}
           {!historyLoading && conversations.filter(item => item.title.toLowerCase().includes(historySearch.trim().toLowerCase())).length === 0 && <div className="mia-history-empty">{historySearch ? siswatiMode ? "Kute tincociswano letihambisana nalokufunile." : "No conversations match your search." : siswatiMode ? "Tincociswano takho titawuvela lapha nawucala kukhuluma naMIΛ." : "Your conversations will appear here after you chat with MIΛ."}</div>}
         </div>
-        {historyError && <div className="mia-history-error" role="status">{historyError}<button type="button" onClick={() => setHistoryError("")}>Dismiss</button></div>}
+        {historyError && <div className="mia-history-error" role="status">{historyError}<button type="button" onClick={() => setHistoryError("")}>{siswatiMode ? "Vala" : "Dismiss"}</button></div>}
         <div className="mia-history-footer"><span className="mia-history-status-dot"/><span>{siswatiMode ? "Umlando wakho uyimfihlo ku-akhawunti yakho yeStudySpace" : "Your history is private to your StudySpace account"}</span></div>
       </aside>
     </div>}
-    <div className="mia-context-strip"><BookOpen size={14}/><span>{learnerLevel || (siswatiMode ? "Kufundza kwakho" : "Your learning")} · {learnerGrade || (siswatiMode ? "Libanga alikakhetswa" : "Grade not set")} · {learnerCurriculum || (siswatiMode ? "Kharikhulamu ayikakhetswa" : "Curriculum not set")}</span><span className="mia-context-dot"/> <span>{subjects.length} subjects</span></div>
+    <div className="mia-context-strip"><BookOpen size={14}/><span>{learnerLevel || (siswatiMode ? "Kufundza kwakho" : "Your learning")} · {learnerGrade || (siswatiMode ? "Libanga alikakhetswa" : "Grade not set")} · {learnerCurriculum || (siswatiMode ? "Kharikhulamu ayikakhetswa" : "Curriculum not set")}</span><span className="mia-context-dot"/> <span>{subjects.length} {siswatiMode ? "tifundvo" : "subjects"}</span></div>
     {learningNoticeVisible && <div className={"mia-learning-only-notice" + (learningNoticeFading ? " is-fading" : "")} role="note"><strong>{siswatiMode ? "Kusetjentiswa ekufundzeni kuphela." : "Educational use only."}</strong> {siswatiMode ? "Sebentisa MIΛ kuchaza tifundvo, kucondza umsebenti wasekhaya, kulungiselela tivivinyo nekukhuluma ngekufundza. Yakha uphindze wente tivivinyo letigcinwako kuStudy & Exams. Ungafaki emagama, tinombolo tebafundzi, imininingwane yekutsintsana noma lenye imininingwane yemuntfu." : "Use MIΛ for explanations, homework understanding, revision guidance and study conversations. Create and complete saved tests and examinations in Study & Exams. Do not enter names, Student IDs, contact details or other personal information."}</div>}
     {welcomeVisible && <div className={"mia-welcome-toast" + (welcomeFading ? " is-fading" : "")} role="status" aria-live="polite">
       <span className="mia-welcome-toast-mark"><Sparkles size={16}/></span>
       <span className="mia-welcome-toast-copy">{welcomeText}</span>
       <button type="button" className="mia-icon-button" onClick={dismissWelcome} aria-label="Dismiss welcome message"><X size={15}/></button>
     </div>}
-    {messages.length > 0 && <nav className="mia-quick-actions" aria-label="MIΛ learning actions">
+    {messages.length > 0 && <nav className="mia-quick-actions" aria-label={siswatiMode ? "Tindlela tekufundza teMIΛ" : "MIΛ learning actions"}>
       {helpOptions.filter(option => !option.tertiaryOnly || isTertiaryLearner).map(option => (
-        <button type="button" key={option.id} disabled={busy} title={option.description} onClick={() => { void sendMessage(option.prompt); }}>{option.title}</button>
+        <button type="button" key={option.id} disabled={busy} title={siswatiMode ? (siswatiHelpCopy[option.id]?.description || option.description) : option.description} onClick={() => { void sendMessage(option.prompt); }}>{siswatiMode ? (siswatiHelpCopy[option.id]?.title || option.title) : option.title}</button>
       ))}
     </nav>}
-    <div className="mia-messages" ref={scrollRef} onScroll={handleTranscriptScroll} tabIndex={0} aria-label="MIΛ conversation history">
+    <div className="mia-messages" ref={scrollRef} onScroll={handleTranscriptScroll} tabIndex={0} aria-label={siswatiMode ? "Umlando wetincociswano teMIΛ" : "MIΛ conversation history"}>
       {messages.map(message => <article key={message.id} className={"mia-message-row " + (message.role === "user" ? "is-user" : "is-assistant")}>
         {message.role === "assistant" && <div className="mia-message-avatar">Λ</div>}
         <div className="mia-message-bubble">
           {message.content}
           {message.role === "assistant" && !!message.sources?.length && <div className="mia-grounding-sources">
-            <strong>{message.sources.some(source => source.kind === "studyspace_material") ? "Your assigned StudySpace materials" : "Sources checked"}</strong>
+            <strong>{message.sources.some(source => source.kind === "studyspace_material") ? (siswatiMode ? "Tintfo teStudySpace lotabelwe wena" : "Your assigned StudySpace materials") : (siswatiMode ? "Imitfombo lehloliwe" : "Sources checked")}</strong>
             {message.sources.map((source, index) => <a key={source.uri + index} href={source.uri} target="_blank" rel="noopener noreferrer"><span>{source.title}</span>{(source.subject || source.topic) && <small>{[source.subject, source.topic].filter(Boolean).join(" · ")}</small>}</a>)}
           </div>}
           {message.role === "assistant" && message.searchSuggestionsHtml && <iframe
             className="mia-search-suggestions-frame"
-            title="Google Search suggestions"
+            title={siswatiMode ? "Tiphakamiso tekusesha kuGoogle" : "Google Search suggestions"}
             srcDoc={message.searchSuggestionsHtml}
             sandbox="allow-popups allow-popups-to-escape-sandbox"
             referrerPolicy="no-referrer"
@@ -724,52 +724,52 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
           />}
         </div>
       </article>)}
-      {restoring && messages.length === 0 && <div className="mia-message-row is-assistant" role="status"><div className="mia-message-avatar">Λ</div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> Preparing your learning space…</div></div>}
-      {restoreNotice && <div className="mia-error mia-restore-notice" role="status"><span>{restoreNotice}</span><button type="button" onClick={() => setRestoreAttempt(value => value + 1)}>Retry</button><button type="button" onClick={() => setRestoreNotice("")} aria-label="Dismiss message">Dismiss</button></div>}
-      {busy && <div className="mia-message-row is-assistant"><div className="mia-message-avatar">Λ</div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> MIΛ is thinking…</div></div>}
+      {restoring && messages.length === 0 && <div className="mia-message-row is-assistant" role="status"><div className="mia-message-avatar">Λ</div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> {siswatiMode ? "Silungiselela indzawo yakho yekufundza…" : "Preparing your learning space…"}</div></div>}
+      {restoreNotice && <div className="mia-error mia-restore-notice" role="status"><span>{restoreNotice}</span><button type="button" onClick={() => setRestoreAttempt(value => value + 1)}>{siswatiMode ? "Phindza wetame" : "Retry"}</button><button type="button" onClick={() => setRestoreNotice("")} aria-label={siswatiMode ? "Vala umlayeto" : "Dismiss message"}>{siswatiMode ? "Vala" : "Dismiss"}</button></div>}
+      {busy && <div className="mia-message-row is-assistant"><div className="mia-message-avatar">Λ</div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> {siswatiMode ? "MIΛ uyacabanga…" : "MIΛ is thinking…"}</div></div>}
       {draft.length > 0 && <section className="mia-timetable-review">
-        <div className="mia-review-heading"><CalendarDays size={17}/><div><strong>Review extracted timetable</strong><span>{draft.length} entries detected · Nothing saved yet</span></div></div>
-        <div className="mia-table-scroll"><table><thead><tr><th>Day</th><th>Subject / activity</th><th>Time</th></tr></thead><tbody>{draft.map((entry,i)=><tr key={i}>
-          <td><select aria-label="Edit timetable day" value={entry.day_of_week} onChange={e=>setDraft(current=>current.map((row,index)=>index===i?{...row,day_of_week:Number(e.target.value)}:row))}>{days.map((day,index)=><option key={day} value={index}>{day}</option>)}</select></td>
-          <td><select aria-label="Edit timetable subject" value={entry.subject_name || entry.title} onChange={e=>setDraft(current=>current.map((row,index)=>index===i?{...row,subject_name:e.target.value,title:e.target.value}:row))}><option value={entry.subject_name || entry.title}>{entry.subject_name || entry.title || "Choose subject"}</option>{subjects.filter(subject=>subject.name!==(entry.subject_name||entry.title)).map(subject=><option key={subject.id} value={subject.name}>{subject.name}</option>)}</select></td>
-          <td><div className="mia-time-edit"><input aria-label="Start time" type="time" value={entry.starts_at} onChange={e=>setDraft(current=>current.map((row,index)=>index===i?{...row,starts_at:e.target.value}:row))}/><input aria-label="End time" type="time" value={entry.ends_at} onChange={e=>setDraft(current=>current.map((row,index)=>index===i?{...row,ends_at:e.target.value}:row))}/></div></td>
-          <td><button type="button" className="mia-remove-entry" onClick={()=>setDraft(current=>current.filter((_,index)=>index!==i))} aria-label="Remove timetable entry">×</button></td>
+        <div className="mia-review-heading"><CalendarDays size={17}/><div><strong>{siswatiMode ? "Hlola luhlelo lwetifundvo lolutfolakele" : "Review extracted timetable"}</strong><span>{draft.length} {siswatiMode ? "tintfo letitfolakele · Akukagcinwa lutfo" : "entries detected · Nothing saved yet"}</span></div></div>
+        <div className="mia-table-scroll"><table><thead><tr><th>{siswatiMode ? "Lilanga" : "Day"}</th><th>{siswatiMode ? "Sifundvo / umsebenti" : "Subject / activity"}</th><th>{siswatiMode ? "Sikhatsi" : "Time"}</th></tr></thead><tbody>{draft.map((entry,i)=><tr key={i}>
+          <td><select aria-label={siswatiMode ? "Lungisa lilanga leluhlelo" : "Edit timetable day"} value={entry.day_of_week} onChange={e=>setDraft(current=>current.map((row,index)=>index===i?{...row,day_of_week:Number(e.target.value)}:row))}>{days.map((day,index)=><option key={day} value={index}>{day}</option>)}</select></td>
+          <td><select aria-label={siswatiMode ? "Lungisa sifundvo seluhlelo" : "Edit timetable subject"} value={entry.subject_name || entry.title} onChange={e=>setDraft(current=>current.map((row,index)=>index===i?{...row,subject_name:e.target.value,title:e.target.value}:row))}><option value={entry.subject_name || entry.title}>{entry.subject_name || entry.title || (siswatiMode ? "Khetsa sifundvo" : "Choose subject")}</option>{subjects.filter(subject=>subject.name!==(entry.subject_name||entry.title)).map(subject=><option key={subject.id} value={subject.name}>{subject.name}</option>)}</select></td>
+          <td><div className="mia-time-edit"><input aria-label={siswatiMode ? "Sikhatsi sekucala" : "Start time"} type="time" value={entry.starts_at} onChange={e=>setDraft(current=>current.map((row,index)=>index===i?{...row,starts_at:e.target.value}:row))}/><input aria-label={siswatiMode ? "Sikhatsi sekuphela" : "End time"} type="time" value={entry.ends_at} onChange={e=>setDraft(current=>current.map((row,index)=>index===i?{...row,ends_at:e.target.value}:row))}/></div></td>
+          <td><button type="button" className="mia-remove-entry" onClick={()=>setDraft(current=>current.filter((_,index)=>index!==i))} aria-label={siswatiMode ? "Susa lokufakiwe eluhlelweni" : "Remove timetable entry"}>×</button></td>
         </tr>)}</tbody></table></div>
-        <p>Before saving, tell MIΛ which timetable this is. School lessons and your own study sessions will be stored separately.</p>
-        <div className="mia-kind-options"><button className={timetableKind === "school" ? "selected" : ""} onClick={()=>setTimetableKind("school")}><BookOpen size={15}/> School timetable</button><button className={timetableKind === "personal" ? "selected" : ""} onClick={()=>setTimetableKind("personal")}><CalendarDays size={15}/> Personal study timetable</button></div>
-        <button className="mia-confirm-button" disabled={!timetableKind || busy} onClick={()=>void saveTimetable()}><CheckCircle2 size={16}/> Confirm and save timetable</button>
+        <p>{siswatiMode ? "Ngaphambi kwekugcina, tjela MIΛ kutsi lolu luhlobo luni lweluhlelo. Tifundvo tesikolo netikhatsi takho tekufundza titawugcinwa ngehlukana." : "Before saving, tell MIΛ which timetable this is. School lessons and your own study sessions will be stored separately."}</p>
+        <div className="mia-kind-options"><button className={timetableKind === "school" ? "selected" : ""} onClick={()=>setTimetableKind("school")}><BookOpen size={15}/>{siswatiMode ? "Luhlelo lwesikolo" : "School timetable"}</button><button className={timetableKind === "personal" ? "selected" : ""} onClick={()=>setTimetableKind("personal")}><CalendarDays size={15}/>{siswatiMode ? "Luhlelo lwakho lwekufundza" : "Personal study timetable"}</button></div>
+        <button className="mia-confirm-button" disabled={!timetableKind || busy} onClick={()=>void saveTimetable()}><CheckCircle2 size={16}/>{siswatiMode ? "Cinisekisa uphindze ugcine luhlelo" : "Confirm and save timetable"}</button>
       </section>}
-      {flashcards.length > 0 && <section className="mia-visual-flashcards" aria-label="Interactive flashcards">
-        <div className="mia-flashcard-heading"><div><span><Brain size={15}/> ACTIVE RECALL</span><strong>Visual flashcards</strong><small>Tap the card to reveal the answer</small></div><span className="mia-flashcard-count">{flashcardIndex+1} / {flashcards.length}</span></div>
+      {flashcards.length > 0 && <section className="mia-visual-flashcards" aria-label={siswatiMode ? "Emakhadi ekukhumbula" : "Interactive flashcards"}>
+        <div className="mia-flashcard-heading"><div><span><Brain size={15}/> {siswatiMode ? "KUKHUMBULA NGEKUTIJWAYETA" : "ACTIVE RECALL"}</span><strong>{siswatiMode ? "Emakhadi ekukhumbula" : "Visual flashcards"}</strong><small>{siswatiMode ? "Cindzetela likhadi kute ubone imphendvulo" : "Tap the card to reveal the answer"}</small></div><span className="mia-flashcard-count">{flashcardIndex+1} / {flashcards.length}</span></div>
         <button type="button" className={"mia-flashcard "+(flashcardFlipped?"flipped":"")} onClick={()=>setFlashcardFlipped(value=>!value)} aria-label="Flip flashcard">
           <span className="mia-flashcard-decoration"><Sparkles size={19}/><i/><i/><i/></span>
-          <span className="mia-flashcard-cue">{flashcards[flashcardIndex].visualCue || "🧠"} <small>VISUAL MEMORY CUE</small></span>
-          <span className="mia-flashcard-side">{flashcardFlipped?"REMEMBER THIS":"THINK ABOUT IT"}</span>
+          <span className="mia-flashcard-cue">{flashcards[flashcardIndex].visualCue || "🧠"} <small>{siswatiMode ? "LUSITO LWESITHOMBE SEKUKHUMBULA" : "VISUAL MEMORY CUE"}</small></span>
+          <span className="mia-flashcard-side">{flashcardFlipped?(siswatiMode?"KHUMBULA LOKU":"REMEMBER THIS"):(siswatiMode?"CABANGA NGALOKU":"THINK ABOUT IT")}</span>
           <strong>{flashcardFlipped?flashcards[flashcardIndex].back:flashcards[flashcardIndex].front}</strong>
-          <small>{flashcardFlipped?"Answer · Tap to see question":"Question · Tap to reveal"}</small>
+          <small>{flashcardFlipped?(siswatiMode?"Imphendvulo · Cindzetela ubone umbuto":"Answer · Tap to see question"):(siswatiMode?"Umbuto · Cindzetela ubone imphendvulo":"Question · Tap to reveal")}</small>
         </button>
         <div className="mia-flashcard-controls">
-          <button type="button" onClick={()=>{setFlashcardIndex(value=>(value-1+flashcards.length)%flashcards.length);setFlashcardFlipped(false);}}><ChevronLeft size={16}/> Previous</button>
-          <button type="button" onClick={()=>setFlashcardFlipped(value=>!value)}><RotateCw size={15}/> Flip</button>
-          <button type="button" onClick={()=>{setFlashcardIndex(value=>(value+1)%flashcards.length);setFlashcardFlipped(false);}}>Next <ChevronRight size={16}/></button>
+          <button type="button" onClick={()=>{setFlashcardIndex(value=>(value-1+flashcards.length)%flashcards.length);setFlashcardFlipped(false);}}><ChevronLeft size={16}/>{siswatiMode ? "Emuva" : "Previous"}</button>
+          <button type="button" onClick={()=>setFlashcardFlipped(value=>!value)}><RotateCw size={15}/>{siswatiMode ? "Phendvula" : "Flip"}</button>
+          <button type="button" onClick={()=>{setFlashcardIndex(value=>(value+1)%flashcards.length);setFlashcardFlipped(false);}}>{siswatiMode ? "Lokulandzelako" : "Next"} <ChevronRight size={16}/></button>
         </div>
       </section>}
-      {saved && <div className="mia-saved-note"><CheckCircle2 size={15}/> Timetable saved successfully.</div>}
+      {saved && <div className="mia-saved-note"><CheckCircle2 size={15}/> {siswatiMode ? "Luhlelo lugcinwe ngemphumelelo." : "Timetable saved successfully."}</div>}
       {error && <div className="mia-error" role="alert">{error}</div>}
-    {!restoring && messages.length === 0 && draft.length === 0 && <section className="mia-help-options" aria-label="Choose MIΛ learning support">
-      <div className="mia-help-options-heading"><div><span className="eyebrow">YOUR LEARNING, YOUR WAY</span><strong>What are we learning today?</strong><small>Choose what you need. MIΛ uses your level, subjects, curriculum and learning progress to tailor its support.</small></div><span className="mia-help-options-context">{subjects.length} subjects</span></div>
+    {!restoring && messages.length === 0 && draft.length === 0 && <section className="mia-help-options" aria-label={siswatiMode ? "Khetsa lusito lwekufundza lweMIΛ" : "Choose MIΛ learning support"}>
+      <div className="mia-help-options-heading"><div><span className="eyebrow">{siswatiMode ? "KUFUNDZA KWAKHO, NGENDLELA YAKHO" : "YOUR LEARNING, YOUR WAY"}</span><strong>{siswatiMode ? "Sifundza ini lamuhla?" : "What are we learning today?"}</strong><small>{siswatiMode ? "Khetsa lusito loludzingako. MIΛ isebentisa lizinga lakho, tifundvo, kharikhulamu kanye nekuchubeka kwakho ekufundzeni kute ikusize." : "Choose what you need. MIΛ uses your level, subjects, curriculum and learning progress to tailor its support."}</small></div><span className="mia-help-options-context">{subjects.length} {siswatiMode ? "tifundvo" : "subjects"}</span></div>
       <div className="mia-help-groups">
         {helpOptionGroups.map(group => {
           const options = helpOptions.filter(option => group.options.includes(option.id as never) && (!option.tertiaryOnly || isTertiaryLearner));
           if (!options.length) return null;
           return <section className="mia-help-group" key={group.id}>
-            <div className="mia-help-group-heading"><strong>{group.title}</strong><span>{group.description}</span></div>
+            <div className="mia-help-group-heading"><strong>{siswatiMode ? (siswatiGroupCopy[group.id]?.title || group.title) : group.title}</strong><span>{siswatiMode ? (siswatiGroupCopy[group.id]?.description || group.description) : group.description}</span></div>
             <div className="mia-help-options-grid">
               {options.map(option=>{
                 const Icon=option.icon;
                 return <button type="button" className="mia-help-option" key={option.id} disabled={busy} aria-busy={busy} onClick={()=>{void sendMessage(option.prompt);}}>
                   <span className={"mia-help-option-icon "+option.id}><Icon size={18}/></span>
-                  <span className="mia-help-option-copy"><strong>{option.title}</strong><small>{option.description}</small></span>
+                  <span className="mia-help-option-copy"><strong>{siswatiMode ? (siswatiHelpCopy[option.id]?.title || option.title) : option.title}</strong><small>{siswatiMode ? (siswatiHelpCopy[option.id]?.description || option.description) : option.description}</small></span>
                   <span className="mia-help-option-arrow" aria-hidden="true">↗</span>
                 </button>;
               })}
@@ -777,15 +777,15 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
           </section>;
         })}
       </div>
-      {subjects.length>0&&<p className="mia-help-options-subjects">Ready to support: {subjects.map(subject=>subject.name).join(" · ")}</p>}
+      {subjects.length>0&&<p className="mia-help-options-subjects">{siswatiMode ? "Ngikulungele kukusita nge:" : "Ready to support:"} {subjects.map(subject=>subject.name).join(" · ")}</p>}
     </section>}
     </div>
-    {attachment && <div className="mia-attachment-preview"><Paperclip size={15}/><span>{attachment.name}</span>{attachment.type.startsWith("image/") && <button type="button" onClick={()=>void reviewTimetable()} title="Import this image as a timetable">Read timetable</button>}<button type="button" onClick={()=>setAttachment(null)} aria-label="Remove attachment"><X size={14}/></button></div>}
+    {attachment && <div className="mia-attachment-preview"><Paperclip size={15}/><span>{attachment.name}</span>{attachment.type.startsWith("image/") && <button type="button" onClick={()=>void reviewTimetable()} title={siswatiMode ? "Sebentisa lesitfombe njengeluhlelo" : "Import this image as a timetable"}>{siswatiMode ? "Funda luhlelo" : "Read timetable"}</button>}<button type="button" onClick={()=>setAttachment(null)} aria-label={siswatiMode ? "Susa lifayela" : "Remove attachment"}><X size={14}/></button></div>}
     <form className="mia-composer" onSubmit={event=>{event.preventDefault(); void sendMessage();}}>
       <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json,application/xml,.txt,.md,.csv,.json,.xml,.html,.pdf,.docx,.pptx,.xlsx" hidden onChange={event=>{const file=event.target.files?.[0];if(file){const ext=file.name.split(".").pop()?.toLowerCase()||"";const allowed=file.type.startsWith("image/")&&["image/jpeg","image/png","image/webp"].includes(file.type)||["pdf","txt","md","csv","json","xml","html","docx","pptx","xlsx"].includes(ext);if(!allowed){setError("Attach an image, PDF, DOCX, PPTX, XLSX, TXT, Markdown, CSV, JSON or XML file.");}else if(file.size>4*1024*1024){setError("Choose a file smaller than 4 MB.");}else{setError("");setAttachment(file);}}event.currentTarget.value="";}}/>
-      <button type="button" className="mia-attach-button" onClick={()=>fileRef.current?.click()} title="Attach an image, PDF or text file" aria-label="Attach a file"><Paperclip size={19}/></button>
+      <button type="button" className="mia-attach-button" onClick={()=>fileRef.current?.click()} title={siswatiMode ? "Namatsisela sitfombe, PDF noma lifayela lombhalo" : "Attach an image, PDF or text file"} aria-label={siswatiMode ? "Namatsisela lifayela" : "Attach a file"}><Paperclip size={19}/></button>
       <textarea ref={inputRef} value={text} onChange={event=>setText(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();void sendMessage();}}} placeholder={siswatiMode ? "Bhalela MIΛ ngaloko lokufundzako…" : "Message MIΛ about your studies…"} rows={1} maxLength={3000}/>
-      <button type="submit" className="mia-send-button" disabled={busy || (!text.trim() && !attachment)} title={attachment ? "Send attachment" : "Send message"} aria-label={attachment ? "Send attachment" : "Send message"}>{busy?<LoaderCircle size={18} className="mia-spin"/>:<Send size={18}/>}</button>
+      <button type="submit" className="mia-send-button" disabled={busy || (!text.trim() && !attachment)} title={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")} aria-label={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")}>{busy?<LoaderCircle size={18} className="mia-spin"/>:<Send size={18}/>}</button>
     </form>
     <div className="mia-footnote">{siswatiMode ? "Kugcilisa ekufundzeni · Timphendvulo letimfisha · Lusito lwekufundza" : "Study-focused · Short answers · Learning support"}</div>
   </section>;
