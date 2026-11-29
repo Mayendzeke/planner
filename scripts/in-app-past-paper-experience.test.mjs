@@ -16,7 +16,7 @@ test("past papers are grouped by the learner's selected subjects only", () => {
   assert.match(app, /StudyExamsPage subjects=\{subjects\} curriculum=\{profile\?\.curriculum \|\| ""\} educationLevel=\{profile\?\.level \|\| ""\}/);
   assert.match(library, /curriculumKey\.includes\(normalize\(source\.curriculum \|\| ""\)\)/);
   assert.match(library, /Cambridge IGCSE · Official subject papers/);
-  assert.match(library, /schoolSources\.map\(source =>/);
+  assert.match(library, /schoolSources\.map\(source\s*=>/);
 });
 
 test("official historical sources and the original MIΛ Paper 5 are clearly separated", () => {
