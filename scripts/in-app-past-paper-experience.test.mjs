@@ -17,12 +17,15 @@ test("past papers are grouped by the learner's selected subjects only", () => {
 test("official paper minimum is four and generated papers are not mislabelled", () => {
   assert.match(library, /MINIMUM_OFFICIAL_PAPERS = 4/);
   assert.match(library, /authentic, rights-cleared past examination papers/);
-  assert.match(library, /Generated MIΛ examinations are clearly distinguished/);
+  assert.match(library, /MIΛ-generated practice tests/);
+  assert.match(library, /These are generated revision assessments, not historical examination papers/);
 });
 
-test("students can answer published past papers inside Study Space", () => {
-  assert.match(library, /<AssignedAssessments/);
+test("students can answer official past papers and generated practice inside Study Space", () => {
   assert.match(library, /assignmentType="past_paper"/);
+  assert.match(library, /assignmentType="practice"/);
+  assert.match(library, /subjectFilter=\{active\.subject\.name\}/);
+  assert.match(library, /MIΛ-generated practice tests/);
   assert.match(assessments, /"past_paper"/);
   assert.match(assessments, /<textarea rows=\{isShortAnswer\?4:2\}/);
   assert.match(assessments, /submit-exercise-attempt/);
