@@ -6,12 +6,15 @@ const read = path => readFileSync(path, "utf8");
 const access = read("src/components/StudentAccess.tsx");
 const subscription = read("src/components/StudentSubscription.tsx");
 const enrolment = read("supabase/functions/enrol-learner/index.ts");
+const googleRegistration = read("supabase/functions/complete-google-student-registration/index.ts");
 const terms = read("src/components/TermsAndConditions.tsx");
 const app = read("src/App.tsx");
 
 test("new adult learner enrolment advertises the agreed 48-hour trial", () => {
   assert.match(enrolment, /accountStatus: "active",[\s\S]*trialHours: 48/);
   assert.match(enrolment, /2026-11-24-v9/);
+  assert.match(googleRegistration, /trialHours: 48/);
+  assert.match(googleRegistration, /48-hour free trial has started/);
   assert.match(access, /48-hour free trial/);
 });
 
