@@ -14,11 +14,27 @@ test("past papers are grouped by the learner's selected subjects only", () => {
   assert.match(examsPage, /<PastPaperLibrary subjects=\{subjects\} \/>/);
 });
 
-test("official paper minimum is four and generated papers are not mislabelled", () => {
+test("official historical sources and the original MIΛ Paper 5 are clearly separated", () => {
   assert.match(library, /MINIMUM_OFFICIAL_PAPERS = 4/);
-  assert.match(library, /authentic, rights-cleared past examination papers/);
-  assert.match(library, /MIΛ-generated practice tests/);
-  assert.match(library, /These are generated revision assessments, not historical examination papers/);
+  assert.match(library, /PAPER_FIVE_PREFIX = "Paper 5 - MIΛ original mock examination"/);
+  assert.match(library, /Grade 7 · EPC/);
+  assert.match(library, /Form 3 · Junior Certificate/);
+  assert.match(library, /Form 5 · EGCSE/);
+  assert.match(library, /UNESWA · Search by course code/);
+  assert.match(library, /Paper 5 · MIΛ-generated original mock examination/);
+  assert.match(library, /invoke\("request_practice"/);
+  assert.match(library, /invoke\("process_practice_requests"/);
+  assert.match(library, /learner_practice_requests/);
+});
+
+test("submitted past papers move to completed revision and retain the learner's answers", () => {
+  assert.match(assessments, /past-paper-status-tabs/);
+  assert.match(assessments, /Completed & revision/);
+  assert.match(assessments, /student_assessment_activity/);
+  assert.match(assessments, /paperStatus/);
+  assert.match(assessments, /Review paper/);
+  assert.match(assessments, /Resume paper/);
+  assert.match(assessments, /reviewingAttempt\.answers/);
 });
 
 test("students can answer official past papers and generated practice inside Study Space", () => {
