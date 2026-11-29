@@ -29,11 +29,14 @@
 12. Never place the Client Secret in frontend code or GitHub Actions variables. Keep it only in Supabase's Google provider configuration.
 13. Google Drive, Docs, Sheets and Calendar access remains separate and disabled until a learner or administrator explicitly opts into a separately disclosed integration.
 
-## Explicitly not enabled by this change
+## Deployment state and remaining activation steps
 
-- Google-first learner registration now has a dedicated completion screen and a new `complete-google-student-registration` Edge Function source. It verifies the signed-in Google identity and confirmed email, validates date of birth (9+), collects legal/preferred name, sex and country, applies adult Terms v9 or the existing under-18 guardian-verification gate, checks enrolment capacity, generates a Student ID and reuses the existing 168-hour trial transaction. The function source is in the repository but has not been deployed to Supabase.
-- Google Drive backup, Docs, Sheets and Calendar data access are not enabled yet. These need separate least-privilege consent, token lifecycle handling, storage ownership rules and backup/restore tests.
-- No Supabase provider settings, production secrets, database schema, Edge Functions or production deployment are changed by this frontend branch.
+- The Student App includes the Google-first registration completion screen and the `complete-google-student-registration` Edge Function. Supabase currently reports that function as **ACTIVE, version 1**. Its deployed `index.ts` was checked against the current `main` branch source and matches exactly. JWT gateway verification is disabled for this function because the handler explicitly validates the supplied Bearer token with Supabase Auth before accepting a request; do not remove that application-level validation.
+- The function validates the Google identity and confirmed email, enforces the minimum age of 9, collects legal/preferred name, sex and country, applies adult Terms v9 or the existing under-18 guardian-verification gate, checks enrolment capacity, generates a Student ID and reuses the existing 168-hour trial transaction.
+- Google sign-in, account linking and Google-first enrolment remain feature-gated. They must stay hidden until the Google provider is configured in Supabase and `VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED=true` is set as a GitHub Actions repository variable for the relevant app. The CI checks validate source, tests and builds; they do not prove that the external Google OAuth client is configured correctly.
+- After enabling the provider and feature flag, complete live adult and under-18 Google registration tests, verify the guardian lock and 168-hour trial, and verify existing Student ID sign-in plus Monitor administrator MFA.
+- Google Drive backup, Docs, Sheets and Calendar data access are not enabled. They require separate least-privilege consent, token lifecycle handling, storage ownership rules and backup/restore tests.
+- The repository workflows do not configure Google Cloud OAuth credentials or change the Supabase Google provider settings. Keep the Client Secret only in the Supabase provider configuration.
 
 ## Production acceptance checks
 
@@ -60,6 +63,6 @@ The invitation is scheduled after the student workspace is hydrated and the init
 - Adult learners must read and accept the current Terms v9 in their own full legal name. Learners aged 9–17 remain locked in `pending_guardian_verification` until the existing guardian workflow approves them. Under-9 registrations are rejected.
 - The new Edge Function verifies the Bearer JWT with Supabase Auth, verifies that the identity is Google and the email is confirmed, rate-limits attempts, checks capacity and calls the existing `complete_public_studyspace_enrolment` transaction. It does not create a password or grant admin privileges.
 - After an adult learner is activated, the existing StudySpace academic-profile setup collects preferred learning context, education level, grade, curriculum/qualification and subjects.
-- The new Edge Function must be deployed with JWT verification disabled only because it explicitly verifies the user JWT itself using `auth.getUser(token)`. Do not deploy it until the CI and production review gates pass.
+- The Edge Function is deployed as Supabase version 1 with JWT gateway verification disabled because it explicitly verifies the user JWT itself using `auth.getUser(token)`. Keep that handler-level verification in place.
 - The function defaults to the production origin `https://mayendzeke.github.io` and uses the Supabase service-role key as its private rate-limit pepper when `AUTH_RATE_LIMIT_PEPPER` is not set. Optional overrides belong only in Supabase Edge Function secrets; never commit them.
-- After deployment, test a new Google registration for an adult and a learner under 18. Verify that the adult Terms v9 acceptance and the guardian-verification lock are enforced, and that the trial is exactly 168 hours.
+- After Google provider configuration and feature-flag activation, test a new Google registration for an adult and a learner under 18. Verify that adult Terms v9 acceptance and the guardian-verification lock are enforced, and that the trial is exactly 168 hours.
