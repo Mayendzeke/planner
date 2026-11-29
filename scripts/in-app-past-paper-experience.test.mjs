@@ -6,12 +6,17 @@ const library = readFileSync("src/components/PastPaperLibrary.tsx", "utf8");
 const libraryCss = readFileSync("src/components/PastPaperLibrary.css", "utf8");
 const assessments = readFileSync("src/components/AssignedAssessments.tsx", "utf8");
 const examsPage = readFileSync("src/components/StudyExamsPage.tsx", "utf8");
+const app = readFileSync("src/App.tsx", "utf8");
 
 test("past papers are grouped by the learner's selected subjects only", () => {
-  assert.match(library, /PastPaperLibrary\(\{ subjects \}: \{ subjects: Subject\[\] \}\)/);
+  assert.match(library, /PastPaperLibrary\(\{ subjects, curriculum = "", educationLevel = "" \}/);
   assert.match(library, /subjects\.map\(subject =>/);
   assert.match(library, /normalize\(paper\.subject_name\) === normalize\(subject\.name\)/);
-  assert.match(examsPage, /<PastPaperLibrary subjects=\{subjects\} \/>/);
+  assert.match(examsPage, /<PastPaperLibrary subjects=\{subjects\} curriculum=\{curriculum\} educationLevel=\{educationLevel\} \/>/);
+  assert.match(app, /StudyExamsPage subjects=\{subjects\} curriculum=\{profile\?\.curriculum \|\| ""\} educationLevel=\{profile\?\.level \|\| ""\}/);
+  assert.match(library, /curriculumKey\.includes\(normalize\(source\.curriculum \|\| ""\)\)/);
+  assert.match(library, /Cambridge IGCSE · Official subject papers/);
+  assert.match(library, /schoolSources\.map\(source =>/);
 });
 
 test("official historical sources and the original MIΛ Paper 5 are clearly separated", () => {
