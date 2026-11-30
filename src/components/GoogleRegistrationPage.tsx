@@ -1,3 +1,4 @@
+import "../auth-experience.css";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowRight, CheckCircle2, ShieldCheck, UserRound } from "lucide-react";
 import { supabase } from "../lib/supabase";
