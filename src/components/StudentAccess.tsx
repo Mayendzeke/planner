@@ -1,7 +1,7 @@
 import "../auth-experience.css";
 import { useEffect, useState } from "react";
 import { BookOpen, LockKeyhole, ShieldCheck, Sparkles, UserRound, MessageCircle, X, Users, Download } from "lucide-react";
-import { supabase } from "../lib/supabase";
+import { STUDENT_AUTH_REDIRECT_URL, supabase } from "../lib/supabase";
 import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./TermsAndConditions";
 
 
@@ -93,7 +93,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
     try {
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.origin + window.location.pathname, queryParams: { prompt: "select_account" } },
+        options: { redirectTo: STUDENT_AUTH_REDIRECT_URL, queryParams: { prompt: "select_account" } },
       });
       if (oauthError) throw oauthError;
     } catch (reason) {
