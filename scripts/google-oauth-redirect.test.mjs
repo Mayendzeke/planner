@@ -27,6 +27,6 @@ test("Google account linking returns to the published Student app", () => {
   const end = app.indexOf("\n  async function acceptCurrentTerms(", start);
   assert.notEqual(end, -1, "Google linking handler boundary must exist");
   const handler = app.slice(start, end);
-  assert.match(handler, /redirectTo:\\s*STUDENT_AUTH_REDIRECT_URL/);
-  assert.doesNotMatch(handler, /redirectTo:\\s*window\\.location/);
+  assert.ok(handler.includes("redirectTo: STUDENT_AUTH_REDIRECT_URL"));
+  assert.ok(!handler.includes("redirectTo: window.location"));
 });
