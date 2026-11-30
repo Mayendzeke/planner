@@ -200,8 +200,8 @@ Deno.serve(async request => {
       });
     }
     return json(200, {
-      success: true, studentId, accountStatus: "active", trialHours: 48,
-      message: "Your StudySpace account is ready. Your 48-hour free trial has started.",
+      success: true, studentId, accountStatus: "active", trialHours: 168,
+      message: "Your StudySpace account is ready. Your 7-day free trial has started.",
     });
   }
 
