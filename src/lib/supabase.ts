@@ -1,5 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 
+// OAuth must always return to the published GitHub Pages app, never a local or preview origin.
+export const STUDENT_AUTH_REDIRECT_URL = "https://mayendzeke.github.io/planner/";
+
 // These values are injected by the GitHub Pages build. Trim whitespace so a
 // copied repository variable cannot silently invalidate the API key.
 const url = import.meta.env.VITE_SUPABASE_URL?.trim();
