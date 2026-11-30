@@ -47,10 +47,10 @@ test("the server verifies the authenticated Google identity and only completes a
   assert.match(edge, /profile\.student_id/);
 });
 
-test("the server reuses the existing enrolment transaction, 48-hour trial and guardian gate", () => {
+test("the server reuses the existing enrolment transaction, seven-day trial and guardian gate", () => {
   assert.match(edge, /complete_public_studyspace_enrolment/);
   assert.match(edge, /pending_guardian_verification/);
-  assert.match(edge, /trialHours: 48/);
+  assert.match(edge, /trialHours: 168/);
   assert.match(edge, /2026-11-24-v9/);
   assert.match(edge, /studyspace_enrolment_capacity_available/);
   assert.match(edge, /completed === "capacity_reached"/);
