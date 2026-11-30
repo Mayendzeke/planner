@@ -1,0 +1,116 @@
+/* Study Space premium authentication experience
+   Visual-only layer: preserves the existing Supabase, Student ID, guardian and Google flows. */
+.student-access-shell{
+  min-height:100svh;min-height:100dvh;display:grid;place-items:center;position:relative;isolation:isolate;
+  overflow:hidden;padding:clamp(24px,5vw,64px) 18px;
+  background:radial-gradient(ellipse at 12% 8%,rgba(116,103,230,.16),transparent 38%),
+    radial-gradient(ellipse at 88% 84%,rgba(67,204,174,.13),transparent 36%),var(--bg);color:var(--text)
+}
+.student-access-shell::before,.student-access-shell::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px);
+  border:1px solid rgba(135,220,204,.16);animation:ss-auth-orbit 24s linear infinite
+}
+.student-access-shell::before{width:min(76vw,760px);aspect-ratio:1;top:-34%;left:-24%;box-shadow:0 0 90px rgba(106,113,225,.08),inset 0 0 90px rgba(106,113,225,.05)}
+.student-access-shell::after{width:min(52vw,520px);aspect-ratio:1;right:-18%;bottom:-30%;animation-direction:reverse;border-color:rgba(121,226,196,.18)}
+.student-access-glow{position:absolute;z-index:-1;width:clamp(240px,36vw,520px);height:clamp(240px,36vw,520px);top:12%;right:-8%;border-radius:50%;background:#38bda4;filter:blur(120px);opacity:.13;animation:ss-auth-breathe 9s ease-in-out infinite}
+.student-access-card{
+  position:relative;width:min(100%,520px);padding:clamp(25px,4vw,42px);overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--border) 76%,rgba(121,226,196,.35));
+  border-radius:28px;background:linear-gradient(145deg,color-mix(in srgb,var(--panel-strong) 92%,rgba(255,255,255,.12)),color-mix(in srgb,var(--panel) 94%,rgba(120,220,200,.06)));
+  box-shadow:0 28px 90px rgba(12,24,50,.16),0 2px 10px rgba(12,24,50,.06),inset 0 1px 0 rgba(255,255,255,.22);
+  backdrop-filter:blur(28px) saturate(1.25);-webkit-backdrop-filter:blur(28px) saturate(1.25);
+  animation:ss-auth-enter .72s cubic-bezier(.2,.75,.25,1) both
+}
+.student-access-card::before{content:"";position:absolute;inset:0 12% auto;height:1px;background:linear-gradient(90deg,transparent,rgba(133,238,210,.8),rgba(155,160,255,.45),transparent)}
+.student-access-brand{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.student-access-brand>span{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#c4dcff,#76e4c5);color:#102c2c;box-shadow:0 8px 24px rgba(89,190,174,.2);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.student-access-brand:hover>span{transform:translateY(-2px) rotate(-4deg)}
+.student-access-brand .brand-logo-image{width:31px;height:31px;object-fit:contain}
+.student-access-brand strong{display:block;font:800 22px Manrope,sans-serif;letter-spacing:-.9px}
+.student-access-brand strong span{color:var(--mint)}
+.student-access-brand small{display:block;margin-top:4px;font-size:9px;letter-spacing:1.5px;color:var(--muted)}
+.student-access-icon{width:54px;height:54px;display:grid;place-items:center;border:1px solid rgba(121,226,196,.22);border-radius:18px;background:linear-gradient(145deg,rgba(121,226,196,.17),rgba(130,139,255,.08));color:var(--mint);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.student-access-heading{margin:18px 0 24px}
+.student-access-heading .eyebrow{display:inline-flex;align-items:center;gap:7px;color:var(--mint);font-size:9px;font-weight:800;letter-spacing:1.45px}
+.student-access-heading h1{margin:11px 0 9px;font:800 clamp(30px,5vw,39px)/1.08 Manrope,sans-serif;letter-spacing:-1.5px}
+.student-access-heading p{max-width:52ch;margin:0;color:var(--muted);font-size:12px;line-height:1.75}
+.student-access-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;margin-bottom:20px;border:1px solid var(--border);border-radius:14px;background:var(--bg2)}
+.student-access-tabs button{min-height:42px;padding:10px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:11px;font-weight:750;transition:background .22s ease,color .22s ease,transform .22s ease}
+.student-access-tabs button:hover:not(:disabled){color:var(--text);transform:translateY(-1px)}
+.student-access-tabs button.active{background:var(--panel-strong);color:var(--text);box-shadow:0 3px 12px rgba(0,0,0,.09),inset 0 1px 0 rgba(255,255,255,.2)}
+.student-access-tabs button:disabled{opacity:.42;cursor:not-allowed}
+.student-access-form{display:grid;gap:15px}
+.student-access-form>label{display:grid;gap:8px;color:var(--muted);font-size:11px;font-weight:750}
+.student-access-form>label>small{font-size:10px;font-weight:450;line-height:1.55}
+.student-access-form input{width:100%;min-width:0;min-height:46px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--text);font:500 13px inherit;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.student-access-form input::placeholder{color:var(--subtle);opacity:.8}
+.student-access-form input:focus,.student-access-input:focus-within{outline:none;border-color:var(--mint);box-shadow:0 0 0 4px rgba(121,226,196,.13);background:var(--panel-strong)}
+.student-access-input{display:flex;align-items:center;gap:10px;min-height:48px;padding-left:13px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--subtle);transition:border-color .2s ease,box-shadow .2s ease}
+.student-access-input input{min-height:46px;padding-left:0;border:0;background:transparent;box-shadow:none}
+.student-access-input input:focus{outline:none;box-shadow:none;background:transparent}
+.student-access-form input:disabled{opacity:.72;cursor:not-allowed}
+.student-access-form fieldset{border:1px solid var(--border);border-radius:13px;padding:13px}
+.student-access-form fieldset legend{padding:0 6px;color:var(--text);font-size:11px;font-weight:750}
+.student-access-form fieldset>div{display:flex;gap:20px;flex-wrap:wrap}
+.student-access-form fieldset label{display:flex;align-items:center;gap:8px;color:var(--text);font-size:12px}
+.student-access-form fieldset input{width:16px;min-height:16px;accent-color:var(--mint)}
+.student-access-submit{
+  min-height:49px;width:100%;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:3px;padding:13px 18px;
+  border:1px solid rgba(121,226,196,.5);border-radius:13px;background:linear-gradient(110deg,#a7f0d8,#80d9c2 58%,#a7e9dd);
+  color:#102c2c;font-size:12px;font-weight:850;letter-spacing:.1px;box-shadow:0 9px 24px rgba(67,190,161,.2),inset 0 1px 0 rgba(255,255,255,.7);
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease
+}
+.student-access-submit:hover:not(:disabled){transform:translateY(-2px);filter:saturate(1.08);box-shadow:0 13px 30px rgba(67,190,161,.28),inset 0 1px 0 rgba(255,255,255,.7)}
+.student-access-submit:active:not(:disabled){transform:translateY(0) scale(.99)}
+.student-access-submit:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.student-google-signin{margin-top:18px}
+.student-google-signin .auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--subtle);font-size:9px;font-weight:800;letter-spacing:1.4px}
+.student-google-signin .auth-divider::before,.student-google-signin .auth-divider::after{content:"";height:1px;flex:1;background:var(--border)}
+.student-google-signin .secondary-button{width:100%;min-height:47px;display:flex;align-items:center;justify-content:center;gap:11px;border-radius:13px;font-size:12px;font-weight:750;transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.student-google-signin .secondary-button:hover:not(:disabled){transform:translateY(-1px);border-color:rgba(121,226,196,.45)}
+.student-google-signin .google-mark{width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#4285f4;font:800 14px Arial,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.student-google-signin>small{display:block;margin:10px 4px 0;color:var(--muted);font-size:10px;line-height:1.6;text-align:center}
+.student-access-notice{display:flex;align-items:flex-start;gap:11px;margin-top:18px;padding:14px;border:1px solid rgba(121,226,196,.22);border-radius:13px;background:rgba(121,226,196,.07);color:var(--mint)}
+.student-access-notice svg{flex:0 0 auto;margin-top:1px}
+.student-access-notice p{margin:0;color:var(--muted);font-size:10px;line-height:1.65}
+.student-access-notice strong{color:var(--text)}
+.student-access-foot{margin:13px 0 0;text-align:center;color:var(--subtle);font-size:9px;line-height:1.55}
+.student-access-form button:focus-visible,.student-access-card button:focus-visible,.student-access-card a:focus-visible{outline:3px solid rgba(121,226,196,.65);outline-offset:3px}
+.student-access-card .terms-and-conditions,.student-access-card .terms-consent{border-radius:13px}
+.terms-gate-shell:has(.google-registration-card){position:relative;isolation:isolate;min-height:100svh;min-height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 10% 10%,rgba(116,103,230,.16),transparent 38%),radial-gradient(ellipse at 90% 90%,rgba(67,204,174,.13),transparent 36%),var(--bg)}
+.terms-gate-shell:has(.google-registration-card)::before{content:"";position:absolute;z-index:-1;width:60vw;aspect-ratio:1;top:-34%;right:-20%;border:1px solid rgba(121,226,196,.18);border-radius:50%;animation:ss-auth-orbit 28s linear infinite}
+.google-registration-card{width:min(100%,680px);border-radius:28px;box-shadow:0 28px 90px rgba(12,24,50,.16),inset 0 1px 0 rgba(255,255,255,.18);animation:ss-auth-enter .72s cubic-bezier(.2,.75,.25,1) both}
+.google-registration-card .terms-gate-brand{margin-bottom:26px}
+.google-registration-card h1{font-size:clamp(29px,5vw,38px);letter-spacing:-1.2px}
+.google-registration-card>p{line-height:1.75}
+.google-registration-email{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(121,226,196,.25);border-radius:14px;background:rgba(121,226,196,.07)}
+.google-registration-email>svg{color:var(--mint);flex:0 0 auto}
+.google-registration-email strong,.google-registration-email span{display:block}
+.google-registration-email strong{font-size:12px;overflow-wrap:anywhere}
+.google-registration-email span{margin-top:4px;color:var(--muted);font-size:10px}
+.google-registration-card .onboarding-fields{gap:16px}
+.google-registration-card .field-label{font-size:11px}
+.google-registration-card .field-label input,.google-registration-card .field-label select{min-height:47px;border-radius:12px}
+.google-registration-card .primary-button{min-height:49px;border-radius:13px;transition:transform .2s ease,box-shadow .2s ease}
+.google-registration-card .primary-button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 28px rgba(67,190,161,.2)}
+.google-registration-card button:focus-visible,.google-registration-card a:focus-visible{outline:3px solid rgba(121,226,196,.65);outline-offset:3px}
+@keyframes ss-auth-enter{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes ss-auth-orbit{to{transform:rotate(360deg)}}
+@keyframes ss-auth-breathe{0%,100%{transform:scale(.92);opacity:.1}50%{transform:scale(1.08);opacity:.18}}
+@media(max-width:760px){
+ .student-access-shell{align-content:start;padding:clamp(22px,5vh,48px) 14px 28px}
+ .student-access-card{width:min(100%,540px);padding:clamp(22px,6vw,30px);border-radius:23px}
+ .student-access-brand{margin-bottom:27px}
+ .student-access-heading h1{font-size:clamp(29px,8vw,35px)}
+ .google-registration-card{padding:clamp(21px,5vw,30px)}
+}
+@media(max-width:420px){
+ .student-access-shell{padding-left:10px;padding-right:10px}
+ .student-access-card{padding:21px 17px;border-radius:20px}
+ .student-access-form{gap:13px}
+ .student-access-tabs button{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .student-access-shell::before,.student-access-shell::after,.student-access-glow,.student-access-card,.google-registration-card{animation:none!important}
+ .student-access-brand>span,.student-access-tabs button,.student-access-submit,.student-google-signin .secondary-button,.google-registration-card .primary-button{transition:none!important}
+}
