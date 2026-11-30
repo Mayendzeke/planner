@@ -35,7 +35,7 @@ test("Google account linking returns to the published Student app", () => {
 test("Google linking from Account security returns to the published Student app", () => {
   const start = accountSecurity.indexOf("async function connectGoogle()");
   assert.notEqual(start, -1, "Account security Google linking handler must exist");
-  const end = accountSecurity.indexOf("\\n  async function updatePassword(", start);
+  const end = accountSecurity.indexOf("async function updatePassword(", start);
   assert.notEqual(end, -1, "Account security Google linking handler boundary must exist");
   const handler = accountSecurity.slice(start, end);
   assert.ok(handler.includes("redirectTo: STUDENT_AUTH_REDIRECT_URL"));
