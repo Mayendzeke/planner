@@ -17,8 +17,8 @@ test("Google sign-in returns to the published Student app", () => {
   const end = studentAccess.indexOf("\n  async function submit(", start);
   assert.notEqual(end, -1, "Google sign-in handler boundary must exist");
   const handler = studentAccess.slice(start, end);
-  assert.match(handler, /redirectTo:\\s*STUDENT_AUTH_REDIRECT_URL/);
-  assert.doesNotMatch(handler, /redirectTo:\\s*window\\.location/);
+  assert.ok(handler.includes("redirectTo: STUDENT_AUTH_REDIRECT_URL"));
+  assert.ok(!handler.includes("redirectTo: window.location"));
 });
 
 test("Google account linking returns to the published Student app", () => {
