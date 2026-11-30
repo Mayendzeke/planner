@@ -1,3 +1,4 @@
+import "../auth-experience.css";
 import { useEffect, useState } from "react";
 import { BookOpen, LockKeyhole, ShieldCheck, Sparkles, UserRound, MessageCircle, X, Users, Download } from "lucide-react";
 import { supabase } from "../lib/supabase";
