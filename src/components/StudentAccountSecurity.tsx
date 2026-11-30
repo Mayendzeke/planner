@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { KeyRound, ShieldCheck, LogOut, Link2 } from "lucide-react";
-import { supabase } from "../lib/supabase";
+import { STUDENT_AUTH_REDIRECT_URL, supabase } from "../lib/supabase";
 
 async function edgeFunctionError(reason: unknown, fallback: string): Promise<string> {
   if (reason && typeof reason === "object" && "context" in reason) {
@@ -90,7 +90,7 @@ export default function StudentAccountSecurity({ required = false, expectedUserI
       }
       const { data: identityData, error: identityError } = await supabase.auth.linkIdentity({
         provider: "google",
-        options: { redirectTo: window.location.origin + window.location.pathname, queryParams: { prompt: "select_account" } },
+        options: { redirectTo: STUDENT_AUTH_REDIRECT_URL, queryParams: { prompt: "select_account" } },
       });
       if (identityError) throw identityError;
       if (identityData?.url) window.location.assign(identityData.url);
