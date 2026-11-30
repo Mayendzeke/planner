@@ -45,7 +45,7 @@ import StudentNotificationCenter from "./components/StudentNotificationCenter";
 import StudentSubscription from "./components/StudentSubscription";
 import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./components/TermsAndConditions";
 import SplashScreen from "./components/SplashScreen";
-import { supabase } from "./lib/supabase";
+import { STUDENT_AUTH_REDIRECT_URL, supabase } from "./lib/supabase";
 import { runLogoHandoff } from "./lib/logoTransition";
 import DailyXpRewardToast from "./components/DailyXpRewardToast";
 
@@ -1267,7 +1267,7 @@ export default function App() {
       const { data, error: linkError } = await supabase.auth.linkIdentity({
         provider: "google",
         options: {
-          redirectTo: window.location.origin + window.location.pathname,
+          redirectTo: STUDENT_AUTH_REDIRECT_URL,
           queryParams: { prompt: "select_account" },
         },
       });

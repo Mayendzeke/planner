@@ -28,6 +28,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Verify production Google OAuth redirect
+        run: node --test scripts/google-oauth-redirect.test.mjs
       - name: Verify transient student MIΛ welcome
         run: node --test scripts/mia-welcome.test.mjs
       - name: Verify student MIΛ session recovery and chat loading
