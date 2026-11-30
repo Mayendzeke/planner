@@ -40,12 +40,12 @@ test("the Google invitation is shown only when the signed-in account has no Goog
   assert.match(app, /current\.user\.id !== cloudUserId/);
 });
 
-test("Google sign-in and account linking stay hidden until OAuth is enabled", () => {
+test("Google sign-in and account linking respect the production OAuth flag", () => {
   assert.match(access, /VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED === "true"/);
   assert.match(access, /googleOAuthEnabled && \(mode === "signin" \|\| mode === "enrol"\)/);
   assert.match(security, /VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED === "true"/);
   assert.match(security, /!required && googleOAuthEnabled/);
-  assert.match(deploy, /VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED: \$\{\{ vars\.VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED \|\| 'false' \}\}/);
+  assert.match(deploy, /VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED: \$\{\{ vars\.VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED \|\| 'true' \}\}/);
 });
 
 test("profile completion uses one shared calculation for dashboard and profile-save flows", () => {
