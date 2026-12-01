@@ -30,8 +30,13 @@ export default defineConfig({
         ]
       },
       workbox: {
+        // Activate the new worker promptly so previously installed copies
+        // receive the repaired offline shell instead of staying on stale assets.
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         navigateFallback: "/planner/index.html",
-        globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2,mjs,wasm,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2,mjs,wasm,webmanifest,json,webp,jpg,jpeg,avif,gif}"],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024
       }
     })
