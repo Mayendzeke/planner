@@ -1252,7 +1252,10 @@ export default function App() {
   }
 
   async function connectGoogleFromPrompt() {
-    if (!supabase || !cloudUserId || googleLinkPromptBusy || !googleOAuthEnabled) return;
+    if (!supabase || !cloudUserId || googleLinkPromptBusy) {
+      setGoogleLinkPromptError("Google connection is unavailable because your StudySpace sign-in session is not ready. Refresh the app and try again.");
+      return;
+    }
     setGoogleLinkPromptBusy(true);
     setGoogleLinkPromptError("");
     try {
