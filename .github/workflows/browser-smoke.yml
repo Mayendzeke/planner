@@ -43,3 +43,6 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://tibcoottzstnqkfpwabk.supabase.co
         run: node scripts/student-browser-smoke.mjs
+
+      - name: Verify PWA installation and real offline reload
+        run: node scripts/student-pwa-offline-smoke.mjs
