@@ -34,7 +34,7 @@ jobs:
         run: node --test scripts/mia-welcome.test.mjs
       - name: Verify student MIΛ session recovery and chat loading
         run: node --test scripts/mia-session-recovery.test.mjs
-      - name: Verify 48-hour trial policy and Learn action feedback
+      - name: Verify seven-day trial policy and Learn action feedback
         run: node --test scripts/free-trial-duration.test.mjs scripts/learning-action-state.test.mjs
       - name: Verify automatic and restored MIΛ SiSwati mode
         run: node --test scripts/mia-siswati-mode.test.mjs
