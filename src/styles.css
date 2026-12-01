@@ -3153,3 +3153,37 @@ textarea:focus-visible {
   object-position: center;
   border-radius: inherit;
 }
+
+
+/* Hard-contain learner profile photos in the sidebar. The explicit positioning
+   prevents global image rules from allowing a portrait to escape its avatar. */
+.sidebar .profile-card-with-id { overflow: hidden; min-width: 0; }
+.sidebar .profile-card-with-id > .avatar {
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  max-width: 34px !important;
+  max-height: 34px !important;
+  flex: 0 0 34px !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  border-radius: 11px;
+}
+.sidebar .profile-card-with-id > .avatar img {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border-radius: inherit;
+}
