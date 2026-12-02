@@ -1506,7 +1506,7 @@ export default function App() {
       ].map(item => <button type="button" key={item.label} className={"mobile-bottom-nav-item" + (item.active ? " active" : "")} aria-current={item.active ? "page" : undefined} onClick={() => setPage(item.page)}>
         <item.icon size={19}/><span>{item.label}</span>
       </button>)}
-      <button type="button" className={"mobile-bottom-nav-item" + (mobileMenu ? " active" : "")} aria-label={mobileMenu ? "Close menu" : "Open menu"} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(value => !value)}>
+      <button type="button" className={"mobile-bottom-nav-item" + (mobileMenu ? " active" : "")} aria-label={mobileMenu ? "Close menu" : "Open menu"} title={mobileMenu ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(value => !value)}>
         {mobileMenu ? <X size={19}/> : <ArrowRight size={19}/>}<span>More</span>
       </button>
     </nav>}
