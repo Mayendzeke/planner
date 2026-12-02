@@ -1396,7 +1396,7 @@ export default function App() {
     {mobileMenu&&<button className="mobile-scrim" aria-label="Close navigation overlay" onClick={()=>setMobileMenu(false)}/>}
     <main className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
       <header className="topbar" aria-label="Student workspace toolbar">
-        {sidebarCollapsed && <button type="button" className="desktop-sidebar-reopen" aria-label="Expand sidebar" aria-expanded={!sidebarCollapsed} title="Expand sidebar" onClick={() => setSidebarCollapsed(false)}><Menu size={18}/></button>}
+        {sidebarCollapsed && <button type="button" className="desktop-sidebar-reopen" aria-label="Expand sidebar" aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title="Expand sidebar" onClick={() => setSidebarCollapsed(false)}><ArrowRight size={18}/></button>}
         <button type="button" className="topbar-brand-home" onClick={() => { setPage("Overview"); setSidebarCollapsed(false); setMobileMenu(false); }} aria-label="Study Space home" title="Study Space home"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></button>
         <div className="topbar-actions">
           <div className="search-box">
