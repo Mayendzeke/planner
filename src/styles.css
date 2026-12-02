@@ -3718,7 +3718,6 @@ textarea:focus-visible {
     -webkit-backdrop-filter: blur(28px) saturate(160%);
     backdrop-filter: blur(28px) saturate(160%);
     transition: transform 360ms cubic-bezier(.22,.78,.22,1);
-    will-change: transform;
   }
   .app-shell > .main-area {
     min-width: 0;
