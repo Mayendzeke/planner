@@ -221,14 +221,6 @@ export default function App() {
   const googlePromptScheduledUserRef = useRef<string | null>(null);
   const dailyLoginRewardUserRef = useRef<string | null>(null);
   const googleOAuthEnabled = import.meta.env.VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED === "true";
-  // The fixed app shell owns its scroll position. Reset only that surface when
-  // changing tabs; do not alter document scroll restoration or window scroll.
-  useLayoutEffect(() => {
-    const main = document.querySelector<HTMLElement>(".app-shell > .main-area");
-    if (main) main.scrollTop = 0;
-  }, [page]);
-
-
   useEffect(() => {
     if (!supabase) { setCloudAuthReady(true); return; }
     let alive = true;
