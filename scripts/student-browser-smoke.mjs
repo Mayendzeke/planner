@@ -234,6 +234,7 @@ async function main() {
         (expected) => document.querySelector(".page-content")?.getAttribute("data-page") === expected,
         destination,
       );
+      await page.waitForFunction(() => !document.querySelector('[data-route-chunk-loading="true"]'));
       assert.equal(
         await page.locator(".page-content").getAttribute("data-page"),
         destination,
@@ -260,6 +261,7 @@ async function main() {
         (expected) => document.querySelector(".page-content")?.getAttribute("data-page") === expected,
         destination,
       );
+      await page.waitForFunction(() => !document.querySelector('[data-route-chunk-loading="true"]'));
       if (destination === "MIΛ") {
         await page.getByRole("button", { name: "Back to StudySpace home" }).click();
         await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Overview");
