@@ -196,6 +196,7 @@ async function main() {
     const mainWidthBeforeDrawer = await page.locator(".main-area").evaluate((element) => element.getBoundingClientRect().width);
     await page.getByRole("button", { name: "More", exact: true }).click();
     await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
+    await delay(400);
     const openedDrawer = await sidebar.boundingBox();
     assert.ok(openedDrawer && Math.abs(openedDrawer.x) < 1, "Mobile drawer should open flush with the left edge.");
     await page.getByRole("button", { name: "Close navigation" }).click();
