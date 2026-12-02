@@ -1,4 +1,4 @@
-import { Component, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Component, lazy, Suspense, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlarmClock, ArrowDownRight, BookOpen, CalendarDays, Check, Cloud, RefreshCw,
   ChevronRight, CircleHelp, Clock3, Download, GraduationCap, ClipboardList, LayoutDashboard, LockKeyhole,
@@ -11,9 +11,6 @@ import { prepareAssessmentProgramme, prepareAssignedTeacherStudyPacks, syncStude
 import { isTertiaryLevel, normalizeEducationLevel, normalizeInstitutionType } from "./lib/educationPathways";
 import { calculateProfileCompletion } from "./lib/profileCompletion.js";
 import StudentOnboarding, { type StudentProfile } from "./components/StudentOnboarding";
-import StudentProfileEditor from "./components/StudentProfileEditor";
-import StudentProfileEngagementCard from "./components/StudentProfileEngagementCard";
-import StudentAccountSecurity from "./components/StudentAccountSecurity";
 import StudentAssignmentNotifications from "./components/StudentAssignmentNotifications";
 import NotificationPreferencesPanel from "./components/NotificationPreferencesPanel";
 import StudyspaceNotificationListener from "./components/StudyspaceNotificationListener";
@@ -22,32 +19,36 @@ import StudentAccess from "./components/StudentAccess";
 import GoogleRegistrationPage from "./components/GoogleRegistrationPage";
 import GuardianConsentPage from "./components/GuardianConsentPage";
 import TermsReviewPage from "./components/TermsReviewPage";
-import StudentLibrary from "./components/StudentLibrary";
-import LearningStudio from "./components/LearningStudio";
 import StudyExamsPage, { StudyExamsErrorBoundary } from "./components/StudyExamsPage";
-import AcademicCalendar from "./components/AcademicCalendar";
-import UpcomingCalendar from "./components/UpcomingCalendar";
-import StudyReminders from "./components/StudyReminders";
-import SubjectManager from "./components/SubjectManager";
-import SubjectLabs from "./components/SubjectLabs";
-import TodaySession from "./components/TodaySession";
 import ConnectionStatus from "./components/ConnectionStatus";
-import StudentFeedback from "./components/StudentFeedback";
-import MiaChat from "./components/MiaChat";
-import LanguageLearningHub from "./components/LanguageLearningHub";
 import "./brand-home-link.css";
 
-import StudentTimetable from "./components/StudentTimetable";
-import StudentProgressPage from "./components/StudentProgressPage";
-import StudentMessagesPage from "./components/StudentMessagesPage";
-import StudentFriendsPage from "./components/StudentFriendsPage";
-import StudentNotificationCenter from "./components/StudentNotificationCenter";
-import StudentSubscription from "./components/StudentSubscription";
 import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./components/TermsAndConditions";
 import SplashScreen from "./components/SplashScreen";
 import { STUDENT_AUTH_REDIRECT_URL, supabase } from "./lib/supabase";
 import { runLogoHandoff } from "./lib/logoTransition";
 import DailyXpRewardToast from "./components/DailyXpRewardToast";
+
+const StudentProfileEditor = lazy(() => import("./components/StudentProfileEditor"));
+const StudentProfileEngagementCard = lazy(() => import("./components/StudentProfileEngagementCard"));
+const StudentAccountSecurity = lazy(() => import("./components/StudentAccountSecurity"));
+const StudentLibrary = lazy(() => import("./components/StudentLibrary"));
+const LearningStudio = lazy(() => import("./components/LearningStudio"));
+const AcademicCalendar = lazy(() => import("./components/AcademicCalendar"));
+const UpcomingCalendar = lazy(() => import("./components/UpcomingCalendar"));
+const StudyReminders = lazy(() => import("./components/StudyReminders"));
+const SubjectManager = lazy(() => import("./components/SubjectManager"));
+const SubjectLabs = lazy(() => import("./components/SubjectLabs"));
+const TodaySession = lazy(() => import("./components/TodaySession"));
+const StudentFeedback = lazy(() => import("./components/StudentFeedback"));
+const MiaChat = lazy(() => import("./components/MiaChat"));
+const LanguageLearningHub = lazy(() => import("./components/LanguageLearningHub"));
+const StudentTimetable = lazy(() => import("./components/StudentTimetable"));
+const StudentProgressPage = lazy(() => import("./components/StudentProgressPage"));
+const StudentMessagesPage = lazy(() => import("./components/StudentMessagesPage"));
+const StudentFriendsPage = lazy(() => import("./components/StudentFriendsPage"));
+const StudentNotificationCenter = lazy(() => import("./components/StudentNotificationCenter"));
+const StudentSubscription = lazy(() => import("./components/StudentSubscription"));
 
 
 class MiaChatErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
@@ -1403,7 +1404,7 @@ export default function App() {
             <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Filter planner tasks…" aria-label="Filter planner tasks" disabled={expiredAccess}/>
             <kbd>/</kbd>
           </div>
-          <StudentNotificationCenter onNavigate={destination=>{setPage(destination as Page);setMobileMenu(false);}}/>
+          <Suspense fallback={null}><StudentNotificationCenter onNavigate={destination=>{setPage(destination as Page);setMobileMenu(false);}}/></Suspense>
           <button type="button" className="top-avatar top-avatar-button" onClick={()=>setPage("My profile")} aria-label="Open my profile">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</button>
         </div>
       </header>
@@ -1424,7 +1425,7 @@ export default function App() {
           <div className="profile-completion-track" role="progressbar" aria-label="Profile setup progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={profileCompletion}><span style={{width: profileCompletion + "%"}} /></div>
         </section>}
         {error&&<div className="alert error-alert" role="alert">{error}<button onClick={()=>setError("")} aria-label="Dismiss error"><X size={15}/></button></div>}
-        {!ready?<section className="glass-panel loading-panel"><div className="loader"/><strong>Opening your study space…</strong><p>Your local records are being loaded.</p></section>:<>
+        <Suspense fallback={<section className="glass-panel loading-panel"><div className="loader"/><strong>Opening this page…</strong><p>Your learning tools are loading.</p></section>}>{!ready?<section className="glass-panel loading-panel"><div className="loader"/><strong>Opening your study space…</strong><p>Your local records are being loaded.</p></section>:<>
         {page==="Overview"&&<><section className="stats-grid">
           <Stat label="OPEN TASKS" value={String(openTasks.length)} detail={dueToday.length+" due today"} icon={<ClipboardList size={17}/>} tone="mint"/>
           <Stat label="OVERDUE" value={String(overdue.length)} detail={overdue.length?"Needs your attention":"Nothing overdue"} icon={<AlarmClock size={17}/>} tone={overdue.length?"rose":"violet"}/>
@@ -1488,6 +1489,7 @@ export default function App() {
           <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Studyspace account</h2><p>Your student account is authenticated by Supabase. Sign out before handing this device to another learner.</p></div><LockKeyhole size={20}/></div><div className="setting-row"><div><strong>Sign out of this device</strong><span>Your study data remains in this student's separate local workspace and will be available after signing in again.</span></div><button className="secondary-button" onClick={()=>void signOutStudent()} disabled={signOutBusy}><LockKeyhole size={15}/>{signOutBusy?"Signing out…":"Sign out"}</button></div></div>
           <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Privacy &amp; local data</h2><p>Your Studyspace account is secured online. Subjects, tasks, study sessions, calendar records and personal library files synchronise to your account; this browser keeps an offline copy.</p></div><CircleHelp size={20}/></div><div className="privacy-list"><p><Check size={16}/> Subjects, tasks and sessions are synchronised to your Studyspace account and cached on this device for offline use.</p><p><Check size={16}/> Each student has a separate cloud account and a separate local offline database.</p><p><Check size={16}/> Your profile and planner records synchronise with the signed-in student account when online.</p><p><CircleHelp size={16}/> Clearing browser/site data can erase your records. Export backups regularly.</p></div><div className="danger-row"><div><strong>Clear this device's offline copy</strong><span>Clears this device's offline copy and signs you out. Your secure cloud copy remains intact and returns after your next sign-in.</span></div><button className="danger-button" onClick={()=>void clearAll()} disabled={signOutBusy}><Trash2 size={15}/>{signOutBusy?"Clearing…":"Clear device copy & sign out"}</button></div></div></section>}
         </>}
+        </Suspense>
         <footer className="page-footer"><span>STUDYSPACE <span className="footer-dot">●</span> BUILT FOR YOUR NEXT STEP</span><span><span className={"status-dot "+(error?"status-error":"")}/>{error?"Storage issue":syncStatus==="synced"?"Signed in · Cloud synced":syncStatus==="offline"?"Signed in · Offline cache":syncStatus==="syncing"?"Synchronising…":syncStatus==="error"?"Signed in · Sync needs attention":"Signed in · Connecting"}</span></footer>
       </div>
     </main>
