@@ -4011,3 +4011,8 @@ textarea:focus-visible {
 
 .subscription-note a{color:var(--mint);font-weight:750;text-decoration:underline;text-underline-offset:3px}
 .subscription-note a:focus-visible{outline:3px solid #a9a1f2;outline-offset:3px}
+
+@media(max-width:760px){
+  .app-shell .cookie-consent{bottom:calc(84px + env(safe-area-inset-bottom));max-height:min(58vh,380px);overflow-y:auto}
+  .app-shell .cookie-settings-reopen{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
