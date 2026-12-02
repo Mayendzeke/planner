@@ -30,7 +30,7 @@ export default function CookieConsentBanner() {
       const saved = localStorage.getItem(STORAGE_KEY)
       if (saved) {
         const parsed = JSON.parse(saved) as Preferences
-        if (parsed.version === VERSION && parsed.necessary === true) { setChoice(parsed); return }
+        if (parsed.version === VERSION && parsed.necessary === true) { setChoice(parsed); setAnalytics(Boolean(parsed.analytics)); setMarketing(Boolean(parsed.marketing)); return }
       }
     } catch { /* Show controls if stored consent cannot be read. */ }
     setVisible(true)
@@ -41,7 +41,8 @@ export default function CookieConsentBanner() {
     setVisible(false)
     setManage(false)
   }
-  if (!visible || choice) return null
+  if (!visible && !choice) return null
+  if (!visible && choice) return <button type="button" className="cookie-settings-reopen" onClick={() => { setAnalytics(choice.analytics); setMarketing(choice.marketing); setManage(true); setVisible(true) }}>Cookie settings</button>
 
   return <aside className="cookie-consent" aria-label="Cookie and storage choices">
     <div className="cookie-consent-copy">
