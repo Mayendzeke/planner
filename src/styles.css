@@ -3912,7 +3912,6 @@ textarea:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .app-shell > .sidebar.glass-panel {
-    transform: none;
     transition: none !important;
   }
 }
