@@ -89,7 +89,7 @@ test("shared page controls use Study Space purple tokens and accessible theme su
 test("dense workspaces retain responsive and touch-scroll layouts", () => {
   assert.match(styles, /\.timetable-grid-scroll/);
   assert.match(styles, /overflow-x:auto/);
-  assert.match(appStyles, /@media\s*\(min-width:761px\) and \(max-width:1000px\)/);
+  assert.match(styles, /@media\(min-width:761px\) and \(max-width:1000px\)/);
   assert.match(appStyles, /@media\(max-width:760px\)/);
 });
 
