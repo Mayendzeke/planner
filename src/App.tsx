@@ -1361,18 +1361,6 @@ export default function App() {
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
     <aside id="student-navigation-drawer" className={"sidebar glass-panel " + (mobileMenu ? "sidebar-open" : "")}>
       <div className="brand"><button type="button" className="brand-home-link" onClick={() => { setPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">studyspace<span className="brand-dot">.</span></span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className="desktop-sidebar-toggle" aria-label="Collapse sidebar" aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title="Collapse sidebar" onClick={() => setSidebarCollapsed(true)}><X size={17}/></button><button type="button" className="icon-button mobile-close" aria-label="Close menu panel" title="Close menu panel" onClick={() => setMobileMenu(false)}><X size={18}/></button></div>
-      <div className="workspace-label">YOUR WORKSPACE</div>
-      <div className="profile-card profile-card-with-id">
-        <div className="avatar">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</div>
-        <div className="profile-copy">
-          <button type="button" className="profile-name-link" aria-label="View and edit my profile" onClick={()=>{setPage("My profile");setMobileMenu(false);}}><strong>{profile?.preferredName || profile?.fullName || "My study space"}</strong></button>
-          <span>{profile?.institution || profile?.level || (subjects.length + " subjects · " + openTasks.length + " open tasks")}</span>
-          <div className="profile-student-number"><span>Student ID</span><strong>{studentNumber || "Pending"}</strong>
-            {studentNumber&&<button type="button" className="student-id-copy" onClick={()=>void copyStudentNumber()} aria-label={studentNumberCopied?"Student ID copied":"Copy Student ID"} title={studentNumberCopied?"Copied":"Copy Student ID"}>{studentNumberCopied?<Check size={13}/>:<Copy size={13}/>}</button>}
-          </div>
-        </div>
-        <button type="button" className="profile-open-icon profile-card-open" onClick={()=>{setPage("My profile");setMobileMenu(false);}} aria-label="Open profile"><UserRound size={15}/></button>
-      </div>
       <div className="nav-label">STUDY</div>
       <div className="sidebar-nav-slot">
         <nav className="main-nav" aria-label="Main navigation">
@@ -1392,6 +1380,18 @@ export default function App() {
             </section>;
           })}
         </nav>
+      </div>
+      <div className="workspace-label">YOUR WORKSPACE</div>
+      <div className="profile-card profile-card-with-id">
+        <div className="avatar">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</div>
+        <div className="profile-copy">
+          <button type="button" className="profile-name-link" aria-label="View and edit my profile" onClick={()=>{setPage("My profile");setMobileMenu(false);}}><strong>{profile?.preferredName || profile?.fullName || "My study space"}</strong></button>
+          <span>{profile?.institution || profile?.level || (subjects.length + " subjects · " + openTasks.length + " open tasks")}</span>
+          <div className="profile-student-number"><span>Student ID</span><strong>{studentNumber || "Pending"}</strong>
+            {studentNumber&&<button type="button" className="student-id-copy" onClick={()=>void copyStudentNumber()} aria-label={studentNumberCopied?"Student ID copied":"Copy Student ID"} title={studentNumberCopied?"Copied":"Copy Student ID"}>{studentNumberCopied?<Check size={13}/>:<Copy size={13}/>}</button>}
+          </div>
+        </div>
+        <button type="button" className="profile-open-icon profile-card-open" onClick={()=>{setPage("My profile");setMobileMenu(false);}} aria-label="Open profile"><UserRound size={15}/></button>
       </div>
       <div className="sidebar-bottom">{!expiredAccess && <><button type="button" className={"nav-item settings-link "+(page==="Settings"?"active":"")} aria-label="Settings and backup" title="Settings and backup" onClick={()=>{setPage("Settings");setMobileMenu(false);}}><Settings2 size={18}/><span>Settings &amp; backup</span></button><button type="button" className="nav-item install-app-link" aria-label="Install StudySpace" title="Install StudySpace" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install StudySpace":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install StudySpace</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Access paused · renew to continue":error?"Storage issue":syncStatus==="syncing"?"Syncing to Studyspace…":syncStatus==="synced"?"Synced to Studyspace":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to StudySpace":"Opening workspace"}</div></div>
     </aside>
@@ -1506,8 +1506,8 @@ export default function App() {
       ].map(item => <button type="button" key={item.label} className={"mobile-bottom-nav-item" + (item.active ? " active" : "")} aria-current={item.active ? "page" : undefined} onClick={() => setPage(item.page)}>
         <item.icon size={19}/><span>{item.label}</span>
       </button>)}
-      <button type="button" className={"mobile-bottom-nav-item" + (mobileMenu ? " active" : "")} aria-label={mobileMenu ? "Close navigation" : "More"} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(value => !value)}>
-        {mobileMenu ? <X size={19}/> : <ArrowRight size={19}/>}<span>More</span>
+      <button type="button" className={"mobile-bottom-nav-item" + (mobileMenu ? " active" : "")} aria-label={mobileMenu ? "Close menu" : "Open menu"} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(value => !value)}>
+        {mobileMenu ? <X size={19}/> : <ArrowRight size={19}/>}<span>{mobileMenu ? "Close" : "More"}</span>
       </button>
     </nav>}
     {globalSearchOpen&&<div className="global-search-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setGlobalSearchOpen(false);}}>
