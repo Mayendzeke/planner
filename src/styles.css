@@ -4016,3 +4016,13 @@ textarea:focus-visible {
   .app-shell .cookie-consent{bottom:calc(84px + env(safe-area-inset-bottom));max-height:min(58vh,380px);overflow-y:auto}
   .app-shell .cookie-settings-reopen{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+
+
+.account-legal-links{display:grid;gap:9px;margin-top:14px;padding:16px;border:1px solid var(--border);border-radius:15px;background:var(--panel)}
+.account-legal-links h3{margin:0;font-size:13px;font-weight:800;color:var(--text)}
+.account-legal-links p{margin:0;color:var(--muted);font-size:11px;line-height:1.55}
+.account-legal-links>div{display:flex;flex-wrap:wrap;gap:8px}
+.account-legal-links a{display:inline-flex;align-items:center;min-height:34px;padding:7px 10px;border:1px solid var(--border);border-radius:9px;color:var(--mint);font-size:10px;font-weight:750;text-decoration:none}
+.account-legal-links a:hover{text-decoration:underline}
+.account-legal-links a:focus-visible{outline:3px solid #a9a1f2;outline-offset:3px}
+@media(max-width:560px){.account-legal-links>div{display:grid;grid-template-columns:1fr 1fr}.account-legal-links a{justify-content:center;text-align:center}}
