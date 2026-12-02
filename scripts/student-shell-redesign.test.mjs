@@ -203,3 +203,12 @@ test("older Android browser fallback retains readable glass surfaces without col
   assert.match(appStyles, /background-color:\s*var\(--panel-strong\) !important/);
   assert.match(appStyles, /\.app-shell \.nav-item\.active\s*\{[^}]*background:\s*rgba\(169,154,251/);
 });
+
+
+test("mobile glass rendering limits backdrop blur to navigation surfaces", () => {
+  assert.match(appStyles, /\.app-shell \[class\*="card"\]:not\(\.sidebar\)/);
+  assert.match(appStyles, /\.student-access-card,[\s\S]*?backdrop-filter:\s*none !important/);
+  assert.match(appStyles, /\.app-shell > \.sidebar\.glass-panel\s*\{[^}]*backdrop-filter:\s*none !important/s);
+  assert.match(appStyles, /\.mobile-bottom-nav\s*\{[\s\S]*?backdrop-filter:\s*blur\(8px\)/);
+  assert.match(appStyles, /\.onboarding-glow,[\s\S]*?display:\s*none !important/);
+});
