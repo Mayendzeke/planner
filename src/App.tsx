@@ -28,6 +28,7 @@ import SplashScreen from "./components/SplashScreen";
 import { STUDENT_AUTH_REDIRECT_URL, supabase } from "./lib/supabase";
 import { runLogoHandoff } from "./lib/logoTransition";
 import DailyXpRewardToast from "./components/DailyXpRewardToast";
+import CookieConsentBanner from "./components/CookieConsentBanner";
 
 const StudentProfileEditor = lazy(() => import("./components/StudentProfileEditor"));
 const StudentProfileEngagementCard = lazy(() => import("./components/StudentProfileEngagementCard"));
