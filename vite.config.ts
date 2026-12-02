@@ -69,7 +69,7 @@ export default defineConfig({
         ],
         runtimeCaching: [
           {
-            urlPattern: ({ request, url }) => url.origin === self.location.origin && (request.destination === "script" || request.destination === "worker"),
+            urlPattern: ({ request }) => request.destination === "script" || request.destination === "worker",
             handler: "StaleWhileRevalidate",
             options: {
               cacheName: "studyspace-on-demand-code",
