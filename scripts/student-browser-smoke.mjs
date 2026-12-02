@@ -249,6 +249,33 @@ async function main() {
       }
     }
 
+    // Revisit every primary destination at a narrow Android-sized viewport.
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const destination of [...destinations, "Settings"]) {
+      await page.getByRole("button", { name: "More", exact: true }).click();
+      await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
+      await delay(350);
+      await sidebar.getByRole("button", { name: destination, exact: true }).click();
+      await page.waitForFunction(
+        (expected) => document.querySelector(".page-content")?.getAttribute("data-page") === expected,
+        destination,
+      );
+      if (destination === "MIΛ") {
+        await page.getByRole("button", { name: "Back to StudySpace home" }).click();
+        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Overview");
+      } else {
+        await delay(350);
+        const geometry = await page.locator(".main-area").evaluate((element) => ({
+          width: element.clientWidth,
+          scrollWidth: element.scrollWidth,
+        }));
+        assert.ok(
+          geometry.scrollWidth <= geometry.width + 1,
+          `${destination} should not overflow horizontally at a 390px viewport (scrollWidth ${geometry.scrollWidth}, width ${geometry.width}).`,
+        );
+      }
+    }
+
     await sidebar.getByRole("button", { name: "Settings and backup", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Settings");
 
