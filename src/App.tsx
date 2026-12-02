@@ -1351,6 +1351,7 @@ export default function App() {
   if (!ready || !splashElapsed) return <SplashScreen theme={theme} />;
 
   return <div className={"app-shell" + (page === "MIΛ" ? " app-shell-mia" : "") + (sidebarCollapsed ? " app-shell-sidebar-collapsed" : "")} data-theme={theme}>
+    <CookieConsentBanner />
     <ConnectionStatus />
     <StudentAssignmentNotifications userId={cloudUserId} />
     <StudyspaceNotificationListener />
