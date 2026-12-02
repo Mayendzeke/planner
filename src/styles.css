@@ -3187,3 +3187,99 @@ textarea:focus-visible {
   object-position: center !important;
   border-radius: inherit;
 }
+
+
+/* StudySpace desktop workspace: one page scrollbar, no competing menu scrollbar. */
+@media (min-width: 761px) {
+  .app-shell {
+    display:grid;
+    grid-template-columns:248px minmax(0,1fr);
+    align-items:start;
+    gap:24px;
+    padding:18px;
+    min-height:100vh;
+    overflow:visible;
+  }
+  .app-shell > .sidebar.glass-panel {
+    position:sticky;
+    top:18px;
+    left:auto;
+    bottom:auto;
+    width:auto;
+    height:auto;
+    min-height:calc(100vh - 36px);
+    max-height:none;
+    margin:0;
+    overflow:visible;
+    align-self:start;
+    padding:22px 14px 14px;
+    border-radius:22px;
+    box-shadow:0 16px 44px rgba(0,0,0,.13), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .app-shell > .sidebar > .sidebar-nav-slot {
+    flex:0 0 auto;
+    min-height:0;
+    overflow:visible;
+    padding-right:0;
+  }
+  .app-shell > .sidebar > .sidebar-nav-slot > .main-nav {
+    gap:5px;
+  }
+  .app-shell > .sidebar .nav-group-label {
+    padding-top:8px;
+    padding-bottom:5px;
+  }
+  .app-shell > .sidebar .nav-group .nav-item {
+    min-height:37px;
+    padding-top:8px;
+    padding-bottom:8px;
+  }
+  .app-shell > .sidebar .nav-item {
+    border-radius:10px;
+  }
+  .app-shell > .main-area {
+    position:relative;
+    inset:auto;
+    grid-column:2;
+    grid-row:1;
+    width:100%;
+    height:auto;
+    min-height:100vh;
+    margin:0;
+    padding:0 18px 0 0;
+    overflow:visible;
+    overscroll-behavior:auto;
+  }
+  .app-shell > .main-area > .topbar {
+    top:0;
+  }
+  .app-shell > .main-area > .page-content {
+    padding-top:30px;
+  }
+}
+
+/* Keep the mobile drawer and its close/back controls, but let the page own
+   the main content scroll instead of nesting it inside a fixed main panel. */
+@media (max-width:760px) {
+  .app-shell {
+    display:block;
+    overflow:visible;
+  }
+  .app-shell > .main-area {
+    position:relative;
+    inset:auto;
+    width:100%;
+    height:auto;
+    min-height:100vh;
+    margin:0;
+    overflow:visible;
+    overscroll-behavior:auto;
+  }
+  .app-shell > .sidebar > .sidebar-nav-slot {
+    flex:1 1 auto;
+    min-height:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+}
