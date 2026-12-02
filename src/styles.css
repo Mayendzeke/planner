@@ -3283,3 +3283,124 @@ textarea:focus-visible {
     overscroll-behavior:contain;
   }
 }
+
+
+/* Desktop navigation refinement: fixed utility areas with a dedicated,
+   discoverable scroll region for the full navigation list. */
+@media (min-width: 761px) {
+  .app-shell > .sidebar.glass-panel {
+    height:calc(100vh - 36px);
+    height:calc(100dvh - 36px);
+    max-height:calc(100vh - 36px);
+    max-height:calc(100dvh - 36px);
+    min-height:0;
+    overflow:hidden;
+  }
+  .app-shell > .sidebar > .brand {
+    flex:0 0 auto;
+    min-height:48px;
+    padding-bottom:18px;
+  }
+  .app-shell > .sidebar > .sidebar-nav-slot {
+    flex:1 1 auto;
+    min-height:0;
+    overflow:hidden;
+  }
+  .app-shell > .sidebar > .sidebar-nav-slot > .main-nav {
+    flex:1 1 auto;
+    min-height:0;
+    max-height:100%;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-gutter:stable;
+    scrollbar-color:color-mix(in srgb,var(--mint) 42%,var(--muted)) transparent;
+    padding:3px 5px 14px 0;
+  }
+  .app-shell > .sidebar > .sidebar-nav-slot > .main-nav::-webkit-scrollbar { width:6px; }
+  .app-shell > .sidebar > .sidebar-nav-slot > .main-nav::-webkit-scrollbar-thumb {
+    border-radius:99px;
+    background:color-mix(in srgb,var(--mint) 38%,var(--muted));
+  }
+  .desktop-sidebar-toggle {
+    display:grid;
+    place-items:center;
+    flex:0 0 34px;
+    width:34px;
+    height:34px;
+    margin-left:auto;
+    border:1px solid var(--border);
+    border-radius:11px;
+    color:var(--muted);
+    background:color-mix(in srgb,var(--panel) 86%,transparent);
+    cursor:pointer;
+    transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+  }
+  .desktop-sidebar-toggle:hover {
+    color:var(--danger);
+    border-color:color-mix(in srgb,var(--danger) 42%,var(--border));
+    background:color-mix(in srgb,var(--danger) 9%,var(--panel));
+    transform:rotate(90deg);
+  }
+  .desktop-sidebar-reopen {
+    display:grid;
+    place-items:center;
+    flex:0 0 38px;
+    width:38px;
+    height:38px;
+    border:1px solid color-mix(in srgb,var(--mint) 32%,var(--border));
+    border-radius:12px;
+    color:var(--mint);
+    background:color-mix(in srgb,var(--mint) 9%,var(--panel));
+    box-shadow:0 5px 18px rgba(0,0,0,.09);
+    cursor:pointer;
+    transition:transform .18s ease,background .18s ease;
+  }
+  .desktop-sidebar-reopen:hover {
+    transform:translateX(-2px);
+    background:color-mix(in srgb,var(--mint) 16%,var(--panel));
+  }
+  .app-shell-sidebar-collapsed {
+    grid-template-columns:76px minmax(0,1fr) !important;
+    column-gap:18px;
+  }
+  .app-shell-sidebar-collapsed > .sidebar.glass-panel {
+    align-items:center;
+    padding:18px 9px 12px;
+  }
+  .app-shell-sidebar-collapsed > .sidebar .brand {
+    width:100%;
+    justify-content:center;
+    padding:0 0 18px;
+  }
+  .app-shell-sidebar-collapsed > .sidebar .brand-home-link > div:last-child,
+  .app-shell-sidebar-collapsed > .sidebar .workspace-label,
+  .app-shell-sidebar-collapsed > .sidebar .profile-card,
+  .app-shell-sidebar-collapsed > .sidebar .nav-label,
+  .app-shell-sidebar-collapsed > .sidebar .nav-group-label,
+  .app-shell-sidebar-collapsed > .sidebar .nav-item > span,
+  .app-shell-sidebar-collapsed > .sidebar .offline-status,
+  .app-shell-sidebar-collapsed > .sidebar .install-help {
+    display:none !important;
+  }
+  .app-shell-sidebar-collapsed > .sidebar .brand-home-link { justify-content:center; }
+  .app-shell-sidebar-collapsed > .sidebar .desktop-sidebar-toggle { margin:0; }
+  .app-shell-sidebar-collapsed > .sidebar .sidebar-nav-slot { width:100%; }
+  .app-shell-sidebar-collapsed > .sidebar .main-nav { padding:0; }
+  .app-shell-sidebar-collapsed > .sidebar .nav-group { display:grid; gap:6px; }
+  .app-shell-sidebar-collapsed > .sidebar .nav-item {
+    justify-content:center;
+    width:100%;
+    min-height:42px;
+    padding:9px 4px;
+    gap:0;
+  }
+  .app-shell-sidebar-collapsed > .sidebar .sidebar-bottom { width:100%; }
+  .app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .nav-item { justify-content:center; }
+  .app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .nav-item > svg { flex:0 0 auto; }
+  .app-shell > .main-area { grid-column:2; }
+}
+@media (max-width:760px) {
+  .desktop-sidebar-toggle,.desktop-sidebar-reopen { display:none !important; }
+}
