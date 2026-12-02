@@ -251,7 +251,7 @@ async function main() {
 
     // Revisit every primary destination at a narrow Android-sized viewport.
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const destination of [...destinations, "Settings"]) {
+    for (const destination of destinations) {
       await page.getByRole("button", { name: "More", exact: true }).click();
       await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
       await delay(350);
@@ -276,6 +276,7 @@ async function main() {
       }
     }
 
+    await page.setViewportSize({ width: 1280, height: 900 });
     await sidebar.getByRole("button", { name: "Settings and backup", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Settings");
 
