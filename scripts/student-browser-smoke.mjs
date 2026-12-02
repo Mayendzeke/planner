@@ -194,7 +194,7 @@ async function main() {
     // Verify the mobile drawer overlays the workspace and returns fully off-canvas.
     await page.setViewportSize({ width: 390, height: 844 });
     const mainWidthBeforeDrawer = await page.locator(".main-area").evaluate((element) => element.getBoundingClientRect().width);
-    await page.getByRole("button", { name: /Open menu|Close menu/ }).click();
+    await page.getByRole("button", { name: /^(Open menu|Close menu)$/ }).click();
     await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
     await delay(400);
     const openedDrawer = await sidebar.boundingBox();
@@ -253,7 +253,7 @@ async function main() {
     // Revisit every primary destination at a narrow Android-sized viewport.
     await page.setViewportSize({ width: 390, height: 844 });
     for (const destination of destinations) {
-      await page.getByRole("button", { name: /Open menu|Close menu/ }).click();
+      await page.getByRole("button", { name: /^(Open menu|Close menu)$/ }).click();
       await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
       await delay(350);
       await sidebar.getByRole("button", { name: destination, exact: true }).click();
@@ -311,7 +311,7 @@ async function main() {
     assert.equal(await quickNav.isVisible(), true, "Mobile quick navigation should be visible.");
     await quickNav.getByRole("button", { name: "Learn", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Learning Studio");
-    await page.getByRole("button", { name: /Open menu|Close menu/ }).click();
+    await page.getByRole("button", { name: /^(Open menu|Close menu)$/ }).click();
     assert.ok(
       await sidebar.evaluate((element) => element.classList.contains("sidebar-open")),
       "The mobile More control should open the navigation drawer.",
