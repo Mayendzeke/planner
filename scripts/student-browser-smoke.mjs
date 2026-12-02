@@ -191,6 +191,22 @@ async function main() {
     await page.getByRole("button", { name: "Expand sidebar" }).click();
     await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
 
+    // Verify the mobile drawer overlays the workspace and returns fully off-canvas.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mainWidthBeforeDrawer = await page.locator(".main-area").evaluate((element) => element.getBoundingClientRect().width);
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
+    const openedDrawer = await sidebar.boundingBox();
+    assert.ok(openedDrawer && Math.abs(openedDrawer.x) < 1, "Mobile drawer should open flush with the left edge.");
+    await page.getByRole("button", { name: "Close navigation" }).click();
+    await page.waitForFunction(() => {
+      const drawer = document.querySelector("#student-navigation-drawer");
+      return Boolean(drawer && drawer.getBoundingClientRect().right < 0);
+    });
+    const mainWidthAfterDrawer = await page.locator(".main-area").evaluate((element) => element.getBoundingClientRect().width);
+    assert.ok(Math.abs(mainWidthAfterDrawer - mainWidthBeforeDrawer) < 1, "Closing the mobile drawer must not resize or zoom the page.");
+    await page.setViewportSize({ width: 1280, height: 900 });
+
     const destinations = [
       "Today's Session",
       "Learning Studio",
