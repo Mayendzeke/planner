@@ -275,6 +275,17 @@ async function main() {
           geometry.scrollWidth <= geometry.width + 1,
           `${destination} should not overflow horizontally at a 390px viewport (scrollWidth ${geometry.scrollWidth}, width ${geometry.width}).`,
         );
+        await page.setViewportSize({ width: 320, height: 720 });
+        await delay(100);
+        const narrowGeometry = await page.locator(".main-area").evaluate((element) => ({
+          width: element.clientWidth,
+          scrollWidth: element.scrollWidth,
+        }));
+        assert.ok(
+          narrowGeometry.scrollWidth <= narrowGeometry.width + 1,
+          `${destination} should not overflow horizontally at a 320px viewport (scrollWidth ${narrowGeometry.scrollWidth}, width ${narrowGeometry.width}).`,
+        );
+        await page.setViewportSize({ width: 390, height: 844 });
       }
     }
 
