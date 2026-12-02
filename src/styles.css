@@ -3914,3 +3914,28 @@ textarea:focus-visible {
     transition: none !important;
   }
 }
+
+
+/* Older Android WebViews may not understand color-mix(). Keep every key
+   surface readable with the base Study Space palette when that syntax fails. */
+@supports not (color: color-mix(in srgb, white, black)) {
+  .app-shell .glass-panel,
+  .app-shell .profile-card,
+  .app-shell .streak-card,
+  .app-shell .bottom-note,
+  .app-shell .settings-card,
+  .app-shell .mobile-bottom-nav {
+    background-color: var(--panel-strong) !important;
+    border-color: var(--border);
+  }
+  .app-shell > .sidebar.glass-panel {
+    background: var(--panel-strong) !important;
+  }
+  .app-shell .nav-item.active {
+    background: rgba(169,154,251,.14);
+    border-color: var(--border);
+  }
+  .app-shell .mobile-bottom-nav-item.active {
+    background: rgba(112,215,182,.12);
+  }
+}
