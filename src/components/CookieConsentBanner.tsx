@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Settings2, ShieldCheck } from 'lucide-react'
 
 type Preferences = { necessary: true; analytics: boolean; marketing: boolean; savedAt: string; version: string }
-const STORAGE_KEY = 'studyspace-cookie-preferences-v1'
+const STORAGE_KEY = 'studyspace-student-cookie-preferences-v1'
 const VERSION = '1.0'
 
 function savePreferences(analytics: boolean, marketing: boolean) {
