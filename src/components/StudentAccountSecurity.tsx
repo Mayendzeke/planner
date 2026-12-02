@@ -63,6 +63,7 @@ export default function StudentAccountSecurity({ required = false, expectedUserI
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [googleLinked, setGoogleLinked] = useState(false);
+  const [privacyRequestType, setPrivacyRequestType] = useState<"deletion" | "access" | "correction" | "restriction">("deletion");
   const [linkingGoogle, setLinkingGoogle] = useState(false);
   const googleOAuthEnabled = import.meta.env.VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED === "true";
 
@@ -164,5 +165,30 @@ export default function StudentAccountSecurity({ required = false, expectedUserI
     {notice && <p className="inline-message" role="status">{notice}</p>}
     {!required && googleOAuthEnabled && <div className="setting-row"><div><strong>Google account</strong><span>{googleLinked ? "A Google identity is linked to this StudySpace account." : "Link your Google account to make future Google services available."}</span></div><button type="button" className="secondary-button" onClick={() => void connectGoogle()} disabled={linkingGoogle || googleLinked}><Link2 size={15}/>{googleLinked ? "Google connected" : linkingGoogle ? "Connecting…" : "Connect Google"}</button></div>}
     {!required && <div className="setting-row"><div><strong>Other signed-in devices</strong><span>Sign out other browser sessions without signing out this device.</span></div><button type="button" className="secondary-button" onClick={() => void signOutOtherDevices()} disabled={signingOutOthers}><LogOut size={15}/>{signingOutOthers ? "Signing out…" : "Sign out other devices"}</button></div>}
+    {!required && <section className="privacy-request-panel" aria-labelledby="privacy-request-heading">
+      <div><h3 id="privacy-request-heading">Privacy &amp; data requests</h3><p>Request a copy of your information, a correction, restriction or account/data deletion. Your account is not deleted immediately; Study Space will verify the request and explain any records that must legally be retained.</p></div>
+      <label>Request type<select value={privacyRequestType} onChange={event => setPrivacyRequestType(event.target.value as typeof privacyRequestType)}>
+        <option value="deletion">Delete my account and personal data</option>
+        <option value="access">Access / copy my personal data</option>
+        <option value="correction">Correct my personal data</option>
+        <option value="restriction">Restrict or object to processing</option>
+      </select></label>
+      <div className="privacy-request-actions">
+        <a className="danger-button" href={`mailto:ayandaagustozwane@gmail.com?subject=${encodeURIComponent("Study Space privacy request: " + privacyRequestType)}&body=${encodeURIComponent("Hello Study Space,\n\nI am submitting a " + privacyRequestType + " request.\n\nLearner Student ID: [enter Student ID]\nRequester full name: [enter name]\nRequester role: [adult learner / parent or legal guardian]\nRelationship to learner (if applicable): [enter]\nPreferred contact: [enter]\n\nPlease confirm receipt, explain any verification needed and provide the request outcome. I understand that account deletion is not immediate and that records may be retained where required by law.\n\nThank you.")}`}><ShieldCheck size={15}/> Prepare email request</a>
+        <a className="secondary-button" href={`https://wa.me/26879940955?text=${encodeURIComponent("Hello Study Space. I would like to submit a " + privacyRequestType + " request. Please tell me the secure verification steps.")}`} target="_blank" rel="noreferrer">Request through WhatsApp</a>
+      </div>
+      <small>For learners under 18, a parent or legal guardian must submit the request. Do not send passwords, MoMo PINs or one-time codes. Email is not sent until you press Send in your email app.</small>
+    </section>}
+    {!required && <section className="account-legal-links" aria-labelledby="account-legal-heading">
+      <h3 id="account-legal-heading">Business &amp; legal information</h3>
+      <p>Review who operates Study Space and the policies that apply to your account and payments.</p>
+      <div>
+        <a href="https://mayendzeke.github.io/studyspace-website/business.html" target="_blank" rel="noreferrer">Business details</a>
+        <a href="https://mayendzeke.github.io/studyspace-website/privacy.html" target="_blank" rel="noreferrer">Privacy Policy</a>
+        <a href="https://mayendzeke.github.io/studyspace-website/terms.html" target="_blank" rel="noreferrer">Terms of Service</a>
+        <a href="https://mayendzeke.github.io/studyspace-website/refunds.html" target="_blank" rel="noreferrer">Refunds</a>
+        <a href="https://mayendzeke.github.io/studyspace-website/cookies.html" target="_blank" rel="noreferrer">Cookie settings policy</a>
+      </div>
+    </section>}
   </section>;
 }

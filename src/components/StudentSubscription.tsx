@@ -116,6 +116,7 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
     </section>}
     <section className="glass-panel settings-card">
       <div className="section-heading"><div><h2>Choose your plan</h2><p>Choose one option below to send your request to StudySpace on WhatsApp.</p></div><Clock3 size={20}/></div>
+      <p className="subscription-note"><ShieldCheck size={16}/> Each plan is a one-off purchase for the stated number of days. There is no automatic renewal or recurring charge. The plan price is shown before you open WhatsApp; check the final amount and any provider fee shown by MTN MoMo before confirming payment. StudySpace will not request an undisclosed extra payment. See the <a href="https://mayendzeke.github.io/studyspace-website/refunds.html" target="_blank" rel="noreferrer">Refund &amp; Cancellation Policy</a>.</p>
       <div className="subscription-plans">
         {plans.map(plan => <button type="button" key={plan.id} className={"subscription-plan " + (plan.id === "monthly" ? "subscription-plan-premium" : "")} onClick={() => requestPlan(plan)} disabled={loading || !studentId}>
           <span className="subscription-plan-top"><strong>{plan.name}{plan.id === "monthly" ? <small className="subscription-premium-tag">28 DAYS</small> : null}</strong><span><MessageCircle size={17}/></span></span>

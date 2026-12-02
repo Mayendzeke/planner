@@ -154,6 +154,7 @@ export default function TermsAndConditions({
         <h3>{section.heading}</h3>
         {section.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
       </section>)}
+      <p className="terms-policy-links">Related notices: <a href="https://mayendzeke.github.io/studyspace-website/privacy.html" target="_blank" rel="noreferrer">Privacy Policy</a> · <a href="https://mayendzeke.github.io/studyspace-website/refunds.html" target="_blank" rel="noreferrer">Refund &amp; Cancellation Policy</a> · <a href="https://mayendzeke.github.io/studyspace-website/cookies.html" target="_blank" rel="noreferrer">Cookie &amp; Local Storage Policy</a>.</p>
       <p className="terms-version-note">StudySpace Terms &amp; Conditions · {TERMS_VERSION}</p>
     </div>}
     {!readOnly && !adultLearnerOnly && <label className="terms-role-label">Who is accepting these terms?
