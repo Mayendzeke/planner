@@ -3831,14 +3831,31 @@ textarea:focus-visible {
     width: 100%;
     min-width: 0;
   }
+  /* On phones, translucent fills and borders provide the glass look;
+     keep expensive backdrop sampling for only the two navigation surfaces. */
   .app-shell .glass-panel:not(.sidebar),
+  .app-shell [class*="card"]:not(.sidebar),
+  .app-shell [class*="panel"]:not(.sidebar),
   .app-shell .profile-card,
   .app-shell .streak-card,
   .app-shell .bottom-note,
   .app-shell .search-box,
-  .app-shell .settings-card {
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+  .app-shell .settings-card,
+  .student-access-card,
+  .connection-status-banner,
+  .modal-backdrop {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .modal-backdrop {
+    background: rgba(2,7,17,.76);
+  }
+  .onboarding-glow,
+  .splash-glow,
+  .student-access-glow,
+  .studyspace-splash-glow {
+    display: none !important;
+    filter: none !important;
   }
   .mobile-scrim {
     background: rgba(4,8,20,.58);
