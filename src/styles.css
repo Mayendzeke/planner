@@ -3749,3 +3749,20 @@ textarea:focus-visible {
     animation: none !important;
   }
 }
+
+
+/* Keep collapsed-rail labels in the layout during the fade so they never pop
+   out abruptly; the narrow rail clips them as the grid contracts. */
+@media (min-width: 761px) {
+  .app-shell.app-shell-sidebar-collapsed {
+    grid-template-columns: minmax(0, 82px) minmax(0, 1fr) !important;
+  }
+  .app-shell.app-shell-sidebar-collapsed > .sidebar .brand-home-link > div:last-child { display: flex !important; flex-direction: column; }
+  .app-shell.app-shell-sidebar-collapsed > .sidebar .workspace-label,
+  .app-shell.app-shell-sidebar-collapsed > .sidebar .nav-label,
+  .app-shell.app-shell-sidebar-collapsed > .sidebar .nav-group-label { display: block !important; }
+  .app-shell.app-shell-sidebar-collapsed > .sidebar .profile-card { display: flex !important; }
+  .app-shell.app-shell-sidebar-collapsed > .sidebar .nav-item > span { display: inline-flex !important; }
+  .app-shell.app-shell-sidebar-collapsed > .sidebar .offline-status { display: flex !important; }
+  .app-shell.app-shell-sidebar-collapsed > .sidebar .install-help { display: block !important; }
+}
