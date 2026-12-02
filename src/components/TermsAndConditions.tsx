@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export const TERMS_VERSION = "2026-12-02-v10";
+export const TERMS_VERSION = "2026-11-24-v9";
 
 export type TermsAcceptanceRole = "adult_learner" | "parent_guardian";
 
