@@ -4008,3 +4008,6 @@ textarea:focus-visible {
 .privacy-request-panel>small{color:var(--muted);font-size:10px;line-height:1.55}
 .privacy-request-panel a:focus-visible,.privacy-request-panel select:focus-visible{outline:3px solid #a9a1f2;outline-offset:3px}
 @media(max-width:560px){.privacy-request-actions{display:grid}.privacy-request-actions a{width:100%;min-height:42px}}
+
+.subscription-note a{color:var(--mint);font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.subscription-note a:focus-visible{outline:3px solid #a9a1f2;outline-offset:3px}
