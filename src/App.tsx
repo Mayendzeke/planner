@@ -1507,7 +1507,7 @@ export default function App() {
         <item.icon size={19}/><span>{item.label}</span>
       </button>)}
       <button type="button" className={"mobile-bottom-nav-item" + (mobileMenu ? " active" : "")} aria-label={mobileMenu ? "Close menu" : "Open menu"} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(value => !value)}>
-        {mobileMenu ? <X size={19}/> : <ArrowRight size={19}/>}<span>{mobileMenu ? "Close" : "More"}</span>
+        {mobileMenu ? <X size={19}/> : <ArrowRight size={19}/>}<span>More</span>
       </button>
     </nav>}
     {globalSearchOpen&&<div className="global-search-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setGlobalSearchOpen(false);}}>
