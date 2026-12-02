@@ -4,13 +4,16 @@ import { readFileSync } from "node:fs";
 
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/student-experience.css", import.meta.url), "utf8");
+const appStyles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 
 test("desktop sidebar collapses to an icon rail and remembers the student's preference", () => {
   assert.match(app, /studyspace-sidebar-collapsed/);
   assert.match(app, /desktop-sidebar-toggle/);
   assert.match(app, /aria-expanded=\{!sidebarCollapsed\}/);
-  assert.match(app, /setSidebarCollapsed\(value => !value\)/);
+  assert.match(app, /setSidebarCollapsed\(true\)/);
+  assert.match(app, /setSidebarCollapsed\(false\)/);
+  assert.match(app, /desktop-sidebar-reopen/);
   assert.match(styles, /app-shell-sidebar-collapsed/);
   assert.match(styles, /width:76px/);
   assert.match(styles, /left:112px/);
@@ -138,4 +141,16 @@ test("SiSwati learning supports the four language skills and the official 6871 p
   assert.match(catalog, /Paper 3 Speaking \(about 15 minutes, 25%\)/);
   assert.match(hub, /selectedSyllabus\.assessment/);
   assert.match(hub, /selectedSyllabus\.coverage/);
+});
+
+
+test("desktop sidebar motion reflows the workspace and retains the liquid-glass finish", () => {
+  assert.match(appStyles, /grid-template-columns:\s*minmax\(0,\s*264px\)\s*minmax\(0,\s*1fr\)/);
+  assert.match(appStyles, /grid-template-columns:\s*minmax\(0,\s*82px\)\s*minmax\(0,\s*1fr\)/);
+  assert.match(appStyles, /grid-template-columns\s+420ms cubic-bezier/);
+  assert.match(appStyles, /min-width:\s*0/);
+  assert.match(appStyles, /backdrop-filter:\s*blur\(30px\) saturate\(165%\)/);
+  assert.match(appStyles, /studyspace-glass-drift/);
+  assert.match(appStyles, /prefers-reduced-motion:\s*reduce/);
+  assert.match(appStyles, /visibility 0s linear 340ms/);
 });
