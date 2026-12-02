@@ -37,6 +37,54 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         navigateFallback: "/planner/index.html",
         globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2,mjs,wasm,webmanifest,json,webp,jpg,jpeg,avif,gif}"],
+        // Large feature chunks and document engines are fetched only when used,
+        // then cached for repeat/offline access instead of blocking first install.
+        globIgnores: [
+          "**/StudentProfileEditor-*.js",
+          "**/StudentProfileEngagementCard-*.js",
+          "**/StudentAccountSecurity-*.js",
+          "**/StudentLibrary-*.js",
+          "**/LearningStudio-*.js",
+          "**/AcademicCalendar-*.js",
+          "**/UpcomingCalendar-*.js",
+          "**/StudyReminders-*.js",
+          "**/SubjectManager-*.js",
+          "**/SubjectLabs-*.js",
+          "**/TodaySession-*.js",
+          "**/StudentFeedback-*.js",
+          "**/MiaChat-*.js",
+          "**/LanguageLearningHub-*.js",
+          "**/StudentTimetable-*.js",
+          "**/StudentProgressPage-*.js",
+          "**/StudentMessagesPage-*.js",
+          "**/StudentFriendsPage-*.js",
+          "**/StudentNotificationCenter-*.js",
+          "**/StudentSubscription-*.js",
+          "**/pdf.worker.min-*.mjs",
+          "**/pptx_wasm_bg-*.wasm",
+          "**/PowerPointDocumentViewer-*.js",
+          "**/DocxViewer-*.js",
+          "**/SpreadsheetViewer-*.js",
+          "**/region-map-atlas-*.js"
+        ],
+        runtimeCaching: [
+          {
+            urlPattern: ({ request, url }) => url.origin === self.location.origin && (request.destination === "script" || request.destination === "worker"),
+            handler: "StaleWhileRevalidate",
+            options: {
+              cacheName: "studyspace-on-demand-code",
+              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 30 }
+            }
+          },
+          {
+            urlPattern: ({ url }) => url.origin === self.location.origin && /\\.(wasm|mjs)$/i.test(url.pathname),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "studyspace-learning-engines",
+              expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 90 }
+            }
+          }
+        ],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024
       }
     })
