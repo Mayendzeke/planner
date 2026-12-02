@@ -43,7 +43,7 @@ test("desktop collapse does not replace the mobile drawer or bottom navigation",
   assert.match(app, /id="student-navigation-drawer"/);
   assert.match(app, /className="mobile-bottom-nav"/);
   assert.match(app, /aria-label="Quick navigation"/);
-  assert.match(styles, /@media\(max-width:760px\)/);
+  assert.match(appStyles, /@media\(max-width:760px\)/);
   assert.match(styles, /desktop-sidebar-toggle\{display:none/);
 });
 
@@ -61,9 +61,9 @@ test("dashboard launchpad groups learning, resources, planning and assessment de
   }
   assert.match(app, /dashboard-shortcut-grid/);
   assert.match(styles, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
-  assert.match(styles, /@media\(max-width:1120px\)/);
-  assert.match(styles, /@media\(max-width:760px\)/);
-  assert.match(styles, /@media\(max-width:420px\)/);
+  assert.match(appStyles, /@media\(max-width:1120px\)/);
+  assert.match(appStyles, /@media\(max-width:760px\)/);
+  assert.match(appStyles, /@media\(max-width:420px\)/);
 });
 
 test("learning workspace headers include the new language studio", () => {
@@ -89,8 +89,8 @@ test("shared page controls use Study Space purple tokens and accessible theme su
 test("dense workspaces retain responsive and touch-scroll layouts", () => {
   assert.match(styles, /\.timetable-grid-scroll/);
   assert.match(styles, /overflow-x:auto/);
-  assert.match(styles, /@media\(min-width:761px\) and \(max-width:1000px\)/);
-  assert.match(styles, /@media\(max-width:760px\)/);
+  assert.match(appStyles, /@media\(min-width:761px\) and \(max-width:1000px\)/);
+  assert.match(appStyles, /@media\(max-width:760px\)/);
 });
 
 test("MIΛ keeps its approved interface, conversation history navigation and home return", () => {
@@ -159,6 +159,21 @@ test("desktop sidebar motion reflows the workspace and retains the liquid-glass 
 test("sidebar shows exactly one close control at each responsive breakpoint", () => {
   assert.match(app, /className="desktop-sidebar-toggle"/);
   assert.match(app, /className="icon-button mobile-close"/);
-  assert.match(styles, /@media \(min-width: 761px\)[\s\S]*?\.app-shell > \.sidebar \.mobile-close \{ display: none !important; \}/);
-  assert.match(styles, /@media \(max-width: 760px\)[\s\S]*?\.app-shell > \.sidebar \.desktop-sidebar-toggle \{ display: none !important; \}/);
+  assert.match(appStyles, /@media \(min-width: 761px\)[\s\S]*?\.app-shell > \.sidebar \.mobile-close \{ display: none !important; \}/);
+  assert.match(appStyles, /@media \(max-width: 760px\)[\s\S]*?\.app-shell > \.sidebar \.desktop-sidebar-toggle \{ display: none !important; \}/);
+});
+
+
+test("mobile drawer returns to its off-canvas position without shifting the page", () => {
+  assert.match(appStyles, /\.app-shell > \.sidebar\.glass-panel\s*\{[^}]*transform:\s*translate3d\(-105%,\s*0,\s*0\)/s);
+  assert.match(appStyles, /\.app-shell > \.sidebar\.glass-panel\.sidebar-open\s*\{\s*transform:\s*translate3d\(0,\s*0,\s*0\)/);
+  assert.match(appStyles, /transition:\s*transform 320ms cubic-bezier/);
+  assert.match(appStyles, /\.app-shell > \.main-area\s*\{[^}]*width:\s*100%/s);
+});
+
+test("mobile visual effects degrade gracefully for older or constrained browsers", () => {
+  assert.match(appStyles, /@supports not \(backdrop-filter:\s*blur\(1px\)\) and not \(-webkit-backdrop-filter:\s*blur\(1px\)\)/);
+  assert.match(appStyles, /@media\s*\(max-width:\s*760px\)[\s\S]*?backdrop-filter:\s*blur\(8px\)/);
+  assert.match(appStyles, /@media\s*\(prefers-reduced-transparency:\s*reduce\)/);
+  assert.doesNotMatch(appStyles, /\.app-shell > \.sidebar\.glass-panel\s*\{[^}]*will-change:\s*transform/s);
 });
