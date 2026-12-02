@@ -3976,3 +3976,22 @@ textarea:focus-visible {
 @media(prefers-reduced-motion:reduce){.cookie-consent *{scroll-behavior:auto!important;transition:none!important}}
 
 .cookie-settings-reopen{position:fixed;z-index:999;left:12px;bottom:max(12px,env(safe-area-inset-bottom));padding:8px 12px;border:1px solid var(--border);border-radius:999px;background:var(--panel-strong);color:var(--text);font-size:10px;font-weight:750;box-shadow:0 4px 18px rgba(0,0,0,.14)}
+
+
+/* Student navigation hierarchy: brand first, navigation directly beneath */
+@media(min-width:761px){
+  .sidebar>.brand{order:0}
+  .sidebar>.workspace-label{display:none}
+  .sidebar>.nav-label{order:1;padding-top:0;padding-bottom:9px}
+  .sidebar>.sidebar-nav-slot{order:2;flex:1 1 auto;min-height:0}
+  .sidebar>.profile-card{order:3;margin-top:10px;flex:0 0 auto}
+  .sidebar>.sidebar-bottom{order:4;flex:0 0 auto}
+}
+@media(max-width:760px){
+  .sidebar>.brand{order:0}
+  .sidebar>.workspace-label{display:none}
+  .sidebar>.nav-label{order:1;padding-top:0;padding-bottom:9px}
+  .sidebar>.sidebar-nav-slot{order:2;flex:1 1 auto;min-height:0}
+  .sidebar>.profile-card{order:3;margin-top:10px;flex:0 0 auto}
+  .sidebar>.sidebar-bottom{order:4;flex:0 0 auto}
+}
