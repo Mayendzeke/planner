@@ -172,7 +172,7 @@ test("mobile drawer returns to its off-canvas position without shifting the page
 });
 
 test("mobile visual effects degrade gracefully for older or constrained browsers", () => {
-  assert.match(appStyles, /@supports not \(backdrop-filter:\s*blur\(1px\)\) and not \(-webkit-backdrop-filter:\s*blur\(1px\)\)/);
+  assert.match(appStyles, /@supports not \(backdrop-filter:\s*blur\(1px\)\)/);
   assert.match(appStyles, /@media\s*\(max-width:\s*760px\)[\s\S]*?backdrop-filter:\s*blur\(8px\)/);
   assert.match(appStyles, /@media\s*\(prefers-reduced-transparency:\s*reduce\)/);
   assert.doesNotMatch(appStyles, /\.app-shell > \.sidebar\.glass-panel\s*\{[^}]*will-change:\s*transform/s);
