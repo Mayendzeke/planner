@@ -3974,3 +3974,5 @@ textarea:focus-visible {
 .cookie-preference-panel b,.cookie-preference-panel small{display:block}.cookie-preference-panel b{font-size:11px}.cookie-preference-panel small{margin-top:3px;color:var(--muted);font-size:10px;line-height:1.4}
 @media(max-width:640px){.cookie-consent{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));padding:15px;border-radius:17px}.cookie-consent-actions{display:grid;grid-template-columns:1fr 1fr}.cookie-consent-actions button{width:100%;min-height:42px}.cookie-manage-button{grid-column:1/-1;justify-content:center}.cookie-preference-panel{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.cookie-consent *{scroll-behavior:auto!important;transition:none!important}}
+
+.cookie-settings-reopen{position:fixed;z-index:999;left:12px;bottom:max(12px,env(safe-area-inset-bottom));padding:8px 12px;border:1px solid var(--border);border-radius:999px;background:var(--panel-strong);color:var(--text);font-size:10px;font-weight:750;box-shadow:0 4px 18px rgba(0,0,0,.14)}
