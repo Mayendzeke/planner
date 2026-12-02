@@ -3404,3 +3404,348 @@ textarea:focus-visible {
 @media (max-width:760px) {
   .desktop-sidebar-toggle,.desktop-sidebar-reopen { display:none !important; }
 }
+
+
+/* Premium StudySpace workspace motion and liquid-glass finish.
+   The desktop grid owns the sidebar transition so the content genuinely
+   reflows into the available space instead of appearing scaled or frozen. */
+@media (min-width: 761px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 264px) minmax(0, 1fr);
+    column-gap: 22px;
+    align-items: stretch;
+    transition:
+      grid-template-columns 420ms cubic-bezier(.22, .78, .22, 1),
+      column-gap 420ms cubic-bezier(.22, .78, .22, 1);
+  }
+
+  .app-shell > .sidebar.glass-panel {
+    width: auto;
+    min-width: 0;
+    height: calc(100dvh - 36px);
+    padding: 19px 13px 13px;
+    border: 1px solid color-mix(in srgb, var(--brand-primary) 19%, var(--glass-edge));
+    border-radius: 24px;
+    background:
+      radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--brand-primary) 13%, transparent), transparent 44%),
+      radial-gradient(ellipse at 100% 78%, color-mix(in srgb, var(--mint) 9%, transparent), transparent 40%),
+      linear-gradient(155deg, color-mix(in srgb, var(--panel-strong) 88%, rgba(255,255,255,.12)), color-mix(in srgb, var(--panel) 94%, transparent));
+    box-shadow:
+      0 22px 58px rgba(0,0,0,.17),
+      inset 0 1px 0 rgba(255,255,255,.17),
+      inset 0 -1px 0 rgba(255,255,255,.035);
+    -webkit-backdrop-filter: blur(30px) saturate(165%);
+    backdrop-filter: blur(30px) saturate(165%);
+    transition:
+      border-color 320ms ease,
+      border-radius 420ms cubic-bezier(.22,.78,.22,1),
+      box-shadow 320ms ease,
+      padding 420ms cubic-bezier(.22,.78,.22,1);
+  }
+
+  .app-shell > .sidebar.glass-panel::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: -34%;
+    right: -54%;
+    width: 92%;
+    height: 72%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--brand-primary) 12%, transparent), transparent 68%);
+    filter: blur(22px);
+    opacity: .72;
+    animation: studyspace-glass-drift 15s ease-in-out infinite alternate;
+  }
+
+  .app-shell > .sidebar > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .app-shell > .sidebar > .brand {
+    min-height: 48px;
+    padding: 0 5px 15px;
+    align-items: center;
+    transition: padding 360ms ease;
+  }
+
+  .app-shell > .sidebar > .sidebar-nav-slot {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .app-shell > .sidebar > .sidebar-nav-slot > .main-nav {
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    gap: 7px;
+    padding: 4px 5px 16px 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+    scrollbar-color: color-mix(in srgb, var(--brand-primary) 42%, var(--muted)) transparent;
+  }
+
+  .app-shell > .sidebar > .sidebar-nav-slot > .main-nav::-webkit-scrollbar { width: 5px; }
+  .app-shell > .sidebar > .sidebar-nav-slot > .main-nav::-webkit-scrollbar-thumb {
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--brand-primary) 38%, var(--mint));
+  }
+
+  .app-shell > .sidebar .nav-group { min-width: 0; }
+  .app-shell > .sidebar .nav-group-label {
+    padding: 10px 10px 6px;
+    color: color-mix(in srgb, var(--muted) 82%, var(--brand-primary));
+    letter-spacing: 1.45px;
+  }
+  .app-shell > .sidebar .nav-item {
+    min-width: 0;
+    min-height: 40px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    transition:
+      color 240ms ease,
+      background 240ms ease,
+      border-color 240ms ease,
+      box-shadow 240ms ease,
+      transform 240ms cubic-bezier(.2,.75,.25,1);
+  }
+  .app-shell > .sidebar .nav-item:hover {
+    transform: translateX(2px);
+    border-color: color-mix(in srgb, var(--brand-primary) 17%, transparent);
+    background: linear-gradient(105deg, color-mix(in srgb, var(--brand-primary) 10%, var(--panel)), color-mix(in srgb, var(--mint) 5%, transparent));
+  }
+  .app-shell > .sidebar .nav-item.active {
+    border-color: color-mix(in srgb, var(--mint) 34%, var(--brand-primary) 20%);
+    background:
+      linear-gradient(105deg, color-mix(in srgb, var(--brand-primary) 15%, var(--panel)), color-mix(in srgb, var(--mint) 9%, transparent));
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.12),
+      inset 3px 0 0 var(--mint),
+      0 7px 18px rgba(0,0,0,.08);
+  }
+
+  .app-shell > .main-area {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0 8px 0 0;
+    overflow: visible;
+    transition: padding 420ms cubic-bezier(.22,.78,.22,1);
+  }
+
+  .app-shell > .main-area > .topbar {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 74%, transparent), color-mix(in srgb, var(--bg) 58%, transparent)) !important;
+    background-color: color-mix(in srgb, var(--bg) 66%, transparent) !important;
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--bg) 74%, transparent), color-mix(in srgb, var(--bg) 58%, transparent)) !important;
+    border-bottom-color: color-mix(in srgb, var(--brand-primary) 14%, var(--border));
+    box-shadow: 0 10px 28px rgba(0,0,0,.055), inset 0 1px 0 rgba(255,255,255,.06);
+    -webkit-backdrop-filter: blur(22px) saturate(155%) !important;
+    backdrop-filter: blur(22px) saturate(155%) !important;
+  }
+
+  .app-shell .page-content {
+    width: 100%;
+    min-width: 0;
+    max-width: 1540px;
+    padding-right: clamp(2px, 1.1vw, 18px);
+    padding-left: clamp(2px, 1.1vw, 18px);
+  }
+
+  .app-shell-sidebar-collapsed {
+    grid-template-columns: minmax(0, 82px) minmax(0, 1fr);
+    column-gap: 17px;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar.glass-panel {
+    align-items: stretch;
+    padding: 17px 9px 12px;
+    border-radius: 22px;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar > .brand {
+    justify-content: center;
+    padding: 0 0 14px;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .brand-home-link {
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .brand-home-link > div:last-child {
+    max-width: 0;
+    margin: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(-7px);
+    visibility: hidden;
+    transition: opacity 150ms ease, transform 240ms ease, max-width 360ms ease, visibility 0s linear 360ms;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .workspace-label,
+  .app-shell-sidebar-collapsed > .sidebar .nav-label,
+  .app-shell-sidebar-collapsed > .sidebar .nav-group-label {
+    max-height: 0;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 140ms ease, max-height 300ms ease, padding 300ms ease, visibility 0s linear 300ms;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .profile-card {
+    max-height: 0;
+    min-height: 0;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 140ms ease, max-height 340ms ease, margin 340ms ease, padding 340ms ease, visibility 0s linear 340ms;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .nav-item > span {
+    max-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-5px);
+    transition: opacity 140ms ease, transform 220ms ease, max-width 340ms ease, visibility 0s linear 340ms;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .offline-status,
+  .app-shell-sidebar-collapsed > .sidebar .install-help {
+    max-height: 0;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 140ms ease, max-height 300ms ease, padding 300ms ease, visibility 0s linear 300ms;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .desktop-sidebar-toggle {
+    margin: 0;
+    transform: none;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .sidebar-nav-slot { width: 100%; }
+  .app-shell-sidebar-collapsed > .sidebar .main-nav { padding: 0 0 8px; scrollbar-width: none; }
+  .app-shell-sidebar-collapsed > .sidebar .main-nav::-webkit-scrollbar { display: none; }
+  .app-shell-sidebar-collapsed > .sidebar .nav-group { display: grid; gap: 6px; }
+  .app-shell-sidebar-collapsed > .sidebar .nav-item {
+    justify-content: center;
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 4px;
+    gap: 0;
+    transform: none;
+  }
+  .app-shell-sidebar-collapsed > .sidebar .nav-item:hover { transform: translateY(-1px); }
+  .app-shell-sidebar-collapsed > .sidebar .sidebar-bottom { width: 100%; }
+  .app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .nav-item { justify-content: center; }
+  .app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .nav-item > svg { flex: 0 0 auto; }
+
+  .desktop-sidebar-toggle {
+    width: 33px;
+    height: 33px;
+    flex: 0 0 33px;
+    border: 1px solid color-mix(in srgb, var(--brand-primary) 22%, var(--border));
+    border-radius: 11px;
+    color: var(--muted);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--panel) 86%, white 5%), color-mix(in srgb, var(--panel) 94%, transparent));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 5px 16px rgba(0,0,0,.08);
+    transition: color 220ms ease, background 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 260ms cubic-bezier(.2,.75,.25,1);
+  }
+  .desktop-sidebar-toggle:hover {
+    color: var(--brand-primary);
+    border-color: color-mix(in srgb, var(--brand-primary) 42%, var(--border));
+    background: color-mix(in srgb, var(--brand-primary) 11%, var(--panel));
+    box-shadow: 0 7px 18px color-mix(in srgb, var(--brand-primary) 13%, transparent);
+    transform: rotate(90deg);
+  }
+
+  .desktop-sidebar-reopen {
+    width: 39px;
+    height: 39px;
+    flex: 0 0 39px;
+    border: 1px solid color-mix(in srgb, var(--brand-primary) 34%, var(--border));
+    border-radius: 13px;
+    color: var(--brand-primary);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--brand-primary) 13%, var(--panel)), color-mix(in srgb, var(--mint) 8%, var(--panel)));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 22px rgba(0,0,0,.09);
+    transition: transform 260ms cubic-bezier(.2,.75,.25,1), box-shadow 260ms ease, border-color 260ms ease;
+  }
+  .desktop-sidebar-reopen:hover {
+    transform: translateX(-2px);
+    border-color: color-mix(in srgb, var(--mint) 45%, var(--brand-primary));
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--brand-primary) 13%, transparent);
+  }
+}
+
+@keyframes studyspace-glass-drift {
+  from { transform: translate3d(-3%, -2%, 0) scale(.96); opacity: .48; }
+  to { transform: translate3d(4%, 5%, 0) scale(1.08); opacity: .82; }
+}
+
+@media (max-width: 760px) {
+  .app-shell > .sidebar.glass-panel {
+    background:
+      radial-gradient(ellipse at 10% 0%, color-mix(in srgb, var(--brand-primary) 14%, transparent), transparent 46%),
+      linear-gradient(155deg, color-mix(in srgb, var(--panel-strong) 92%, rgba(255,255,255,.1)), var(--panel));
+    border-right: 1px solid color-mix(in srgb, var(--brand-primary) 23%, var(--border));
+    box-shadow: 18px 0 58px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.14);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    backdrop-filter: blur(28px) saturate(160%);
+    transition: transform 360ms cubic-bezier(.22,.78,.22,1);
+    will-change: transform;
+  }
+  .app-shell > .main-area {
+    min-width: 0;
+    width: 100%;
+  }
+  .mobile-scrim {
+    background: rgba(4,8,20,.54);
+    -webkit-backdrop-filter: blur(8px) saturate(120%);
+    backdrop-filter: blur(8px) saturate(120%);
+    animation: studyspace-scrim-in 280ms ease both;
+  }
+}
+
+@keyframes studyspace-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell,
+  .app-shell > .sidebar.glass-panel,
+  .app-shell > .main-area,
+  .app-shell > .sidebar .nav-item,
+  .desktop-sidebar-toggle,
+  .desktop-sidebar-reopen,
+  .mobile-scrim {
+    transition: none !important;
+    animation: none !important;
+  }
+}
