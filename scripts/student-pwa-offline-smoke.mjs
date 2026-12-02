@@ -21,7 +21,7 @@ async function waitForPreview(server) {
 }
 
 async function main() {
-  const server = spawn("npm", ["run", "preview", "--", "--host", "127.0.0.1", "--port", "4174", "--strictPort"], {
+  const server = spawn("npm", ["run", "preview", "--", "--host", "127.0.0.1", "--port", "4174", "--strictPort", "--bypass-lock"], {
     stdio: "inherit",
     env: process.env,
   });
