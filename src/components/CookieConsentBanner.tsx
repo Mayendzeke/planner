@@ -20,6 +20,12 @@ export default function CookieConsentBanner() {
   const [marketing, setMarketing] = useState(false)
 
   useEffect(() => {
+    const reopen = () => { setManage(true); setVisible(true) }
+    window.addEventListener('studyspace:open-cookie-settings', reopen)
+    return () => window.removeEventListener('studyspace:open-cookie-settings', reopen)
+  }, [])
+
+  useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY)
       if (saved) {
