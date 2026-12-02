@@ -1425,7 +1425,7 @@ export default function App() {
           <div className="profile-completion-track" role="progressbar" aria-label="Profile setup progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={profileCompletion}><span style={{width: profileCompletion + "%"}} /></div>
         </section>}
         {error&&<div className="alert error-alert" role="alert">{error}<button onClick={()=>setError("")} aria-label="Dismiss error"><X size={15}/></button></div>}
-        <Suspense fallback={<section className="glass-panel loading-panel"><div className="loader"/><strong>Opening this page…</strong><p>Your learning tools are loading.</p></section>}>{!ready?<section className="glass-panel loading-panel"><div className="loader"/><strong>Opening your study space…</strong><p>Your local records are being loaded.</p></section>:<>
+        <Suspense fallback={<section data-route-chunk-loading="true" className="glass-panel loading-panel"><div className="loader"/><strong>Opening this page…</strong><p>Your learning tools are loading.</p></section>}>{!ready?<section className="glass-panel loading-panel"><div className="loader"/><strong>Opening your study space…</strong><p>Your local records are being loaded.</p></section>:<>
         {page==="Overview"&&<><section className="stats-grid">
           <Stat label="OPEN TASKS" value={String(openTasks.length)} detail={dueToday.length+" due today"} icon={<ClipboardList size={17}/>} tone="mint"/>
           <Stat label="OVERDUE" value={String(overdue.length)} detail={overdue.length?"Needs your attention":"Nothing overdue"} icon={<AlarmClock size={17}/>} tone={overdue.length?"rose":"violet"}/>
