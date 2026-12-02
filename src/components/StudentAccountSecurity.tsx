@@ -179,5 +179,16 @@ export default function StudentAccountSecurity({ required = false, expectedUserI
       </div>
       <small>For learners under 18, a parent or legal guardian must submit the request. Do not send passwords, MoMo PINs or one-time codes. Email is not sent until you press Send in your email app.</small>
     </section>}
+    {!required && <section className="account-legal-links" aria-labelledby="account-legal-heading">
+      <h3 id="account-legal-heading">Business &amp; legal information</h3>
+      <p>Review who operates Study Space and the policies that apply to your account and payments.</p>
+      <div>
+        <a href="https://mayendzeke.github.io/studyspace-website/business.html" target="_blank" rel="noreferrer">Business details</a>
+        <a href="https://mayendzeke.github.io/studyspace-website/privacy.html" target="_blank" rel="noreferrer">Privacy Policy</a>
+        <a href="https://mayendzeke.github.io/studyspace-website/terms.html" target="_blank" rel="noreferrer">Terms of Service</a>
+        <a href="https://mayendzeke.github.io/studyspace-website/refunds.html" target="_blank" rel="noreferrer">Refunds</a>
+        <a href="https://mayendzeke.github.io/studyspace-website/cookies.html" target="_blank" rel="noreferrer">Cookie settings policy</a>
+      </div>
+    </section>}
   </section>;
 }
