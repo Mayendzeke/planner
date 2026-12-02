@@ -196,3 +196,10 @@ test("PWA caches on-demand learning engines after first use instead of precachin
   assert.match(pwa, /studyspace-on-demand-code/);
   assert.match(pwa, /studyspace-learning-engines/);
 });
+
+
+test("older Android browser fallback retains readable glass surfaces without color-mix", () => {
+  assert.match(appStyles, /@supports not \(color:\s*color-mix\(in srgb, white, black\)\)/);
+  assert.match(appStyles, /background-color:\s*var\(--panel-strong\) !important/);
+  assert.match(appStyles, /\.app-shell \.nav-item\.active\s*\{[^}]*background:\s*rgba\(169,154,251/);
+});
