@@ -177,3 +177,22 @@ test("mobile visual effects degrade gracefully for older or constrained browsers
   assert.match(appStyles, /@media\s*\(prefers-reduced-transparency:\s*reduce\)/);
   assert.doesNotMatch(appStyles, /\.app-shell > \.sidebar\.glass-panel\s*\{[^}]*will-change:\s*transform/s);
 });
+
+
+test("heavy student workspaces are split into on-demand route chunks", () => {
+  for (const component of ["StudentLibrary", "LearningStudio", "MiaChat", "LanguageLearningHub", "StudentTimetable", "StudentMessagesPage", "StudentFriendsPage"]) {
+    assert.match(app, new RegExp("lazy\\(\\(\\) => import\\(\\\"\\./components/" + component + "\\\"\\)\\)"));
+  }
+  assert.match(app, /<Suspense fallback=/);
+  assert.match(app, /<Suspense fallback=\{null\}><StudentNotificationCenter/);
+});
+
+test("PWA caches on-demand learning engines after first use instead of precaching all of them", () => {
+  const pwa = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
+  assert.match(pwa, /globIgnores:/);
+  assert.match(pwa, /pdf\.worker\.min-/);
+  assert.match(pwa, /pptx_wasm_bg-/);
+  assert.match(pwa, /region-map-atlas-/);
+  assert.match(pwa, /studyspace-on-demand-code/);
+  assert.match(pwa, /studyspace-learning-engines/);
+});
