@@ -77,7 +77,7 @@ export default defineConfig({
             }
           },
           {
-            urlPattern: ({ url }) => /\\.(wasm|mjs)$/i.test(url.pathname),
+            urlPattern: ({ url }) => /\.(wasm|mjs)$/i.test(url.pathname),
             handler: "CacheFirst",
             options: {
               cacheName: "studyspace-learning-engines",
