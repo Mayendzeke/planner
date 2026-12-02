@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Settings2, ShieldCheck, X } from 'lucide-react'
+import { Settings2, ShieldCheck } from 'lucide-react'
 
 type Preferences = { necessary: true; analytics: boolean; marketing: boolean; savedAt: string; version: string }
 const STORAGE_KEY = 'studyspace-cookie-preferences-v1'
