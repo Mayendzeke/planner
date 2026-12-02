@@ -154,3 +154,11 @@ test("desktop sidebar motion reflows the workspace and retains the liquid-glass 
   assert.match(appStyles, /prefers-reduced-motion:\s*reduce/);
   assert.match(appStyles, /visibility 0s linear 340ms/);
 });
+
+
+test("sidebar shows exactly one close control at each responsive breakpoint", () => {
+  assert.match(app, /className="desktop-sidebar-toggle"/);
+  assert.match(app, /className="icon-button mobile-close"/);
+  assert.match(styles, /@media \(min-width: 761px\)[\s\S]*?\.app-shell > \.sidebar \.mobile-close \{ display: none !important; \}/);
+  assert.match(styles, /@media \(max-width: 760px\)[\s\S]*?\.app-shell > \.sidebar \.desktop-sidebar-toggle \{ display: none !important; \}/);
+});
