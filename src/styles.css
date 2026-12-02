@@ -3892,7 +3892,7 @@ textarea:focus-visible {
   }
 }
 
-@supports not (backdrop-filter: blur(1px)) and not (-webkit-backdrop-filter: blur(1px)) {
+@supports not (backdrop-filter: blur(1px)) {
   .app-shell > .sidebar.glass-panel,
   .app-shell .glass-panel,
   .app-shell .profile-card,
