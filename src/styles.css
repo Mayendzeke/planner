@@ -3956,3 +3956,251 @@ textarea:focus-visible {
     background: rgba(112,215,182,.12);
   }
 }
+
+
+/* Study Space shell repair — authoritative desktop layout overrides.
+   The main area previously retained fixed-position offsets from an older
+   viewport-scrolling layout while also participating in the desktop grid.
+   That double layout caused the dead gap, horizontal overflow and broken rail. */
+@media (min-width: 761px) {
+  .app-shell {
+    display: grid !important;
+    grid-template-columns: minmax(0, 264px) minmax(0, 1fr) !important;
+    column-gap: 20px !important;
+    row-gap: 0 !important;
+    align-items: stretch !important;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 18px !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+  }
+
+  .app-shell.app-shell-sidebar-collapsed {
+    grid-template-columns: 78px minmax(0, 1fr) !important;
+    column-gap: 16px !important;
+  }
+
+  .app-shell > .sidebar.glass-panel {
+    position: sticky !important;
+    inset: 18px auto auto  auto !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: calc(100dvh - 36px) !important;
+    min-height: 420px !important;
+    max-height: calc(100dvh - 36px) !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    align-self: start !important;
+    transition: width 260ms cubic-bezier(.2,.75,.25,1),
+      padding 260ms cubic-bezier(.2,.75,.25,1),
+      border-radius 260ms ease !important;
+  }
+
+  .app-shell > .main-area,
+  .app-shell.app-shell-sidebar-collapsed > .main-area {
+    position: relative !important;
+    inset: auto !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: calc(100dvh - 36px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    overscroll-behavior: auto !important;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar.glass-panel {
+    align-items: stretch !important;
+    padding: 16px 8px 12px !important;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar > .brand {
+    justify-content: center !important;
+    gap: 0 !important;
+    padding: 0 0 14px !important;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .brand-home-link {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    height: 38px !important;
+    justify-content: center !important;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .brand-home-link > div:last-child,
+  .app-shell-sidebar-collapsed > .sidebar .workspace-label,
+  .app-shell-sidebar-collapsed > .sidebar .profile-card,
+  .app-shell-sidebar-collapsed > .sidebar .nav-label,
+  .app-shell-sidebar-collapsed > .sidebar .nav-group-label,
+  .app-shell-sidebar-collapsed > .sidebar .nav-item > span,
+  .app-shell-sidebar-collapsed > .sidebar .offline-status,
+  .app-shell-sidebar-collapsed > .sidebar .install-help {
+    display: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .desktop-sidebar-toggle {
+    display: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .sidebar-nav-slot {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .main-nav {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 0 8px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-width: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .main-nav::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .nav-group {
+    display: grid !important;
+    gap: 7px !important;
+    margin: 0 0 9px !important;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .nav-item,
+  .app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .nav-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    min-height: 44px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border-radius: 13px !important;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .nav-item > svg {
+    flex: 0 0 auto !important;
+    width: 19px;
+    height: 19px;
+  }
+
+  .app-shell-sidebar-collapsed > .sidebar .sidebar-bottom {
+    width: 100% !important;
+    margin-top: auto !important;
+  }
+
+  .app-shell > .main-area > .topbar {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    gap: 12px !important;
+    padding: 12px 14px !important;
+    min-height: 66px !important;
+    box-sizing: border-box !important;
+  }
+
+  .app-shell > .main-area > .topbar .topbar-brand-home {
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    border: 1px solid var(--border) !important;
+    background: color-mix(in srgb, var(--panel-strong) 88%, transparent) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 5px 16px rgba(0,0,0,.08);
+  }
+
+  .app-shell > .main-area > .topbar .topbar-brand-home .brand-logo-image {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .app-shell > .main-area > .topbar .topbar-actions {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    justify-content: flex-end !important;
+    gap: 9px !important;
+  }
+
+  .app-shell > .main-area > .topbar .search-box {
+    flex: 1 1 260px !important;
+    width: auto !important;
+    max-width: 360px !important;
+    min-width: 120px !important;
+  }
+
+  .app-shell > .main-area > .page-content {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 1540px !important;
+    margin-inline: auto !important;
+    padding: 28px clamp(4px, 1vw, 16px) 40px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-shell,
+  .app-shell > .main-area {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+  .app-shell > .main-area {
+    position: relative !important;
+    inset: auto !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 14px !important;
+  }
+  .app-shell > .main-area > .topbar {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 7px !important;
+  }
+  .app-shell > .main-area > .topbar .topbar-actions {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  .app-shell > .main-area > .topbar .search-box {
+    min-width: 0 !important;
+  }
+}
+
+.app-shell .page-content,
+.app-shell .page-content > *,
+.app-shell .welcome-row,
+.app-shell .dashboard-grid,
+.app-shell .stats-grid {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell,
+  .app-shell > .sidebar.glass-panel,
+  .app-shell > .main-area,
+  .app-shell .topbar-brand-home {
+    transition: none !important;
+  }
+}
