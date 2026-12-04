@@ -6,6 +6,7 @@ const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/student-experience.css", import.meta.url), "utf8");
 const appStyles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 const navStyles = readFileSync(new URL("../src/student-navigation-premium.css", import.meta.url), "utf8");
+const main = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 
 test("desktop sidebar collapses to an icon rail and remembers the student's preference", () => {
@@ -213,4 +214,20 @@ test("mobile glass rendering limits backdrop blur to navigation surfaces", () =>
   assert.match(appStyles, /\.app-shell > \.sidebar\.glass-panel\s*\{[^}]*backdrop-filter:\s*none !important/s);
   assert.match(appStyles, /\.mobile-bottom-nav\s*\{[\s\S]*?backdrop-filter:\s*blur\(8px\)/);
   assert.match(appStyles, /\.onboarding-glow,[\s\S]*?display:\s*none !important/);
+});
+
+test("the brand stays anchored in the sidebar and the toolbar uses the shared glass surface", () => {
+  assert.match(main, /import "\.\/student-navigation-premium\.css"/);
+  assert.match(app, /className="nav-label">MENU/);
+  assert.match(navStyles, /nav-label::after/);
+  assert.match(navStyles, /brand-home-link > div:last-child[\s\S]*?transition:/);
+  assert.match(navStyles, /topbar[\s\S]*?backdrop-filter: blur\(22px\) saturate\(145%\)/);
+  const start = app.indexOf('<aside id="student-navigation-drawer"');
+  const end = app.indexOf("</aside>", start);
+  const sidebar = app.slice(start, end);
+  assert.match(sidebar, /brand-logo-image/);
+  assert.doesNotMatch(sidebar, /<X size=/);
+  const headerStart = app.indexOf('<header className="topbar"');
+  const headerEnd = app.indexOf("</header>", headerStart);
+  assert.doesNotMatch(app.slice(headerStart, headerEnd), /brand-logo-image|favicon\.svg/);
 });
