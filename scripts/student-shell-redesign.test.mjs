@@ -187,7 +187,7 @@ test("heavy student workspaces are split into on-demand route chunks", () => {
     assert.match(app, new RegExp("lazy\\(\\(\\) => import\\(\\\"\\./components/" + component + "\\\"\\)\\)"));
   }
   assert.match(app, /<Suspense fallback=/);
-  assert.match(app, /<Suspense fallback=\{null\}><StudentNotificationCenter/);
+  assert.match(app, /notification-loading/);
 });
 
 test("PWA caches on-demand learning engines after first use instead of precaching all of them", () => {
@@ -230,4 +230,92 @@ test("the brand stays anchored in the sidebar and the toolbar uses the shared gl
   const headerStart = app.indexOf('<header className="topbar"');
   const headerEnd = app.indexOf("</header>", headerStart);
   assert.doesNotMatch(app.slice(headerStart, headerEnd), /brand-logo-image|favicon\.svg/);
+});
+
+
+test("the workspace uses one responsive grid and the toolbar belongs to the main surface", () => {
+  assert.match(navStyles, /grid-template-columns: minmax\(0, 264px\) minmax\(0, 1fr\)/);
+  assert.match(navStyles, /grid-template-columns: 76px minmax\(0, 1fr\)/);
+  assert.match(navStyles, /\.app-shell:not\(\.app-shell-mia\) > \.main-area[\s\S]*?margin: 0 !important/);
+  assert.match(navStyles, /\.app-shell:not\(\.app-shell-mia\) > \.main-area > \.topbar[\s\S]*?border-radius: 0 !important/);
+  assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?display: block !important/);
+  assert.match(navStyles, /safe-area-inset-bottom/);
+});
+
+
+
+const referralPage = readFileSync(new URL("../src/components/StudentReferralPage.tsx", import.meta.url), "utf8");
+const referralStyles = readFileSync(new URL("../src/components/StudentReferralPage.css", import.meta.url), "utf8");
+const referralMigration = readFileSync(new URL("../supabase/migrations/20261204212002_studyspace_referral_surprise_rewards.sql", import.meta.url), "utf8");
+const referralExpiryMigration = readFileSync(new URL("../supabase/migrations/20261204212215_studyspace_referral_access_reward_expiry_once.sql", import.meta.url), "utf8");
+const referralSecureMigration = readFileSync(new URL("../supabase/migrations/20261204212521_studyspace_secure_referral_reward_draw.sql", import.meta.url), "utf8");
+
+test("referrals are discoverable from the dashboard and the main navigation", () => {
+  assert.match(app, /"Rewards & referrals"/);
+  assert.match(app, /label: "REWARDS", names: \["Rewards & referrals"\]/);
+  assert.match(app, /Invite a study partner\. Get a surprise reward\./);
+  assert.match(app, /page==="Rewards & referrals"&&<StudentReferralPage\/>/);
+  assert.match(app, /dashboard-referral-promo/);
+});
+
+test("referral centre shares codes, accepts invite links and displays the reward history", () => {
+  assert.match(referralPage, /get_or_create_studyspace_referral_code/);
+  assert.match(referralPage, /claim_studyspace_referral_code/);
+  assert.match(referralPage, /new URLSearchParams\(window\.location\.search\)/);
+  assert.match(referralPage, /navigator\.share/);
+  assert.match(referralPage, /student_referral_rewards/);
+  assert.match(referralPage, /30 days/);
+  assert.match(referralPage, /1,000 XP/);
+  assert.match(referralStyles, /@media\(max-width:760px\)/);
+  assert.match(referralStyles, /@media\(max-width:420px\)/);
+});
+
+test("referral surprise rewards are server-selected, idempotent and protected by RLS", () => {
+  assert.match(referralMigration, /enable row level security/i);
+  assert.match(referralMigration, /student_referral_rewards_read_own/);
+  assert.match(referralMigration, /unique \(referral_id, learner_id\)/i);
+  assert.match(referralMigration, /floor\(random\(\) \* 100\)/i);
+  assert.match(referralMigration, /v_reward_value := 30/);
+  assert.match(referralMigration, /v_reward_value := 300/);
+  assert.match(referralMigration, /v_reward_value := 500/);
+  assert.match(referralMigration, /v_reward_value := 1000/);
+  assert.match(referralMigration, /referral_access_bonus_days/);
+  assert.match(referralMigration, /revoke all on public\.student_referral_rewards from anon, authenticated/i);
+});
+
+test("mobile notification loading never renders a blank suspense placeholder", () => {
+  assert.match(app, /fallback=\{<span className="notification-loading" role="status">Loading notifications…<\/span>\}/);
+});
+
+
+
+test("complimentary referral access extends the current expiry once instead of becoming a permanent renewal multiplier", () => {
+  assert.match(referralExpiryMigration, /subscription_expires_at\s*=\s*greatest\(coalesce\(subscription_expires_at, now\(\)\), now\(\)\)\s*\+ make_interval/i);
+  assert.match(referralExpiryMigration, /trial_expires_at\s*=\s*greatest\(coalesce\(trial_expires_at, now\(\)\), now\(\)\)\s*\+ make_interval/i);
+  assert.match(referralExpiryMigration, /drop column if exists referral_access_bonus_days/i);
+  assert.doesNotMatch(referralExpiryMigration, /referral_access_bonus_days\s*\+\s*v_reward_value/i);
+});
+
+test("incoming referral links are captured after mount and removed from the address bar", () => {
+  assert.doesNotMatch(referralPage, /useState\(readPendingCode\)/);
+  assert.match(referralPage, /useEffect\(\(\) => \{[\s\S]*?readPendingCode\(\)[\s\S]*?history\.replaceState/);
+  assert.match(referralPage, /pendingClaimStarted\.current/);
+});
+
+test("referral reward selection uses cryptographic randomness and only the published prizes", () => {
+  assert.match(referralSecureMigration, /extensions\.gen_random_bytes\(4\)/);
+  assert.match(referralSecureMigration, /4294967200/);
+  assert.match(referralSecureMigration, /reward_value in \(300, 500, 1000\)/);
+  assert.match(referralSecureMigration, /reward_type = 'access_days' and reward_value = 30/);
+  assert.match(referralPage, /10% chance/);
+  assert.match(referralPage, /45% chance/);
+  assert.match(referralPage, /30% chance/);
+  assert.match(referralPage, /15% chance/);
+});
+
+test("referral query links survive registration and sign-in redirects", () => {
+  assert.match(app, /studyspace-pending-referral-code/);
+  assert.match(app, /new URLSearchParams\(window\.location\.search\)/);
+  assert.match(app, /localStorage\.setItem\("studyspace-pending-referral-code", incoming\)/);
+  assert.match(app, /history\.replaceState/);
 });
