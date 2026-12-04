@@ -10,6 +10,14 @@
 .app-shell:not(.app-shell-mia) > .sidebar .brand-home-link {
   min-height: 42px;
   gap: 11px;
+  width: 100%;
+}
+.app-shell:not(.app-shell-mia) > .sidebar .brand-home-link > div:last-child {
+  display: block;
+  max-width: 190px;
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity .22s ease, max-width .28s ease, transform .28s ease;
 }
 .app-shell:not(.app-shell-mia) > .sidebar .brand-mark {
   width: 42px;
