@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Clock3, Copy, Gift, RefreshCw, Share2, ShieldCheck, Users, Zap, Crown } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import "./StudentReferralPage.css";
 
 type Referral = { id: string; status: string; created_at: string; qualified_at: string | null };
 type Reward = { id: string; recipient_role: string; reward_type: string; reward_value: number; created_at: string };
