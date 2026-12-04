@@ -1,0 +1,135 @@
+/* Study Space — unified premium student navigation shell.
+   The sidebar owns the single brand mark; the toolbar is reserved for workspace tools. */
+.app-shell:not(.app-shell-mia) > .sidebar .brand {
+  min-height: 54px;
+  align-items: center;
+  padding: 0 5px 16px;
+  margin: 0 0 13px;
+  border-bottom: 1px solid var(--border);
+}
+.app-shell:not(.app-shell-mia) > .sidebar .brand-home-link {
+  min-height: 42px;
+  gap: 11px;
+}
+.app-shell:not(.app-shell-mia) > .sidebar .brand-mark {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+}
+.app-shell:not(.app-shell-mia) > .sidebar .brand-logo-image {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+.app-shell:not(.app-shell-mia) > .sidebar .brand-name {
+  font-size: 19px;
+  letter-spacing: -.75px;
+}
+.app-shell:not(.app-shell-mia) > .sidebar .brand-subtitle {
+  margin-top: 3px;
+  font-size: 7px;
+  letter-spacing: 1.15px;
+}
+.app-shell:not(.app-shell-mia) > .sidebar .desktop-sidebar-footer-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 38px;
+  margin: 10px auto 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb,var(--panel-strong) 88%,transparent);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.app-shell:not(.app-shell-mia) > .sidebar .desktop-sidebar-footer-toggle:hover {
+  color: var(--brand-primary);
+  border-color: color-mix(in srgb,var(--brand-primary) 48%,var(--border));
+  background: color-mix(in srgb,var(--brand-primary) 10%,var(--panel-strong));
+  transform: translateX(-1px);
+}
+.app-shell:not(.app-shell-mia) > .sidebar .desktop-sidebar-footer-toggle:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 3px;
+}
+.app-shell:not(.app-shell-mia) > .main-area > .topbar {
+  justify-content: flex-end;
+}
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .topbar-actions {
+  margin-left: auto;
+}
+.app-shell:not(.app-shell-mia) .topbar-brand-home,
+.app-shell:not(.app-shell-mia) .desktop-sidebar-reopen {
+  display: none !important;
+}
+
+/* A compact rail keeps the same single logo anchor and moves the label away cleanly. */
+@media (min-width: 761px) {
+  .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .brand {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .brand-home-link {
+    justify-content: center;
+  }
+  .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .brand-mark,
+  .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .brand-logo-image {
+    width: 40px;
+    height: 40px;
+  }
+  .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .desktop-sidebar-footer-toggle {
+    align-self: center;
+    margin-top: 9px;
+  }
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar {
+    min-height: 68px;
+  }
+}
+@media (max-width: 760px) {
+  .app-shell:not(.app-shell-mia) > .sidebar .brand {
+    min-height: 54px;
+    padding: 0 2px 13px;
+    margin-bottom: 10px;
+  }
+  .app-shell:not(.app-shell-mia) > .sidebar .mobile-close {
+    display: grid !important;
+    place-items: center;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: color-mix(in srgb,var(--panel-strong) 85%,transparent);
+    color: var(--muted);
+  }
+  .app-shell:not(.app-shell-mia) > .sidebar .desktop-sidebar-footer-toggle {
+    display: none !important;
+  }
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar {
+    justify-content: flex-end;
+  }
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar .topbar-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+  .app-shell:not(.app-shell-mia) .mobile-bottom-nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell:not(.app-shell-mia) > .sidebar .desktop-sidebar-footer-toggle {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-shell:not(.app-shell-mia) > .sidebar .desktop-sidebar-footer-toggle {
+    background: var(--panel-strong);
+  }
+}
