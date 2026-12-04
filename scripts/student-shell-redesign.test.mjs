@@ -5,15 +5,17 @@ import { readFileSync } from "node:fs";
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/student-experience.css", import.meta.url), "utf8");
 const appStyles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+const navStyles = readFileSync(new URL("../src/student-navigation-premium.css", import.meta.url), "utf8");
+const main = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 
 test("desktop sidebar collapses to an icon rail and remembers the student's preference", () => {
   assert.match(app, /studyspace-sidebar-collapsed/);
   assert.match(app, /desktop-sidebar-toggle/);
   assert.match(app, /aria-expanded=\{!sidebarCollapsed\}/);
-  assert.match(app, /setSidebarCollapsed\(true\)/);
-  assert.match(app, /setSidebarCollapsed\(false\)/);
-  assert.match(app, /desktop-sidebar-reopen/);
+  assert.match(app, /setSidebarCollapsed\(value => !value\)/);
+  assert.match(app, /desktop-sidebar-footer-toggle/);
+  assert.doesNotMatch(app, /desktop-sidebar-reopen/);
   assert.match(styles, /app-shell-sidebar-collapsed/);
   assert.match(styles, /width:76px/);
   assert.match(styles, /left:112px/);
@@ -29,7 +31,8 @@ test("student toolbar is clean and keeps only essential controls", () => {
   assert.match(header, /Search tasks and subjects/);
   assert.match(header, /StudentNotificationCenter/);
   assert.match(header, /top-avatar-button/);
-  assert.match(header, /topbar-brand-home/);
+  assert.doesNotMatch(header, /topbar-brand-home/);
+  assert.doesNotMatch(header, /favicon\.svg|brand-logo-image/);
   assert.doesNotMatch(header, /desktop-sidebar-toggle|mobile-menu-button|hamburger|menu-button/);
 });
 
@@ -44,7 +47,7 @@ test("desktop collapse does not replace the mobile drawer or bottom navigation",
   assert.match(app, /className="mobile-bottom-nav"/);
   assert.match(app, /aria-label="Quick navigation"/);
   assert.match(appStyles, /@media\(max-width:760px\)/);
-  assert.match(styles, /desktop-sidebar-toggle\{display:none/);
+  assert.match(navStyles, /desktop-sidebar-footer-toggle\s*\{\s*display: none !important/);
 });
 
 test("learning pages expose contextual shortcuts without removing destinations", () => {
@@ -157,10 +160,10 @@ test("desktop sidebar motion reflows the workspace and retains the liquid-glass 
 
 
 test("sidebar shows exactly one close control at each responsive breakpoint", () => {
-  assert.match(app, /className="desktop-sidebar-toggle"/);
+  assert.match(app, /className="desktop-sidebar-toggle desktop-sidebar-footer-toggle"/);
   assert.match(app, /className="icon-button mobile-close"/);
   assert.match(appStyles, /@media \(min-width: 761px\)[\s\S]*?\.app-shell > \.sidebar \.mobile-close \{ display: none !important; \}/);
-  assert.match(appStyles, /@media \(max-width: 760px\)[\s\S]*?\.app-shell > \.sidebar \.desktop-sidebar-toggle \{ display: none !important; \}/);
+  assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?desktop-sidebar-footer-toggle[\s\S]*?display: none !important/);
 });
 
 
@@ -211,4 +214,20 @@ test("mobile glass rendering limits backdrop blur to navigation surfaces", () =>
   assert.match(appStyles, /\.app-shell > \.sidebar\.glass-panel\s*\{[^}]*backdrop-filter:\s*none !important/s);
   assert.match(appStyles, /\.mobile-bottom-nav\s*\{[\s\S]*?backdrop-filter:\s*blur\(8px\)/);
   assert.match(appStyles, /\.onboarding-glow,[\s\S]*?display:\s*none !important/);
+});
+
+test("the brand stays anchored in the sidebar and the toolbar uses the shared glass surface", () => {
+  assert.match(main, /import "\.\/student-navigation-premium\.css"/);
+  assert.match(app, /className="nav-label">MENU/);
+  assert.match(navStyles, /nav-label::after/);
+  assert.match(navStyles, /brand-home-link > div:last-child[\s\S]*?transition:/);
+  assert.match(navStyles, /topbar[\s\S]*?backdrop-filter: blur\(22px\) saturate\(145%\)/);
+  const start = app.indexOf('<aside id="student-navigation-drawer"');
+  const end = app.indexOf("</aside>", start);
+  const sidebar = app.slice(start, end);
+  assert.match(sidebar, /brand-logo-image/);
+  assert.doesNotMatch(sidebar, /<X size=/);
+  const headerStart = app.indexOf('<header className="topbar"');
+  const headerEnd = app.indexOf("</header>", headerStart);
+  assert.doesNotMatch(app.slice(headerStart, headerEnd), /brand-logo-image|favicon\.svg/);
 });

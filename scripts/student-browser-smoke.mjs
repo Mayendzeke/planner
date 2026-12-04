@@ -199,13 +199,24 @@ async function main() {
     await delay(400);
     const openedDrawer = await sidebar.boundingBox();
     assert.ok(openedDrawer && Math.abs(openedDrawer.x) < 1, "Mobile drawer should open flush with the left edge.");
-    await page.getByRole("button", { name: "Close navigation", exact: true }).click();
+    await page.getByRole("button", { name: "Back to workspace", exact: true }).click();
     await page.waitForFunction(() => {
       const drawer = document.querySelector("#student-navigation-drawer");
       return Boolean(drawer && drawer.getBoundingClientRect().right < 0);
     });
     const mainWidthAfterDrawer = await page.locator(".main-area").evaluate((element) => element.getBoundingClientRect().width);
     assert.ok(Math.abs(mainWidthAfterDrawer - mainWidthBeforeDrawer) < 1, "Closing the mobile drawer must not resize or zoom the page.");
+
+    // Escape closes the modal drawer and returns keyboard focus to its More trigger.
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
+    assert.equal(
+      await page.getByRole("button", { name: "More", exact: true }).evaluate((element) => element === document.activeElement),
+      true,
+      "Closing the mobile drawer with Escape should restore focus to the More trigger.",
+    );
     await page.setViewportSize({ width: 1280, height: 900 });
 
     const destinations = [

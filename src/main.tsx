@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles.css";
 import "./student-experience.css";
+import "./student-navigation-premium.css";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });
