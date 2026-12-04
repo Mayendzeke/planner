@@ -242,11 +242,3 @@ test("the workspace uses one responsive grid and the toolbar belongs to the main
   assert.match(navStyles, /safe-area-inset-bottom/);
 });
 
-
-test("workspace shell has one responsive grid and an integrated toolbar", () => {
-  assert.match(navStyles, /grid-template-columns: minmax\\(0, 264px\\) minmax\\(0, 1fr\\)/);
-  assert.match(navStyles, /grid-template-columns: 76px minmax\\(0, 1fr\\)/);
-  assert.match(navStyles, /margin: 0 !important/);
-  assert.match(navStyles, /border-radius: 0 !important/);
-  assert.match(navStyles, /safe-area-inset-bottom/);
-});
