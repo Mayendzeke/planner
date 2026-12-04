@@ -225,3 +225,15 @@
     backdrop-filter: none !important;
   }
 }
+
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .student-notification-trigger {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .student-notification-trigger:hover,
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .student-notification-trigger.is-open {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--brand-primary) 9%, transparent);
+  color: var(--text);
+}
