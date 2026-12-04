@@ -1372,7 +1372,7 @@ export default function App() {
         </div>
         <button type="button" className="profile-open-icon profile-card-open" onClick={()=>{setPage("My profile");setMobileMenu(false);}} aria-label="Open profile"><UserRound size={15}/></button>
       </div>
-      <div className="nav-label">STUDY</div>
+      <div className="nav-label">MENU</div>
       <div className="sidebar-nav-slot">
         <nav className="main-nav" aria-label="Main navigation">
           {[
