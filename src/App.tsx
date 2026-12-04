@@ -22,7 +22,6 @@ import TermsReviewPage from "./components/TermsReviewPage";
 import StudyExamsPage, { StudyExamsErrorBoundary } from "./components/StudyExamsPage";
 import ConnectionStatus from "./components/ConnectionStatus";
 import "./brand-home-link.css";
-import "./student-navigation-premium.css";
 
 import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./components/TermsAndConditions";
 import SplashScreen from "./components/SplashScreen";
