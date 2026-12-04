@@ -242,3 +242,46 @@ test("the workspace uses one responsive grid and the toolbar belongs to the main
   assert.match(navStyles, /safe-area-inset-bottom/);
 });
 
+
+
+const referralPage = readFileSync(new URL("../src/components/StudentReferralPage.tsx", import.meta.url), "utf8");
+const referralStyles = readFileSync(new URL("../src/components/StudentReferralPage.css", import.meta.url), "utf8");
+const referralMigration = readFileSync(new URL("../supabase/migrations/20261204212002_studyspace_referral_surprise_rewards.sql", import.meta.url), "utf8");
+
+test("referrals are discoverable from the dashboard and the main navigation", () => {
+  assert.match(app, /"Rewards & referrals"/);
+  assert.match(app, /label: "REWARDS", names: \["Rewards & referrals"\]/);
+  assert.match(app, /Invite a study partner\. Get a surprise reward\./);
+  assert.match(app, /page==="Rewards & referrals"&&<StudentReferralPage\/>/);
+  assert.match(app, /student-referral-promo/);
+});
+
+test("referral centre shares codes, accepts invite links and displays the reward history", () => {
+  assert.match(referralPage, /get_or_create_studyspace_referral_code/);
+  assert.match(referralPage, /claim_studyspace_referral_code/);
+  assert.match(referralPage, /searchParams\.get\("ref"\)/);
+  assert.match(referralPage, /navigator\.share/);
+  assert.match(referralPage, /student_referral_rewards/);
+  assert.match(referralPage, /30 days/);
+  assert.match(referralPage, /1,000 XP/);
+  assert.match(referralStyles, /@media\(max-width:760px\)/);
+  assert.match(referralStyles, /@media\(max-width:420px\)/);
+});
+
+test("referral surprise rewards are server-selected, idempotent and protected by RLS", () => {
+  assert.match(referralMigration, /enable row level security/i);
+  assert.match(referralMigration, /student_referral_rewards_read_own/);
+  assert.match(referralMigration, /unique \(referral_id, learner_id\)/i);
+  assert.match(referralMigration, /floor\(random\(\) \* 100\)/i);
+  assert.match(referralMigration, /v_reward_value := 30/);
+  assert.match(referralMigration, /v_reward_value := 300/);
+  assert.match(referralMigration, /v_reward_value := 500/);
+  assert.match(referralMigration, /v_reward_value := 1000/);
+  assert.match(referralMigration, /referral_access_bonus_days/);
+  assert.match(referralMigration, /revoke all on public\.student_referral_rewards from anon, authenticated/i);
+});
+
+test("mobile notification loading never renders a blank suspense placeholder", () => {
+  assert.match(app, /StudentNotificationCenter onNavigate[\s\S]*?fallback=\{<span className="notification-loading" role="status">/);
+});
+
