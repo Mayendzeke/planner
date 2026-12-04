@@ -16,7 +16,6 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
   const [tier, setTier] = useState("");
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [trialExpiresAt, setTrialExpiresAt] = useState<string | null>(null);
-  const [referralBonusDays, setReferralBonusDays] = useState(0);
   const [studentId, setStudentId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -32,7 +31,7 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { if (alive) setLoading(false); return; }
       const { data, error: queryError } = await supabase.from("profiles")
-        .select("student_id,subscription_tier,subscription_expires_at,trial_expires_at,referral_access_bonus_days")
+        .select("student_id,subscription_tier,subscription_expires_at,trial_expires_at")
         .eq("id", user.id).single();
       if (!alive) return;
       if (queryError) setError("We could not load your subscription details. Please reconnect and try again.");
@@ -41,7 +40,6 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
         setTier(String(data?.subscription_tier || ""));
         setExpiresAt(data?.subscription_expires_at || null);
         setTrialExpiresAt(data?.trial_expires_at || null);
-        setReferralBonusDays(Math.max(0, Number(data?.referral_access_bonus_days) || 0));
       }
       setLoading(false);
     }
@@ -51,8 +49,7 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
 
   const paidExpiry = expiresAt ? new Date(expiresAt) : null;
   const trialExpiry = trialExpiresAt ? new Date(trialExpiresAt) : null;
-  const baseExpiry = tier ? paidExpiry : trialExpiry;
-  const currentExpiry = baseExpiry && referralBonusDays > 0 ? new Date(baseExpiry.getTime() + referralBonusDays * 24 * 60 * 60 * 1000) : baseExpiry;
+  const currentExpiry = tier ? paidExpiry : trialExpiry;
   const currentExpired = currentExpiry ? currentExpiry.getTime() <= Date.now() : true;
   const formatDate = (date: Date) => date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
@@ -99,11 +96,11 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
       {loading ? <p className="subtle-note">Loading your subscription…</p> : <>
         <div className="subscription-current-grid">
           <div><span className="subscription-label">STUDENT ID</span><strong>{studentId || "Unavailable"}</strong></div>
-          <div><span className="subscription-label">CURRENT PLAN</span><strong>{tier || (trialExpiry ? "Free 7-day trial" : "No active plan")}</strong>{referralBonusDays > 0 && <small className="subscription-referral-bonus">+{referralBonusDays} referral reward days</small>}</div>
+          <div><span className="subscription-label">CURRENT PLAN</span><strong>{tier || (trialExpiry ? "Free 7-day trial" : "No active plan")}</strong></div>
           <div><span className="subscription-label">ACCESS STATUS</span><strong className={currentExpired ? "subscription-expired" : "subscription-active"}>{currentExpired ? "Paused / expired" : "Active"}</strong></div>
           <div><span className="subscription-label">ACCESS ENDS</span><strong>{currentExpiry ? formatDate(currentExpiry) : "Not available"}</strong></div>
         </div>
-        <p className="subscription-note"><ShieldCheck size={16}/> {referralBonusDays > 0 ? "Your referral reward adds " + referralBonusDays + " complimentary access days to your current access period. " : ""}Selecting a plan opens WhatsApp with your Student ID and plan details. It does not charge you or activate access automatically.</p>
+        <p className="subscription-note"><ShieldCheck size={16}/> Selecting a plan opens WhatsApp with your Student ID and plan details. It does not charge you or activate access automatically.</p>
       </>}
     </section>
 
