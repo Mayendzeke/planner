@@ -185,9 +185,41 @@ async function main() {
     assert.equal(await page.locator(".page-content").getAttribute("data-page"), "Overview", "The authenticated learner should land on Overview.");
 
     const sidebar = page.locator("#student-navigation-drawer");
+    const readShellGeometry = () => page.evaluate(() => {
+      const rect = (selector) => {
+        const element = document.querySelector(selector);
+        if (!element) throw new Error("Missing shell element: " + selector);
+        const box = element.getBoundingClientRect();
+        return { left: box.left, right: box.right, width: box.width };
+      };
+      return {
+        viewport: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        sidebar: rect("#student-navigation-drawer"),
+        main: rect(".main-area"),
+        toolbar: rect(".topbar"),
+        content: rect(".page-content"),
+      };
+    });
+    const expandedShell = await readShellGeometry();
+    assert.ok(expandedShell.main.left >= expandedShell.sidebar.right - 1, "Expanded workspace must start after the sidebar.");
+    assert.ok(expandedShell.main.left - expandedShell.sidebar.right < 28, "Expanded sidebar gutter should remain compact.");
+    assert.ok(expandedShell.toolbar.width <= expandedShell.main.width + 1, "Toolbar must remain inside the main workspace.");
+    assert.ok(expandedShell.content.left >= expandedShell.main.left - 1, "Content must not retain a stale sidebar offset.");
+    assert.ok(expandedShell.content.right <= expandedShell.main.right + 1, "Content must fit the workspace width.");
+    assert.ok(expandedShell.documentWidth <= expandedShell.viewport + 1, "Expanded desktop shell must not overflow horizontally.");
+
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
+    await delay(350);
     assert.equal(await page.evaluate(() => localStorage.getItem("studyspace-sidebar-collapsed")), "true", "Sidebar collapse preference should persist.");
+    const collapsedShell = await readShellGeometry();
+    assert.ok(collapsedShell.sidebar.width <= 82, "Collapsed sidebar should become a compact icon rail.");
+    assert.ok(collapsedShell.main.left < expandedShell.main.left - 120, "Workspace must reflow left when the sidebar collapses.");
+    assert.ok(collapsedShell.main.width > expandedShell.main.width + 100, "Workspace must gain the released sidebar width.");
+    assert.ok(collapsedShell.content.left >= collapsedShell.main.left - 1, "Collapsed content must not retain expanded-layout spacing.");
+    assert.ok(collapsedShell.content.right <= collapsedShell.main.right + 1, "Collapsed content must fit the workspace width.");
+    assert.ok(collapsedShell.documentWidth <= collapsedShell.viewport + 1, "Collapsed desktop shell must not overflow horizontally.");
     await page.getByRole("button", { name: "Expand sidebar" }).click();
     await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
 
@@ -199,6 +231,10 @@ async function main() {
     await delay(400);
     const openedDrawer = await sidebar.boundingBox();
     assert.ok(openedDrawer && Math.abs(openedDrawer.x) < 1, "Mobile drawer should open flush with the left edge.");
+    assert.ok(await sidebar.getByRole("navigation", { name: "Main navigation" }).isVisible(), "Mobile drawer must show its real navigation rather than a blank overlay.");
+    assert.ok(await sidebar.getByRole("button", { name: "Overview", exact: true }).isVisible(), "Mobile drawer should expose working destinations.");
+    assert.equal(await page.locator(".mobile-scrim").isVisible(), true, "Mobile drawer must show its dismissible backdrop.");
+    assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "Opening the drawer must lock background scrolling.");
     await page.getByRole("button", { name: "Back to workspace", exact: true }).click();
     await page.waitForFunction(() => {
       const drawer = document.querySelector("#student-navigation-drawer");
@@ -206,6 +242,7 @@ async function main() {
     });
     const mainWidthAfterDrawer = await page.locator(".main-area").evaluate((element) => element.getBoundingClientRect().width);
     assert.ok(Math.abs(mainWidthAfterDrawer - mainWidthBeforeDrawer) < 1, "Closing the mobile drawer must not resize or zoom the page.");
+    assert.equal(await page.evaluate(() => document.body.style.overflow), "", "Closing the drawer must restore background scrolling.");
 
     // Escape closes the modal drawer and returns keyboard focus to its More trigger.
     await page.getByRole("button", { name: "More", exact: true }).click();
