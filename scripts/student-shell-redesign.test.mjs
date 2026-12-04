@@ -248,6 +248,7 @@ const referralPage = readFileSync(new URL("../src/components/StudentReferralPage
 const referralStyles = readFileSync(new URL("../src/components/StudentReferralPage.css", import.meta.url), "utf8");
 const referralMigration = readFileSync(new URL("../supabase/migrations/20261204212002_studyspace_referral_surprise_rewards.sql", import.meta.url), "utf8");
 const referralExpiryMigration = readFileSync(new URL("../supabase/migrations/20261204212215_studyspace_referral_access_reward_expiry_once.sql", import.meta.url), "utf8");
+const referralSecureMigration = readFileSync(new URL("../supabase/migrations/20261204212521_studyspace_secure_referral_reward_draw.sql", import.meta.url), "utf8");
 
 test("referrals are discoverable from the dashboard and the main navigation", () => {
   assert.match(app, /"Rewards & referrals"/);
@@ -299,4 +300,15 @@ test("incoming referral links are captured after mount and removed from the addr
   assert.doesNotMatch(referralPage, /useState\(readPendingCode\)/);
   assert.match(referralPage, /useEffect\(\(\) => \{[\s\S]*?readPendingCode\(\)[\s\S]*?history\.replaceState/);
   assert.match(referralPage, /pendingClaimStarted\.current/);
+});
+
+test("referral reward selection uses cryptographic randomness and only the published prizes", () => {
+  assert.match(referralSecureMigration, /extensions\.gen_random_bytes\(4\)/);
+  assert.match(referralSecureMigration, /4294967200/);
+  assert.match(referralSecureMigration, /reward_value in \(300, 500, 1000\)/);
+  assert.match(referralSecureMigration, /reward_type = 'access_days' and reward_value = 30/);
+  assert.match(referralPage, /10% chance/);
+  assert.match(referralPage, /45% chance/);
+  assert.match(referralPage, /30% chance/);
+  assert.match(referralPage, /15% chance/);
 });
