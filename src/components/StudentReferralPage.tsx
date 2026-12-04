@@ -35,13 +35,13 @@ export default function StudentReferralPage() {
   const [copied, setCopied] = useState(false);
   const pendingClaimStarted = useRef(false);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (silent = false) => {
     if (!supabase) {
       setError("StudySpace is not connected. Reconnect and try again.");
       setLoading(false);
       return;
     }
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError("");
     try {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -59,7 +59,7 @@ export default function StudentReferralPage() {
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Referral details could not be loaded.");
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
@@ -92,6 +92,19 @@ export default function StudentReferralPage() {
   }, [busy, refresh]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    const syncWhenVisible = () => {
+      if (document.visibilityState === "visible") void refresh(true);
+    };
+    const interval = window.setInterval(syncWhenVisible, 60_000);
+    window.addEventListener("focus", syncWhenVisible);
+    document.addEventListener("visibilitychange", syncWhenVisible);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", syncWhenVisible);
+      document.removeEventListener("visibilitychange", syncWhenVisible);
+    };
+  }, [refresh]);
 
   useEffect(() => {
     const pending = readPendingCode();
