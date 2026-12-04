@@ -62,10 +62,12 @@ test("daily login reward is once-per-day server claimed and shown as an auto-dis
   assert.match(toastStyles, /prefers-reduced-motion:reduce/);
 });
 
-test("Messages has a permanent mobile taskbar shortcut and MIΛ remains in the learner menu", () => {
-  assert.match(app, /label: "Messages", page: "Messages" as Page/);
+test("Messages remains in the full learner drawer while the mobile dock prioritises core destinations", () => {
+  assert.match(app, /name: "Messages", icon: MessageCircle/);
+  assert.match(app, /label: "CONNECT", names: \[[^\]]*"Messages"/);
   assert.match(app, /names: \["Learning Studio", "MIΛ"/);
   assert.match(app, /className="mobile-bottom-nav"/);
+  assert.doesNotMatch(app, /label: "Messages", page: "Messages" as Page/);
 });
 
 test("the old persistent sidebar prompt is removed", () => {
