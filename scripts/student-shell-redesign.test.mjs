@@ -312,3 +312,10 @@ test("referral reward selection uses cryptographic randomness and only the publi
   assert.match(referralPage, /30% chance/);
   assert.match(referralPage, /15% chance/);
 });
+
+test("referral query links survive registration and sign-in redirects", () => {
+  assert.match(app, /studyspace-pending-referral-code/);
+  assert.match(app, /new URLSearchParams\(window\.location\.search\)/);
+  assert.match(app, /localStorage\.setItem\("studyspace-pending-referral-code", incoming\)/);
+  assert.match(app, /history\.replaceState/);
+});
