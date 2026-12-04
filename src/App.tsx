@@ -232,7 +232,8 @@ export default function App() {
         localStorage.setItem("studyspace-pending-referral-code", incoming);
         params.delete("ref");
         params.delete("referral");
-        window.history.replaceState(window.history.state, "", window.location.pathname + (params.size ? "?" + params.toString() : "") + window.location.hash);
+        const remainingQuery = params.toString();
+        window.history.replaceState(window.history.state, "", window.location.pathname + (remainingQuery ? "?" + remainingQuery : "") + window.location.hash);
       }
     } catch { /* A referral can still be entered manually from Rewards & referrals. */ }
   }, []);
