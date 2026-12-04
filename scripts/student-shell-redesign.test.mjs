@@ -294,3 +294,9 @@ test("complimentary referral access extends the current expiry once instead of b
   assert.match(referralExpiryMigration, /drop column if exists referral_access_bonus_days/i);
   assert.doesNotMatch(referralExpiryMigration, /referral_access_bonus_days\s*\+\s*v_reward_value/i);
 });
+
+test("incoming referral links are captured after mount and removed from the address bar", () => {
+  assert.doesNotMatch(referralPage, /useState\(readPendingCode\)/);
+  assert.match(referralPage, /useEffect\(\(\) => \{[\s\S]*?readPendingCode\(\)[\s\S]*?history\.replaceState/);
+  assert.match(referralPage, /pendingClaimStarted\.current/);
+});
