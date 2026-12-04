@@ -225,6 +225,18 @@ export default function App() {
   const dailyLoginRewardUserRef = useRef<string | null>(null);
   const googleOAuthEnabled = import.meta.env.VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED === "true";
   useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const incoming = (params.get("ref") || params.get("referral") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+      if (/^[A-Z0-9]{10}$/.test(incoming)) {
+        localStorage.setItem("studyspace-pending-referral-code", incoming);
+        params.delete("ref");
+        params.delete("referral");
+        window.history.replaceState(window.history.state, "", window.location.pathname + (params.size ? "?" + params.toString() : "") + window.location.hash);
+      }
+    } catch { /* A referral can still be entered manually from Rewards & referrals. */ }
+  }, []);
+  useEffect(() => {
     if (!supabase) { setCloudAuthReady(true); return; }
     let alive = true;
     supabase.auth.getSession().then(({ data }) => {
