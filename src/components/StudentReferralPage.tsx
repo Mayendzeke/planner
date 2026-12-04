@@ -9,12 +9,10 @@ type Reward = { id: string; recipient_role: string; reward_type: string; reward_
 function readPendingCode() {
   try {
     const fromStorage = localStorage.getItem("studyspace-pending-referral-code") || "";
-    const fromUrl = new URLSearchParams(window.location.search).get("ref") || new URLSearchParams(window.location.search).get("referral") || "";
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = params.get("ref") || params.get("referral") || "";
     const candidate = (fromUrl || fromStorage).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
-    if (/^[A-Z0-9]{10}$/.test(candidate)) {
-      localStorage.setItem("studyspace-pending-referral-code", candidate);
-      return candidate;
-    }
+    return /^[A-Z0-9]{10}$/.test(candidate) ? candidate : "";
   } catch { /* Referral entry remains available manually. */ }
   return "";
 }
@@ -29,7 +27,7 @@ export default function StudentReferralPage() {
   const [code, setCode] = useState("");
   const [referrals, setReferrals] = useState<Referral[]>([]);
   const [rewards, setRewards] = useState<Reward[]>([]);
-  const [codeInput, setCodeInput] = useState(readPendingCode);
+  const [codeInput, setCodeInput] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -100,6 +98,13 @@ export default function StudentReferralPage() {
     if (!pending || pendingClaimStarted.current) return;
     pendingClaimStarted.current = true;
     setCodeInput(pending);
+    try {
+      localStorage.setItem("studyspace-pending-referral-code", pending);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("ref");
+      url.searchParams.delete("referral");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    } catch { /* The code remains available in the input for manual claiming. */ }
     void claimCode(pending, true);
   }, [claimCode]);
 
