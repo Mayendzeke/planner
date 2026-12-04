@@ -6,6 +6,7 @@ const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 const miaStyles = readFileSync(new URL("../src/components/MiaFullscreen.css", import.meta.url), "utf8");
+const navStyles = readFileSync(new URL("../src/student-navigation-premium.css", import.meta.url), "utf8");
 
 test("MIΛ provides a persistent return path to the student dashboard", () => {
   assert.match(app, /onExit=\{\(\) => \{ setPage\("Overview"\); setMobileMenu\(false\); \}\}/);
@@ -28,10 +29,10 @@ test("SiSwati language learning is available in the LEARN navigation group", () 
 
 test("mobile quick navigation exposes core student destinations and More", () => {
   assert.match(app, /className="mobile-bottom-nav"/);
-  for (const label of ["Home", "Learn", "Planner", "Tests", "MIΛ", "Messages", "More"]) {
+  for (const label of ["Home", "Learn", "Planner", "Tests", "MIΛ", "More"]) {
     assert.ok(app.includes('label: "' + label + '"') || app.includes("<span>" + label + "</span>"), "Missing mobile destination: " + label);
   }
-  assert.match(styles, /\.mobile-bottom-nav[\s\S]*?grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
+  assert.match(navStyles, /\.mobile-bottom-nav[\s\S]*?grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/);
 });
 
 test("MIΛ exit and mobile navigation controls remain accessible", () => {
