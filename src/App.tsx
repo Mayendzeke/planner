@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, type ReactNode, useCallback, useEffect, useM
 import {
   AlarmClock, ArrowDownRight, BookOpen, CalendarDays, Check, Cloud, RefreshCw,
   ChevronRight, CircleHelp, Clock3, Download, GraduationCap, ClipboardList, LayoutDashboard, LockKeyhole,
-  LifeBuoy, Menu, Moon, Plus, Search, Settings2, Sparkles, Brain, Sun, Target, MessageCircle, FlaskConical,
+  LifeBuoy, ArrowLeft, ArrowRight, MoreHorizontal, Moon, Plus, Search, Settings2, Sparkles, Brain, Sun, Target, MessageCircle, FlaskConical,
   Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
@@ -22,6 +22,7 @@ import TermsReviewPage from "./components/TermsReviewPage";
 import StudyExamsPage, { StudyExamsErrorBoundary } from "./components/StudyExamsPage";
 import ConnectionStatus from "./components/ConnectionStatus";
 import "./brand-home-link.css";
+import "./student-navigation-premium.css";
 
 import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./components/TermsAndConditions";
 import SplashScreen from "./components/SplashScreen";
@@ -1358,7 +1359,7 @@ export default function App() {
     <DailyXpRewardToast learnerId={cloudUserId} enabled={Boolean(profileProgressReady && !expiredAccess && termsAccepted === true && !profileSetupPromptOpen)} />
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
     <aside id="student-navigation-drawer" className={"sidebar glass-panel " + (mobileMenu ? "sidebar-open" : "")}>
-      <div className="brand"><button type="button" className="brand-home-link" onClick={() => { setPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">studyspace<span className="brand-dot">.</span></span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className="desktop-sidebar-toggle" aria-label="Collapse sidebar" aria-expanded={!sidebarCollapsed} title="Collapse sidebar" onClick={() => setSidebarCollapsed(true)}><X size={17}/></button><button type="button" className="icon-button mobile-close" aria-label="Close navigation" onClick={() => setMobileMenu(false)}><X size={18}/></button></div>
+      <div className="brand"><button type="button" className="brand-home-link" onClick={() => { setPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">studyspace<span className="brand-dot">.</span></span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className="icon-button mobile-close" aria-label="Back to workspace" title="Back to workspace" onClick={() => setMobileMenu(false)}><ArrowLeft size={18}/></button></div>
       <div className="workspace-label">YOUR WORKSPACE</div>
       <div className="profile-card profile-card-with-id">
         <div className="avatar">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</div>
@@ -1392,12 +1393,11 @@ export default function App() {
         </nav>
       </div>
       <div className="sidebar-bottom">{!expiredAccess && <><button type="button" className={"nav-item settings-link "+(page==="Settings"?"active":"")} aria-label="Settings and backup" title="Settings and backup" onClick={()=>{setPage("Settings");setMobileMenu(false);}}><Settings2 size={18}/><span>Settings &amp; backup</span></button><button type="button" className="nav-item install-app-link" aria-label="Install StudySpace" title="Install StudySpace" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install StudySpace":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install StudySpace</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Access paused · renew to continue":error?"Storage issue":syncStatus==="syncing"?"Syncing to Studyspace…":syncStatus==="synced"?"Synced to Studyspace":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to StudySpace":"Opening workspace"}</div></div>
+      <button type="button" className="desktop-sidebar-toggle desktop-sidebar-footer-toggle" aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setSidebarCollapsed(value => !value)}>{sidebarCollapsed ? <ArrowRight size={18}/> : <ArrowLeft size={18}/>}</button>
     </aside>
     {mobileMenu&&<button className="mobile-scrim" aria-label="Close navigation overlay" onClick={()=>setMobileMenu(false)}/>}
     <main className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
       <header className="topbar" aria-label="Student workspace toolbar">
-        {sidebarCollapsed && <button type="button" className="desktop-sidebar-reopen" aria-label="Expand sidebar" aria-expanded={!sidebarCollapsed} title="Expand sidebar" onClick={() => setSidebarCollapsed(false)}><Menu size={18}/></button>}
-        <button type="button" className="topbar-brand-home" onClick={() => { setPage("Overview"); setSidebarCollapsed(false); setMobileMenu(false); }} aria-label="Study Space home" title="Study Space home"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></button>
         <div className="topbar-actions">
           <div className="search-box">
             <button type="button" className="search-launch-button" aria-label="Search tasks and subjects across Study Space" title="Search Study Space" onClick={()=>{setGlobalSearchQuery("");setGlobalSearchOpen(true);}} disabled={expiredAccess}><Search size={16}/></button>
@@ -1500,12 +1500,11 @@ export default function App() {
         { label: "Planner", page: "Planner" as Page, icon: CalendarDays, active: ["Planner", "Timetable", "Academic Calendar"].includes(page) },
         { label: "Tests", page: "Study & Exams" as Page, icon: GraduationCap, active: page === "Study & Exams" },
         { label: "MIΛ", page: "MIΛ" as Page, icon: Brain, active: false },
-        { label: "Messages", page: "Messages" as Page, icon: MessageCircle, active: page === "Messages" },
       ].map(item => <button type="button" key={item.label} className={"mobile-bottom-nav-item" + (item.active ? " active" : "")} aria-current={item.active ? "page" : undefined} onClick={() => setPage(item.page)}>
         <item.icon size={19}/><span>{item.label}</span>
       </button>)}
       <button type="button" className={"mobile-bottom-nav-item" + (mobileMenu ? " active" : "")} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(value => !value)}>
-        <Menu size={19}/><span>More</span>
+        <MoreHorizontal size={19}/><span>More</span>
       </button>
     </nav>}
     {globalSearchOpen&&<div className="global-search-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setGlobalSearchOpen(false);}}>
