@@ -102,6 +102,7 @@
     transition: opacity .22s ease, max-width .28s ease, transform .28s ease;
   }
   .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .desktop-sidebar-footer-toggle {
+    display: grid !important;
     align-self: center;
     margin-top: 9px;
   }
