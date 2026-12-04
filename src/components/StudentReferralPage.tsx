@@ -180,10 +180,10 @@ export default function StudentReferralPage() {
     <section className="glass-panel student-referral-prize-panel">
       <div className="section-heading"><div><h3>Possible surprise rewards</h3><p>Each learner receives an independent, automatic reward draw.</p></div><Gift size={20}/></div>
       <div className="student-referral-prize-grid">
-        <article><span><Crown size={19}/></span><strong>30 days</strong><small>Complimentary learning access</small></article>
-        <article><span><Zap size={19}/></span><strong>300 XP</strong><small>Bonus experience points</small></article>
-        <article><span><Zap size={19}/></span><strong>500 XP</strong><small>Bonus experience points</small></article>
-        <article><span><Zap size={19}/></span><strong>1,000 XP</strong><small>Bonus experience points</small></article>
+        <article><span><Crown size={19}/></span><strong>30 days</strong><small>Complimentary learning access · 10% chance</small></article>
+        <article><span><Zap size={19}/></span><strong>300 XP</strong><small>Bonus experience points · 45% chance</small></article>
+        <article><span><Zap size={19}/></span><strong>500 XP</strong><small>Bonus experience points · 30% chance</small></article>
+        <article><span><Zap size={19}/></span><strong>1,000 XP</strong><small>Bonus experience points · 15% chance</small></article>
       </div>
       <p className="student-referral-security-note"><ShieldCheck size={14}/> Rewards are selected and issued by the secure StudySpace database. Each referral can qualify only once. Self-referrals and repeat claims are blocked.</p>
     </section>
