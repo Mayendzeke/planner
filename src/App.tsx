@@ -692,9 +692,40 @@ export default function App() {
 
   useEffect(() => {
     if (!mobileMenu) return;
+    const drawer = document.getElementById("student-navigation-drawer");
+    const trigger = document.querySelector<HTMLElement>('.mobile-bottom-nav [aria-controls="student-navigation-drawer"]');
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileMenu(false); };
+
+    const getFocusable = () => Array.from(drawer?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    ) ?? []).filter(element => element.getAttribute("aria-hidden") !== "true");
+
+    const focusable = getFocusable();
+    focusable[0]?.focus();
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMobileMenu(false);
+      }
+      if (event.key !== "Tab") return;
+      const current = getFocusable();
+      if (!current.length) {
+        event.preventDefault();
+        drawer?.focus();
+        return;
+      }
+      const first = current[0];
+      const last = current[current.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !drawer?.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !drawer?.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
     const closeOnBack = () => setMobileMenu(false);
     window.addEventListener("keydown", closeOnEscape);
     window.addEventListener("popstate", closeOnBack);
@@ -702,6 +733,7 @@ export default function App() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
       window.removeEventListener("popstate", closeOnBack);
+      if (trigger?.isConnected) trigger.focus();
     };
   }, [mobileMenu]);
 
@@ -1357,7 +1389,7 @@ export default function App() {
     <StudyspaceDailyNudges />
     <DailyXpRewardToast learnerId={cloudUserId} enabled={Boolean(profileProgressReady && !expiredAccess && termsAccepted === true && !profileSetupPromptOpen)} />
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
-    <aside id="student-navigation-drawer" className={"sidebar glass-panel " + (mobileMenu ? "sidebar-open" : "")}>
+    <aside id="student-navigation-drawer" role={mobileMenu ? "dialog" : undefined} aria-modal={mobileMenu ? true : undefined} aria-label="Student navigation" tabIndex={-1} className={"sidebar glass-panel " + (mobileMenu ? "sidebar-open" : "")}>
       <div className="brand"><button type="button" className="brand-home-link" onClick={() => { setPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">studyspace<span className="brand-dot">.</span></span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className="icon-button mobile-close" aria-label="Back to workspace" title="Back to workspace" onClick={() => setMobileMenu(false)}><ArrowLeft size={18}/></button></div>
       <div className="workspace-label">YOUR WORKSPACE</div>
       <div className="profile-card profile-card-with-id">
