@@ -187,7 +187,7 @@ test("heavy student workspaces are split into on-demand route chunks", () => {
     assert.match(app, new RegExp("lazy\\(\\(\\) => import\\(\\\"\\./components/" + component + "\\\"\\)\\)"));
   }
   assert.match(app, /<Suspense fallback=/);
-  assert.match(app, /<Suspense fallback=\{null\}><StudentNotificationCenter/);
+  assert.match(app, /notification-loading/);
 });
 
 test("PWA caches on-demand learning engines after first use instead of precaching all of them", () => {
@@ -254,13 +254,13 @@ test("referrals are discoverable from the dashboard and the main navigation", ()
   assert.match(app, /label: "REWARDS", names: \["Rewards & referrals"\]/);
   assert.match(app, /Invite a study partner\. Get a surprise reward\./);
   assert.match(app, /page==="Rewards & referrals"&&<StudentReferralPage\/>/);
-  assert.match(app, /student-referral-promo/);
+  assert.match(app, /dashboard-referral-promo/);
 });
 
 test("referral centre shares codes, accepts invite links and displays the reward history", () => {
   assert.match(referralPage, /get_or_create_studyspace_referral_code/);
   assert.match(referralPage, /claim_studyspace_referral_code/);
-  assert.match(referralPage, /searchParams\.get\("ref"\)/);
+  assert.match(referralPage, /new URLSearchParams\(window\.location\.search\)/);
   assert.match(referralPage, /navigator\.share/);
   assert.match(referralPage, /student_referral_rewards/);
   assert.match(referralPage, /30 days/);
@@ -283,7 +283,7 @@ test("referral surprise rewards are server-selected, idempotent and protected by
 });
 
 test("mobile notification loading never renders a blank suspense placeholder", () => {
-  assert.match(app, /StudentNotificationCenter onNavigate[\s\S]*?fallback=\{<span className="notification-loading" role="status">/);
+  assert.match(app, /fallback=\{<span className="notification-loading" role="status">Loading notifications…<\/span>\}/);
 });
 
 
