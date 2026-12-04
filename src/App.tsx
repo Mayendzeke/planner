@@ -319,7 +319,7 @@ export default function App() {
     const checkAccess = async () => {
       const { data, error: checkError } = await supabase!
         .from("profiles")
-        .select("role,student_id,account_status,date_of_birth,subscription_tier,subscription_expires_at,trial_started_at,trial_expires_at,trial_reminder_shown_at,terms_accepted_at,terms_version,referral_access_bonus_days")
+        .select("role,student_id,account_status,date_of_birth,subscription_tier,subscription_expires_at,trial_started_at,trial_expires_at,trial_reminder_shown_at,terms_accepted_at,terms_version")
         .eq("id", cloudUserId)
         .single();
 
@@ -375,10 +375,9 @@ export default function App() {
       }
 
       const now = Date.now();
-      const referralBonusMs = Math.max(0, Number(data.referral_access_bonus_days) || 0) * 24 * 60 * 60 * 1000;
-      const paidExpiry = data.subscription_expires_at ? Date.parse(data.subscription_expires_at) + referralBonusMs : NaN;
+      const paidExpiry = data.subscription_expires_at ? Date.parse(data.subscription_expires_at) : NaN;
       const trialStart = data.trial_started_at ? Date.parse(data.trial_started_at) : NaN;
-      const trialExpiry = data.trial_expires_at ? Date.parse(data.trial_expires_at) + referralBonusMs : NaN;
+      const trialExpiry = data.trial_expires_at ? Date.parse(data.trial_expires_at) : NaN;
       const hasPaidPlan = Boolean(data.subscription_tier && Number.isFinite(paidExpiry) && paidExpiry > now);
       const hasTrial = Boolean(!data.subscription_tier && Number.isFinite(trialStart) && Number.isFinite(trialExpiry) && trialStart <= now && trialExpiry > now);
       const isActiveAccount = data.account_status === "active";
