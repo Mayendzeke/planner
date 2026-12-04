@@ -319,20 +319,24 @@ async function main() {
           width: element.clientWidth,
           scrollWidth: element.scrollWidth,
         }));
+        const toolbarGeometry = await page.locator(".topbar").evaluate((element) => ({ width: element.clientWidth, scrollWidth: element.scrollWidth }));
         assert.ok(
           geometry.scrollWidth <= geometry.width + 1,
           `${destination} should not overflow horizontally at a 390px viewport (scrollWidth ${geometry.scrollWidth}, width ${geometry.width}).`,
         );
+        assert.ok(toolbarGeometry.scrollWidth <= toolbarGeometry.width + 1, `${destination} toolbar should fit at 390px.`);
         await page.setViewportSize({ width: 320, height: 720 });
         await delay(100);
         const narrowGeometry = await page.locator(".main-area").evaluate((element) => ({
           width: element.clientWidth,
           scrollWidth: element.scrollWidth,
         }));
+        const narrowToolbarGeometry = await page.locator(".topbar").evaluate((element) => ({ width: element.clientWidth, scrollWidth: element.scrollWidth }));
         assert.ok(
           narrowGeometry.scrollWidth <= narrowGeometry.width + 1,
           `${destination} should not overflow horizontally at a 320px viewport (scrollWidth ${narrowGeometry.scrollWidth}, width ${narrowGeometry.width}).`,
         );
+        assert.ok(narrowToolbarGeometry.scrollWidth <= narrowToolbarGeometry.width + 1, `${destination} toolbar should fit at 320px.`);
         await page.setViewportSize({ width: 390, height: 844 });
       }
     }
