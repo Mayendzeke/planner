@@ -247,6 +247,7 @@ test("the workspace uses one responsive grid and the toolbar belongs to the main
 const referralPage = readFileSync(new URL("../src/components/StudentReferralPage.tsx", import.meta.url), "utf8");
 const referralStyles = readFileSync(new URL("../src/components/StudentReferralPage.css", import.meta.url), "utf8");
 const referralMigration = readFileSync(new URL("../supabase/migrations/20261204212002_studyspace_referral_surprise_rewards.sql", import.meta.url), "utf8");
+const referralExpiryMigration = readFileSync(new URL("../supabase/migrations/20261204212215_studyspace_referral_access_reward_expiry_once.sql", import.meta.url), "utf8");
 
 test("referrals are discoverable from the dashboard and the main navigation", () => {
   assert.match(app, /"Rewards & referrals"/);
@@ -285,3 +286,11 @@ test("mobile notification loading never renders a blank suspense placeholder", (
   assert.match(app, /StudentNotificationCenter onNavigate[\s\S]*?fallback=\{<span className="notification-loading" role="status">/);
 });
 
+
+
+test("complimentary referral access extends the current expiry once instead of becoming a permanent renewal multiplier", () => {
+  assert.match(referralExpiryMigration, /subscription_expires_at\s*=\s*greatest\(coalesce\(subscription_expires_at, now\(\)\), now\(\)\)\s*\+ make_interval/i);
+  assert.match(referralExpiryMigration, /trial_expires_at\s*=\s*greatest\(coalesce\(trial_expires_at, now\(\)\), now\(\)\)\s*\+ make_interval/i);
+  assert.match(referralExpiryMigration, /drop column if exists referral_access_bonus_days/i);
+  assert.doesNotMatch(referralExpiryMigration, /referral_access_bonus_days\s*\+\s*v_reward_value/i);
+});
