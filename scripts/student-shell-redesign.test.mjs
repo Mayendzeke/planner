@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/student-experience.css", import.meta.url), "utf8");
 const appStyles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+const navStyles = readFileSync(new URL("../src/student-navigation-premium.css", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 
 test("desktop sidebar collapses to an icon rail and remembers the student's preference", () => {
