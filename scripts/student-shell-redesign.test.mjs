@@ -231,3 +231,13 @@ test("the brand stays anchored in the sidebar and the toolbar uses the shared gl
   const headerEnd = app.indexOf("</header>", headerStart);
   assert.doesNotMatch(app.slice(headerStart, headerEnd), /brand-logo-image|favicon\.svg/);
 });
+
+
+test("the workspace uses one responsive grid and the toolbar belongs to the main surface", () => {
+  assert.match(navStyles, /grid-template-columns: minmax\(0, 264px\) minmax\(0, 1fr\)/);
+  assert.match(navStyles, /grid-template-columns: 76px minmax\(0, 1fr\)/);
+  assert.match(navStyles, /\.app-shell:not\(\.app-shell-mia\) > \.main-area[\s\S]*?margin: 0 !important/);
+  assert.match(navStyles, /\.app-shell:not\(\.app-shell-mia\) > \.main-area > \.topbar[\s\S]*?border-radius: 0 !important/);
+  assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?display: block !important/);
+  assert.match(navStyles, /safe-area-inset-bottom/);
+});
