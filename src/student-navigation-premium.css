@@ -70,17 +70,28 @@
 /* A compact rail keeps the same single logo anchor and moves the label away cleanly. */
 @media (min-width: 761px) {
   .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .brand {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
+    justify-content: flex-start !important;
+    padding: 0 0 18px 9px !important;
   }
   .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .brand-home-link {
-    justify-content: center;
+    justify-content: flex-start !important;
+    width: 42px !important;
+    flex: 0 0 42px;
   }
   .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .brand-mark,
   .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .brand-logo-image {
-    width: 40px;
-    height: 40px;
+    width: 42px !important;
+    height: 42px !important;
+  }
+  .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .brand-home-link > div:last-child {
+    display: block !important;
+    width: 0;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(-8px);
+    pointer-events: none;
+    transition: opacity .22s ease, max-width .28s ease, transform .28s ease;
   }
   .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .desktop-sidebar-footer-toggle {
     align-self: center;
