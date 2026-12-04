@@ -11,9 +11,9 @@ test("desktop sidebar collapses to an icon rail and remembers the student's pref
   assert.match(app, /studyspace-sidebar-collapsed/);
   assert.match(app, /desktop-sidebar-toggle/);
   assert.match(app, /aria-expanded=\{!sidebarCollapsed\}/);
-  assert.match(app, /setSidebarCollapsed\(true\)/);
-  assert.match(app, /setSidebarCollapsed\(false\)/);
-  assert.match(app, /desktop-sidebar-reopen/);
+  assert.match(app, /setSidebarCollapsed\(value => !value\)/);
+  assert.match(app, /desktop-sidebar-footer-toggle/);
+  assert.doesNotMatch(app, /desktop-sidebar-reopen/);
   assert.match(styles, /app-shell-sidebar-collapsed/);
   assert.match(styles, /width:76px/);
   assert.match(styles, /left:112px/);
@@ -29,7 +29,8 @@ test("student toolbar is clean and keeps only essential controls", () => {
   assert.match(header, /Search tasks and subjects/);
   assert.match(header, /StudentNotificationCenter/);
   assert.match(header, /top-avatar-button/);
-  assert.match(header, /topbar-brand-home/);
+  assert.doesNotMatch(header, /topbar-brand-home/);
+  assert.doesNotMatch(header, /favicon\.svg|brand-logo-image/);
   assert.doesNotMatch(header, /desktop-sidebar-toggle|mobile-menu-button|hamburger|menu-button/);
 });
 
@@ -44,7 +45,7 @@ test("desktop collapse does not replace the mobile drawer or bottom navigation",
   assert.match(app, /className="mobile-bottom-nav"/);
   assert.match(app, /aria-label="Quick navigation"/);
   assert.match(appStyles, /@media\(max-width:760px\)/);
-  assert.match(styles, /desktop-sidebar-toggle\{display:none/);
+  assert.match(navStyles, /desktop-sidebar-footer-toggle\s*\{\s*display: none !important/);
 });
 
 test("learning pages expose contextual shortcuts without removing destinations", () => {
@@ -157,10 +158,10 @@ test("desktop sidebar motion reflows the workspace and retains the liquid-glass 
 
 
 test("sidebar shows exactly one close control at each responsive breakpoint", () => {
-  assert.match(app, /className="desktop-sidebar-toggle"/);
+  assert.match(app, /className="desktop-sidebar-toggle desktop-sidebar-footer-toggle"/);
   assert.match(app, /className="icon-button mobile-close"/);
   assert.match(appStyles, /@media \(min-width: 761px\)[\s\S]*?\.app-shell > \.sidebar \.mobile-close \{ display: none !important; \}/);
-  assert.match(appStyles, /@media \(max-width: 760px\)[\s\S]*?\.app-shell > \.sidebar \.desktop-sidebar-toggle \{ display: none !important; \}/);
+  assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?desktop-sidebar-footer-toggle[\s\S]*?display: none !important/);
 });
 
 
