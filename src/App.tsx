@@ -1439,7 +1439,7 @@ export default function App() {
             <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Filter planner tasks…" aria-label="Filter planner tasks" disabled={expiredAccess}/>
             <kbd>/</kbd>
           </div>
-          <Suspense fallback={null}><StudentNotificationCenter onNavigate={destination=>{setPage(destination as Page);setMobileMenu(false);}}/></Suspense>
+          <Suspense fallback={<span className="notification-loading" role="status">Loading notifications…</span>}><StudentNotificationCenter onNavigate={destination=>{setPage(destination as Page);setMobileMenu(false);}}/></Suspense>
           <button type="button" className="top-avatar top-avatar-button" onClick={()=>setPage("My profile")} aria-label="Open my profile">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</button>
         </div>
       </header>
