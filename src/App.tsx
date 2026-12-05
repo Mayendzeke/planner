@@ -1429,7 +1429,7 @@ export default function App() {
             { label: "START HERE", names: ["Overview", "Today's Session"] },
             { label: "LEARN", names: ["Learning Studio", "MIΛ", "Subjects", "Labs", "Study & Exams", "Study Materials & Resources", "Languages"] },
             { label: "ORGANISE", names: ["Planner", "Timetable", "Academic Calendar", "Progress"] },
-            { label: "REWARDS", names: ["Rewards & referrals"] },
+            { label: "REWARDS", names: ["My Level & Badges", "Games", "Rewards & referrals"] },
             { label: "CONNECT", names: ["Messages", "Friends", "Testimonials", "Help & feedback", "Subscription"] },
           ].map(group => {
             const items = pages.filter(({ name }) => group.names.includes(name) && (!expiredAccess || name === "Subscription"));
