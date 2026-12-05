@@ -556,3 +556,48 @@
     text-overflow:ellipsis;
   }
 }
+
+
+/* First-fold and scroll performance repair.
+   Keep the page as the sole vertical scroll surface, remove expensive blur
+   sampling from the sticky toolbar, and bring the first page heading closer
+   to the top edge without changing the approved sidebar/glass treatment. */
+html {
+  scroll-behavior: auto !important;
+}
+
+.app-shell:not(.app-shell-mia) > .main-area {
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+  scrollbar-gutter: auto !important;
+}
+
+.app-shell:not(.app-shell-mia) > .main-area > .topbar {
+  min-height: 56px !important;
+  height: 56px !important;
+  padding-block: 4px !important;
+  background: var(--panel-strong) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.app-shell:not(.app-shell-mia) > .main-area > .page-content {
+  padding-top: 12px !important;
+}
+
+@media (max-width: 760px) {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar {
+    min-height: 54px !important;
+    height: 54px !important;
+    padding-block: 3px !important;
+  }
+
+  .app-shell:not(.app-shell-mia) > .main-area > .page-content {
+    padding-top: 9px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+}
