@@ -49,8 +49,8 @@ test("Google OAuth cannot start from localhost or a preview origin", () => {
   assert.ok(supabase.includes("currentLocation.pathname.startsWith(expectedPath)"));
   assert.ok(supabase.includes("export function getStudentOAuthOriginError"));
   for (const [label, source, handlerStart, handlerEnd] of [
-    ["Student sign-in", studentAccess, "async function signInWithLinkedGoogle()", "\\n  async function submit("],
-    ["Daily Google link prompt", app, "async function connectGoogleFromPrompt()", "\\n  async function acceptCurrentTerms("],
+    ["Student sign-in", studentAccess, "async function signInWithLinkedGoogle()", "\n  async function submit("],
+    ["Daily Google link prompt", app, "async function connectGoogleFromPrompt()", "\n  async function acceptCurrentTerms("],
     ["Account security", accountSecurity, "async function connectGoogle()", "async function updatePassword("],
   ]) {
     const start = source.indexOf(handlerStart);
