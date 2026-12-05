@@ -25,7 +25,7 @@ function normaliseAnswer(value:string,type:string):unknown {
   if(type==="number") return Number(value);
   if(type==="time") return value;
   if(type==="mapping") { try{return JSON.parse(value);}catch{return {};}}
-  if(type==="accepted_expression") return value.replace(/\s+/g,"").replace(/×/g,"*").replace(/÷/g,"/");
+  if(type==="accepted_expression") return value.replace(/\s+/g,"").replace(/×/g,"*").replace(/÷/g,"/").replace(/[−–]/g,"-");
   return value.trim();
 }
 export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
