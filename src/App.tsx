@@ -3,7 +3,7 @@ import {
   AlarmClock, ArrowDownRight, BookOpen, CalendarDays, Check, Cloud, RefreshCw, Gift,
   ChevronRight, CircleHelp, Clock3, Download, GraduationCap, ClipboardList, LayoutDashboard, LockKeyhole,
   LifeBuoy, ArrowLeft, ArrowRight, MoreHorizontal, Moon, Plus, Search, Settings2, Sparkles, Brain, Sun, Target, MessageCircle, FlaskConical,
-  Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy
+  Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy, Gamepad2, Trophy
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
 import { setStudentStorageOwner, studentStorageKey } from "./lib/studentStorage";
@@ -97,8 +97,8 @@ const pages: { name: Page; icon: typeof LayoutDashboard }[] = [
   { name: "Timetable", icon: CalendarDays },
   { name: "Academic Calendar", icon: CalendarDays },
   { name: "Progress", icon: TrendingUp },
-  { name: "My Level & Badges", icon: Gift },
-  { name: "Games", icon: Brain },
+  { name: "My Level & Badges", icon: Trophy },
+  { name: "Games", icon: Gamepad2 },
   { name: "Rewards & referrals", icon: Gift },
   { name: "Messages", icon: MessageCircle },
   { name: "Friends", icon: Users },
