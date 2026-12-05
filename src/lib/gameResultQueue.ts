@@ -55,6 +55,10 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
   if (!supabase || (typeof navigator !== "undefined" && !navigator.onLine)) {
     return { synced: 0, failed: 0, remaining: await db.gameResults.where("status").anyOf("pending", "failed").count() };
   }
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError || authData.user?.id !== ownerId) {
+    throw new Error("Sign in as the learner who owns these saved game results before syncing them.");
+  }
 
   const safeLimit = Math.max(1, Math.min(20, Math.floor(limit)));
   const staleBefore = Date.now() - 5 * 60 * 1000;
