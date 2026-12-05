@@ -1,0 +1,35 @@
+.gamification-page{display:grid;gap:18px;max-width:980px;margin:0 auto 32px}
+.gamification-level-card,.gamification-badges-card,.gamification-leaderboard-card{padding:22px}
+.gamification-card-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.gamification-card-heading h2{margin:5px 0 0;font-size:1.2rem}
+.gamification-card-heading>svg{opacity:.8}
+.gamification-level-main{display:flex;align-items:center;gap:16px;margin:22px 0}
+.gamification-level-number{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;font-size:2rem;font-weight:800;background:var(--surface-raised,rgba(120,150,190,.16));border:1px solid var(--glass-border,rgba(255,255,255,.18))}
+.gamification-level-main h3{margin:0 0 5px;font-size:1.3rem}
+.gamification-level-main p{margin:0;opacity:.72}
+.gamification-progress-track{height:10px;border-radius:99px;overflow:hidden;background:rgba(120,140,170,.2)}
+.gamification-progress-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6b9cff,#63d6bd);transition:width .25s ease}
+.gamification-progress-caption{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:.78rem;opacity:.72}
+.gamification-stats{display:flex;gap:28px;margin-top:22px}
+.gamification-stats div{display:grid;gap:3px}
+.gamification-stats strong{font-size:1.2rem}
+.gamification-stats span,.gamification-badge small{font-size:.78rem;opacity:.7}
+.gamification-badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}
+.gamification-badge{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--glass-border,rgba(255,255,255,.16));border-radius:16px;background:rgba(130,150,180,.07)}
+.gamification-badge-icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:rgba(110,150,220,.14)}
+.gamification-badge h3{margin:0 0 4px;font-size:.95rem}
+.gamification-badge p{margin:0 0 7px;font-size:.82rem;opacity:.78}
+.gamification-badge small{display:block}
+.gamification-privacy-copy{display:flex;gap:8px;align-items:flex-start;margin:16px 0;font-size:.85rem;line-height:1.55;opacity:.82}
+.gamification-privacy-copy svg{flex:0 0 16px;margin-top:2px}
+.gamification-visibility-toggle{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:.9rem}
+.gamification-visibility-toggle input{width:18px;height:18px;accent-color:var(--accent,#739cff)}
+.gamification-leaderboard-list{display:grid;gap:8px;margin-top:18px}
+.gamification-leaderboard-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--glass-border,rgba(255,255,255,.14));border-radius:14px}
+.gamification-rank{font-size:1.05rem}
+.gamification-leaderboard-row div{display:grid;gap:3px;min-width:0}
+.gamification-leaderboard-row small{opacity:.7}
+.gamification-leaderboard-row>span{font-size:.8rem;white-space:nowrap;opacity:.8}
+.gamification-empty{margin:16px 0 0;opacity:.72;font-size:.88rem}
+@media(max-width:560px){.gamification-level-card,.gamification-badges-card,.gamification-leaderboard-card{padding:16px}.gamification-progress-caption{font-size:.7rem}.gamification-leaderboard-row{grid-template-columns:32px minmax(0,1fr)}.gamification-leaderboard-row>span{grid-column:2;white-space:normal}.gamification-stats{gap:22px}}
+@media(prefers-reduced-motion:reduce){.gamification-progress-track span{transition:none}}
