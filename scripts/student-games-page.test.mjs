@@ -28,6 +28,7 @@ test("game hub loads only the server catalogue and starts scored games through s
 
 test("offline challenge cache and local result queue are account-scoped and durable", () => {
   assert.match(db, /this\.version\(9\)\.stores/);
+  assert.match(db, /this\.version\(10\)\.stores/);
   assert.match(db, /gameChallenges: "id, sessionId, gameKey, expiresAt, createdAt"/);
   assert.match(db, /gameCatalog: "game_key, game_mode, cachedAt"/);
   assert.match(page, /db\.gameCatalog\.bulkPut/);
@@ -59,8 +60,8 @@ test("Games has a clear page title and does not claim syllabus alignment for gen
 
 
 test("The Rescue remains online-only while the other scored games can be prepared offline", () => {
-  assert.match(page, /game\\.game_key==="the_rescue"&&!online/);
-  assert.match(page, /game\\.game_mode==="scored"&&game\\.game_key!=="the_rescue"/);
+  assert.match(page, /game\.game_key==="the_rescue"&&!online/);
+  assert.match(page, /game\.game_mode==="scored"&&game\.game_key!=="the_rescue"/);
   assert.match(page, /The Rescue stays online because its letter guesses are verified live/);
-  assert.match(page, /disabled=\\{busy\\|\\|\\(!online&&game\\.game_key==="the_rescue"\\)\\}/);
+  assert.match(page, /disabled=\{busy\|\|\(!online&&game\.game_key==="the_rescue"\)\}/);
 });
