@@ -5,7 +5,7 @@ import { getGameQueueSummary, queueGameResult, retryFailedGameResults, syncPendi
 import { supabase } from "../lib/supabase";
 import "./StudentGamesPage.css";
 
-type Game = { game_key: string; title: string; description: string; game_mode: "scored" | "local_only"; content_language: string };
+type Game = { game_key: string; title: string; description: string; game_mode: "scored" | "local_only"; content_language: string; has_approved_content?: boolean };
 type Challenge = { answer_type: string; instruction?: string; prompt?: string; hint?: string; word?: string; options?: string[]; sequence?: Array<number|null>; sentence?: string; clues?: string[]; items?: string[]; categories?: string[]; left?: string[]; right?: string[]; pairs?: Array<{label:string;value:string}>; cards?: string[]; numbers?: number[]; target?: number; hour_hand?: number; minute_hand?: number; word_length?: number };
 type Session = { session_id: string; game_key: string; challenge: Challenge; expires_at: string };
 type Result = { score: number; max_score: number; xp_awarded: number; total_xp?: number; level?: number };
@@ -109,16 +109,16 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
       try{
         const db=getPlannerDatabaseForUser(ownerId);
         const cached=await db.gameCatalog.toArray();
-        if(cached.length)setGames(cached.map(({cachedAt,...game})=>game));
+        if(cached.length)setGames(cached.map(({cachedAt,...game})=>({...game,has_approved_content:game.game_mode==="local_only"||game.has_approved_content===true})));
         if(!supabase || !online){
           if(!cached.length)setError("Connect once to prepare the Study Space game catalogue for offline play.");
           setLoading(false);return;
         }
-        const {data,error:rpcError}=await supabase.rpc("get_studyspace_game_catalog");
+        const {data,error:rpcError}=await supabase.rpc("get_studyspace_game_catalog_with_availability");
         if(rpcError){
           if(!cached.length)setError(rpcError.message);
         }else{
-          const rows=(data??[]) as Game[];
+          const rows=((data??[]) as Game[]).map(game=>({...game,has_approved_content:game.game_mode==="local_only"||game.has_approved_content===true}));
           await db.gameCatalog.bulkPut(rows.map(game=>({...game,cachedAt:new Date().toISOString()})));
           setGames(rows);
         }
@@ -156,6 +156,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     setError("");setNotice("");setResult(null);setAnswer("");setRevealed(false);
     if(game.game_mode==="local_only"){setLocalGame(game);setSession(null);setLocalRescueGuesses([]);setLocalRescueWrong(0);const prompts=game.game_key==="digital_charades"?localPrompts.digital_charades:localPrompts.taboo_trivia;setLocalPrompt(prompts[Math.floor(Math.random()*prompts.length)] as string);return;}
     if(game.game_key==="the_rescue"&&!online){const prompts=localPrompts.the_rescue;const prompt=prompts[Math.floor(Math.random()*prompts.length)];setLocalGame(game);setSession(null);setLocalPrompt(prompt.word);setLocalRescueGuesses([]);setLocalRescueWrong(0);setNotice("Offline practice only. This local round does not award XP; reconnect for a server-scored Rescue round.");return;}
+    if(game.game_mode==="scored"&&game.has_approved_content!==true){setNotice("This scored game is awaiting fresh educator-reviewed content. It will become playable after a verified educator reviews it and Study Space approves it.");return;}
     if(!ownerId){setError("Sign in to save your game progress.");return;}
     setBusy(true);
     try{
@@ -312,7 +313,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
   return <section className="ss-games-shell">
     <div className="ss-game-sync"><span>{online?<Cloud size={16}/>:<CloudOff size={16}/>} {online?"Connected":"Offline"}</span><span><CheckCircle2 size={15}/> {queue.synced} synced</span><span>{queue.pending+queue.syncing} waiting</span>{queue.failed>0&&<button onClick={()=>void retry()} disabled={busy}><RefreshCw size={14}/> Retry {queue.failed}</button>}{online&&supabase&&<button onClick={()=>void prepareOfflineRounds()} disabled={busy||loading||games.length===0}><Cloud size={14}/> Prepare offline rounds</button>}</div>
     {!online&&<p className="ss-game-notice">Offline mode: play prepared scored challenges and local games. The Rescue is available in local practice without XP; reconnect for its server-scored round.</p>}
-    {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className="ss-game-card" key={game.game_key}><div className="ss-game-card-icon" aria-hidden="true">{gameIcon(game)}</div><span className="ss-game-eyebrow">{game.game_key==="the_rescue"&&!online?"LOCAL PRACTICE":game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><div className="ss-game-meta"><span>{gameLearningInfo[game.game_key]?.subject??"General learning"}</span><span>{gameLearningInfo[game.game_key]?.skill??"Group activity"}</span><span>{game.game_mode==="scored"?"Difficulty varies by round":"Local activity"}</span></div><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy}>{busy?"Preparing…":game.game_key==="the_rescue"&&!online?"Play offline practice":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
+    {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className="ss-game-card" key={game.game_key}><div className="ss-game-card-icon" aria-hidden="true">{gameIcon(game)}</div><span className="ss-game-eyebrow">{game.game_key==="the_rescue"&&!online?"LOCAL PRACTICE":game.game_mode==="scored"&&game.has_approved_content!==true?"AWAITING REVIEW":game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><div className="ss-game-meta"><span>{gameLearningInfo[game.game_key]?.subject??"General learning"}</span><span>{gameLearningInfo[game.game_key]?.skill??"Group activity"}</span><span>{game.game_mode==="scored"?"Difficulty varies by round":"Local activity"}</span></div><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy||(game.game_mode==="scored"&&game.has_approved_content!==true&&!(game.game_key==="the_rescue"&&!online))}>{busy?"Preparing…":game.game_key==="the_rescue"&&!online?"Play offline practice":game.game_mode==="scored"&&game.has_approved_content!==true?"Awaiting review":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
     {error&&<p className="ss-game-error" role="alert">{error}</p>}
     {notice&&<p className="ss-game-notice" role="status">{notice}</p>}
     <p className="ss-game-muted"><ShieldCheck size={15}/> English starter rounds are general skill-building practice, not syllabus-specific exam questions. Scores and XP are verified by Study Space. Offline results remain on this device until they can be submitted.</p>
