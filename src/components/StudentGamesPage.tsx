@@ -51,11 +51,27 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
 
   const loadGames=useCallback(async()=>{
     setLoading(true);setError("");
-    if(!supabase){setError("Connect to Study Space to load the game catalogue.");setLoading(false);return;}
-    const {data,error:rpcError}=await supabase.rpc("get_studyspace_game_catalog");
-    if(rpcError){setError(rpcError.message);setLoading(false);return;}
-    setGames((data??[]) as Game[]);setLoading(false);
-  },[]);
+    if(ownerId){
+      try{
+        const db=getPlannerDatabaseForUser(ownerId);
+        const cached=await db.gameCatalog.toArray();
+        if(cached.length)setGames(cached.map(({cachedAt,...game})=>game));
+        if(!supabase || !online){
+          if(!cached.length)setError("Connect once to prepare the Study Space game catalogue for offline play.");
+          setLoading(false);return;
+        }
+        const {data,error:rpcError}=await supabase.rpc("get_studyspace_game_catalog");
+        if(rpcError){
+          if(!cached.length)setError(rpcError.message);
+        }else{
+          const rows=(data??[]) as Game[];
+          await db.gameCatalog.bulkPut(rows.map(game=>({...game,cachedAt:new Date().toISOString()})));
+          setGames(rows);
+        }
+      }catch(e){setError(e instanceof Error?e.message:"The game catalogue could not be loaded.");}
+    }else if(!supabase){setError("Sign in to load the Study Space game catalogue.");}
+    setLoading(false);
+  },[ownerId,online]);
 
   useEffect(()=>{void loadGames();void refreshQueue();},[loadGames,refreshQueue]);
   useEffect(()=>{
