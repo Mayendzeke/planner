@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Brain, CheckCircle2, Cloud, CloudOff, RefreshCw, ShieldCheck, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, Atom, BookOpen, Brain, Calculator, CheckCircle2, Clock, Cloud, CloudOff, Grid3X3, Lightbulb, Pencil, Puzzle, RefreshCw, Search, ShieldCheck, Sparkles, TrendingUp, Trophy, Zap } from "lucide-react";
 import { getPlannerDatabaseForUser, type CachedGameChallenge } from "../data/db";
 import { getGameQueueSummary, queueGameResult, retryFailedGameResults, syncPendingGameResults, type GameQueueSummary } from "../lib/gameResultQueue";
 import { supabase } from "../lib/supabase";
@@ -21,6 +21,23 @@ const localPrompts = {
   ]
 };
 function firstRow<T>(value:T[]|T|null):T|null{return Array.isArray(value)?value[0]??null:value;}
+function gameIcon(game:Game) {
+  switch(game.game_key) {
+    case "target_24": return <Calculator size={20}/>;
+    case "mental_math_sprint": return <Zap size={20}/>;
+    case "number_sequence_runner": return <TrendingUp size={20}/>;
+    case "grid_match": return <Grid3X3 size={20}/>;
+    case "the_rescue": return <Search size={20}/>;
+    case "word_snap": return <BookOpen size={20}/>;
+    case "context_clues": return <Lightbulb size={20}/>;
+    case "spelling_bee": return <Pencil size={20}/>;
+    case "time_anchor": return <Clock size={20}/>;
+    case "who_am_i": return <Brain size={20}/>;
+    case "memory_match": return <Puzzle size={20}/>;
+    case "science_sorter": return <Atom size={20}/>;
+    default: return game.game_mode==="scored"?<Brain size={20}/>:<Sparkles size={20}/>;
+  }
+}
 function normaliseAnswer(value:string,type:string):unknown {
   if(type==="number") return Number(value);
   if(type==="time") return value;
@@ -263,7 +280,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
   return <section className="ss-games-shell">
     <div className="ss-game-sync"><span>{online?<Cloud size={16}/>:<CloudOff size={16}/>} {online?"Connected":"Offline"}</span><span><CheckCircle2 size={15}/> {queue.synced} synced</span><span>{queue.pending+queue.syncing} waiting</span>{queue.failed>0&&<button onClick={()=>void retry()} disabled={busy}><RefreshCw size={14}/> Retry {queue.failed}</button>}{online&&supabase&&<button onClick={()=>void prepareOfflineRounds()} disabled={busy||loading||games.length===0}><Cloud size={14}/> Prepare offline rounds</button>}</div>
     {!online&&<p className="ss-game-notice">Offline mode: play a prepared challenge saved on this device. The Rescue requires a connection for live letter verification.</p>}
-    {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className="ss-game-card" key={game.game_key}><div className="ss-game-card-icon">{game.game_mode==="scored"?<Brain/>:<Sparkles/>}</div><span className="ss-game-eyebrow">{game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy||(!online&&game.game_key==="the_rescue")}>{busy?"Preparing…":game.game_key==="the_rescue"&&!online?"Online required":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
+    {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className="ss-game-card" key={game.game_key}><div className="ss-game-card-icon" aria-hidden="true">{gameIcon(game)}</div><span className="ss-game-eyebrow">{game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy||(!online&&game.game_key==="the_rescue")}>{busy?"Preparing…":game.game_key==="the_rescue"&&!online?"Online required":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
     {error&&<p className="ss-game-error" role="alert">{error}</p>}
     {notice&&<p className="ss-game-notice" role="status">{notice}</p>}
     <p className="ss-game-muted"><ShieldCheck size={15}/> English starter rounds are general skill-building practice, not syllabus-specific exam questions. Scores and XP are verified by Study Space. Offline results remain on this device until they can be submitted.</p>
