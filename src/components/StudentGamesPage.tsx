@@ -234,7 +234,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     try{
       await verifyLearnerOwner(ownerId);
       const db=getPlannerDatabaseForUser(ownerId);
-      const scored=games.filter(game=>game.game_mode==="scored"&&game.game_key!=="the_rescue");
+      const scored=games.filter(game=>game.game_mode==="scored"&&game.game_key!=="the_rescue"&&game.has_approved_content===true);
       let prepared=0;
       for(const game of scored){
         const requestId=crypto.randomUUID();
@@ -311,8 +311,9 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
   }
 
   return <section className="ss-games-shell">
-    <div className="ss-game-sync"><span>{online?<Cloud size={16}/>:<CloudOff size={16}/>} {online?"Connected":"Offline"}</span><span><CheckCircle2 size={15}/> {queue.synced} synced</span><span>{queue.pending+queue.syncing} waiting</span>{queue.failed>0&&<button onClick={()=>void retry()} disabled={busy}><RefreshCw size={14}/> Retry {queue.failed}</button>}{online&&supabase&&<button onClick={()=>void prepareOfflineRounds()} disabled={busy||loading||games.length===0}><Cloud size={14}/> Prepare offline rounds</button>}</div>
+    <div className="ss-game-sync"><span>{online?<Cloud size={16}/>:<CloudOff size={16}/>} {online?"Connected":"Offline"}</span><span><CheckCircle2 size={15}/> {queue.synced} synced</span><span>{queue.pending+queue.syncing} waiting</span>{queue.failed>0&&<button onClick={()=>void retry()} disabled={busy}><RefreshCw size={14}/> Retry {queue.failed}</button>}{online&&supabase&&<button onClick={()=>void prepareOfflineRounds()} disabled={busy||loading||!games.some(game=>game.game_mode==="scored"&&game.game_key!=="the_rescue"&&game.has_approved_content===true)}><Cloud size={14}/> Prepare offline rounds</button>}</div>
     {!online&&<p className="ss-game-notice">Offline mode: play prepared scored challenges and local games. The Rescue is available in local practice without XP; reconnect for its server-scored round.</p>}
+    {games.some(game=>game.game_mode==="scored"&&game.has_approved_content!==true)&&<p className="ss-game-notice">Scored rounds are awaiting educator review. They will unlock after fresh questions are approved; local activities remain available.</p>}
     {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className="ss-game-card" key={game.game_key}><div className="ss-game-card-icon" aria-hidden="true">{gameIcon(game)}</div><span className="ss-game-eyebrow">{game.game_key==="the_rescue"&&!online?"LOCAL PRACTICE":game.game_mode==="scored"&&game.has_approved_content!==true?"AWAITING REVIEW":game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><div className="ss-game-meta"><span>{gameLearningInfo[game.game_key]?.subject??"General learning"}</span><span>{gameLearningInfo[game.game_key]?.skill??"Group activity"}</span><span>{game.game_mode==="scored"?"Difficulty varies by round":"Local activity"}</span></div><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy||(game.game_mode==="scored"&&game.has_approved_content!==true&&!(game.game_key==="the_rescue"&&!online))}>{busy?"Preparing…":game.game_key==="the_rescue"&&!online?"Play offline practice":game.game_mode==="scored"&&game.has_approved_content!==true?"Awaiting review":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
     {error&&<p className="ss-game-error" role="alert">{error}</p>}
     {notice&&<p className="ss-game-notice" role="status">{notice}</p>}
