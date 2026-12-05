@@ -72,6 +72,28 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
       return { ...latest, attempts };
     });
     if (!claimed) continue;
+    if (item.gameKey === "the_rescue" && typeof item.answer === "string") {
+      const letters = [...new Set(item.answer.toLowerCase().replace(/[^a-z]/g, "").split(""))];
+      let guessFailed = false;
+      for (const letter of letters) {
+        const { error: guessError } = await supabase.rpc("guess_studyspace_game_letter", {
+          p_session_id: item.sessionId,
+          p_letter: letter,
+        });
+        if (guessError) {
+          await db.gameResults.update(item.id, {
+            status: "failed",
+            lastError: guessError.message.slice(0, 240),
+            updatedAt: new Date().toISOString(),
+          });
+          failed += 1;
+          guessFailed = true;
+          break;
+        }
+      }
+      if (guessFailed) continue;
+    }
+
     const { data, error } = await supabase.rpc("submit_studyspace_game", {
       p_session_id: item.sessionId,
       p_answer: item.answer,
