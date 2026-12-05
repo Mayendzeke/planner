@@ -56,3 +56,11 @@ test("Games has a clear page title and does not claim syllabus alignment for gen
   assert.equal(page.split(disclaimer).length - 1, 1);
   assert.doesNotMatch(page, /curriculum-friendly|syllabus-aligned/i);
 });
+
+
+test("The Rescue remains online-only while the other scored games can be prepared offline", () => {
+  assert.match(page, /game\\.game_key==="the_rescue"&&!online/);
+  assert.match(page, /game\\.game_mode==="scored"&&game\\.game_key!=="the_rescue"/);
+  assert.match(page, /The Rescue stays online because its letter guesses are verified live/);
+  assert.match(page, /disabled=\\{busy\\|\\|\\(!online&&game\\.game_key==="the_rescue"\\)\\}/);
+});
