@@ -18,6 +18,8 @@ test("game hub loads only the server catalogue and starts scored games through s
   assert.match(page, /start_studyspace_game/);
   assert.match(queue, /submit_studyspace_game/);
   assert.match(page, /guess_studyspace_game_letter/);
+  assert.match(page, /verifyLearnerOwner/);
+  assert.match(page, /data.user\?\.id!==ownerId/);
   assert.match(page, /saved\?\.status==="synced"/);
   assert.match(page, /answer_type==="letter_guess"/);
   assert.match(page, /queueGameResult/);
