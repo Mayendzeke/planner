@@ -201,6 +201,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     const c=session.challenge;
     return <div className="ss-game-question">
       {c.prompt&&<h3>{c.prompt}</h3>}
+      {session.game_key==="time_anchor"&&typeof c.hour_hand==="number"&&typeof c.minute_hand==="number"&&<div className="ss-clock-wrap" aria-label="Analogue clock challenge"><svg viewBox="0 0 120 120" role="img" aria-label="Clock showing a time to read"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" strokeWidth="3" opacity=".65"/>{Array.from({length:12},(_,i)=><line key={i} x1="60" y1="12" x2="60" y2="18" stroke="currentColor" strokeWidth="2" transform={`rotate(${i*30} 60 60)`}/>)}<line x1="60" y1="60" x2="60" y2="34" stroke="currentColor" strokeWidth="5" strokeLinecap="round" transform={`rotate(${c.hour_hand*30+c.minute_hand*2.5} 60 60)`}/><line x1="60" y1="60" x2="60" y2="18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" transform={`rotate(${c.minute_hand*30} 60 60)`}/><circle cx="60" cy="60" r="4" fill="currentColor"/></svg></div>}
       {c.sentence&&<p className="ss-game-sentence">{c.sentence}</p>}
       {c.word&&<p className="ss-game-word">{c.word}</p>}
       {c.hint&&<p className="ss-game-hint">Hint: {c.hint}</p>}
