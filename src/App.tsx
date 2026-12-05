@@ -1489,6 +1489,7 @@ export default function App() {
 
   return <div className={"app-shell" + (page === "MIΛ" ? " app-shell-mia" : "") + (sidebarCollapsed ? " app-shell-sidebar-collapsed" : "")} data-theme={theme}>
     <ConnectionStatus />
+    {offlineAccess && <div className="offline-access-banner" role="status"><strong>Offline learning mode</strong><span>Your last verified access is valid on this device. Saved lessons, planner work and prepared games are available; cloud sync and verified XP will resume when you reconnect.</span></div>}
     <StudentAssignmentNotifications userId={cloudUserId} />
     <StudyspaceNotificationListener />
     <StudyspaceDailyNudges />
