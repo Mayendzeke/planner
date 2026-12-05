@@ -138,6 +138,38 @@ const downloadJson = (filename: string, value: unknown) => {
   a.href = url; a.download = filename; a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
+type OfflineAccessSnapshot = {
+  version: 1;
+  learnerId: string;
+  studentId: string;
+  accountStatus: "active";
+  termsVersion: string;
+  termsAcceptedAt: string;
+  verifiedAt: string;
+  accessExpiresAt: string;
+};
+const OFFLINE_ACCESS_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+function readOfflineAccessSnapshot(learnerId: string): OfflineAccessSnapshot | null {
+  try {
+    const raw = localStorage.getItem("studyspace-offline-access:" + learnerId);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as Partial<OfflineAccessSnapshot>;
+    if (value.version !== 1 || value.learnerId !== learnerId || value.accountStatus !== "active"
+      || !value.studentId || value.termsVersion !== TERMS_VERSION || !value.termsAcceptedAt
+      || !value.verifiedAt || !value.accessExpiresAt) return null;
+    const verifiedAt = Date.parse(value.verifiedAt);
+    const accessExpiresAt = Date.parse(value.accessExpiresAt);
+    if (!Number.isFinite(verifiedAt) || Date.now() - verifiedAt > OFFLINE_ACCESS_MAX_AGE_MS
+      || verifiedAt > Date.now() + 5 * 60 * 1000 || !Number.isFinite(accessExpiresAt)
+      || accessExpiresAt <= Date.now()) return null;
+    return value as OfflineAccessSnapshot;
+  } catch { return null; }
+}
+function saveOfflineAccessSnapshot(snapshot: OfflineAccessSnapshot): void {
+  try { localStorage.setItem("studyspace-offline-access:" + snapshot.learnerId, JSON.stringify(snapshot)); }
+  catch { /* Offline access remains unavailable if this browser cannot persist the verified snapshot. */ }
+}
+
 export default function App() {
   const [page, setPage] = useState<Page>("Overview");
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
@@ -220,6 +252,7 @@ export default function App() {
   const [importMessage, setImportMessage] = useState("");
   const [signOutBusy, setSignOutBusy] = useState(false);
   const [syncStatus, setSyncStatus] = useState<"checking" | "syncing" | "synced" | "offline" | "error">("checking");
+  const [offlineAccess, setOfflineAccess] = useState(false);
   const [syncMessage, setSyncMessage] = useState("");
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
   const [syncRequested, setSyncRequested] = useState(0);
@@ -334,6 +367,28 @@ export default function App() {
     setAccessStatusError("");
 
     const checkAccess = async () => {
+      if (!navigator.onLine) {
+        const cached = readOfflineAccessSnapshot(cloudUserId);
+        if (cached) {
+          setStudentNumber(cached.studentId);
+          setAdminAccountDetected(false);
+          setGoogleRegistrationRequired(false);
+          setTermsAccepted(true);
+          setExpiredAccess(false);
+          setAccessStatusError("");
+          setAccessLoading(false);
+          setOfflineAccess(true);
+          suppressCloudSyncRef.current = true;
+          return;
+        }
+        setStudentNumber("");
+        setAccessStatusError("This device has no recent verified Study Space access record. Connect to the internet once to verify your learner account before using offline learning.");
+        setAccessLoading(false);
+        setExpiredAccess(true);
+        setOfflineAccess(false);
+        suppressCloudSyncRef.current = true;
+        return;
+      }
       const { data, error: checkError } = await supabase!
         .from("profiles")
         .select("role,student_id,account_status,date_of_birth,subscription_tier,subscription_expires_at,trial_started_at,trial_expires_at,trial_reminder_shown_at,terms_accepted_at,terms_version")
@@ -342,10 +397,24 @@ export default function App() {
 
       if (!alive) return;
       if (checkError || !data) {
+        const cached = readOfflineAccessSnapshot(cloudUserId);
+        if (cached) {
+          setStudentNumber(cached.studentId);
+          setAdminAccountDetected(false);
+          setGoogleRegistrationRequired(false);
+          setTermsAccepted(true);
+          setExpiredAccess(false);
+          setAccessStatusError("");
+          setAccessLoading(false);
+          setOfflineAccess(true);
+          suppressCloudSyncRef.current = true;
+          return;
+        }
         setStudentNumber("");
         setAccessStatusError("StudySpace could not verify this account’s access status. Reconnect and retry. Learning features remain unavailable until access is verified.");
         setAccessLoading(false);
         setExpiredAccess(true);
+        setOfflineAccess(false);
         suppressCloudSyncRef.current = true;
         return;
       }
@@ -406,6 +475,20 @@ export default function App() {
       suppressCloudSyncRef.current = locked;
       setAccessStatusError("");
       setAccessLoading(false);
+      setOfflineAccess(false);
+      if (!locked && acceptedCurrentTerms && data.account_status === "active" && data.role === "learner") {
+        const accessExpiresAt = hasPaidPlan ? data.subscription_expires_at : data.trial_expires_at;
+        if (accessExpiresAt) saveOfflineAccessSnapshot({
+          version: 1,
+          learnerId: cloudUserId,
+          studentId: String(data.student_id),
+          accountStatus: "active",
+          termsVersion: TERMS_VERSION,
+          termsAcceptedAt: String(data.terms_accepted_at),
+          verifiedAt: new Date().toISOString(),
+          accessExpiresAt: String(accessExpiresAt),
+        });
+      }
 
       if (hasTrial && acceptedCurrentTerms && !data.trial_reminder_shown_at && now >= trialExpiry - 24 * 60 * 60 * 1000) {
         const { data: marked, error: reminderError } = await supabase!.rpc("mark_studyspace_trial_reminder_shown");
@@ -416,11 +499,14 @@ export default function App() {
     void checkAccess();
     const timer = window.setInterval(() => void checkAccess(), 30000);
     const onVisibility = () => { if (document.visibilityState === "visible") void checkAccess(); };
+    const onOnline = () => { setOfflineAccess(false); void checkAccess(); };
+    window.addEventListener("online", onOnline);
     window.addEventListener("focus", onVisibility);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       alive = false;
       window.clearInterval(timer);
+      window.removeEventListener("online", onOnline);
       window.removeEventListener("focus", onVisibility);
       document.removeEventListener("visibilitychange", onVisibility);
     };
@@ -1403,6 +1489,7 @@ export default function App() {
 
   return <div className={"app-shell" + (page === "MIΛ" ? " app-shell-mia" : "") + (sidebarCollapsed ? " app-shell-sidebar-collapsed" : "")} data-theme={theme}>
     <ConnectionStatus />
+    {offlineAccess && <div className="offline-access-banner" role="status"><strong>Offline learning mode</strong><span>Your last verified access is valid on this device. Saved lessons, planner work and prepared games are available; cloud sync and verified XP will resume when you reconnect.</span></div>}
     <StudentAssignmentNotifications userId={cloudUserId} />
     <StudyspaceNotificationListener />
     <StudyspaceDailyNudges />
