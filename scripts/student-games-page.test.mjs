@@ -90,3 +90,9 @@ test("unreviewed scored games are visible but cannot be started", () => {
   assert.match(page, /Awaiting review/);
   assert.match(page, /get_studyspace_game_catalog_with_availability/);
 });
+
+test("offline preparation includes only approved scored games", () => {
+  assert.match(page, /game\.has_approved_content===true/);
+  assert.match(page, /Scored rounds are awaiting educator review/);
+  assert.match(page, /games\.some\(game=>game\.game_mode==="scored"&&game\.game_key!=="the_rescue"&&game\.has_approved_content===true\)/);
+});
