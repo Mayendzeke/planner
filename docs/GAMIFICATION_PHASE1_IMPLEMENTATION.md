@@ -13,7 +13,7 @@ Backend companion: https://github.com/Mayendzeke/studyspace-monitor/pull/78
 - Five English general skill-practice rounds per scored game (60 total) are served by the backend; the browser never receives answer keys or writes scores/XP. The UI states that these are not official ECESWA syllabus or examination questions.
 - The Rescue uses server-validated letter guesses, a masked word and a six-miss limit.
 - Dexie v10 stores each learner's cached catalogue, prepared offline challenges and result queue in the learner's own database.
-- Offline challenges can be submitted for verification for seven days; results sync on reconnect/page open, with safe retry, stale-sync recovery and explicit expired-session handling.
+- Eleven scored games can be prepared for offline use and submitted for server verification within seven days; results sync on reconnect/page open, with safe retry, stale-sync recovery and explicit expired-session handling. The Rescue remains online-only because each letter guess is checked live by the server.
 - Memory sequence reveal, analogue Time Anchor clock, responsive glass styling and reduced-motion handling.
 
 ## Responsive and release verification
