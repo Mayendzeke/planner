@@ -24,6 +24,8 @@ test("game hub loads only the server catalogue and starts scored games through s
 test("offline challenge cache and local result queue are account-scoped and durable", () => {
   assert.match(db, /this\.version\(9\)\.stores/);
   assert.match(db, /gameChallenges: "id, sessionId, gameKey, expiresAt, createdAt"/);
+  assert.match(db, /gameCatalog: "game_key, game_mode, cachedAt"/);
+  assert.match(page, /db\.gameCatalog\.bulkPut/);
   assert.match(page, /getPlannerDatabaseForUser\(ownerId\)/);
   assert.match(page, /No unused saved challenge is available offline/);
   assert.match(queue, /status: "pending"/);
