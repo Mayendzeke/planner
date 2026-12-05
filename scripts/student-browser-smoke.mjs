@@ -446,32 +446,6 @@ async function main() {
             mainTop: document.querySelector(".main-area")?.getBoundingClientRect().top ?? -1,
             sidebarPosition: getComputedStyle(document.querySelector("#student-navigation-drawer")).position,
           }));
-          if (width === 320 && destination === "Games" && theme === "dark") {
-            const layout = await page.evaluate(() => {
-              const rect = (selector) => {
-                const element = document.querySelector(selector);
-                if (!element) return null;
-                const box = element.getBoundingClientRect();
-                return { top: box.top, bottom: box.bottom, height: box.height, position: getComputedStyle(element).position, marginTop: getComputedStyle(element).marginTop };
-              };
-              return {
-                scrollY: window.scrollY,
-                bodyScrollTop: document.scrollingElement?.scrollTop ?? null,
-                app: rect(".app-shell"),
-                sidebar: rect(".sidebar"),
-                main: rect(".main-area"),
-                topbar: rect(".topbar"),
-                content: rect(".page-content"),
-                mobileNav: rect(".mobile-bottom-nav"),
-                children: [...(document.querySelector(".app-shell")?.children ?? [])].map(el => ({
-                  tag: el.tagName, className: typeof el.className === "string" ? el.className : "",
-                  top: el.getBoundingClientRect().top, height: el.getBoundingClientRect().height,
-                  position: getComputedStyle(el).position,
-                })),
-              };
-            });
-            console.log("[gamification-mobile-layout] " + JSON.stringify(layout));
-          }
           if (width <= 760) {
             assert.equal(geometry.sidebarPosition, "fixed", `Mobile navigation drawer must stay out of document flow at ${width}px: ${JSON.stringify(geometry)}`);
             assert.ok(geometry.mainTop <= 1, `${destination} workspace must begin at the top of the mobile viewport at ${width}px: ${JSON.stringify(geometry)}`);
