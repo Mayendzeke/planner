@@ -28,6 +28,7 @@ test("queue retries preserve server-authoritative scoring and expose durable sta
   assert.match(queue, /status: "syncing"/);
   assert.match(queue, /status: "failed"/);
   assert.match(queue, /status: "synced"/);
+  assert.match(queue, /status: "synced",[\s\S]*?answer: null/);
   assert.match(queue, /xpAwarded: result\.xp_awarded/);
   assert.match(queue, /retryFailedGameResults/);
   assert.match(queue, /typeof navigator !== "undefined" && !navigator\.onLine/);
