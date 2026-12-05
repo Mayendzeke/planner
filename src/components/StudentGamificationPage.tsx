@@ -130,7 +130,7 @@ export default function StudentGamificationPage() {
         <div><span className="eyebrow">LEARNER COMMUNITY</span><h2>Leaderboard</h2></div>
         <Trophy aria-hidden="true" size={24}/>
       </div>
-      <p className="gamification-privacy-copy"><ShieldCheck size={16}/> Leaderboard participation is off by default. Joining requires verified adult status or approved guardian consent. Only your display name, school, level and XP are shown; your Student ID and account identifiers are never displayed.</p>
+      <p className="gamification-privacy-copy"><ShieldCheck size={16}/> Leaderboard participation is off by default. Learners aged 18 or older may opt in themselves. Learners under 18 need a separate, recorded guardian permission specifically for leaderboard display; peer-chat or general account consent does not count. Only display name, school, level and XP are shown. Student IDs and account identifiers are never displayed.</p>
       <label className="gamification-visibility-toggle">
         <input type="checkbox" checked={visible} onChange={event => void updateVisibility(event.target.checked)} disabled={busy}/>
         <span>Show my profile on the learner leaderboard</span>
