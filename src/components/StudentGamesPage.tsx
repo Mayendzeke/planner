@@ -25,7 +25,7 @@ function normaliseAnswer(value:string,type:string):unknown {
   if(type==="number") return Number(value);
   if(type==="time") return value;
   if(type==="mapping") { try{return JSON.parse(value);}catch{return {};}}
-  if(type==="accepted_expression") return value.replace(/\\s+/g,"");
+  if(type==="accepted_expression") return value.replace(/\\s+/g,"").replace(/×/g,"*").replace(/÷/g,"/");
   return value.trim();
 }
 export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
@@ -157,6 +157,27 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     finally{setBusy(false);}
   };
 
+  const prepareOfflineRounds=async()=>{
+    if(!ownerId||!supabase||!online)return;
+    setBusy(true);setError("");setNotice("");
+    try{
+      const db=getPlannerDatabaseForUser(ownerId);
+      const scored=games.filter(game=>game.game_mode==="scored");
+      let prepared=0;
+      for(const game of scored){
+        const requestId=crypto.randomUUID();
+        const {data,error:rpcError}=await supabase.rpc("start_studyspace_game",{p_game_key:game.game_key,p_client_request_id:requestId});
+        if(rpcError)throw rpcError;
+        const row=firstRow(data as Session[]|Session|null);
+        if(!row)throw new Error("The server did not return an offline challenge for "+game.title+".");
+        await db.gameChallenges.put({id:row.session_id,sessionId:row.session_id,gameKey:row.game_key,challenge:row.challenge as unknown as Record<string,unknown>,expiresAt:row.expires_at,createdAt:new Date().toISOString()});
+        prepared++;
+      }
+      setNotice(prepared+" scored games are prepared for offline play for the next 24 hours.");
+    }catch(e){setError(e instanceof Error?e.message:"Offline rounds could not be prepared.");}
+    finally{setBusy(false);}
+  };
+
   const retry=async()=>{
     if(!ownerId)return;setBusy(true);setError("");
     try{await retryFailedGameResults(ownerId);await syncPendingGameResults(ownerId,20);await refreshQueue();setNotice("Saved game results have been checked for synchronisation.");}
@@ -181,7 +202,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
       {c.numbers&&<div className="ss-game-sequence">{c.numbers.map((n,i)=><span key={i}>{n}</span>)}<span>{c.target??24}</span></div>}
       {c.answer_type==="choice"&&<div className="ss-game-options">{(c.options??[]).map(option=><button type="button" className={answer===option?"selected":""} key={option} onClick={()=>setAnswer(option)}>{option}</button>)}</div>}
       {c.answer_type==="mapping"&&<div className="ss-game-mapping">{mappingItems.map(item=><label key={item}>{item}<select value={mappingValue()[item]??""} onChange={e=>setMapping(item,e.target.value)}><option value="">Choose match</option>{mappingCategories.map(category=><option key={category} value={category}>{category}</option>)}</select></label>)}</div>}
-      {c.answer_type==="accepted_expression"&&<label className="ss-game-field">Your expression<input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Example: (3 × 8) + 0"/></label>}
+      {c.answer_type==="accepted_expression"&&<label className="ss-game-field">Your expression<input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Use each number once with +, −, × or ÷"/></label>}
       {c.answer_type==="letter_guess"&&<div className="ss-hangman">
         <p className="ss-game-word" aria-live="polite">{rescuePattern}</p>
         {online&&supabase?<><p className="ss-game-muted">Incorrect guesses: {rescueWrong} / 6</p><div className="ss-hangman-letters">{"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(letter=><button type="button" key={letter} disabled={busy||rescueGuesses.includes(letter.toLowerCase())||rescueFailed||Boolean(answer)} onClick={()=>void guessLetter(letter.toLowerCase())}>{letter}</button>)}</div></>:<label className="ss-game-field">Your word (offline practice)<input value={answer} onChange={e=>setAnswer(e.target.value)} autoComplete="off"/></label>}
@@ -214,7 +235,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
 
   return <section className="ss-games-shell">
     <div className="ss-games-heading"><div><span className="ss-game-eyebrow">LEARN · PLAY · PROGRESS</span><h2>Games</h2><p>Build skills through short, curriculum-friendly challenges.</p></div><Gamepad2 size={30}/></div>
-    <div className="ss-game-sync"><span>{online?<Cloud size={16}/>:<CloudOff size={16}/>} {online?"Connected":"Offline"}</span><span><CheckCircle2 size={15}/> {queue.synced} synced</span><span>{queue.pending+queue.syncing} waiting</span>{queue.failed>0&&<button onClick={()=>void retry()} disabled={busy}><RefreshCw size={14}/> Retry {queue.failed}</button>}</div>
+    <div className="ss-game-sync"><span>{online?<Cloud size={16}/>:<CloudOff size={16}/>} {online?"Connected":"Offline"}</span><span><CheckCircle2 size={15}/> {queue.synced} synced</span><span>{queue.pending+queue.syncing} waiting</span>{queue.failed>0&&<button onClick={()=>void retry()} disabled={busy}><RefreshCw size={14}/> Retry {queue.failed}</button>}{online&&supabase&&<button onClick={()=>void prepareOfflineRounds()} disabled={busy||loading||games.length===0}><Cloud size={14}/> Prepare offline rounds</button>}</div>
     {!online&&<p className="ss-game-notice">Offline mode: play a challenge saved on this device. New server-verified rounds require a connection.</p>}
     {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className="ss-game-card" key={game.game_key}><div className="ss-game-card-icon">{game.game_mode==="scored"?<Brain/>:<Sparkles/>}</div><span className="ss-game-eyebrow">{game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy}>{busy?"Preparing…":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
     {error&&<p className="ss-game-error" role="alert">{error}</p>}
