@@ -15,7 +15,24 @@ type Summary = {
 type Badge = { badge_key: string; display_name: string; description: string; awarded_at: string };
 type LeaderboardRow = { rank: number; display_name: string; institution: string; total_xp: number; level: number };
 
-function badgeVisual(badge:Badge):{tone:string;icon:typeof Award;label:string}{\n  const key=(badge.badge_key+" "+badge.display_name).toLowerCase();\n  if(/streak|daily|consistent|week/.test(key))return {tone:"fire",icon:Flame,label:"Consistency"};\n  if(/first|start|welcome|begin/.test(key))return {tone:"blue",icon:Rocket,label:"First steps"};\n  if(/math|number|calcul/.test(key))return {tone:"amber",icon:Calculator,label:"Mathematics"};\n  if(/science|lab|experiment/.test(key))return {tone:"teal",icon:Atom,label:"Science"};\n  if(/book|read|language|word/.test(key))return {tone:"indigo",icon:BookOpen,label:"Reading"};\n  if(/perfect|accuracy|master|excellent/.test(key))return {tone:"violet",icon:Star,label:"Mastery"};\n  if(/level|crown|leader|top/.test(key))return {tone:"gold",icon:Crown,label:"Achievement"};\n  if(/target|goal|task|complete/.test(key))return {tone:"green",icon:Target,label:"Milestone"};\n  if(/speed|quick|fast|xp/.test(key))return {tone:"coral",icon:Zap,label:"Momentum"};\n  if(/competition|trophy|champion|rank/.test(key))return {tone:"gold",icon:Trophy,label:"Champion"};\n  return {tone:"silver",icon:Medal,label:"Achievement"};\n}\n\nfunction BadgeIcon({badge}:{badge:Badge}){const Icon=badgeVisual(badge).icon;return <Icon size={22} strokeWidth={2.2} aria-hidden="true"/>;}\n\nfunction firstRow<T>(value: T[] | T | null): T | null {
+function badgeVisual(badge:Badge):{tone:string;icon:typeof Award;label:string}{
+  const key=(badge.badge_key+" "+badge.display_name).toLowerCase();
+  if(/streak|daily|consistent|week/.test(key))return {tone:"fire",icon:Flame,label:"Consistency"};
+  if(/first|start|welcome|begin/.test(key))return {tone:"blue",icon:Rocket,label:"First steps"};
+  if(/math|number|calcul/.test(key))return {tone:"amber",icon:Calculator,label:"Mathematics"};
+  if(/science|lab|experiment/.test(key))return {tone:"teal",icon:Atom,label:"Science"};
+  if(/book|read|language|word/.test(key))return {tone:"indigo",icon:BookOpen,label:"Reading"};
+  if(/perfect|accuracy|master|excellent/.test(key))return {tone:"violet",icon:Star,label:"Mastery"};
+  if(/level|crown|leader|top/.test(key))return {tone:"gold",icon:Crown,label:"Achievement"};
+  if(/target|goal|task|complete/.test(key))return {tone:"green",icon:Target,label:"Milestone"};
+  if(/speed|quick|fast|xp/.test(key))return {tone:"coral",icon:Zap,label:"Momentum"};
+  if(/competition|trophy|champion|rank/.test(key))return {tone:"gold",icon:Trophy,label:"Champion"};
+  return {tone:"silver",icon:Medal,label:"Achievement"};
+}
+
+function BadgeIcon({badge}:{badge:Badge}){const Icon=badgeVisual(badge).icon;return <Icon size={22} strokeWidth={2.2} aria-hidden="true"/>;}
+
+function firstRow<T>(value: T[] | T | null): T | null {
   return Array.isArray(value) ? value[0] ?? null : value;
 }
 
