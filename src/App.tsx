@@ -25,7 +25,7 @@ import "./brand-home-link.css";
 
 import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./components/TermsAndConditions";
 import SplashScreen from "./components/SplashScreen";
-import { STUDENT_AUTH_REDIRECT_URL, supabase } from "./lib/supabase";
+import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "./lib/supabase";
 import { runLogoHandoff } from "./lib/logoTransition";
 import DailyXpRewardToast from "./components/DailyXpRewardToast";
 
@@ -1310,6 +1310,11 @@ export default function App() {
   }
 
   async function connectGoogleFromPrompt() {
+    const originError = getStudentOAuthOriginError();
+    if (originError) {
+      setGoogleLinkPromptError(originError);
+      return;
+    }
     if (!supabase || !cloudUserId || googleLinkPromptBusy) {
       setGoogleLinkPromptError("Google connection is unavailable because your StudySpace sign-in session is not ready. Refresh the app and try again.");
       return;
