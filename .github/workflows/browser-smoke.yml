@@ -44,5 +44,14 @@ jobs:
           VITE_SUPABASE_URL: https://tibcoottzstnqkfpwabk.supabase.co
         run: node scripts/student-browser-smoke.mjs
 
+      - name: Upload gamification responsive screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamification-responsive-visual-audit
+          path: artifacts/gamification-responsive/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Verify PWA installation and real offline reload
         run: node scripts/student-pwa-offline-smoke.mjs
