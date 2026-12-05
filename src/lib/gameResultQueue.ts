@@ -52,13 +52,26 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
   }
 
   const safeLimit = Math.max(1, Math.min(20, Math.floor(limit)));
-  const pending = await db.gameResults.where("status").anyOf("pending", "failed").sortBy("createdAt");
+  const staleBefore = Date.now() - 5 * 60 * 1000;
+  const interrupted = await db.gameResults.where("status").equals("syncing").toArray();
+  for (const item of interrupted) {
+    if (new Date(item.updatedAt).getTime() < staleBefore) {
+      await db.gameResults.update(item.id, { status: "pending", updatedAt: new Date().toISOString() });
+    }
+  }
+  const pending = await db.gameResults.where("status").equals("pending").sortBy("createdAt");
   let synced = 0;
   let failed = 0;
 
   for (const item of pending.slice(0, safeLimit)) {
-    const attempts = item.attempts + 1;
-    await db.gameResults.update(item.id, { status: "syncing", attempts, updatedAt: new Date().toISOString() });
+    const claimed = await db.transaction("rw", db.gameResults, async () => {
+      const latest = await db.gameResults.get(item.id);
+      if (!latest || latest.status !== "pending") return null;
+      const attempts = latest.attempts + 1;
+      await db.gameResults.update(item.id, { status: "syncing", attempts, updatedAt: new Date().toISOString() });
+      return { ...latest, attempts };
+    });
+    if (!claimed) continue;
     const { data, error } = await supabase.rpc("submit_studyspace_game", {
       p_session_id: item.sessionId,
       p_answer: item.answer,
