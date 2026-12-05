@@ -1459,7 +1459,7 @@ export default function App() {
             if (!items.length) return null;
             return <section className="nav-group" key={group.label}>
               <div className="nav-group-label">{group.label}</div>
-              {items.map(({ name, icon: Icon }) => <button type="button" key={name} className={"nav-item " + (page === name ? "active" : "")} aria-label={name} title={name} aria-current={page === name ? "page" : undefined} onClick={() => { setPage(name); setMobileMenu(false); }}>
+              {items.map(({ name, icon: Icon }) => <button type="button" key={name} className={"nav-item nav-item-" + name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + " " + (page === name ? "active" : "")} aria-label={name} title={name} aria-current={page === name ? "page" : undefined} onClick={() => { setPage(name); setMobileMenu(false); }}>
                 <Icon size={18}/><span>{name}</span>{name === "Planner" && openTasks.length > 0 && <span className="nav-count">{openTasks.length}</span>}
               </button>)}
             </section>;
