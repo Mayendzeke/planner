@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { mkdir } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 
@@ -150,7 +151,58 @@ async function main() {
         return;
       }
       if (path.startsWith("/rest/v1/rpc/")) {
-        await route.fulfill({ status: 200, contentType: "application/json", body: "null" });
+        const rpcName = path.split("/").pop();
+        let rpcData = null;
+        if (rpcName === "get_studyspace_game_catalog") {
+          const scored = [
+            ["target_24", "Target 24", "Use four numbers and arithmetic operations to reach 24."],
+            ["mental_math_sprint", "Mental Math Sprint", "Solve a short calculation accurately."],
+            ["number_sequence_runner", "Number Sequence Runner", "Find the missing number in a pattern."],
+            ["grid_match", "Grid Match", "Match each calculation to its correct result."],
+            ["the_rescue", "The Rescue", "Reveal a hidden word by choosing letters carefully."],
+            ["word_snap", "Word Snap", "Match a word with its closest meaning."],
+            ["context_clues", "Context Clues", "Use a sentence to infer a word's meaning."],
+            ["spelling_bee", "Spelling Bee", "Spell the word that matches the clue."],
+            ["time_anchor", "Time Anchor", "Read a clock and enter the correct time."],
+            ["who_am_i", "Who Am I?", "Identify a concept from its clues."],
+            ["memory_match", "Memory Match", "Remember positions and match each pair."],
+            ["science_sorter", "Science Sorter", "Sort examples into science categories."],
+          ].map(([game_key,title,description]) => ({game_key,title,description,game_mode:"scored",content_language:"English"}));
+          rpcData = [...scored,
+            {game_key:"digital_charades",title:"Digital Charades",description:"Act out prompts on one shared device.",game_mode:"local_only",content_language:"English"},
+            {game_key:"taboo_trivia",title:"Taboo Trivia",description:"Describe a word without its restricted clues.",game_mode:"local_only",content_language:"English"},
+          ];
+        } else if (rpcName === "get_studyspace_gamification_summary") {
+          rpcData = [{total_xp:240,level:2,level_title:"Explorer",xp_into_level:140,xp_for_next_level:300,current_streak:4,longest_streak:9}];
+        } else if (rpcName === "get_studyspace_my_badges") {
+          rpcData = [{badge_key:"first_steps",display_name:"First Steps",description:"Earn your first 10 XP.",awarded_at:"2026-12-01T10:00:00.000Z"}];
+        } else if (rpcName === "get_studyspace_leaderboard_visibility") {
+          rpcData = false;
+        } else if (rpcName === "set_studyspace_leaderboard_visibility") {
+          rpcData = Boolean(route.request().postDataJSON()?.p_is_visible);
+        } else if (rpcName === "get_studyspace_leaderboard") {
+          rpcData = [
+            {rank:1,display_name:"QA Learner",institution:"StudySpace QA School",total_xp:240,level:2},
+            {rank:2,display_name:"Lerato",institution:"School A",total_xp:180,level:2},
+          ];
+        } else if (rpcName === "start_studyspace_game") {
+          const request = route.request().postDataJSON() || {};
+          const gameKey = request.p_game_key || "target_24";
+          const challenge = gameKey === "target_24"
+            ? {answer_type:"accepted_expression",target:24,numbers:[1,2,3,4],instruction:"Use each number once to make 24."}
+            : {answer_type:"number",prompt:"Calculate: 23 × 4 − 12",instruction:"Enter one number."};
+          rpcData = [{
+            session_id:"70000000-0000-4000-8000-000000000001",
+            game_key:gameKey,
+            challenge,
+            expires_at:new Date(Date.now()+7*24*60*60*1000).toISOString(),
+          }];
+        } else if (rpcName === "guess_studyspace_game_letter") {
+          rpcData = [{masked_word:"p l a n e t",incorrect_guesses:0,remaining_attempts:6,is_solved:false,is_failed:false}];
+        } else if (rpcName === "submit_studyspace_game") {
+          rpcData = [{session_id:"70000000-0000-4000-8000-000000000001",score:100,max_score:100,xp_awarded:10,total_xp:250,level:2}];
+        }
+        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rpcData) });
         return;
       }
       if (path.startsWith("/rest/v1/")) {
@@ -269,6 +321,8 @@ async function main() {
       "Timetable",
       "Academic Calendar",
       "Progress",
+      "My Level & Badges",
+      "Games",
       "Messages",
       "Friends",
       "Testimonials",
@@ -290,6 +344,17 @@ async function main() {
       );
       if (destination === "Languages") {
         await page.getByRole("heading", { name: "Language learning, guided by the syllabus" }).waitFor({ state: "visible" });
+      }
+      if (destination === "My Level & Badges") {
+        await page.getByRole("heading", { name: "My level" }).waitFor({ state: "visible" });
+        await page.getByRole("heading", { name: "First Steps" }).waitFor({ state: "visible" });
+      }
+      if (destination === "Games") {
+        assert.equal(await page.locator(".ss-game-card").count(), 14, "Games should render all 14 catalogue entries.");
+        await page.locator(".ss-game-card").filter({ has: page.getByRole("heading", { name: "Target 24" }) }).getByRole("button", { name: "Play game" }).click();
+        await page.getByRole("heading", { name: "Target 24" }).waitFor({ state: "visible" });
+        await page.getByRole("button", { name: /All games/ }).click();
+        await page.getByRole("heading", { name: "Games", exact: true }).waitFor({ state: "visible" });
       }
       if (destination === "MIΛ") {
         // MIΛ is intentionally full-screen and hides the main sidebar until the learner exits.
@@ -341,6 +406,49 @@ async function main() {
       }
     }
 
+    // Capture a responsive visual audit for the two new gamification screens.
+    // The artifact is reviewed separately; these assertions are not presented as educator approval.
+    const screenshotRoot = "artifacts/gamification-responsive";
+    await mkdir(screenshotRoot, { recursive: true });
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((nextTheme) => {
+        document.documentElement.dataset.theme = nextTheme;
+        localStorage.setItem("studyspace-theme", nextTheme);
+      }, theme);
+      for (const width of [320, 375, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
+        for (const destination of ["Games", "My Level & Badges"]) {
+          const moreButton = page.getByRole("button", { name: "More", exact: true });
+          if (await moreButton.isVisible()) {
+            await moreButton.click();
+            await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
+          }
+          await sidebar.getByRole("button", { name: destination, exact: true }).click();
+          await page.waitForFunction(
+            (expected) => document.querySelector(".page-content")?.getAttribute("data-page") === expected,
+            destination,
+          );
+          await page.waitForFunction(() => !document.querySelector('[data-route-chunk-loading="true"]'));
+          await delay(180);
+          const geometry = await page.evaluate(() => ({
+            viewport: window.innerWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            bodyWidth: document.body.scrollWidth,
+            mainWidth: document.querySelector(".main-area")?.clientWidth ?? 0,
+            mainScrollWidth: document.querySelector(".main-area")?.scrollWidth ?? 0,
+            contentWidth: document.querySelector(".page-content")?.clientWidth ?? 0,
+            contentScrollWidth: document.querySelector(".page-content")?.scrollWidth ?? 0,
+          }));
+          assert.ok(geometry.documentWidth <= width + 1, `${destination} document overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
+          assert.ok(geometry.bodyWidth <= width + 1, `${destination} body overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
+          assert.ok(geometry.mainScrollWidth <= geometry.mainWidth + 1, `${destination} workspace overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
+          assert.ok(geometry.contentScrollWidth <= geometry.contentWidth + 1, `${destination} content overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
+          const file = `${destination.toLowerCase().replaceAll(" ", "-").replaceAll("&", "and")}-${theme}-${width}.png`;
+          await page.screenshot({ path: `${screenshotRoot}/${file}`, fullPage: true, animations: "disabled" });
+        }
+      }
+    }
+
     await page.setViewportSize({ width: 1280, height: 900 });
     await sidebar.getByRole("button", { name: "Settings and backup", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Settings");
@@ -383,7 +491,7 @@ async function main() {
     await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
 
     assert.equal(pageErrors.length, 0, `The browser reported uncaught runtime errors: ${pageErrors.join(" | ")}`);
-    console.log("Student browser smoke passed: authenticated shell, all desktop destinations, collapse persistence, theme switching, tablet layout, mobile navigation and MIΛ return.");
+    console.log("Student browser smoke passed: authenticated shell, all destinations including Games and My Level & Badges, game launch, responsive geometry at six widths in both themes, and MIΛ return. Responsive screenshots saved to artifacts/gamification-responsive.");
     await context.close();
   } finally {
     if (browser) await browser.close();
