@@ -18,6 +18,18 @@ const localPrompts = {
     {word:"PHOTOSYNTHESIS",taboo:["plants","sunlight","glucose"],hint:"A process in plant biology"},
     {word:"FRACTION",taboo:["numerator","denominator","divide"],hint:"A way to represent part of a whole"},
     {word:"GRAVITY",taboo:["fall","Earth","force"],hint:"A force that attracts objects"}
+  ],
+  the_rescue: [
+    {word:"PLANET",hint:"A large object that orbits a star"},
+    {word:"VOLCANO",hint:"A mountain that can release lava"},
+    {word:"RAINBOW",hint:"A colourful arc seen after rain"},
+    {word:"PYRAMID",hint:"A structure with a polygon base and triangular sides"},
+    {word:"COMPASS",hint:"A tool that helps you find direction"},
+    {word:"HABITAT",hint:"The natural home of a plant or animal"},
+    {word:"EQUATOR",hint:"An imaginary line around the middle of Earth"},
+    {word:"CIRCUIT",hint:"A complete path through which electricity can flow"},
+    {word:"MAMMAL",hint:"An animal whose young are fed with milk"},
+    {word:"TRIANGLE",hint:"A polygon with three sides"}
   ]
 };
 function firstRow<T>(value:T[]|T|null):T|null{return Array.isArray(value)?value[0]??null:value;}
@@ -56,6 +68,8 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
   const [answer,setAnswer]=useState("");
   const [localGame,setLocalGame]=useState<Game|null>(null);
   const [localPrompt,setLocalPrompt]=useState("");
+  const [localRescueGuesses,setLocalRescueGuesses]=useState<string[]>([]);
+  const [localRescueWrong,setLocalRescueWrong]=useState(0);
   const [busy,setBusy]=useState(false);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState("");
@@ -126,8 +140,8 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
   },[session?.session_id]);
   const startGame=async(game:Game)=>{
     setError("");setNotice("");setResult(null);setAnswer("");setRevealed(false);
-    if(game.game_mode==="local_only"){setLocalGame(game);setSession(null);const prompts=game.game_key==="digital_charades"?localPrompts.digital_charades:localPrompts.taboo_trivia;setLocalPrompt(prompts[Math.floor(Math.random()*prompts.length)] as string);return;}
-    if(game.game_key==="the_rescue"&&!online){setError("The Rescue requires an active connection because Study Space verifies each letter guess. Play this game while connected; your other prepared scored games remain available offline.");return;}
+    if(game.game_mode==="local_only"){setLocalGame(game);setSession(null);setLocalRescueGuesses([]);setLocalRescueWrong(0);const prompts=game.game_key==="digital_charades"?localPrompts.digital_charades:localPrompts.taboo_trivia;setLocalPrompt(prompts[Math.floor(Math.random()*prompts.length)] as string);return;}
+    if(game.game_key==="the_rescue"&&!online){const prompts=localPrompts.the_rescue;const prompt=prompts[Math.floor(Math.random()*prompts.length)];setLocalGame(game);setSession(null);setLocalPrompt(prompt.word);setLocalRescueGuesses([]);setLocalRescueWrong(0);setNotice("Offline practice only. This local round does not award XP; reconnect for a server-scored Rescue round.");return;}
     if(!ownerId){setError("Sign in to save your game progress.");return;}
     setBusy(true);
     try{
@@ -216,7 +230,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
         await db.gameChallenges.put({id:row.session_id,sessionId:row.session_id,gameKey:row.game_key,challenge:row.challenge as unknown as Record<string,unknown>,expiresAt:row.expires_at,createdAt:new Date().toISOString()});
         prepared++;
       }
-      setNotice(prepared+" scored games are prepared for offline play for the next seven days. The Rescue stays online because its letter guesses are verified live.");
+      setNotice(prepared+" scored games are prepared for offline play for the next seven days. The Rescue also has offline local practice; connect for its server-scored round.");
     }catch(e){setError(e instanceof Error?e.message:"Offline rounds could not be prepared.");}
     finally{setBusy(false);}
   };
@@ -262,8 +276,12 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
 
   if(localGame){
     const taboo=localGame.game_key==="taboo_trivia";
+    const rescue=localGame.game_key==="the_rescue";
     const card=taboo?localPrompts.taboo_trivia.find(item=>item.word===localPrompt):null;
-    return <section className="ss-games-shell"><button className="ss-game-back" onClick={()=>setLocalGame(null)}><ArrowLeft size={16}/>All games</button><div className="ss-game-play"><span className="ss-game-eyebrow">PASS AND PLAY · LOCAL ONLY</span><h2>{localGame.title}</h2>{taboo?<><h3 className="ss-local-word">{localPrompt}</h3><p>Do not say: {(card?.taboo??[]).join(" · ")}</p><p>{card?.hint}</p></>:<><p>Act this out without speaking. Let the group guess.</p><h3 className="ss-local-word">{localPrompt}</h3></>}<button className="ss-game-primary" onClick={()=>{const list=taboo?localPrompts.taboo_trivia:localPrompts.digital_charades;const next=list[Math.floor(Math.random()*list.length)];setLocalPrompt(taboo?(next as typeof localPrompts.taboo_trivia[number]).word:next as string);}}>Next prompt</button><p className="ss-game-muted">This activity stays on this device and does not award XP or send data to Study Space.</p></div></section>;
+    const rescueCard=rescue?localPrompts.the_rescue.find(item=>item.word===localPrompt):null;
+    const rescueSolved=rescue&&localPrompt.split("").every(letter=>localRescueGuesses.includes(letter));
+    const rescueFailed=rescue&&localRescueWrong>=6;
+    return <section className="ss-games-shell"><button className="ss-game-back" onClick={()=>setLocalGame(null)}><ArrowLeft size={16}/>All games</button><div className="ss-game-play"><span className="ss-game-eyebrow">{rescue?"OFFLINE PRACTICE · LOCAL ONLY":"PASS AND PLAY · LOCAL ONLY"}</span><h2>{localGame.title}</h2>{rescue?<><p className="ss-game-hint">Hint: {rescueCard?.hint}</p><div className="ss-local-rescue-word" aria-label="Hidden word">{localPrompt.split("").map((letter,index)=><span key={index}>{localRescueGuesses.includes(letter)||rescueFailed?letter:"_"}</span>)}</div><p>Incorrect guesses: {localRescueWrong} / 6</p><div className="ss-local-rescue-letters">{ "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(letter=><button type="button" key={letter} className={localRescueGuesses.includes(letter)?"selected":""} disabled={busy||localRescueGuesses.includes(letter)||Boolean(rescueSolved)||Boolean(rescueFailed)} onClick={()=>{if(!localRescueGuesses.includes(letter)){setLocalRescueGuesses(items=>[...items,letter]);if(!localPrompt.includes(letter))setLocalRescueWrong(value=>value+1);}}}>{letter}</button>)}</div>{rescueSolved&&<p role="status" className="ss-game-notice">Rescued! You found the word.</p>}{rescueFailed&&<p role="status" className="ss-game-notice">Round complete. The word was {localPrompt}.</p>}<button className="ss-game-primary" onClick={()=>{const next=localPrompts.the_rescue[Math.floor(Math.random()*localPrompts.the_rescue.length)];setLocalPrompt(next.word);setLocalRescueGuesses([]);setLocalRescueWrong(0);}}>New word</button></>:taboo?<><h3 className="ss-local-word">{localPrompt}</h3><p>Do not say: {(card?.taboo??[]).join(" · ")}</p><p>{card?.hint}</p></>:<><p>Act this out without speaking. Let the group guess.</p><h3 className="ss-local-word">{localPrompt}</h3></>}{!rescue&&<button className="ss-game-primary" onClick={()=>{const list=taboo?localPrompts.taboo_trivia:localPrompts.digital_charades;const next=list[Math.floor(Math.random()*list.length)];setLocalPrompt(taboo?(next as typeof localPrompts.taboo_trivia[number]).word:next as string);}}>Next prompt</button>}<p className="ss-game-muted">This activity stays on this device and does not award XP or send data to Study Space.</p></div></section>;
   }
 
   if(session){
@@ -279,8 +297,8 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
 
   return <section className="ss-games-shell">
     <div className="ss-game-sync"><span>{online?<Cloud size={16}/>:<CloudOff size={16}/>} {online?"Connected":"Offline"}</span><span><CheckCircle2 size={15}/> {queue.synced} synced</span><span>{queue.pending+queue.syncing} waiting</span>{queue.failed>0&&<button onClick={()=>void retry()} disabled={busy}><RefreshCw size={14}/> Retry {queue.failed}</button>}{online&&supabase&&<button onClick={()=>void prepareOfflineRounds()} disabled={busy||loading||games.length===0}><Cloud size={14}/> Prepare offline rounds</button>}</div>
-    {!online&&<p className="ss-game-notice">Offline mode: play a prepared challenge saved on this device. The Rescue requires a connection for live letter verification.</p>}
-    {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className="ss-game-card" key={game.game_key}><div className="ss-game-card-icon" aria-hidden="true">{gameIcon(game)}</div><span className="ss-game-eyebrow">{game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy||(!online&&game.game_key==="the_rescue")}>{busy?"Preparing…":game.game_key==="the_rescue"&&!online?"Online required":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
+    {!online&&<p className="ss-game-notice">Offline mode: play prepared scored challenges and local games. The Rescue is available in local practice without XP; reconnect for its server-scored round.</p>}
+    {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className="ss-game-card" key={game.game_key}><div className="ss-game-card-icon" aria-hidden="true">{gameIcon(game)}</div><span className="ss-game-eyebrow">{game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy}>{busy?"Preparing…":game.game_key==="the_rescue"&&!online?"Play offline practice":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
     {error&&<p className="ss-game-error" role="alert">{error}</p>}
     {notice&&<p className="ss-game-notice" role="status">{notice}</p>}
     <p className="ss-game-muted"><ShieldCheck size={15}/> English starter rounds are general skill-building practice, not syllabus-specific exam questions. Scores and XP are verified by Study Space. Offline results remain on this device until they can be submitted.</p>
