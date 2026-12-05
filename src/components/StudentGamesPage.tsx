@@ -50,6 +50,20 @@ function gameIcon(game:Game) {
     default: return game.game_mode==="scored"?<Brain size={20}/>:<Sparkles size={20}/>;
   }
 }
+const gameLearningInfo: Record<string,{subject:string;skill:string}> = {
+  target_24:{subject:"Mathematics",skill:"Number operations"},
+  mental_math_sprint:{subject:"Mathematics",skill:"Mental arithmetic"},
+  number_sequence_runner:{subject:"Mathematics",skill:"Patterns and sequences"},
+  grid_match:{subject:"Mathematics",skill:"Multiplication and matching"},
+  the_rescue:{subject:"English",skill:"Vocabulary and word knowledge"},
+  word_snap:{subject:"English",skill:"Vocabulary"},
+  context_clues:{subject:"English",skill:"Reading comprehension"},
+  spelling_bee:{subject:"English",skill:"Spelling"},
+  time_anchor:{subject:"Mathematics",skill:"Time and measurement"},
+  who_am_i:{subject:"Science",skill:"Scientific concepts"},
+  memory_match:{subject:"Cross-curricular",skill:"Memory and recall"},
+  science_sorter:{subject:"Science",skill:"Classification"}
+};
 function normaliseAnswer(value:string,type:string):unknown {
   if(type==="number") return Number(value);
   if(type==="time") return value;
@@ -298,7 +312,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
   return <section className="ss-games-shell">
     <div className="ss-game-sync"><span>{online?<Cloud size={16}/>:<CloudOff size={16}/>} {online?"Connected":"Offline"}</span><span><CheckCircle2 size={15}/> {queue.synced} synced</span><span>{queue.pending+queue.syncing} waiting</span>{queue.failed>0&&<button onClick={()=>void retry()} disabled={busy}><RefreshCw size={14}/> Retry {queue.failed}</button>}{online&&supabase&&<button onClick={()=>void prepareOfflineRounds()} disabled={busy||loading||games.length===0}><Cloud size={14}/> Prepare offline rounds</button>}</div>
     {!online&&<p className="ss-game-notice">Offline mode: play prepared scored challenges and local games. The Rescue is available in local practice without XP; reconnect for its server-scored round.</p>}
-    {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className="ss-game-card" key={game.game_key}><div className="ss-game-card-icon" aria-hidden="true">{gameIcon(game)}</div><span className="ss-game-eyebrow">{game.game_key==="the_rescue"&&!online?"LOCAL PRACTICE":game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy}>{busy?"Preparing…":game.game_key==="the_rescue"&&!online?"Play offline practice":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
+    {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className="ss-game-card" key={game.game_key}><div className="ss-game-card-icon" aria-hidden="true">{gameIcon(game)}</div><span className="ss-game-eyebrow">{game.game_key==="the_rescue"&&!online?"LOCAL PRACTICE":game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><div className="ss-game-meta"><span>{gameLearningInfo[game.game_key]?.subject??"General learning"}</span><span>{gameLearningInfo[game.game_key]?.skill??"Group activity"}</span><span>{game.game_mode==="scored"?"Difficulty varies by round":"Local activity"}</span></div><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy}>{busy?"Preparing…":game.game_key==="the_rescue"&&!online?"Play offline practice":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
     {error&&<p className="ss-game-error" role="alert">{error}</p>}
     {notice&&<p className="ss-game-notice" role="status">{notice}</p>}
     <p className="ss-game-muted"><ShieldCheck size={15}/> English starter rounds are general skill-building practice, not syllabus-specific exam questions. Scores and XP are verified by Study Space. Offline results remain on this device until they can be submitted.</p>
