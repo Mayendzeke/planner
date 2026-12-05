@@ -91,6 +91,12 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     }
   },[loadGames,refreshQueue,ownerId,online]);
   useEffect(()=>{
+    if(!ownerId||!session)return;
+    void getPlannerDatabaseForUser(ownerId).gameResults.get(session.session_id).then(saved=>{
+      if(saved?.status==="synced")setResult({score:saved.score??0,max_score:100,xp_awarded:saved.xpAwarded??0});
+    }).catch(()=>{});
+  },[ownerId,session?.session_id,queue.synced]);
+  useEffect(()=>{
     if(session?.game_key!=="memory_match")return;
     setRevealed(true);
     const hide=window.setTimeout(()=>setRevealed(false),5000);
