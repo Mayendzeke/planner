@@ -180,7 +180,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
         setStartedAt(Date.now());setLocalGame(null);setRescuePattern("_ ".repeat(cachedChallenge.word_length??0).trim());setRescueGuesses([]);setRescueWrong(0);setRescueFailed(false);
         setNotice("Offline practice: this saved round can be submitted when your connection returns. XP is confirmed by the server.");
       }
-    }catch(e){setError(e instanceof Error?e.message:"Could not start this game.");}
+    }catch(e){const message=e instanceof Error?e.message:"Could not start this game.";if(message.includes("No approved question is available for this game yet"))setNotice("Scored rounds for this game are awaiting fresh educator-reviewed content. Local practice games remain available.");else setError(message);}
     finally{setBusy(false);}
   };
 
