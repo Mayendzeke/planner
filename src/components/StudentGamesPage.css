@@ -43,3 +43,22 @@
 
 .ss-game-meta{display:flex;flex-wrap:wrap;gap:6px;margin:1px 0 2px}
 .ss-game-meta span{display:inline-flex;align-items:center;min-height:24px;padding:4px 8px;border:1px solid var(--glass-border,rgba(255,255,255,.16));border-radius:999px;background:rgba(120,145,180,.1);font-size:.7rem;line-height:1.25;opacity:.86}
+
+/* Distinct game identity: saturated but balanced colour tokens make each activity recognisable. */
+.ss-game-card-icon{width:50px;height:50px;border-radius:16px;border:1px solid currentColor;background:color-mix(in srgb,currentColor 13%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 22px color-mix(in srgb,currentColor 12%,transparent)}
+.ss-game-card-icon svg{width:23px;height:23px;stroke-width:2.15}
+.ss-game-tone-amber{color:#d99a24;background:linear-gradient(145deg,rgba(255,211,117,.28),rgba(217,154,36,.1))}
+.ss-game-tone-coral{color:#ed765d;background:linear-gradient(145deg,rgba(255,166,143,.3),rgba(237,118,93,.1))}
+.ss-game-tone-cyan{color:#29a9c7;background:linear-gradient(145deg,rgba(113,222,239,.3),rgba(41,169,199,.1))}
+.ss-game-tone-violet{color:#8d72df;background:linear-gradient(145deg,rgba(190,164,255,.32),rgba(141,114,223,.1))}
+.ss-game-tone-emerald{color:#27a879;background:linear-gradient(145deg,rgba(119,231,186,.3),rgba(39,168,121,.1))}
+.ss-game-tone-blue{color:#548fe5;background:linear-gradient(145deg,rgba(142,190,255,.32),rgba(84,143,229,.1))}
+.ss-game-tone-indigo{color:#6d79d9;background:linear-gradient(145deg,rgba(160,169,255,.3),rgba(109,121,217,.1))}
+.ss-game-tone-rose{color:#d96b9b;background:linear-gradient(145deg,rgba(255,166,204,.3),rgba(217,107,155,.1))}
+.ss-game-tone-gold{color:#c78a28;background:linear-gradient(145deg,rgba(255,221,139,.34),rgba(199,138,40,.1))}
+.ss-game-tone-teal{color:#259f9a;background:linear-gradient(145deg,rgba(125,226,215,.3),rgba(37,159,154,.1))}
+.ss-game-tone-purple{color:#9a67ca;background:linear-gradient(145deg,rgba(211,165,255,.3),rgba(154,103,202,.1))}
+.ss-game-tone-lime{color:#78a832;background:linear-gradient(145deg,rgba(199,235,132,.32),rgba(120,168,50,.1))}
+.ss-game-tone-pink{color:#d86caa;background:linear-gradient(145deg,rgba(255,177,222,.3),rgba(216,108,170,.1))}
+.ss-game-tone-orange{color:#dc8736;background:linear-gradient(145deg,rgba(255,194,130,.32),rgba(220,135,54,.1))}
+@media(prefers-reduced-motion:reduce){.ss-game-card-icon{box-shadow:none}}
