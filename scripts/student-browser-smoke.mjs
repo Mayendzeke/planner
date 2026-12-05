@@ -459,8 +459,25 @@ async function main() {
           assert.ok(geometry.bodyWidth <= width + 1, `${destination} body overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
           assert.ok(geometry.mainScrollWidth <= geometry.mainWidth + 1, `${destination} workspace overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
           assert.ok(geometry.contentScrollWidth <= geometry.contentWidth + 1, `${destination} content overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
-          const file = `${destination.toLowerCase().replaceAll(" ", "-").replaceAll("&", "and")}-${theme}-${width}.png`;
-          await page.screenshot({ path: `${screenshotRoot}/${file}`, fullPage: true, animations: "disabled" });
+          const file = `${destination.toLowerCase().replaceAll(" ", "-").replaceAll("&", "and")}-${theme}-${width}`;
+          await page.screenshot({ path: `${screenshotRoot}/${file}-top.png`, fullPage: false, animations: "disabled" });
+          await page.evaluate(() => {
+            const candidates = [
+              document.querySelector(".main-area"),
+              document.querySelector(".page-content"),
+              document.scrollingElement,
+            ].filter(Boolean);
+            const target = candidates.find(element => element.scrollHeight > element.clientHeight + 1) ?? document.scrollingElement;
+            if (target) target.scrollTop = target.scrollHeight;
+            window.scrollTo(0, document.documentElement.scrollHeight);
+          });
+          await delay(180);
+          await page.screenshot({ path: `${screenshotRoot}/${file}-bottom.png`, fullPage: false, animations: "disabled" });
+          await page.evaluate(() => {
+            window.scrollTo(0, 0);
+            document.querySelector(".main-area")?.scrollTo(0, 0);
+            document.querySelector(".page-content")?.scrollTo(0, 0);
+          });
         }
       }
     }
@@ -507,7 +524,7 @@ async function main() {
     await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
 
     assert.equal(pageErrors.length, 0, `The browser reported uncaught runtime errors: ${pageErrors.join(" | ")}`);
-    console.log("Student browser smoke passed: authenticated shell, all destinations including Games and My Level & Badges, game launch, responsive geometry at six widths in both themes, and MIΛ return. Responsive screenshots saved to artifacts/gamification-responsive.");
+    console.log("Student browser smoke passed: authenticated shell, all destinations including Games and My Level & Badges, game launch, responsive geometry at six widths in both themes, and MIΛ return. Top and bottom viewport screenshots saved to artifacts/gamification-responsive.");
     await context.close();
   } finally {
     if (browser) await browser.close();
