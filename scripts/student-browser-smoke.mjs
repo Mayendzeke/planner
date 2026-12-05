@@ -443,6 +443,8 @@ async function main() {
             mainScrollWidth: document.querySelector(".main-area")?.scrollWidth ?? 0,
             contentWidth: document.querySelector(".page-content")?.clientWidth ?? 0,
             contentScrollWidth: document.querySelector(".page-content")?.scrollWidth ?? 0,
+            mainTop: document.querySelector(".main-area")?.getBoundingClientRect().top ?? -1,
+            sidebarPosition: getComputedStyle(document.querySelector("#student-navigation-drawer")).position,
           }));
           if (width === 320 && destination === "Games" && theme === "dark") {
             const layout = await page.evaluate(() => {
@@ -470,6 +472,8 @@ async function main() {
             });
             console.log("[gamification-mobile-layout] " + JSON.stringify(layout));
           }
+          assert.equal(geometry.sidebarPosition, "fixed", `Navigation drawer must stay out of document flow at ${width}px: ${JSON.stringify(geometry)}`);
+          assert.ok(geometry.mainTop <= 1, `${destination} workspace must begin at the top of the mobile viewport at ${width}px: ${JSON.stringify(geometry)}`);
           assert.ok(geometry.documentWidth <= width + 1, `${destination} document overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
           assert.ok(geometry.bodyWidth <= width + 1, `${destination} body overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
           assert.ok(geometry.mainScrollWidth <= geometry.mainWidth + 1, `${destination} workspace overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
