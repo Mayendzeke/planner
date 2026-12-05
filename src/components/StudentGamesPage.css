@@ -33,3 +33,6 @@
   outline:2px solid var(--accent,#739cff);outline-offset:3px
 }
 @media(prefers-reduced-motion:reduce){.ss-game-card{transition:none!important}.ss-game-card:hover{transform:none}}
+
+.ss-game-meta{display:flex;flex-wrap:wrap;gap:6px;margin:1px 0 2px}
+.ss-game-meta span{display:inline-flex;align-items:center;min-height:24px;padding:4px 8px;border:1px solid var(--glass-border,rgba(255,255,255,.16));border-radius:999px;background:rgba(120,145,180,.1);font-size:.7rem;line-height:1.25;opacity:.86}
