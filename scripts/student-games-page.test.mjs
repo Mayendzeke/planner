@@ -77,3 +77,9 @@ test("game cards identify subject and skill without inventing per-round difficul
   assert.match(page, /Difficulty varies by round/);
   assert.match(styles, /\.ss-game-meta/);
 });
+
+test("scored games without approved questions show an educator-review notice", () => {
+  assert.match(page, /No approved question is available for this game yet/);
+  assert.match(page, /awaiting fresh educator-reviewed content/);
+  assert.match(page, /Local practice games remain available/);
+});
