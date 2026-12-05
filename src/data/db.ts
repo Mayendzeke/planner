@@ -3,6 +3,7 @@ import Dexie, { type EntityTable } from "dexie";
 export type CloudSyncEntity = "subjects" | "tasks" | "sessions" | "academicPeriods" | "events" | "resources";
 export type CloudTombstone = { entity: CloudSyncEntity; cloudId: string; deletedAt: string };
 export type GameResultStatus = "pending" | "syncing" | "synced" | "failed";
+export type CachedGameChallenge = { id: string; sessionId: string; gameKey: string; challenge: Record<string, unknown>; expiresAt: string; createdAt: string };
 export type OfflineGameResult = {
   id: string;
   sessionId: string;
@@ -158,6 +159,7 @@ class PlannerDatabase extends Dexie {
   resources!: EntityTable<StudentResource, "id">;
   events!: EntityTable<CalendarEvent, "id">;
   gameResults!: EntityTable<OfflineGameResult, "id">;
+  gameChallenges!: EntityTable<CachedGameChallenge, "id">;
 
   constructor(name: string, private readonly ownerId: string | null) {
     super(name);
@@ -210,6 +212,16 @@ class PlannerDatabase extends Dexie {
       resources: "id, cloudId, name, mimeType, createdAt",
       events: "id, cloudId, date, kind, createdAt",
       gameResults: "id, sessionId, gameKey, status, createdAt"
+    });
+    this.version(9).stores({
+      tasks: "id, cloudId, subjectId, dueAt, priority, kind, done, createdAt",
+      subjects: "id, cloudId, name, createdAt",
+      sessions: "id, cloudId, subjectId, date",
+      academicPeriods: "id, cloudId, kind, startDate, endDate",
+      resources: "id, cloudId, name, mimeType, createdAt",
+      events: "id, cloudId, date, kind, createdAt",
+      gameResults: "id, sessionId, gameKey, status, createdAt",
+      gameChallenges: "id, sessionId, gameKey, expiresAt, createdAt"
     });
     // Stamp every local change and retain deletion tombstones until the server
     // confirms them. Sync imports are paused so server timestamps stay intact.
