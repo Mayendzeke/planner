@@ -107,8 +107,9 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
         const queuedIds=new Set((await db.gameResults.toArray()).map(item=>item.sessionId));
         const valid=cached.filter(item=>new Date(item.expiresAt).getTime()>Date.now()&&!queuedIds.has(item.sessionId)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0];
         if(!valid)throw new Error("No unused saved challenge is available offline. Connect briefly to prepare a round, then you can play it offline.");
-        setSession({session_id:valid.sessionId,game_key:valid.gameKey,challenge:valid.challenge as Challenge,expires_at:valid.expiresAt});
-        setStartedAt(Date.now());setLocalGame(null);setRescuePattern("_ ".repeat(valid.challenge.word_length??0).trim());setRescueGuesses([]);setRescueWrong(0);setRescueFailed(false);
+        const cachedChallenge=valid.challenge as Challenge;
+        setSession({session_id:valid.sessionId,game_key:valid.gameKey,challenge:cachedChallenge,expires_at:valid.expiresAt});
+        setStartedAt(Date.now());setLocalGame(null);setRescuePattern("_ ".repeat(cachedChallenge.word_length??0).trim());setRescueGuesses([]);setRescueWrong(0);setRescueFailed(false);
         setNotice("Offline practice: this saved round can be submitted when your connection returns. XP is confirmed by the server.");
       }
     }catch(e){setError(e instanceof Error?e.message:"Could not start this game.");}
