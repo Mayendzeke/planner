@@ -1,8 +1,31 @@
+const dailyContent = [
+  { category: "LEARNING", text: "Every page you read opens a new door." },
+  { category: "LIFE", text: "Small steps, repeated with patience, become remarkable progress." },
+  { category: "HEALTH", text: "Rest, water and movement help your mind do its best work." },
+  { category: "KINDNESS", text: "A kind word can make someone’s whole day brighter." },
+  { category: "FUN FACT", text: "Octopuses have three hearts and blue blood." },
+  { category: "CURIOSITY", text: "The best questions often lead to the most interesting discoveries." },
+  { category: "COURAGE", text: "You do not need to know everything to begin learning something new." },
+  { category: "SCIENCE", text: "Light from the Sun takes about eight minutes to reach Earth." },
+];
+
+function getDailyContent() {
+  const day = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Mbabane",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const dayNumber = Number(day.replace(/-/g, ""));
+  return dailyContent[dayNumber % dailyContent.length];
+}
+
 type Props = { theme?: "dark" | "light"; displayName?: string };
 
 export default function SplashScreen({ theme = "dark", displayName = "" }: Props) {
   const name = displayName.trim();
   const isMonitor = false;
+  const today = getDailyContent();
 
   return (
     <main
@@ -44,13 +67,13 @@ export default function SplashScreen({ theme = "dark", displayName = "" }: Props
             : "A focused space for learning, teaching and progress."}
         </p>
         <div className="studyspace-splash-progress" aria-hidden="true"><span /></div>
-        <span className="studyspace-splash-status">
-          {isMonitor ? "PREPARING YOUR MONITOR WORKSPACE" : "PREPARING YOUR LEARNING SPACE"}
-        </span>
-        <span className="studyspace-splash-footnote">
-          {isMonitor ? "LEARN · TEACH · GROW" : "LEARN · GROW · ACHIEVE"}
-        </span>
+
       </div>
+      <aside className="studyspace-daily-content" aria-label="Daily inspiration">
+        <span className="studyspace-daily-content-label">{today.category}</span>
+        <p>“{today.text}”</p>
+      </aside>
+      <span className="studyspace-consortium-credit">Powered by Λ Consortium</span>
     </main>
   );
 }
