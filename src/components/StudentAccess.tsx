@@ -1,7 +1,7 @@
 import "../auth-experience.css";
 import { useEffect, useState } from "react";
 import { BookOpen, LockKeyhole, ShieldCheck, Sparkles, UserRound, MessageCircle, X, Users, Download } from "lucide-react";
-import { STUDENT_AUTH_REDIRECT_URL, supabase } from "../lib/supabase";
+import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "../lib/supabase";
 import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./TermsAndConditions";
 
 
@@ -89,6 +89,8 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
 
   async function signInWithLinkedGoogle() {
     if (!googleOAuthEnabled || !supabase || googleBusy || (mode !== "signin" && mode !== "enrol") || !navigator.onLine) return;
+    const originError = getStudentOAuthOriginError();
+    if (originError) { setError(originError); return; }
     setError(""); setNotice(""); setGoogleBusy(true);
     try {
       const { error: oauthError } = await supabase.auth.signInWithOAuth({

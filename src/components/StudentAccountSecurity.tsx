@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { KeyRound, ShieldCheck, LogOut, Link2 } from "lucide-react";
-import { STUDENT_AUTH_REDIRECT_URL, supabase } from "../lib/supabase";
+import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "../lib/supabase";
 
 async function edgeFunctionError(reason: unknown, fallback: string): Promise<string> {
   if (reason && typeof reason === "object" && "context" in reason) {
@@ -81,6 +81,8 @@ export default function StudentAccountSecurity({ required = false, expectedUserI
 
   async function connectGoogle() {
     if (!googleOAuthEnabled || !supabase || linkingGoogle || googleLinked) return;
+    const originError = getStudentOAuthOriginError();
+    if (originError) { setError(originError); return; }
     setError(""); setNotice(""); setLinkingGoogle(true);
     try {
       const accessToken = await getVerifiedAccessToken(expectedUserId);
