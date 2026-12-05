@@ -191,7 +191,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
 
   const retry=async()=>{
     if(!ownerId)return;setBusy(true);setError("");
-    try{await retryFailedGameResults(ownerId);await syncPendingGameResults(ownerId,20);await refreshQueue();setNotice("Saved game results have been checked for synchronisation.");}
+    try{const retried=await retryFailedGameResults(ownerId);await syncPendingGameResults(ownerId,20);await refreshQueue();setNotice(retried>0?"Saved game results have been checked for synchronisation.":"No failed results could be retried. Expired challenges remain saved locally but cannot be scored; start a new round.");}
     catch(e){setError(e instanceof Error?e.message:"Could not retry saved results.");}
     finally{setBusy(false);}
   };
