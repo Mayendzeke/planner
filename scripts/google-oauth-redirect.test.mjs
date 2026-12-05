@@ -41,3 +41,22 @@ test("Google linking from Account security returns to the published Student app"
   assert.ok(handler.includes("redirectTo: STUDENT_AUTH_REDIRECT_URL"));
   assert.ok(!handler.includes("redirectTo: window.location"));
 });
+
+
+test("Google OAuth cannot start from localhost or a preview origin", () => {
+  assert.ok(supabase.includes("export function isStudentProductionAppLocation"));
+  assert.ok(supabase.includes("currentLocation.origin === expected.origin"));
+  assert.ok(supabase.includes("currentLocation.pathname.startsWith(expectedPath)"));
+  assert.ok(supabase.includes("export function getStudentOAuthOriginError"));
+  for (const [label, source, handlerStart, handlerEnd] of [
+    ["Student sign-in", studentAccess, "async function signInWithLinkedGoogle()", "\\n  async function submit("],
+    ["Daily Google link prompt", app, "async function connectGoogleFromPrompt()", "\\n  async function acceptCurrentTerms("],
+    ["Account security", accountSecurity, "async function connectGoogle()", "async function updatePassword("],
+  ]) {
+    const start = source.indexOf(handlerStart);
+    assert.notEqual(start, -1, label + " handler must exist");
+    const end = source.indexOf(handlerEnd, start);
+    assert.notEqual(end, -1, label + " handler boundary must exist");
+    assert.ok(source.slice(start, end).includes("getStudentOAuthOriginError()"), label + " must enforce the production origin");
+  }
+});
