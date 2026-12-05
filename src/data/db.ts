@@ -3,6 +3,7 @@ import Dexie, { type EntityTable } from "dexie";
 export type CloudSyncEntity = "subjects" | "tasks" | "sessions" | "academicPeriods" | "events" | "resources";
 export type CloudTombstone = { entity: CloudSyncEntity; cloudId: string; deletedAt: string };
 export type GameResultStatus = "pending" | "syncing" | "synced" | "failed";
+export type CachedGameCatalogItem = { game_key: string; title: string; description: string; game_mode: "scored" | "local_only"; content_language: string; cachedAt: string };
 export type CachedGameChallenge = { id: string; sessionId: string; gameKey: string; challenge: Record<string, unknown>; expiresAt: string; createdAt: string };
 export type OfflineGameResult = {
   id: string;
@@ -160,6 +161,7 @@ class PlannerDatabase extends Dexie {
   events!: EntityTable<CalendarEvent, "id">;
   gameResults!: EntityTable<OfflineGameResult, "id">;
   gameChallenges!: EntityTable<CachedGameChallenge, "id">;
+  gameCatalog!: EntityTable<CachedGameCatalogItem, "game_key">;
 
   constructor(name: string, private readonly ownerId: string | null) {
     super(name);
@@ -222,6 +224,17 @@ class PlannerDatabase extends Dexie {
       events: "id, cloudId, date, kind, createdAt",
       gameResults: "id, sessionId, gameKey, status, createdAt",
       gameChallenges: "id, sessionId, gameKey, expiresAt, createdAt"
+    });
+    this.version(10).stores({
+      tasks: "id, cloudId, subjectId, dueAt, priority, kind, done, createdAt",
+      subjects: "id, cloudId, name, createdAt",
+      sessions: "id, cloudId, subjectId, date",
+      academicPeriods: "id, cloudId, kind, startDate, endDate",
+      resources: "id, cloudId, name, mimeType, createdAt",
+      events: "id, cloudId, date, kind, createdAt",
+      gameResults: "id, sessionId, gameKey, status, createdAt",
+      gameChallenges: "id, sessionId, gameKey, expiresAt, createdAt",
+      gameCatalog: "game_key, game_mode, cachedAt"
     });
     // Stamp every local change and retain deletion tombstones until the server
     // confirms them. Sync imports are paused so server timestamps stay intact.
