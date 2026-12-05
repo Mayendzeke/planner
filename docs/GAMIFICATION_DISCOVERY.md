@@ -1,5 +1,7 @@
 # Gamification Phase 1 — Discovery Report
 
+> Historical pre-implementation snapshot from 2026-12-05. The findings below describe the repository before the Phase 1 work in PR #88; use `GAMIFICATION_PHASE1_IMPLEMENTATION.md` and the current PR for implementation status.
+
 Date: 2026-12-05
 Branch: `feature/phase1-gamification`
 Base: `main`
