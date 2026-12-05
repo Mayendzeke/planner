@@ -1,0 +1,126 @@
+import { getPlannerDatabaseForUser, type OfflineGameResult } from "../data/db";
+import { supabase } from "./supabase";
+
+export type GameSubmission = {
+  sessionId: string;
+  gameKey: string;
+  answer: unknown;
+  durationSeconds: number;
+};
+
+export type GameQueueSummary = {
+  pending: number;
+  syncing: number;
+  synced: number;
+  failed: number;
+};
+
+function firstRow<T>(value: T[] | T | null): T | null {
+  return Array.isArray(value) ? value[0] ?? null : value;
+}
+
+export async function queueGameResult(ownerId: string, submission: GameSubmission): Promise<OfflineGameResult> {
+  if (!submission.sessionId || !submission.gameKey) throw new Error("A valid game session is required.");
+  if (!Number.isInteger(submission.durationSeconds) || submission.durationSeconds < 1 || submission.durationSeconds > 3600) {
+    throw new Error("The game duration is outside the allowed range.");
+  }
+  const db = getPlannerDatabaseForUser(ownerId);
+  const existing = await db.gameResults.get(submission.sessionId);
+  if (existing) return existing;
+
+  const now = new Date().toISOString();
+  const record: OfflineGameResult = {
+    id: submission.sessionId,
+    sessionId: submission.sessionId,
+    gameKey: submission.gameKey,
+    answer: submission.answer,
+    durationSeconds: submission.durationSeconds,
+    status: "pending",
+    attempts: 0,
+    createdAt: now,
+    updatedAt: now,
+  };
+  await db.gameResults.add(record);
+  return record;
+}
+
+export async function syncPendingGameResults(ownerId: string, limit = 10): Promise<{ synced: number; failed: number; remaining: number }> {
+  const db = getPlannerDatabaseForUser(ownerId);
+  if (!supabase || (typeof navigator !== "undefined" && !navigator.onLine)) {
+    return { synced: 0, failed: 0, remaining: await db.gameResults.where("status").anyOf("pending", "failed").count() };
+  }
+
+  const safeLimit = Math.max(1, Math.min(20, Math.floor(limit)));
+  const pending = await db.gameResults.where("status").anyOf("pending", "failed").sortBy("createdAt");
+  let synced = 0;
+  let failed = 0;
+
+  for (const item of pending.slice(0, safeLimit)) {
+    const attempts = item.attempts + 1;
+    await db.gameResults.update(item.id, { status: "syncing", attempts, updatedAt: new Date().toISOString() });
+    const { data, error } = await supabase.rpc("submit_studyspace_game", {
+      p_session_id: item.sessionId,
+      p_answer: item.answer,
+      p_duration_seconds: item.durationSeconds,
+    });
+
+    if (error) {
+      await db.gameResults.update(item.id, {
+        status: "failed",
+        lastError: error.message.slice(0, 240),
+        updatedAt: new Date().toISOString(),
+      });
+      failed += 1;
+      continue;
+    }
+
+    const result = firstRow(data as Array<{ score: number; xp_awarded: number }> | { score: number; xp_awarded: number } | null);
+    if (!result || typeof result.score !== "number" || typeof result.xp_awarded !== "number") {
+      await db.gameResults.update(item.id, {
+        status: "failed",
+        lastError: "The game server returned an incomplete result.",
+        updatedAt: new Date().toISOString(),
+      });
+      failed += 1;
+      continue;
+    }
+
+    await db.gameResults.update(item.id, {
+      status: "synced",
+      score: result.score,
+      xpAwarded: result.xp_awarded,
+      lastError: undefined,
+      updatedAt: new Date().toISOString(),
+    });
+    synced += 1;
+  }
+
+  const remaining = await db.gameResults.where("status").anyOf("pending", "failed", "syncing").count();
+  return { synced, failed, remaining };
+}
+
+export async function retryFailedGameResults(ownerId: string): Promise<number> {
+  const db = getPlannerDatabaseForUser(ownerId);
+  const failed = await db.gameResults.where("status").equals("failed").toArray();
+  await db.transaction("rw", db.gameResults, async () => {
+    for (const item of failed) {
+      await db.gameResults.update(item.id, {
+        status: "pending",
+        lastError: undefined,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+  });
+  return failed.length;
+}
+
+export async function getGameQueueSummary(ownerId: string): Promise<GameQueueSummary> {
+  const db = getPlannerDatabaseForUser(ownerId);
+  const [pending, syncing, synced, failed] = await Promise.all([
+    db.gameResults.where("status").equals("pending").count(),
+    db.gameResults.where("status").equals("syncing").count(),
+    db.gameResults.where("status").equals("synced").count(),
+    db.gameResults.where("status").equals("failed").count(),
+  ]);
+  return { pending, syncing, synced, failed };
+}
