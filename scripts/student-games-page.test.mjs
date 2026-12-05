@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const page = readFileSync(new URL("../src/components/StudentGamesPage.tsx", import.meta.url), "utf8");
+const styles = readFileSync(new URL("../src/components/StudentGamesPage.css", import.meta.url), "utf8");
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const db = readFileSync(new URL("../src/data/db.ts", import.meta.url), "utf8");
 const queue = readFileSync(new URL("../src/lib/gameResultQueue.ts", import.meta.url), "utf8");
@@ -67,4 +68,12 @@ test("The Rescue offers offline local practice while server-scored rounds remain
   assert.match(page, /The Rescue also has offline local practice/);
   assert.match(page, /disabled=\{busy\}/);
   assert.doesNotMatch(page, /Online required/);
+});
+
+test("game cards identify subject and skill without inventing per-round difficulty", () => {
+  assert.match(page, /const gameLearningInfo/);
+  assert.match(page, /gameLearningInfo\[game\.game_key\]\?\.subject/);
+  assert.match(page, /gameLearningInfo\[game\.game_key\]\?\.skill/);
+  assert.match(page, /Difficulty varies by round/);
+  assert.match(styles, /\.ss-game-meta/);
 });
