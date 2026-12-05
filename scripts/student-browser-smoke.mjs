@@ -153,7 +153,7 @@ async function main() {
       if (path.startsWith("/rest/v1/rpc/")) {
         const rpcName = path.split("/").pop();
         let rpcData = null;
-        if (rpcName === "get_studyspace_game_catalog") {
+        if (rpcName === "get_studyspace_game_catalog_with_availability") {
           const scored = [
             ["target_24", "Target 24", "Use four numbers and arithmetic operations to reach 24."],
             ["mental_math_sprint", "Mental Math Sprint", "Solve a short calculation accurately."],
@@ -167,10 +167,10 @@ async function main() {
             ["who_am_i", "Who Am I?", "Identify a concept from its clues."],
             ["memory_match", "Memory Match", "Remember positions and match each pair."],
             ["science_sorter", "Science Sorter", "Sort examples into science categories."],
-          ].map(([game_key,title,description]) => ({game_key,title,description,game_mode:"scored",content_language:"English"}));
+          ].map(([game_key,title,description]) => ({game_key,title,description,game_mode:"scored",content_language:"English",has_approved_content:true}));
           rpcData = [...scored,
-            {game_key:"digital_charades",title:"Digital Charades",description:"Act out prompts on one shared device.",game_mode:"local_only",content_language:"English"},
-            {game_key:"taboo_trivia",title:"Taboo Trivia",description:"Describe a word without its restricted clues.",game_mode:"local_only",content_language:"English"},
+            {game_key:"digital_charades",title:"Digital Charades",description:"Act out prompts on one shared device.",game_mode:"local_only",content_language:"English",has_approved_content:true},
+            {game_key:"taboo_trivia",title:"Taboo Trivia",description:"Describe a word without its restricted clues.",game_mode:"local_only",content_language:"English",has_approved_content:true},
           ];
         } else if (rpcName === "get_studyspace_gamification_summary") {
           rpcData = [{total_xp:240,level:2,level_title:"Explorer",xp_into_level:140,xp_for_next_level:300,current_streak:4,longest_streak:9}];
