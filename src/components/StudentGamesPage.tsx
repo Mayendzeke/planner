@@ -83,21 +83,19 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     window.addEventListener("offline",update);
     return()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update);};
   },[]);
-  useEffect(()=>{void loadGames();void refreshQueue();},[loadGames,refreshQueue]);
+  useEffect(()=>{
+    void loadGames();
+    void refreshQueue();
+    if(ownerId&&online){
+      void syncPendingGameResults(ownerId).then(()=>refreshQueue()).catch(e=>setError(e instanceof Error?e.message:"Saved game results are waiting to sync."));
+    }
+  },[loadGames,refreshQueue,ownerId,online]);
   useEffect(()=>{
     if(session?.game_key!=="memory_match")return;
     setRevealed(true);
     const hide=window.setTimeout(()=>setRevealed(false),5000);
     return()=>window.clearTimeout(hide);
   },[session?.session_id]);
-  useEffect(()=>{
-    if(!ownerId)return;
-    const sync=async()=>{try{await syncPendingGameResults(ownerId);await refreshQueue();}catch(e){setError(e instanceof Error?e.message:"Saved results are waiting to sync.");}};
-    const onlineAgain=()=>{void sync();};
-    window.addEventListener("online",onlineAgain);
-    return()=>window.removeEventListener("online",onlineAgain);
-  },[ownerId,refreshQueue]);
-
   const startGame=async(game:Game)=>{
     setError("");setNotice("");setResult(null);setAnswer("");setRevealed(false);
     if(game.game_mode==="local_only"){setLocalGame(game);setSession(null);const prompts=game.game_key==="digital_charades"?localPrompts.digital_charades:localPrompts.taboo_trivia;setLocalPrompt(prompts[Math.floor(Math.random()*prompts.length)] as string);return;}
