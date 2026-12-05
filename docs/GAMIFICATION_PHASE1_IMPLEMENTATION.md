@@ -8,19 +8,23 @@ Backend companion: https://github.com/Mayendzeke/studyspace-monitor/pull/78
 
 - Learner-facing My Level & Badges page backed by the existing XP/level summary and companion badge/leaderboard RPCs.
 - Explicit opt-in leaderboard preference with privacy and guardian eligibility messaging.
-- First-class Games navigation and a responsive hub for all 12 scored games plus Digital Charades and Taboo Trivia as local-only pass-and-play activities.
-- Five English starter rounds per scored game are served by the backend; the browser never receives answer keys or writes scores/XP.
+- First-class Games and My Level & Badges entries in the Rewards navigation group, plus a responsive hub for all 12 scored games and Digital Charades / Taboo Trivia as local-only pass-and-play activities.
+- The mobile navigation drawer is fixed outside normal document flow; opening the gamification pages no longer pushes the workspace down by a viewport.
+- Five English general skill-practice rounds per scored game (60 total) are served by the backend; the browser never receives answer keys or writes scores/XP. The UI states that these are not official ECESWA syllabus or examination questions.
 - The Rescue uses server-validated letter guesses, a masked word and a six-miss limit.
 - Dexie v10 stores each learner's cached catalogue, prepared offline challenges and result queue in the learner's own database.
 - Offline challenges can be submitted for verification for seven days; results sync on reconnect/page open, with safe retry, stale-sync recovery and explicit expired-session handling.
 - Memory sequence reveal, analogue Time Anchor clock, responsive glass styling and reduced-motion handling.
 
-## Remaining release gates
+## Responsive and release verification
 
-- Educator review and expansion of the starter content against Eswatini curriculum references before describing the question bank as syllabus-complete.
-- Manual viewport review at 320/375/390/768/1024/1440 in light and dark themes.
-- Paired database integration tests against a disposable Postgres/Supabase instance, including RLS and concurrency.
+- The Chromium browser workflow exercises Games and My Level & Badges at 320, 375, 390, 768, 1024 and 1440 px in light and dark themes. It checks horizontal overflow and verifies that the mobile workspace begins at the top of the viewport.
+- The workflow uploads a 24-image screenshot artifact. Representative mobile, tablet and desktop screenshots were visually inspected; physical-device testing was not performed.
+- PWA installation and a real offline reload are exercised by the browser workflow.
+- The paired Monitor workflow applies all five pending migrations to disposable PostgreSQL 16 fixtures and checks RLS/grants, guardian consent, privacy, rate limits, XP idempotency/caps and migration reapplication.
+- A cloud Supabase integration run still requires an isolated hosted environment. No paid branch or additional hosted project was created, and production was not used as a test target.
+- Educator review is required before describing the starter bank as ECESWA syllabus-aligned or adding official syllabus-specific / SiSwati content. The current English games are general skill practice.
 
 ## Verification boundary
 
-Latest Student CI passed the repository quality gate, typecheck, production build, Google integration checks and browser smoke test. The paired Monitor branch also passed disposable PostgreSQL migration/application and behaviour checks; those use test fixtures, not a live Supabase project. Manual viewport inspection at all required widths remains outstanding. No production deployment or Supabase migration has occurred. The Student PR remains draft and is not merged.
+Student quality gate, production build and Google integration checks pass. The final responsive browser run is tracked on the PR’s latest commit. Monitor regression, Edge Function type checks, build, Google integration checks and disposable PostgreSQL tests pass. No production deployment or Supabase migration has occurred. The Student PR remains draft and is not merged.
