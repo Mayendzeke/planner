@@ -13,7 +13,8 @@ Backend companion: https://github.com/Mayendzeke/studyspace-monitor/pull/81
 - Five English general skill-practice rounds per scored game (60 total) are served by the backend; the browser never receives answer keys or writes scores/XP. The UI states that these are not official ECESWA syllabus or examination questions.
 - The Rescue uses server-validated letter guesses, a masked word and a six-miss limit.
 - Dexie v10 stores each learner's cached catalogue, prepared offline challenges and result queue in the learner's own database.
-- Eleven scored games can be prepared for offline use and submitted for server verification within seven days; results sync on reconnect/page open, with safe retry, stale-sync recovery and explicit expired-session handling. The Rescue also has a bundled local-only offline practice mode with no XP; its scored, server-verified letter-guess rounds remain online.
+- Once fresh questions are approved, eleven scored games can be prepared for offline use and submitted for server verification within seven days; results sync on reconnect/page open, with safe retry, stale-sync recovery and explicit expired-session handling. The Rescue also has a bundled local-only offline practice mode with no XP; its scored, server-verified letter-guess rounds remain online.
+- Production currently has zero scored questions or answer keys because the previous public starter bank was retired as compromised. Scored game starts remain blocked with an educator-review notice until fresh content is created, reviewed and approved in Monitor.
 - Memory sequence reveal, analogue Time Anchor clock, responsive glass styling and reduced-motion handling.
 
 ## Responsive and release verification
