@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const page = readFileSync(new URL("../src/components/StudentGamesPage.tsx", import.meta.url), "utf8");
+const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+const db = readFileSync(new URL("../src/data/db.ts", import.meta.url), "utf8");
+const queue = readFileSync(new URL("../src/lib/gameResultQueue.ts", import.meta.url), "utf8");
+
+test("Games is a first-class Student navigation page and receives the authenticated owner", () => {
+  assert.match(app, /"Games" \|/);
+  assert.match(app, /\{ name: "Games", icon: Brain \}/);
+  assert.match(app, /page==="Games"&&<StudentGamesPage ownerId=\{cloudUserId\}/);
+});
+
+test("game hub loads only the server catalogue and starts scored games through server RPC", () => {
+  assert.match(page, /get_studyspace_game_catalog/);
+  assert.match(page, /start_studyspace_game/);
+  assert.match(page, /submit_studyspace_game/);
+  assert.match(page, /queueGameResult/);
+  assert.match(page, /game_mode==="local_only"/);
+});
+
+test("offline challenge cache and local result queue are account-scoped and durable", () => {
+  assert.match(db, /this\.version\(9\)\.stores/);
+  assert.match(db, /gameChallenges: "id, sessionId, gameKey, expiresAt, createdAt"/);
+  assert.match(page, /getPlannerDatabaseForUser\(ownerId\)/);
+  assert.match(page, /No unused saved challenge is available offline/);
+  assert.match(queue, /status: "pending"/);
+  assert.match(queue, /status: "syncing"/);
+  assert.match(queue, /status: "synced"/);
+  assert.match(queue, /status: "failed"/);
+  assert.match(queue, /staleBefore/);
+  assert.match(queue, /latest\.status !== "pending"/);
+});
+
+test("local-only pass-and-play prompts never enter the scored result queue", () => {
+  assert.match(page, /PASS AND PLAY · LOCAL ONLY/);
+  assert.match(page, /does not award XP or send data to Study Space/);
+  assert.match(page, /if\(game\.game_mode==="local_only"\)/);
+});
