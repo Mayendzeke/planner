@@ -184,7 +184,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
         await db.gameChallenges.put({id:row.session_id,sessionId:row.session_id,gameKey:row.game_key,challenge:row.challenge as unknown as Record<string,unknown>,expiresAt:row.expires_at,createdAt:new Date().toISOString()});
         prepared++;
       }
-      setNotice(prepared+" scored games are prepared for offline play for the next 24 hours.");
+      setNotice(prepared+" scored games are prepared for offline play for the next seven days.");
     }catch(e){setError(e instanceof Error?e.message:"Offline rounds could not be prepared.");}
     finally{setBusy(false);}
   };
