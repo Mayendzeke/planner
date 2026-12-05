@@ -23,3 +23,13 @@
 .ss-hangman{display:grid;gap:12px}.ss-hangman-letters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.ss-hangman-letters button{padding:10px 4px;border:1px solid var(--glass-border,rgba(255,255,255,.2));border-radius:9px;background:rgba(120,145,180,.1);color:inherit;font-weight:700}.ss-hangman-letters button:disabled{opacity:.28}
 
 .ss-clock-wrap{width:min(220px,70vw);margin:4px auto 12px;color:var(--text-primary,currentColor)}.ss-clock-wrap svg{display:block;width:100%;height:auto}
+
+@media (hover:hover) and (pointer:fine){
+  .ss-game-card{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  .ss-game-card:hover{transform:translateY(-3px);border-color:var(--accent,rgba(110,145,220,.55));box-shadow:0 16px 34px rgba(28,45,75,.12)}
+}
+.ss-game-primary:focus-visible,.ss-game-secondary:focus-visible,.ss-game-back:focus-visible,
+.ss-game-options button:focus-visible,.ss-game-mapping select:focus-visible,.ss-hangman-letters button:focus-visible{
+  outline:2px solid var(--accent,#739cff);outline-offset:3px
+}
+@media(prefers-reduced-motion:reduce){.ss-game-card{transition:none!important}.ss-game-card:hover{transform:none}}
