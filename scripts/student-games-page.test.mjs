@@ -16,7 +16,7 @@ test("Games is a first-class Student navigation page and receives the authentica
 test("game hub loads only the server catalogue and starts scored games through server RPC", () => {
   assert.match(page, /get_studyspace_game_catalog/);
   assert.match(page, /start_studyspace_game/);
-  assert.match(page, /submit_studyspace_game/);
+  assert.match(queue, /submit_studyspace_game/);
   assert.match(page, /guess_studyspace_game_letter/);
   assert.match(page, /answer_type==="letter_guess"/);
   assert.match(page, /queueGameResult/);
