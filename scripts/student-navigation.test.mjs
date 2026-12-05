@@ -40,3 +40,8 @@ test("MIΛ exit and mobile navigation controls remain accessible", () => {
   assert.match(app, /aria-controls="student-navigation-drawer"/);
   assert.match(app, /aria-label="Quick navigation"/);
 });
+
+
+test("Games and My Level & Badges are accessible in the Rewards sidebar group", () => {
+  assert.match(app, /label: "REWARDS", names: \["My Level & Badges", "Games", "Rewards & referrals"\]/);
+});
