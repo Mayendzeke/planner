@@ -33,3 +33,10 @@
   outline:2px solid var(--accent,#739cff);outline-offset:3px
 }
 @media(prefers-reduced-motion:reduce){.ss-game-card{transition:none!important}.ss-game-card:hover{transform:none}}
+
+.ss-local-rescue-word{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px 0}
+.ss-local-rescue-word span{display:grid;place-items:center;min-width:34px;min-height:42px;padding:4px 8px;border-bottom:3px solid var(--accent,#739cff);font-size:1.3rem;font-weight:800}
+.ss-local-rescue-letters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.ss-local-rescue-letters button{min-width:0;padding:10px 2px;border:1px solid var(--glass-border,rgba(255,255,255,.2));border-radius:10px;background:rgba(120,145,180,.08);color:inherit;font-weight:700;cursor:pointer}
+.ss-local-rescue-letters button.selected,.ss-local-rescue-letters button:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:420px){.ss-local-rescue-letters{grid-template-columns:repeat(6,minmax(0,1fr))}.ss-local-rescue-letters button{padding:9px 1px}}
