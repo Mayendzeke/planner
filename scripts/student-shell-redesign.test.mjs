@@ -319,3 +319,18 @@ test("referral query links survive registration and sign-in redirects", () => {
   assert.match(app, /localStorage\.setItem\("studyspace-pending-referral-code", incoming\)/);
   assert.match(app, /history\.replaceState/);
 });
+
+
+test("workspace route changes reset stale document and nested scroll positions", () => {
+  assert.match(app, /const mainAreaRef = useRef<HTMLElement \| null>\(null\)/);
+  assert.match(app, /window\.history\.scrollRestoration = "manual"/);
+  assert.match(app, /mainAreaRef\.current\?\.scrollTo\(\{ top: 0, left: 0, behavior: "auto" \}\)/);
+  assert.match(app, /ref=\{mainAreaRef\} className=\{"main-area"/);
+});
+
+test("the first viewport is compact and the sticky toolbar does not force costly blur during scroll", () => {
+  assert.match(navStyles, /html\s*\{\s*scroll-behavior:\s*auto !important;/);
+  assert.match(navStyles, /\.app-shell:not\(\.app-shell-mia\) > \.main-area > \.topbar\s*\{[\s\S]*?height: 56px !important;[\s\S]*?backdrop-filter: none !important;/);
+  assert.match(navStyles, /\.app-shell:not\(\.app-shell-mia\) > \.main-area > \.page-content\s*\{\s*padding-top: 12px !important;/);
+  assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?height: 54px !important;[\s\S]*?padding-top: 9px !important;/);
+});
