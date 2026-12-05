@@ -52,6 +52,7 @@ test("local-only pass-and-play prompts never enter the scored result queue", () 
 test("Games has a clear page title and does not claim syllabus alignment for general starter rounds", () => {
   assert.match(app, /page==="Games"\?"Games"/);
   assert.match(app, /page==="Games"\?"Play, practise and build skills through short challenges\."/);
-  assert.match(page, /English starter rounds are general skill-building practice, not syllabus-specific exam questions/);
+  const disclaimer = "English starter rounds are general skill-building practice, not syllabus-specific exam questions.";
+  assert.equal(page.split(disclaimer).length - 1, 1);
   assert.doesNotMatch(page, /curriculum-friendly|syllabus-aligned/i);
 });
