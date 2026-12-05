@@ -18,13 +18,13 @@ Backend companion: https://github.com/Mayendzeke/studyspace-monitor/pull/78
 
 ## Responsive and release verification
 
-- The Chromium browser workflow exercises Games and My Level & Badges at 320, 375, 390, 768, 1024 and 1440 px in light and dark themes. It checks horizontal overflow and verifies that the mobile workspace begins at the top of the viewport.
-- The workflow uploads a 24-image screenshot artifact. Representative mobile, tablet and desktop screenshots were visually inspected; physical-device testing was not performed.
+- The Chromium browser workflow exercises Games and My Level & Badges at 320, 375, 390, 768, 1024 and 1440 px in light and dark themes. It checks horizontal overflow, verifies that the mobile workspace begins at the top of the viewport, and confirms The Rescue is disabled offline while prepared games remain playable.
+- The workflow uploads 48 top/bottom viewport screenshots, avoiding fixed-navigation artifacts from full-page captures. Mobile, tablet and desktop screenshots were visually inspected; physical-device testing was not performed.
 - PWA installation and a real offline reload are exercised by the browser workflow.
 - The paired Monitor workflow applies all five pending migrations to disposable PostgreSQL 16 fixtures and checks RLS/grants, guardian consent, privacy, rate limits, XP idempotency/caps and migration reapplication.
-- A cloud Supabase integration run still requires an isolated hosted environment. No paid branch or additional hosted project was created, and production was not used as a test target.
+- The companion Monitor workflow adds a no-cost local Supabase Auth/PostgREST integration test for authenticated game access, private-table denial, server scoring, idempotent XP, badges and opt-in leaderboard privacy. This does not replace a hosted cloud integration run, which still requires an isolated environment. No paid branch or additional hosted project was created, and production was not used as a test target.
 - Educator review is required before describing the starter bank as ECESWA syllabus-aligned or adding official syllabus-specific / SiSwati content. The current English games are general skill practice.
 
 ## Verification boundary
 
-Student quality gate, production build and Google integration checks pass. The final responsive browser run is tracked on the PR’s latest commit. Monitor regression, Edge Function type checks, build, Google integration checks and disposable PostgreSQL tests pass. No production deployment or Supabase migration has occurred. The Student PR remains draft and is not merged.
+Student quality gate, production build and Google integration checks pass. The latest responsive browser run passes on the PR head, including the offline Rescue rule and 48 viewport screenshots. Monitor regression, Edge Function type checks, build, Google integration checks and disposable PostgreSQL tests pass. No production deployment or Supabase migration has occurred. The Student PR remains draft and is not merged.
