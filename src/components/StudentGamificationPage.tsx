@@ -86,6 +86,7 @@ export default function StudentGamificationPage() {
   const progress = summary && summary.xp_for_next_level > 0
     ? Math.max(0, Math.min(100, summary.xp_into_level / summary.xp_for_next_level * 100))
     : 0;
+  const xpRemaining = summary ? Math.max(0, summary.xp_for_next_level - summary.xp_into_level) : 0;
 
   return <div className="gamification-page">
     <section className="glass-panel gamification-level-card">
@@ -103,7 +104,7 @@ export default function StudentGamificationPage() {
         </div>
         <div className="gamification-progress-caption">
           <span>{summary.xp_into_level.toLocaleString()} XP in this level</span>
-          <span>{summary.xp_for_next_level.toLocaleString()} XP to next level</span>
+          <span>{xpRemaining.toLocaleString()} XP to next level</span>
         </div>
         <div className="gamification-stats">
           <div><strong>{summary.current_streak}</strong><span>Current streak</span></div>
