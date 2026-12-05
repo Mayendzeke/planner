@@ -350,7 +350,12 @@ async function main() {
         await page.getByRole("heading", { name: "First Steps" }).waitFor({ state: "visible" });
       }
       if (destination === "Games") {
-        assert.equal(await page.locator(".ss-game-card").count(), 14, "Games should render all 14 catalogue entries.");
+        await page.waitForFunction(() => document.querySelectorAll(".ss-game-card").length === 14 || Boolean(document.querySelector(".ss-game-error")?.textContent?.trim()), null, { timeout: 15_000 });
+        const gameCardCount = await page.locator(".ss-game-card").count();
+        if (gameCardCount !== 14) {
+          const gameErrors = (await page.locator(".ss-game-error").allTextContents()).map(value => value.trim()).filter(Boolean);
+          throw new Error("Games should render all 14 catalogue entries; rendered " + gameCardCount + ". " + (gameErrors.join(" | ") || "The catalogue did not finish loading."));
+        }
         await page.locator(".ss-game-card").filter({ has: page.getByRole("heading", { name: "Target 24" }) }).getByRole("button", { name: "Play game" }).click();
         await page.getByRole("heading", { name: "Target 24" }).waitFor({ state: "visible" });
         await page.getByRole("button", { name: /All games/ }).click();
