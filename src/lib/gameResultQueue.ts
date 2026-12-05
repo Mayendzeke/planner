@@ -132,6 +132,7 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
 
     await db.gameResults.update(item.id, {
       status: "synced",
+      answer: null,
       score: result.score,
       xpAwarded: result.xp_awarded,
       lastError: undefined,
@@ -153,6 +154,7 @@ export async function retryFailedGameResults(ownerId: string): Promise<number> {
       const challenge = await db.gameChallenges.get(item.sessionId);
       if (challenge && new Date(challenge.expiresAt).getTime() <= Date.now()) {
         await db.gameResults.update(item.id, {
+          answer: null,
           lastError: "This challenge expired before it could be verified. Start a new round for a fresh score.",
           updatedAt: new Date().toISOString(),
         });
