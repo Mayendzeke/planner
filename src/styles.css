@@ -4206,3 +4206,5 @@ textarea:focus-visible {
     transition: none !important;
   }
 }
+
+.offline-access-banner{position:relative;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px auto;padding:11px 16px;width:min(1100px,calc(100% - 24px));border:1px solid var(--glass-border,rgba(255,255,255,.2));border-radius:16px;background:var(--glass-surface,rgba(100,140,190,.12));backdrop-filter:blur(16px);color:var(--text-primary,currentColor);font-size:.82rem;line-height:1.45}.offline-access-banner strong{font-weight:750}.offline-access-banner span{opacity:.82}
