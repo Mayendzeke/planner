@@ -138,16 +138,26 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
 export async function retryFailedGameResults(ownerId: string): Promise<number> {
   const db = getPlannerDatabaseForUser(ownerId);
   const failed = await db.gameResults.where("status").equals("failed").toArray();
-  await db.transaction("rw", db.gameResults, async () => {
+  let retried = 0;
+  await db.transaction("rw", db.gameResults, db.gameChallenges, async () => {
     for (const item of failed) {
+      const challenge = await db.gameChallenges.get(item.sessionId);
+      if (challenge && new Date(challenge.expiresAt).getTime() <= Date.now()) {
+        await db.gameResults.update(item.id, {
+          lastError: "This challenge expired before it could be verified. Start a new round for a fresh score.",
+          updatedAt: new Date().toISOString(),
+        });
+        continue;
+      }
       await db.gameResults.update(item.id, {
         status: "pending",
         lastError: undefined,
         updatedAt: new Date().toISOString(),
       });
+      retried += 1;
     }
   });
-  return failed.length;
+  return retried;
 }
 
 export async function getGameQueueSummary(ownerId: string): Promise<GameQueueSummary> {
