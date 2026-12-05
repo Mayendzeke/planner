@@ -79,6 +79,12 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
 
   useEffect(()=>{void loadGames();void refreshQueue();},[loadGames,refreshQueue]);
   useEffect(()=>{
+    if(session?.game_key!=="memory_match")return;
+    setRevealed(true);
+    const hide=window.setTimeout(()=>setRevealed(false),5000);
+    return()=>window.clearTimeout(hide);
+  },[session?.session_id]);
+  useEffect(()=>{
     if(!ownerId)return;
     const sync=async()=>{try{await syncPendingGameResults(ownerId);await refreshQueue();}catch(e){setError(e instanceof Error?e.message:"Saved results are waiting to sync.");}};
     const onlineAgain=()=>{void sync();};
@@ -210,7 +216,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
         {rescueFailed&&<p className="ss-game-error">No attempts remain. Start a new round to try another word.</p>}
       </div>}
       {["number","text","time"].includes(c.answer_type)&&<label className="ss-game-field">{c.answer_type==="number"?"Your answer":c.answer_type==="time"?"Time (HH:MM)":"Your word"}<input type={c.answer_type==="number"?"number":c.answer_type==="time"?"time":"text"} value={answer} onChange={e=>setAnswer(e.target.value)} autoComplete="off"/></label>}
-      {c.answer_type==="mapping"&&c.cards&&<button type="button" className="ss-game-secondary" onClick={()=>setRevealed(v=>!v)}>{revealed?"Hide memorisation cards":"Show memorisation cards"}</button>}
+      {c.answer_type==="mapping"&&c.cards&&<p className="ss-game-muted">{revealed?"Memorise the number sequence. It will hide shortly.":"The sequence is hidden. Use your memory to complete the matches."}</p>}
       {c.answer_type==="mapping"&&c.cards&&revealed&&<div className="ss-memory-pairs">{(c.categories??[]).map((value,i)=><span key={i}>{value}</span>)}</div>}
       <p className="ss-game-instruction">{c.instruction}</p>
       <button className="ss-game-primary" type="button" onClick={()=>void submit()} disabled={busy||!answer.trim()||rescueFailed}>{busy?"Saving…":"Submit answer"}</button>
