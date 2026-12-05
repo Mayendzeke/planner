@@ -28,6 +28,11 @@ function normaliseAnswer(value:string,type:string):unknown {
   if(type==="accepted_expression") return value.replace(/\s+/g,"").replace(/×/g,"*").replace(/÷/g,"/").replace(/[−–]/g,"-");
   return value.trim();
 }
+async function verifyLearnerOwner(ownerId:string):Promise<void>{
+  if(!supabase)throw new Error("Study Space cloud services are not available.");
+  const {data,error}=await supabase.auth.getUser();
+  if(error||data.user?.id!==ownerId)throw new Error("Your signed-in learner account changed. Reload Study Space before continuing.");
+}
 export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
   const [games,setGames]=useState<Game[]>([]);
   const [session,setSession]=useState<Session|null>(null);
@@ -110,6 +115,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     try{
       const db=getPlannerDatabaseForUser(ownerId);
       if(supabase && online){
+        await verifyLearnerOwner(ownerId);
         const requestId=crypto.randomUUID();
         const {data,error:rpcError}=await supabase.rpc("start_studyspace_game",{p_game_key:game.game_key,p_client_request_id:requestId});
         if(rpcError)throw rpcError;
@@ -136,6 +142,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     if(!ownerId||!session||!supabase||!online||rescueGuesses.includes(letter))return;
     setBusy(true);setError("");
     try{
+      await verifyLearnerOwner(ownerId);
       const {data,error:rpcError}=await supabase.rpc("guess_studyspace_game_letter",{p_session_id:session.session_id,p_letter:letter});
       if(rpcError)throw rpcError;
       const row=firstRow(data as Array<{masked_word:string;incorrect_guesses:number;remaining_attempts:number;is_solved:boolean;is_failed:boolean}>|null);
@@ -178,6 +185,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     if(!ownerId||!supabase||!online)return;
     setBusy(true);setError("");setNotice("");
     try{
+      await verifyLearnerOwner(ownerId);
       const db=getPlannerDatabaseForUser(ownerId);
       const scored=games.filter(game=>game.game_mode==="scored");
       let prepared=0;
