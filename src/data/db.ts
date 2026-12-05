@@ -3,7 +3,7 @@ import Dexie, { type EntityTable } from "dexie";
 export type CloudSyncEntity = "subjects" | "tasks" | "sessions" | "academicPeriods" | "events" | "resources";
 export type CloudTombstone = { entity: CloudSyncEntity; cloudId: string; deletedAt: string };
 export type GameResultStatus = "pending" | "syncing" | "synced" | "failed";
-export type CachedGameCatalogItem = { game_key: string; title: string; description: string; game_mode: "scored" | "local_only"; content_language: string; cachedAt: string };
+export type CachedGameCatalogItem = { game_key: string; title: string; description: string; game_mode: "scored" | "local_only"; content_language: string; has_approved_content?: boolean; cachedAt: string };
 export type CachedGameChallenge = { id: string; sessionId: string; gameKey: string; challenge: Record<string, unknown>; expiresAt: string; createdAt: string };
 export type OfflineGameResult = {
   id: string;
