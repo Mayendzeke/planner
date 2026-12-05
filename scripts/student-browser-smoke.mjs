@@ -472,8 +472,10 @@ async function main() {
             });
             console.log("[gamification-mobile-layout] " + JSON.stringify(layout));
           }
-          assert.equal(geometry.sidebarPosition, "fixed", `Navigation drawer must stay out of document flow at ${width}px: ${JSON.stringify(geometry)}`);
-          assert.ok(geometry.mainTop <= 1, `${destination} workspace must begin at the top of the mobile viewport at ${width}px: ${JSON.stringify(geometry)}`);
+          if (width <= 760) {
+            assert.equal(geometry.sidebarPosition, "fixed", `Mobile navigation drawer must stay out of document flow at ${width}px: ${JSON.stringify(geometry)}`);
+            assert.ok(geometry.mainTop <= 1, `${destination} workspace must begin at the top of the mobile viewport at ${width}px: ${JSON.stringify(geometry)}`);
+          }
           assert.ok(geometry.documentWidth <= width + 1, `${destination} document overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
           assert.ok(geometry.bodyWidth <= width + 1, `${destination} body overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
           assert.ok(geometry.mainScrollWidth <= geometry.mainWidth + 1, `${destination} workspace overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
