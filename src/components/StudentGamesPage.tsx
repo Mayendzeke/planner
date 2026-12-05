@@ -83,8 +83,9 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
         await db.gameChallenges.put(cached);
         setSession(row);setStartedAt(Date.now());setLocalGame(null);
       }else{
-        const cached=await db.gameChallenges.where("gameKey").equals(game.game_key).reverse().sortBy("createdAt");
-        const valid=cached.find(item=>new Date(item.expiresAt).getTime()>Date.now()&&!db.gameResults.get(item.sessionId));
+        const cached=await db.gameChallenges.where("gameKey").equals(game.game_key).toArray();
+        const queuedIds=new Set((await db.gameResults.toArray()).map(item=>item.sessionId));
+        const valid=cached.filter(item=>new Date(item.expiresAt).getTime()>Date.now()&&!queuedIds.has(item.sessionId)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0];
         if(!valid)throw new Error("No unused saved challenge is available offline. Connect briefly to prepare a round, then you can play it offline.");
         setSession({session_id:valid.sessionId,game_key:valid.gameKey,challenge:valid.challenge as Challenge,expires_at:valid.expiresAt});
         setStartedAt(Date.now());setLocalGame(null);
@@ -145,8 +146,8 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
       {c.answer_type==="mapping"&&<div className="ss-game-mapping">{mappingItems.map(item=><label key={item}>{item}<select value={mappingValue()[item]??""} onChange={e=>setMapping(item,e.target.value)}><option value="">Choose match</option>{mappingCategories.map(category=><option key={category} value={category}>{category}</option>)}</select></label>)}</div>}
       {c.answer_type==="accepted_expression"&&<label className="ss-game-field">Your expression<input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Example: (3 × 8) + 0"/></label>}
       {["number","text","time"].includes(c.answer_type)&&<label className="ss-game-field">{c.answer_type==="number"?"Your answer":c.answer_type==="time"?"Time (HH:MM)":"Your word"}<input type={c.answer_type==="number"?"number":c.answer_type==="time"?"time":"text"} value={answer} onChange={e=>setAnswer(e.target.value)} autoComplete="off"/></label>}
-      {c.answer_type==="mapping"&&c.pairs&&<button type="button" className="ss-game-secondary" onClick={()=>setRevealed(v=>!v)}>{revealed?"Hide memory pairs":"Reveal memory pairs"}</button>}
-      {c.answer_type==="mapping"&&c.pairs&&revealed&&<div className="ss-memory-pairs">{c.pairs.map(p=><span key={p.label}>{p.label} → {p.value}</span>)}</div>}
+      {c.answer_type==="mapping"&&c.cards&&<button type="button" className="ss-game-secondary" onClick={()=>setRevealed(v=>!v)}>{revealed?"Hide memorisation cards":"Show memorisation cards"}</button>}
+      {c.answer_type==="mapping"&&c.cards&&revealed&&<div className="ss-memory-pairs">{(c.categories??[]).map((value,i)=><span key={i}>{value}</span>)}</div>}
       <p className="ss-game-instruction">{c.instruction}</p>
       <button className="ss-game-primary" type="button" onClick={()=>void submit()} disabled={busy||!answer.trim()}>{busy?"Saving…":"Submit answer"}</button>
     </div>;
