@@ -19,3 +19,5 @@
 .ss-local-word{font-size:1.7rem;letter-spacing:.08em;padding:18px;border-radius:14px;background:rgba(120,145,180,.12)}
 @media(max-width:560px){.ss-games-heading{padding:17px}.ss-games-grid{grid-template-columns:1fr}.ss-game-options{grid-template-columns:1fr}.ss-game-mapping label{grid-template-columns:1fr;gap:6px}.ss-game-sync{gap:10px}.ss-game-card{padding:17px}}
 @media(prefers-reduced-motion:reduce){.ss-games-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.ss-hangman{display:grid;gap:12px}.ss-hangman-letters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.ss-hangman-letters button{padding:10px 4px;border:1px solid var(--glass-border,rgba(255,255,255,.2));border-radius:9px;background:rgba(120,145,180,.1);color:inherit;font-weight:700}.ss-hangman-letters button:disabled{opacity:.28}
