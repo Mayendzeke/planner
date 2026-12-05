@@ -429,7 +429,11 @@ async function main() {
             destination,
           );
           await page.waitForFunction(() => !document.querySelector('[data-route-chunk-loading="true"]'));
-          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.evaluate(() => {
+            window.scrollTo(0, 0);
+            document.querySelector(".main-area")?.scrollTo(0, 0);
+            document.querySelector(".page-content")?.scrollTo(0, 0);
+          });
           await delay(180);
           const geometry = await page.evaluate(() => ({
             viewport: window.innerWidth,
@@ -440,6 +444,32 @@ async function main() {
             contentWidth: document.querySelector(".page-content")?.clientWidth ?? 0,
             contentScrollWidth: document.querySelector(".page-content")?.scrollWidth ?? 0,
           }));
+          if (width === 320 && destination === "Games" && theme === "dark") {
+            const layout = await page.evaluate(() => {
+              const rect = (selector) => {
+                const element = document.querySelector(selector);
+                if (!element) return null;
+                const box = element.getBoundingClientRect();
+                return { top: box.top, bottom: box.bottom, height: box.height, position: getComputedStyle(element).position, marginTop: getComputedStyle(element).marginTop };
+              };
+              return {
+                scrollY: window.scrollY,
+                bodyScrollTop: document.scrollingElement?.scrollTop ?? null,
+                app: rect(".app-shell"),
+                sidebar: rect(".sidebar"),
+                main: rect(".main-area"),
+                topbar: rect(".topbar"),
+                content: rect(".page-content"),
+                mobileNav: rect(".mobile-bottom-nav"),
+                children: [...(document.querySelector(".app-shell")?.children ?? [])].map(el => ({
+                  tag: el.tagName, className: typeof el.className === "string" ? el.className : "",
+                  top: el.getBoundingClientRect().top, height: el.getBoundingClientRect().height,
+                  position: getComputedStyle(el).position,
+                })),
+              };
+            });
+            console.log("[gamification-mobile-layout] " + JSON.stringify(layout));
+          }
           assert.ok(geometry.documentWidth <= width + 1, `${destination} document overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
           assert.ok(geometry.bodyWidth <= width + 1, `${destination} body overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
           assert.ok(geometry.mainScrollWidth <= geometry.mainWidth + 1, `${destination} workspace overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
