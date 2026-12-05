@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Brain, CheckCircle2, Cloud, CloudOff, Gamepad2, RefreshCw, ShieldCheck, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, Brain, CheckCircle2, Cloud, CloudOff, RefreshCw, ShieldCheck, Sparkles, Trophy } from "lucide-react";
 import { getPlannerDatabaseForUser, type CachedGameChallenge } from "../data/db";
 import { getGameQueueSummary, queueGameResult, retryFailedGameResults, syncPendingGameResults, type GameQueueSummary } from "../lib/gameResultQueue";
 import { supabase } from "../lib/supabase";
