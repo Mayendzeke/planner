@@ -20,7 +20,12 @@ function firstRow<T>(value: T[] | T | null): T | null {
 }
 
 export async function queueGameResult(ownerId: string, submission: GameSubmission): Promise<OfflineGameResult> {
-  if (!submission.sessionId || !submission.gameKey) throw new Error("A valid game session is required.");
+  if (!/^[0-9a-f-]{36}$/i.test(submission.sessionId) || !/^[a-z0-9_]{2,60}$/.test(submission.gameKey)) {
+    throw new Error("A valid game session is required.");
+  }
+  if (submission.answer === null || submission.answer === undefined) throw new Error("Enter an answer before saving this round.");
+  const encodedAnswer = JSON.stringify(submission.answer);
+  if (!encodedAnswer || encodedAnswer.length > 4096) throw new Error("This answer is too large to save.");
   if (!Number.isInteger(submission.durationSeconds) || submission.durationSeconds < 1 || submission.durationSeconds > 3600) {
     throw new Error("The game duration is outside the allowed range.");
   }
