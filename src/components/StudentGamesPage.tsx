@@ -110,6 +110,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
   const startGame=async(game:Game)=>{
     setError("");setNotice("");setResult(null);setAnswer("");setRevealed(false);
     if(game.game_mode==="local_only"){setLocalGame(game);setSession(null);const prompts=game.game_key==="digital_charades"?localPrompts.digital_charades:localPrompts.taboo_trivia;setLocalPrompt(prompts[Math.floor(Math.random()*prompts.length)] as string);return;}
+    if(game.game_key==="the_rescue"&&!online){setError("The Rescue requires an active connection because Study Space verifies each letter guess. Play this game while connected; your other prepared scored games remain available offline.");return;}
     if(!ownerId){setError("Sign in to save your game progress.");return;}
     setBusy(true);
     try{
@@ -187,7 +188,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     try{
       await verifyLearnerOwner(ownerId);
       const db=getPlannerDatabaseForUser(ownerId);
-      const scored=games.filter(game=>game.game_mode==="scored");
+      const scored=games.filter(game=>game.game_mode==="scored"&&game.game_key!=="the_rescue");
       let prepared=0;
       for(const game of scored){
         const requestId=crypto.randomUUID();
@@ -198,7 +199,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
         await db.gameChallenges.put({id:row.session_id,sessionId:row.session_id,gameKey:row.game_key,challenge:row.challenge as unknown as Record<string,unknown>,expiresAt:row.expires_at,createdAt:new Date().toISOString()});
         prepared++;
       }
-      setNotice(prepared+" scored games are prepared for offline play for the next seven days.");
+      setNotice(prepared+" scored games are prepared for offline play for the next seven days. The Rescue stays online because its letter guesses are verified live.");
     }catch(e){setError(e instanceof Error?e.message:"Offline rounds could not be prepared.");}
     finally{setBusy(false);}
   };
@@ -261,8 +262,8 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
 
   return <section className="ss-games-shell">
     <div className="ss-game-sync"><span>{online?<Cloud size={16}/>:<CloudOff size={16}/>} {online?"Connected":"Offline"}</span><span><CheckCircle2 size={15}/> {queue.synced} synced</span><span>{queue.pending+queue.syncing} waiting</span>{queue.failed>0&&<button onClick={()=>void retry()} disabled={busy}><RefreshCw size={14}/> Retry {queue.failed}</button>}{online&&supabase&&<button onClick={()=>void prepareOfflineRounds()} disabled={busy||loading||games.length===0}><Cloud size={14}/> Prepare offline rounds</button>}</div>
-    {!online&&<p className="ss-game-notice">Offline mode: play a challenge saved on this device. New server-verified rounds require a connection.</p>}
-    {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className="ss-game-card" key={game.game_key}><div className="ss-game-card-icon">{game.game_mode==="scored"?<Brain/>:<Sparkles/>}</div><span className="ss-game-eyebrow">{game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy}>{busy?"Preparing…":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
+    {!online&&<p className="ss-game-notice">Offline mode: play a prepared challenge saved on this device. The Rescue requires a connection for live letter verification.</p>}
+    {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className="ss-game-card" key={game.game_key}><div className="ss-game-card-icon">{game.game_mode==="scored"?<Brain/>:<Sparkles/>}</div><span className="ss-game-eyebrow">{game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy||(!online&&game.game_key==="the_rescue")}>{busy?"Preparing…":game.game_key==="the_rescue"&&!online?"Online required":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
     {error&&<p className="ss-game-error" role="alert">{error}</p>}
     {notice&&<p className="ss-game-notice" role="status">{notice}</p>}
     <p className="ss-game-muted"><ShieldCheck size={15}/> English starter rounds are general skill-building practice, not syllabus-specific exam questions. Scores and XP are verified by Study Space. Offline results remain on this device until they can be submitted.</p>
