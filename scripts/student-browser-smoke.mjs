@@ -356,6 +356,28 @@ async function main() {
           const gameErrors = (await page.locator(".ss-game-error").allTextContents()).map(value => value.trim()).filter(Boolean);
           throw new Error("Games should render all 14 catalogue entries; rendered " + gameCardCount + ". " + (gameErrors.join(" | ") || "The catalogue did not finish loading."));
         }
+        await page.evaluate(() => {
+          Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
+          window.dispatchEvent(new Event("offline"));
+        });
+        const rescueCard = page.locator(".ss-game-card").filter({ has: page.getByRole("heading", { name: "The Rescue" }) });
+        await page.waitForFunction(() => {
+          const card = [...document.querySelectorAll(".ss-game-card")].find(element => element.textContent?.includes("The Rescue"));
+          const button = card?.querySelector("button");
+          return Boolean(button?.disabled && button.textContent?.includes("Online required"));
+        });
+        assert.equal(await rescueCard.getByRole("button", { name: "Online required" }).isDisabled(), true, "The Rescue must be disabled offline because guesses are server-verified.");
+        const offlineTarget = page.locator(".ss-game-card").filter({ has: page.getByRole("heading", { name: "Target 24" }) }).getByRole("button", { name: "Play game" });
+        assert.equal(await offlineTarget.isEnabled(), true, "Prepared scored games must remain playable offline.");
+        await page.evaluate(() => {
+          Object.defineProperty(navigator, "onLine", { configurable: true, get: () => true });
+          window.dispatchEvent(new Event("online"));
+        });
+        await page.waitForFunction(() => {
+          const card = [...document.querySelectorAll(".ss-game-card")].find(element => element.textContent?.includes("The Rescue"));
+          const button = card?.querySelector("button");
+          return Boolean(button && !button.disabled && button.textContent?.includes("Play game"));
+        });
         await page.locator(".ss-game-card").filter({ has: page.getByRole("heading", { name: "Target 24" }) }).getByRole("button", { name: "Play game" }).click();
         await page.getByRole("heading", { name: "Target 24" }).waitFor({ state: "visible" });
         await page.getByRole("button", { name: /All games/ }).click();
