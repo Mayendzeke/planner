@@ -429,6 +429,7 @@ async function main() {
             destination,
           );
           await page.waitForFunction(() => !document.querySelector('[data-route-chunk-loading="true"]'));
+          await page.evaluate(() => window.scrollTo(0, 0));
           await delay(180);
           const geometry = await page.evaluate(() => ({
             viewport: window.innerWidth,
