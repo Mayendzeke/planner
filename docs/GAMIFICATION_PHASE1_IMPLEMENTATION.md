@@ -22,7 +22,7 @@ Backend companion: https://github.com/Mayendzeke/studyspace-monitor/pull/78
 - The workflow uploads 48 top/bottom viewport screenshots, avoiding fixed-navigation artifacts from full-page captures. Mobile, tablet and desktop screenshots were visually inspected; physical-device testing was not performed.
 - PWA installation and a real offline reload are exercised by the browser workflow.
 - The paired Monitor workflow applies all five pending migrations to disposable PostgreSQL 16 fixtures and checks RLS/grants, guardian consent, privacy, rate limits, XP idempotency/caps and migration reapplication.
-- The companion Monitor workflow adds a no-cost local Supabase Auth/PostgREST integration test for authenticated game access, private-table denial, server scoring, idempotent XP, badges and opt-in leaderboard privacy. This does not replace a hosted cloud integration run, which still requires an isolated environment. No paid branch or additional hosted project was created, and production was not used as a test target.
+- The companion Monitor's no-cost local Supabase Auth/PostgREST integration test passed for authenticated game access, private-table denial, server scoring, idempotent XP, badges and opt-in leaderboard privacy. This does not replace a hosted cloud integration run, which still requires an isolated environment. No paid branch or additional hosted project was created, and production was not used as a test target.
 - Educator review is required before describing the starter bank as ECESWA syllabus-aligned or adding official syllabus-specific / SiSwati content. The current English games are general skill practice.
 
 ## Verification boundary
