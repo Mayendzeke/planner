@@ -19,7 +19,7 @@ test("offline submissions persist under the authenticated account and use sessio
   assert.match(queue, /db\.transaction\("rw", db\.gameResults/);
   assert.match(queue, /submit_studyspace_game/);
   assert.match(queue, /encodedAnswer.length > 4096/);
-  assert.match(queue, /gameKey\);/);
+  assert.match(queue, /submission\.gameKey/);
 });
 
 test("queue retries preserve server-authoritative scoring and expose durable states", () => {
