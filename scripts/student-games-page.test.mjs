@@ -59,9 +59,11 @@ test("Games has a clear page title and does not claim syllabus alignment for gen
 });
 
 
-test("The Rescue remains online-only while the other scored games can be prepared offline", () => {
-  assert.match(page, /game\.game_key==="the_rescue"&&!online/);
-  assert.match(page, /game\.game_mode==="scored"&&game\.game_key!=="the_rescue"/);
-  assert.match(page, /The Rescue stays online because its letter guesses are verified live/);
-  assert.match(page, /disabled=\{busy\|\|\(!online&&game\.game_key==="the_rescue"\)\}/);
+test("every scored game, including The Rescue, can be prepared and queued for offline verification", () => {
+  assert.match(page, /const scored=games\.filter\(game=>game\.game_mode==="scored"\)/);
+  assert.doesNotMatch(page, /game\.game_key==="the_rescue"&&!online/);
+  assert.match(page, /if\(game\.game_mode==="local_only"\)/);
+  assert.match(queue, /if \(item\.gameKey === "the_rescue" && typeof item\.answer === "string"\)/);
+  assert.match(queue, /guess_studyspace_game_letter/);
+  assert.match(queue, /submit_studyspace_game/);
 });
