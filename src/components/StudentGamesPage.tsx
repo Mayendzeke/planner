@@ -42,6 +42,10 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
   const [queue,setQueue]=useState<GameQueueSummary>({pending:0,syncing:0,synced:0,failed:0});
   const [startedAt,setStartedAt]=useState(0);
   const [revealed,setRevealed]=useState(false);
+  const [rescuePattern,setRescuePattern]=useState("");
+  const [rescueGuesses,setRescueGuesses]=useState<string[]>([]);
+  const [rescueWrong,setRescueWrong]=useState(0);
+  const [rescueFailed,setRescueFailed]=useState(false);
   const online=typeof navigator==="undefined"||navigator.onLine;
 
   const refreshQueue=useCallback(async()=>{
@@ -97,17 +101,34 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
         if(!row)throw new Error("The game server did not return a challenge.");
         const cached:CachedGameChallenge={id:row.session_id,sessionId:row.session_id,gameKey:row.game_key,challenge:row.challenge as unknown as Record<string,unknown>,expiresAt:row.expires_at,createdAt:new Date().toISOString()};
         await db.gameChallenges.put(cached);
-        setSession(row);setStartedAt(Date.now());setLocalGame(null);
+        setSession(row);setStartedAt(Date.now());setLocalGame(null);setRescuePattern("_ ".repeat(row.challenge.word_length??0).trim());setRescueGuesses([]);setRescueWrong(0);setRescueFailed(false);
       }else{
         const cached=await db.gameChallenges.where("gameKey").equals(game.game_key).toArray();
         const queuedIds=new Set((await db.gameResults.toArray()).map(item=>item.sessionId));
         const valid=cached.filter(item=>new Date(item.expiresAt).getTime()>Date.now()&&!queuedIds.has(item.sessionId)).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))[0];
         if(!valid)throw new Error("No unused saved challenge is available offline. Connect briefly to prepare a round, then you can play it offline.");
         setSession({session_id:valid.sessionId,game_key:valid.gameKey,challenge:valid.challenge as Challenge,expires_at:valid.expiresAt});
-        setStartedAt(Date.now());setLocalGame(null);
+        setStartedAt(Date.now());setLocalGame(null);setRescuePattern("_ ".repeat(valid.challenge.word_length??0).trim());setRescueGuesses([]);setRescueWrong(0);setRescueFailed(false);
         setNotice("Offline practice: this saved round can be submitted when your connection returns. XP is confirmed by the server.");
       }
     }catch(e){setError(e instanceof Error?e.message:"Could not start this game.");}
+    finally{setBusy(false);}
+  };
+
+  const guessLetter=async(letter:string)=>{
+    if(!ownerId||!session||!supabase||!online||rescueGuesses.includes(letter))return;
+    setBusy(true);setError("");
+    try{
+      const {data,error:rpcError}=await supabase.rpc("guess_studyspace_game_letter",{p_session_id:session.session_id,p_letter:letter});
+      if(rpcError)throw rpcError;
+      const row=firstRow(data as Array<{masked_word:string;incorrect_guesses:number;remaining_attempts:number;is_solved:boolean;is_failed:boolean}>|null);
+      if(!row)throw new Error("The game server did not return the letter result.");
+      setRescueGuesses(items=>[...items,letter]);
+      setRescuePattern(row.masked_word);
+      setRescueWrong(row.incorrect_guesses);
+      if(row.is_solved)setAnswer(row.masked_word.replace(/\\s/g,""));
+      if(row.is_failed)setRescueFailed(true);
+    }catch(e){setError(e instanceof Error?e.message:"The letter could not be checked.");}
     finally{setBusy(false);}
   };
 
@@ -161,15 +182,16 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
       {c.answer_type==="choice"&&<div className="ss-game-options">{(c.options??[]).map(option=><button type="button" className={answer===option?"selected":""} key={option} onClick={()=>setAnswer(option)}>{option}</button>)}</div>}
       {c.answer_type==="mapping"&&<div className="ss-game-mapping">{mappingItems.map(item=><label key={item}>{item}<select value={mappingValue()[item]??""} onChange={e=>setMapping(item,e.target.value)}><option value="">Choose match</option>{mappingCategories.map(category=><option key={category} value={category}>{category}</option>)}</select></label>)}</div>}
       {c.answer_type==="accepted_expression"&&<label className="ss-game-field">Your expression<input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Example: (3 × 8) + 0"/></label>}
-      {c.answer_type==="text"&&session.game_key==="the_rescue"?<div className="ss-hangman">
-        <p className="ss-game-word" aria-live="polite">{answer.toUpperCase().padEnd(c.word_length??0,"_").split("").join(" ")}</p>
-        <div className="ss-hangman-letters">{"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(letter=><button type="button" key={letter} disabled={answer.toUpperCase().includes(letter)} onClick={()=>setAnswer(value=>value+letter.toLowerCase())}>{letter}</button>)}</div>
-        <button type="button" className="ss-game-secondary" onClick={()=>setAnswer(value=>value.slice(0,-1))}>Remove last letter</button>
-      </div>:["number","text","time"].includes(c.answer_type)&&<label className="ss-game-field">{c.answer_type==="number"?"Your answer":c.answer_type==="time"?"Time (HH:MM)":"Your word"}<input type={c.answer_type==="number"?"number":c.answer_type==="time"?"time":"text"} value={answer} onChange={e=>setAnswer(e.target.value)} autoComplete="off"/></label>}
+      {c.answer_type==="letter_guess"&&<div className="ss-hangman">
+        <p className="ss-game-word" aria-live="polite">{rescuePattern}</p>
+        {online&&supabase?<><p className="ss-game-muted">Incorrect guesses: {rescueWrong} / 6</p><div className="ss-hangman-letters">{"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(letter=><button type="button" key={letter} disabled={busy||rescueGuesses.includes(letter.toLowerCase())||rescueFailed||Boolean(answer)} onClick={()=>void guessLetter(letter.toLowerCase())}>{letter}</button>)}</div></>:<label className="ss-game-field">Your word (offline practice)<input value={answer} onChange={e=>setAnswer(e.target.value)} autoComplete="off"/></label>}
+        {rescueFailed&&<p className="ss-game-error">No attempts remain. Start a new round to try another word.</p>}
+      </div>}
+      {["number","text","time"].includes(c.answer_type)&&<label className="ss-game-field">{c.answer_type==="number"?"Your answer":c.answer_type==="time"?"Time (HH:MM)":"Your word"}<input type={c.answer_type==="number"?"number":c.answer_type==="time"?"time":"text"} value={answer} onChange={e=>setAnswer(e.target.value)} autoComplete="off"/></label>}
       {c.answer_type==="mapping"&&c.cards&&<button type="button" className="ss-game-secondary" onClick={()=>setRevealed(v=>!v)}>{revealed?"Hide memorisation cards":"Show memorisation cards"}</button>}
       {c.answer_type==="mapping"&&c.cards&&revealed&&<div className="ss-memory-pairs">{(c.categories??[]).map((value,i)=><span key={i}>{value}</span>)}</div>}
       <p className="ss-game-instruction">{c.instruction}</p>
-      <button className="ss-game-primary" type="button" onClick={()=>void submit()} disabled={busy||!answer.trim()}>{busy?"Saving…":"Submit answer"}</button>
+      <button className="ss-game-primary" type="button" onClick={()=>void submit()} disabled={busy||!answer.trim()||rescueFailed}>{busy?"Saving…":"Submit answer"}</button>
     </div>;
   };
 
