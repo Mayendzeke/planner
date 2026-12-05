@@ -364,9 +364,14 @@ async function main() {
         await page.waitForFunction(() => {
           const card = [...document.querySelectorAll(".ss-game-card")].find(element => element.textContent?.includes("The Rescue"));
           const button = card?.querySelector("button");
-          return Boolean(button?.disabled && button.textContent?.includes("Online required"));
+          return Boolean(button && !button.disabled && button.textContent?.includes("Play offline practice"));
         });
-        assert.equal(await rescueCard.getByRole("button", { name: "Online required" }).isDisabled(), true, "The Rescue must be disabled offline because guesses are server-verified.");
+        assert.equal(await rescueCard.getByRole("button", { name: "Play offline practice" }).isEnabled(), true, "The Rescue must offer a local practice round offline.");
+        await rescueCard.getByRole("button", { name: "Play offline practice" }).click();
+        await page.getByText("OFFLINE PRACTICE · LOCAL ONLY").waitFor({ state: "visible" });
+        await page.getByText(/does not award XP/).waitFor({ state: "visible" });
+        await page.getByRole("button", { name: /All games/ }).click();
+        await page.getByRole("heading", { name: "Games", exact: true }).waitFor({ state: "visible" });
         const offlineTarget = page.locator(".ss-game-card").filter({ has: page.getByRole("heading", { name: "Target 24" }) }).getByRole("button", { name: "Play game" });
         assert.equal(await offlineTarget.isEnabled(), true, "Prepared scored games must remain playable offline.");
         await page.evaluate(() => {
