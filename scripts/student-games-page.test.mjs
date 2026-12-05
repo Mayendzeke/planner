@@ -47,3 +47,11 @@ test("local-only pass-and-play prompts never enter the scored result queue", () 
   assert.match(page, /does not award XP or send data to Study Space/);
   assert.match(page, /if\(game\.game_mode==="local_only"\)/);
 });
+
+
+test("Games has a clear page title and does not claim syllabus alignment for general starter rounds", () => {
+  assert.match(app, /page==="Games"\?"Games"/);
+  assert.match(app, /page==="Games"\?"Play, practise and build skills through short challenges\."/);
+  assert.match(page, /English starter rounds are general skill-building practice, not syllabus-specific exam questions/);
+  assert.doesNotMatch(page, /curriculum-friendly|syllabus-aligned/i);
+});
