@@ -40,3 +40,6 @@
 .ss-local-rescue-letters button{min-width:0;padding:10px 2px;border:1px solid var(--glass-border,rgba(255,255,255,.2));border-radius:10px;background:rgba(120,145,180,.08);color:inherit;font-weight:700;cursor:pointer}
 .ss-local-rescue-letters button.selected,.ss-local-rescue-letters button:disabled{opacity:.42;cursor:not-allowed}
 @media(max-width:420px){.ss-local-rescue-letters{grid-template-columns:repeat(6,minmax(0,1fr))}.ss-local-rescue-letters button{padding:9px 1px}}
+
+.ss-game-meta{display:flex;flex-wrap:wrap;gap:6px;margin:1px 0 2px}
+.ss-game-meta span{display:inline-flex;align-items:center;min-height:24px;padding:4px 8px;border:1px solid var(--glass-border,rgba(255,255,255,.16));border-radius:999px;background:rgba(120,145,180,.1);font-size:.7rem;line-height:1.25;opacity:.86}
