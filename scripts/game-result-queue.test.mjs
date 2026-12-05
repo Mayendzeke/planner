@@ -19,6 +19,8 @@ test("offline submissions persist under the authenticated account and use sessio
   assert.match(queue, /db\.transaction\("rw", db\.gameResults/);
   assert.match(queue, /submit_studyspace_game/);
   assert.match(queue, /encodedAnswer.length > 4096/);
+  assert.match(queue, /supabase\.auth\.getUser\(\)/);
+  assert.match(queue, /authData\.user\?\.id !== ownerId/);
   assert.match(queue, /submission\.gameKey/);
 });
 
