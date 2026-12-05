@@ -31,3 +31,10 @@ test("gamification UI includes responsive and reduced-motion styling", () => {
   assert.match(styles, /@media\(max-width:560px\)/);
   assert.match(styles, /prefers-reduced-motion:reduce/);
 });
+
+
+test("level progress shows remaining XP rather than the full level interval", () => {
+  assert.match(page, /const xpRemaining = summary \? Math\.max\(0, summary\.xp_for_next_level - summary\.xp_into_level\) : 0/);
+  assert.match(page, /\{xpRemaining\.toLocaleString\(\)\} XP to next level/);
+  assert.doesNotMatch(page, /summary\.xp_for_next_level\.toLocaleString\(\) XP to next level/);
+});
