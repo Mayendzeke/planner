@@ -17,6 +17,8 @@ test("game hub loads only the server catalogue and starts scored games through s
   assert.match(page, /get_studyspace_game_catalog/);
   assert.match(page, /start_studyspace_game/);
   assert.match(page, /submit_studyspace_game/);
+  assert.match(page, /guess_studyspace_game_letter/);
+  assert.match(page, /answer_type==="letter_guess"/);
   assert.match(page, /queueGameResult/);
   assert.match(page, /game_mode==="local_only"/);
 });
@@ -34,6 +36,7 @@ test("offline challenge cache and local result queue are account-scoped and dura
   assert.match(queue, /status: "failed"/);
   assert.match(queue, /staleBefore/);
   assert.match(queue, /latest\.status !== "pending"/);
+  assert.match(queue, /guess_studyspace_game_letter/);
 });
 
 test("local-only pass-and-play prompts never enter the scored result queue", () => {
