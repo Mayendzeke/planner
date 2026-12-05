@@ -25,9 +25,6 @@ export async function queueGameResult(ownerId: string, submission: GameSubmissio
     throw new Error("The game duration is outside the allowed range.");
   }
   const db = getPlannerDatabaseForUser(ownerId);
-  const existing = await db.gameResults.get(submission.sessionId);
-  if (existing) return existing;
-
   const now = new Date().toISOString();
   const record: OfflineGameResult = {
     id: submission.sessionId,
@@ -40,8 +37,12 @@ export async function queueGameResult(ownerId: string, submission: GameSubmissio
     createdAt: now,
     updatedAt: now,
   };
-  await db.gameResults.add(record);
-  return record;
+  return db.transaction("rw", db.gameResults, async () => {
+    const existing = await db.gameResults.get(submission.sessionId);
+    if (existing) return existing;
+    await db.gameResults.add(record);
+    return record;
+  });
 }
 
 export async function syncPendingGameResults(ownerId: string, limit = 10): Promise<{ synced: number; failed: number; remaining: number }> {
