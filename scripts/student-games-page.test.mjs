@@ -59,9 +59,12 @@ test("Games has a clear page title and does not claim syllabus alignment for gen
 });
 
 
-test("The Rescue remains online-only while the other scored games can be prepared offline", () => {
+test("The Rescue offers offline local practice while server-scored rounds remain online", () => {
   assert.match(page, /game\.game_key==="the_rescue"&&!online/);
-  assert.match(page, /game\.game_mode==="scored"&&game\.game_key!=="the_rescue"/);
-  assert.match(page, /The Rescue stays online because its letter guesses are verified live/);
-  assert.match(page, /disabled=\{busy\|\|\(!online&&game\.game_key==="the_rescue"\)\}/);
+  assert.match(page, /localPrompts\.the_rescue/);
+  assert.match(page, /OFFLINE PRACTICE · LOCAL ONLY/);
+  assert.match(page, /This local round does not award XP/);
+  assert.match(page, /The Rescue also has offline local practice/);
+  assert.match(page, /disabled=\{busy\}/);
+  assert.doesNotMatch(page, /Online required/);
 });
