@@ -1,4 +1,4 @@
-# Gamification Phase 1 — Implementation Status
+# Gamification Phase 1 — Student Implementation Status
 
 Branch: `feature/phase1-gamification`
 PR: https://github.com/Mayendzeke/planner/pull/88
@@ -6,24 +6,21 @@ Backend companion: https://github.com/Mayendzeke/studyspace-monitor/pull/78
 
 ## Implemented on this branch
 
-- Added a Student navigation destination named **My Level & Badges**.
-- Added a learner-facing page that reads the existing server-owned XP/level summary.
-- Added badge and leaderboard views backed by the companion Monitor RPC migrations.
-- Added an explicit opt-in leaderboard preference control.
-- The page displays only rank, display name, institution, level and XP for leaderboard entries.
-- Added responsive and reduced-motion-aware styles and source-level tests.
-- Added a responsive Student Games hub for all 12 scored catalogue games and both local-only pass-and-play games.
-- Connected game start and submission to server RPCs; The Rescue uses server-validated letter guesses, not a client-side answer key.
-- Added Dexie v10 account-scoped game catalogue/challenge caches and durable pending/syncing/synced/failed submission states with recovery and retry.
-- The companion Monitor branch now contains server-issued game-session RPCs and a server-only answer-key contract; these are not yet connected to the Student UI.
+- Learner-facing My Level & Badges page backed by the existing XP/level summary and companion badge/leaderboard RPCs.
+- Explicit opt-in leaderboard preference with privacy and guardian eligibility messaging.
+- First-class Games navigation and a responsive hub for all 12 scored games plus Digital Charades and Taboo Trivia as local-only pass-and-play activities.
+- Five English starter rounds per scored game are served by the backend; the browser never receives answer keys or writes scores/XP.
+- The Rescue uses server-validated letter guesses, a masked word and a six-miss limit.
+- Dexie v10 stores each learner's cached catalogue, prepared offline challenges and result queue in the learner's own database.
+- Offline challenges can be submitted for verification for seven days; results sync on reconnect/page open, with safe retry, stale-sync recovery and explicit expired-session handling.
+- Memory sequence reveal, analogue Time Anchor clock, responsive glass styling and reduced-motion handling.
 
-## Not yet implemented
+## Remaining release gates
 
-- Expanded game mechanics beyond the starter question formats, including improved memory-match interaction and full timed/round-based game loops.
-- Full manual viewport inspection at 320/375/390/768/1024/1440 in both themes.
-- Full game hub navigation and the remaining game UX.
-- Browser viewport review at 320, 375, 390, 768, 1024 and 1440 pixels in both themes.
+- Educator review and expansion of the starter content against Eswatini curriculum references before describing the question bank as syllabus-complete.
+- Manual viewport review at 320/375/390/768/1024/1440 in light and dark themes.
+- Paired database integration tests against a disposable Postgres/Supabase instance, including RLS and concurrency.
 
 ## Verification boundary
 
-Student quality gate, production build, Google integration checks and browser smoke checks passed on the current Student PR commit. No local build, test run or manual viewport inspection has been performed in this session. No production deployment or Supabase migration has occurred.
+Automated Student CI is running on this feature branch. No production deployment or Supabase migration has occurred. The Student PR remains draft and is not merged.
