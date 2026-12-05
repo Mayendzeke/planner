@@ -14,7 +14,7 @@ test("previously verified learners can reopen the app offline without bypassing 
   assert.match(app, /OFFLINE_ACCESS_MAX_AGE_MS = 7 \* 24 \* 60 \* 60 \* 1000/);
   assert.match(app, /value\.termsVersion !== TERMS_VERSION/);
   assert.match(app, /accessExpiresAt <= Date\.now\(\)/);
-  assert.match(app, /cached\.accountStatus/);
+  assert.match(app, /value\.accountStatus !== "active"/);
   assert.match(app, /setTermsAccepted\(true\)/);
   assert.match(app, /setExpiredAccess\(false\)/);
   assert.match(app, /window\.addEventListener\("online", onOnline\)/);
