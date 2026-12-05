@@ -25,7 +25,7 @@ function normaliseAnswer(value:string,type:string):unknown {
   if(type==="number") return Number(value);
   if(type==="time") return value;
   if(type==="mapping") { try{return JSON.parse(value);}catch{return {};}}
-  if(type==="accepted_expression") return value.replace(/\\s+/g,"").replace(/×/g,"*").replace(/÷/g,"/");
+  if(type==="accepted_expression") return value.replace(/\s+/g,"").replace(/×/g,"*").replace(/÷/g,"/");
   return value.trim();
 }
 export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
@@ -126,7 +126,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
       setRescueGuesses(items=>[...items,letter]);
       setRescuePattern(row.masked_word);
       setRescueWrong(row.incorrect_guesses);
-      if(row.is_solved)setAnswer(row.masked_word.replace(/\\s/g,""));
+      if(row.is_solved)setAnswer(row.masked_word.replace(/\s/g,""));
       if(row.is_failed)setRescueFailed(true);
     }catch(e){setError(e instanceof Error?e.message:"The letter could not be checked.");}
     finally{setBusy(false);}
