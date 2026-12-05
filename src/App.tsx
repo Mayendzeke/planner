@@ -136,6 +136,24 @@ const downloadJson = (filename: string, value: unknown) => {
 
 export default function App() {
   const [page, setPage] = useState<Page>("Overview");
+  const mainAreaRef = useRef<HTMLElement | null>(null);
+
+  // Disable browser scroll restoration for this single-page workspace. Older
+  // fixed-panel layouts could restore a stale inner scroll offset and leave
+  // the dashboard apparently displaced below a large blank region.
+  useEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    return () => { window.history.scrollRestoration = previous; };
+  }, []);
+
+  // Each workspace route starts at its own top edge, whether the browser is
+  // using document scrolling or a legacy nested main-area scroll container.
+  useEffect(() => {
+    mainAreaRef.current?.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [page]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
     try { return localStorage.getItem("studyspace-sidebar-collapsed") === "true"; }
     catch { return false; }
@@ -1443,7 +1461,7 @@ export default function App() {
       <button type="button" className="desktop-sidebar-toggle desktop-sidebar-footer-toggle" aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setSidebarCollapsed(value => !value)}>{sidebarCollapsed ? <ArrowRight size={18}/> : <ArrowLeft size={18}/>}</button>
     </aside>
     {mobileMenu&&<button className="mobile-scrim" aria-label="Close navigation overlay" onClick={()=>setMobileMenu(false)}/>}
-    <main className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
+    <main ref={mainAreaRef} className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
       <header className="topbar" aria-label="Student workspace toolbar">
         <div className="topbar-actions">
           <div className="search-box">
