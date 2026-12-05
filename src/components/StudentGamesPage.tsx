@@ -46,7 +46,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
   const [rescueGuesses,setRescueGuesses]=useState<string[]>([]);
   const [rescueWrong,setRescueWrong]=useState(0);
   const [rescueFailed,setRescueFailed]=useState(false);
-  const online=typeof navigator==="undefined"||navigator.onLine;
+  const [online,setOnline]=useState(()=>typeof navigator==="undefined"||navigator.onLine);
 
   const refreshQueue=useCallback(async()=>{
     if(!ownerId)return;
@@ -77,6 +77,12 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     setLoading(false);
   },[ownerId,online]);
 
+  useEffect(()=>{
+    const update=()=>setOnline(navigator.onLine);
+    window.addEventListener("online",update);
+    window.addEventListener("offline",update);
+    return()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update);};
+  },[]);
   useEffect(()=>{void loadGames();void refreshQueue();},[loadGames,refreshQueue]);
   useEffect(()=>{
     if(session?.game_key!=="memory_match")return;
