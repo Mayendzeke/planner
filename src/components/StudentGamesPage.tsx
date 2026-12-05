@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Brain, CheckCircle2, Cloud, CloudOff, Gamepad2, LoaderCircle, RefreshCw, RotateCcw, ShieldCheck, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, Brain, CheckCircle2, Cloud, CloudOff, Gamepad2, RefreshCw, ShieldCheck, Sparkles, Trophy } from "lucide-react";
 import { getPlannerDatabaseForUser, type CachedGameChallenge } from "../data/db";
 import { getGameQueueSummary, queueGameResult, retryFailedGameResults, syncPendingGameResults, type GameQueueSummary } from "../lib/gameResultQueue";
 import { supabase } from "../lib/supabase";
@@ -145,7 +145,11 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
       {c.answer_type==="choice"&&<div className="ss-game-options">{(c.options??[]).map(option=><button type="button" className={answer===option?"selected":""} key={option} onClick={()=>setAnswer(option)}>{option}</button>)}</div>}
       {c.answer_type==="mapping"&&<div className="ss-game-mapping">{mappingItems.map(item=><label key={item}>{item}<select value={mappingValue()[item]??""} onChange={e=>setMapping(item,e.target.value)}><option value="">Choose match</option>{mappingCategories.map(category=><option key={category} value={category}>{category}</option>)}</select></label>)}</div>}
       {c.answer_type==="accepted_expression"&&<label className="ss-game-field">Your expression<input value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="Example: (3 × 8) + 0"/></label>}
-      {["number","text","time"].includes(c.answer_type)&&<label className="ss-game-field">{c.answer_type==="number"?"Your answer":c.answer_type==="time"?"Time (HH:MM)":"Your word"}<input type={c.answer_type==="number"?"number":c.answer_type==="time"?"time":"text"} value={answer} onChange={e=>setAnswer(e.target.value)} autoComplete="off"/></label>}
+      {c.answer_type==="text"&&session.game_key==="the_rescue"?<div className="ss-hangman">
+        <p className="ss-game-word" aria-live="polite">{answer.toUpperCase().padEnd(c.word_length??0,"_").split("").join(" ")}</p>
+        <div className="ss-hangman-letters">{"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(letter=><button type="button" key={letter} disabled={answer.toUpperCase().includes(letter)} onClick={()=>setAnswer(value=>value+letter.toLowerCase())}>{letter}</button>)}</div>
+        <button type="button" className="ss-game-secondary" onClick={()=>setAnswer(value=>value.slice(0,-1))}>Remove last letter</button>
+      </div>:["number","text","time"].includes(c.answer_type)&&<label className="ss-game-field">{c.answer_type==="number"?"Your answer":c.answer_type==="time"?"Time (HH:MM)":"Your word"}<input type={c.answer_type==="number"?"number":c.answer_type==="time"?"time":"text"} value={answer} onChange={e=>setAnswer(e.target.value)} autoComplete="off"/></label>}
       {c.answer_type==="mapping"&&c.cards&&<button type="button" className="ss-game-secondary" onClick={()=>setRevealed(v=>!v)}>{revealed?"Hide memorisation cards":"Show memorisation cards"}</button>}
       {c.answer_type==="mapping"&&c.cards&&revealed&&<div className="ss-memory-pairs">{(c.categories??[]).map((value,i)=><span key={i}>{value}</span>)}</div>}
       <p className="ss-game-instruction">{c.instruction}</p>
