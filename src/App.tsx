@@ -47,6 +47,7 @@ const StudentTimetable = lazy(() => import("./components/StudentTimetable"));
 const StudentProgressPage = lazy(() => import("./components/StudentProgressPage"));
 const StudentReferralPage = lazy(() => import("./components/StudentReferralPage"));
 const StudentGamificationPage = lazy(() => import("./components/StudentGamificationPage"));
+const StudentGamesPage = lazy(() => import("./components/StudentGamesPage"));
 const StudentMessagesPage = lazy(() => import("./components/StudentMessagesPage"));
 const StudentFriendsPage = lazy(() => import("./components/StudentFriendsPage"));
 const StudentNotificationCenter = lazy(() => import("./components/StudentNotificationCenter"));
@@ -77,7 +78,7 @@ class MiaChatErrorBoundary extends Component<{ children: ReactNode }, { hasError
   }
 }
 
-type Page = "Overview" | "Today's Session" | "Labs" | "MIΛ" | "Learning Studio" | "Languages" | "Subjects" | "Planner" | "Timetable" | "Study & Exams" | "Study Materials & Resources" | "Academic Calendar" | "Progress" | "My Level & Badges" | "Rewards & referrals" | "Messages" | "Friends" | "Testimonials" | "Help & feedback" | "My profile" | "Settings" | "Subscription";
+type Page = "Overview" | "Today's Session" | "Labs" | "MIΛ" | "Learning Studio" | "Languages" | "Subjects" | "Planner" | "Timetable" | "Study & Exams" | "Study Materials & Resources" | "Academic Calendar" | "Progress" | "My Level & Badges" | "Games" | "Rewards & referrals" | "Messages" | "Friends" | "Testimonials" | "Help & feedback" | "My profile" | "Settings" | "Subscription";
 type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 type TaskForm = { title: string; subjectId: string; dueAt: string; minutes: string; priority: PlannerTask["priority"]; kind: PlannerTask["kind"]; notes: string };
 const blankTask: TaskForm = { title: "", subjectId: "", dueAt: "", minutes: "30", priority: "Medium", kind: "Study", notes: "" };
@@ -97,6 +98,7 @@ const pages: { name: Page; icon: typeof LayoutDashboard }[] = [
   { name: "Academic Calendar", icon: CalendarDays },
   { name: "Progress", icon: TrendingUp },
   { name: "My Level & Badges", icon: Gift },
+  { name: "Games", icon: Brain },
   { name: "Rewards & referrals", icon: Gift },
   { name: "Messages", icon: MessageCircle },
   { name: "Friends", icon: Users },
@@ -1534,6 +1536,7 @@ export default function App() {
         {page==="Academic Calendar"&&<><UpcomingCalendar tasks={tasks}/><AcademicCalendar/></>}
         {page==="Progress"&&<><section className="stats-grid"><Stat label="TOTAL STUDY TIME" value={Math.floor(totalMinutes/60)+"h "+totalMinutes%60+"m"} detail={sessions.length+" sessions logged"} icon={<Clock3 size={17}/>} tone="blue"/><Stat label="TASKS COMPLETED" value={String(completedTasks.length)} detail={"of "+tasks.length+" total tasks"} icon={<Check size={17}/>} tone="mint"/><Stat label="SUBJECTS" value={String(subjects.length)} detail="In your workspace" icon={<BookOpen size={17}/>} tone="violet"/><Stat label="OVERDUE TASKS" value={String(overdue.length)} detail="Open tasks past their deadline" icon={<AlarmClock size={17}/>} tone="rose"/></section><section className="glass-panel progress-detail"><div className="section-heading"><div><h2>Subject progress</h2><p>Calculated from the tasks you have entered.</p></div><TrendingUp size={21}/></div>{subjects.length?<div className="progress-subject-list">{subjects.map(s=>{const ts=tasks.filter(t=>t.subjectId===s.id);const done=ts.filter(t=>t.done).length;const mins=sessions.filter(l=>l.subjectId===s.id).reduce((n,l)=>n+l.minutes,0);return <div className="progress-subject" key={s.id}><div className="progress-subject-heading"><span className="subject-dot" style={{background:s.color}}/><strong>{s.name}</strong><span>{done}/{ts.length} tasks · {Math.floor(mins/60)}h {mins%60}m</span></div><div className="progress-track"><span style={{width:(ts.length?done/ts.length*100:0)+"%",background:s.color}}/></div></div>})}</div>:<Empty icon={<TrendingUp size={22}/>} title="Progress starts with your data" text="Add subjects and complete tasks to see meaningful progress here." action="Add a subject" onAction={()=>setPage("Subjects")}/>}<div className="progress-total"><strong>{completedTasks.length} of {tasks.length}</strong><span>tasks completed</span><div className="progress-track"><span style={{width:(tasks.length?completedTasks.length/tasks.length*100:0)+"%"}}/></div></div></section><section className="glass-panel session-history"><div className="section-heading"><div><h2>Recent study sessions</h2><p>Sessions you explicitly logged.</p></div><Clock3 size={20}/></div>{sessions.length?<div className="session-list">{sessions.slice(0,12).map(s=><div className="session-row" key={s.id}><div className="session-icon"><Clock3 size={16}/></div><div><strong>{subjectById.get(s.subjectId??-1)?.name??"General study"}</strong><span>{new Date(s.date).toLocaleString()}</span></div><b>{s.minutes} min</b></div>)}</div>:<p className="subtle-note">No study sessions logged yet. Log one from the Overview page.</p>}</section><StudentProgressPage onOpenReferrals={()=>setPage("Rewards & referrals")}/></>}
         {page==="My Level & Badges"&&<StudentGamificationPage/>}
+        {page==="Games"&&<StudentGamesPage ownerId={cloudUserId}/> }
         {page==="Rewards & referrals"&&<StudentReferralPage/>}
         {page==="Friends"&&<StudentFriendsPage onOpenMessages={learnerId=>{setMessageInitialContactId(learnerId);setPage("Messages");}}/>}
          {page==="Messages"&&<StudentMessagesPage initialContactId={messageInitialContactId}/> }
