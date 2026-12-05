@@ -33,7 +33,11 @@ const localPrompts = {
   ]
 };
 function firstRow<T>(value:T[]|T|null):T|null{return Array.isArray(value)?value[0]??null:value;}
-function gameTone(game:Game):string {\n  const tones:Record<string,string>={target_24:"amber",mental_math_sprint:"coral",number_sequence_runner:"cyan",grid_match:"violet",the_rescue:"emerald",word_snap:"blue",context_clues:"indigo",spelling_bee:"rose",time_anchor:"gold",who_am_i:"teal",memory_match:"purple",science_sorter:"lime",digital_charades:"pink",taboo_trivia:"orange"};\n  return tones[game.game_key]??(game.game_mode==="scored"?"blue":"violet");\n}\nfunction gameIcon(game:Game) {
+function gameTone(game:Game):string {
+  const tones:Record<string,string>={target_24:"amber",mental_math_sprint:"coral",number_sequence_runner:"cyan",grid_match:"violet",the_rescue:"emerald",word_snap:"blue",context_clues:"indigo",spelling_bee:"rose",time_anchor:"gold",who_am_i:"teal",memory_match:"purple",science_sorter:"lime",digital_charades:"pink",taboo_trivia:"orange"};
+  return tones[game.game_key]??(game.game_mode==="scored"?"blue":"violet");
+}
+function gameIcon(game:Game) {
   switch(game.game_key) {
     case "target_24": return <Calculator size={20}/>;
     case "mental_math_sprint": return <Zap size={20}/>;
