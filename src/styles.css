@@ -4216,3 +4216,75 @@ textarea:focus-visible {
 .studyspace-consortium-credit{position:absolute;left:50%;bottom:clamp(13px,2.2vh,22px);z-index:2;translate:-50% 0;transform:translateY(8px);color:var(--splash-muted);font-size:8px;font-weight:750;letter-spacing:1.2px;white-space:nowrap;opacity:0;animation:studyspace-text-in .65s ease-out 3.45s forwards}
 @media(max-width:560px){.studyspace-daily-content{left:20px;bottom:48px;width:calc(100% - 40px)}.studyspace-daily-content p{max-width:34ch}.studyspace-consortium-credit{bottom:14px}.studyspace-splash-content{padding-bottom:116px}}
 @media(prefers-reduced-motion:reduce){.studyspace-daily-content,.studyspace-consortium-credit{opacity:1;transform:none;animation:none}}
+
+
+/* Mobile floating water-glass navigation and persistent Study Space brand mark. */
+.app-shell > .main-area > .topbar .topbar-brand-home{
+  display:inline-flex;flex:0 0 42px;align-items:center;justify-content:center;
+  width:42px;height:42px;padding:4px;border:1px solid var(--border);
+  border-radius:15px;background:color-mix(in srgb,var(--panel-strong) 82%,transparent);
+  color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 16px rgba(0,0,0,.08);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.app-shell > .main-area > .topbar .topbar-brand-home .brand-logo-image{display:block;width:32px;height:32px;object-fit:contain}
+@media(max-width:760px){
+  .app-shell > .main-area > .topbar{
+    position:relative;z-index:4;min-height:66px!important;height:66px!important;
+    padding:8px 0!important;border-bottom:1px solid color-mix(in srgb,var(--border) 72%,transparent);
+  }
+  .app-shell > .main-area > .topbar .topbar-brand-home{
+    flex:0 0 40px;width:40px;height:40px;border-radius:14px;
+    background:linear-gradient(145deg,rgba(255,255,255,.22),color-mix(in srgb,var(--panel-strong) 72%,transparent));
+    border-color:color-mix(in srgb,var(--border) 78%,rgba(255,255,255,.35));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 6px 18px rgba(0,0,0,.10);
+  }
+  .app-shell > .main-area > .topbar .topbar-brand-home .brand-logo-image{width:31px;height:31px}
+  .app-shell > .main-area > .topbar .topbar-actions{gap:6px!important}
+  .app-shell > .main-area > .topbar .search-box{padding:0 7px!important;gap:5px!important}
+  .app-shell > .main-area > .topbar .search-box kbd{display:none}
+  .app-shell > .main-area > .topbar .search-box input{font-size:9px}
+  .app-shell .mobile-bottom-nav{
+    inset:auto auto max(12px,env(safe-area-inset-bottom)) 50%!important;
+    transform:translateX(-50%);
+    width:min(560px,calc(100% - 24px))!important;
+    min-height:68px!important;
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    gap:4px!important;
+    padding:8px 9px max(8px,env(safe-area-inset-bottom))!important;
+    border:1px solid rgba(255,255,255,.26)!important;
+    border-radius:23px!important;
+    background:
+      radial-gradient(ellipse at 18% 0%,rgba(255,255,255,.24),transparent 42%),
+      linear-gradient(145deg,color-mix(in srgb,var(--panel-strong) 78%,rgba(151,206,255,.18)),color-mix(in srgb,var(--panel) 78%,rgba(94,157,209,.16)))!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(100,150,190,.10),0 14px 38px rgba(4,14,35,.26)!important;
+    -webkit-backdrop-filter:blur(24px) saturate(155%)!important;
+    backdrop-filter:blur(24px) saturate(155%)!important;
+    overflow:hidden;
+  }
+  .app-shell .mobile-bottom-nav::before{
+    content:"";position:absolute;inset:1px 12% auto;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);
+    pointer-events:none;
+  }
+  .app-shell .mobile-bottom-nav-item{
+    position:relative;z-index:1;min-height:48px;padding:5px 1px;
+    border-radius:15px;font-size:9px;gap:5px;
+    transition:background .2s ease,transform .2s ease,color .2s ease;
+  }
+  .app-shell .mobile-bottom-nav-item svg{width:19px;height:19px;stroke-width:1.9}
+  .app-shell .mobile-bottom-nav-item.active{
+    border-color:rgba(255,255,255,.20)!important;
+    background:linear-gradient(145deg,rgba(255,255,255,.25),color-mix(in srgb,var(--mint) 14%,transparent))!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 10px rgba(0,0,0,.06);
+  }
+  .app-shell .main-area{padding-bottom:calc(106px + env(safe-area-inset-bottom))!important}
+  .app-shell .page-content{padding-bottom:32px!important}
+}
+@media(max-width:380px){
+  .app-shell .mobile-bottom-nav{width:calc(100% - 16px)!important;gap:1px!important;padding-inline:6px!important}
+  .app-shell .mobile-bottom-nav-item{font-size:8px}
+  .app-shell .mobile-bottom-nav-item svg{width:18px;height:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell .mobile-bottom-nav-item{transition:none!important}
+}
