@@ -1,8 +1,9 @@
 import "../auth-experience.css";
 import { useEffect, useState } from "react";
-import { BookOpen, LockKeyhole, ShieldCheck, Sparkles, UserRound, MessageCircle, X, Users, Download } from "lucide-react";
+import { BookOpen, LockKeyhole, ShieldCheck, Sparkles, UserRound, MessageCircle, X, Users, Download, Eye, EyeOff } from "lucide-react";
 import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "../lib/supabase";
 import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./TermsAndConditions";
+import DateOfBirthField from "./DateOfBirthField";
 
 
 async function describeAccessError(reason: unknown): Promise<string> {
@@ -45,7 +46,6 @@ function ageOnDate(value: string): number {
   return age;
 }
 function isAdultOnDate(value: string): boolean { return ageOnDate(value) >= 18; }
-const todayDate = eswatiniToday;
 
 export default function StudentAccess({ installAvailable = false, onInstall }: { installAvailable?: boolean; onInstall?: () => void }) {
   const [mode, setMode] = useState<"signin" | "enrol">(() => new URLSearchParams(window.location.search).get("register") === "1" ? "enrol" : "signin");
@@ -58,6 +58,8 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
   const [sex, setSex] = useState<"male" | "female" | "">("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsAcceptedByName, setTermsAcceptedByName] = useState("");
   const [termsAcceptanceRole, setTermsAcceptanceRole] = useState<TermsAcceptanceRole>("adult_learner");
@@ -309,7 +311,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
           <label>Full legal name<input value={fullName} onChange={e=>{setFullName(e.target.value);setTermsAcceptedByName(e.target.value);}} type="text" autoComplete="name" placeholder="Enter your full name as it appears on school records" minLength={2} maxLength={120} required/></label>
           <label>Preferred name <small>Optional</small><input value={preferredName} onChange={e=>setPreferredName(e.target.value)} type="text" placeholder="What should we call you?" maxLength={80}/></label>
           <label>Referral code <small>Optional</small><input value={referralCode} onChange={e=>setReferralCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,10))} type="text" placeholder="Enter a friend’s 10-character code" minLength={10} maxLength={10} autoComplete="off"/><small>Your friend receives XP after you finish setting up your academic profile.</small></label>
-          <label>Date of birth<input value={dateOfBirth} onChange={e=>{setDateOfBirth(e.target.value);setTermsAccepted(false);}} type="date" max={todayDate()} required/><small>We calculate your age using Eswatini local time. Date of birth is locked after registration; contact an authorised StudySpace administrator if it was entered incorrectly.</small></label>
+          <DateOfBirthField value={dateOfBirth} onChange={value=>{setDateOfBirth(value);setTermsAccepted(false);}} helpText="We calculate age using Eswatini local time. Date of birth is locked after registration; contact an authorised StudySpace administrator if it was entered incorrectly." idPrefix="student-dob"/>
           <fieldset className="student-access-sex-field">
             <legend>Sex <span aria-hidden="true">*</span></legend>
             <div>
@@ -319,9 +321,9 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
             <small>This is recorded once during enrolment and cannot be changed from the student profile.</small>
           </fieldset>
         </>}
-        <label>Password<span className="student-access-input"><LockKeyhole size={16}/><input value={password} onChange={e=>setPassword(e.target.value)} type="password" placeholder={mode === "signin" ? "Enter your password" : "Create a password (10+ characters)"} autoComplete={mode === "signin" ? "current-password" : "new-password"} required minLength={mode === "enrol" ? 10 : 1} maxLength={128}/></span></label>
+        <label>Password<span className="student-access-input"><LockKeyhole size={16}/><input value={password} onChange={e=>setPassword(e.target.value)} type={showPassword ? "text" : "password"} placeholder={mode === "signin" ? "Enter your password" : "Create a password (10+ characters)"} autoComplete={mode === "signin" ? "current-password" : "new-password"} required minLength={mode === "enrol" ? 10 : 1} maxLength={128}/><button type="button" className="password-visibility-toggle" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span></label>
         {mode === "enrol" && <>
-          <label>Confirm password<span className="student-access-input"><LockKeyhole size={16}/><input value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} type="password" placeholder="Confirm your password" autoComplete="new-password" required minLength={10} maxLength={128}/></span></label>
+          <label>Confirm password<span className="student-access-input"><LockKeyhole size={16}/><input value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} type={showConfirmPassword ? "text" : "password"} placeholder="Confirm your password" autoComplete="new-password" required minLength={10} maxLength={128}/><button type="button" className="password-visibility-toggle" onClick={()=>setShowConfirmPassword(value=>!value)} aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} aria-pressed={showConfirmPassword}>{showConfirmPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span></label>
           {adultRegistration && <TermsAndConditions
             accepted={termsAccepted}
             onAcceptedChange={setTermsAccepted}
