@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowRight, CheckCircle2, ShieldCheck, UserRound } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import TermsAndConditions, { TERMS_VERSION } from "./TermsAndConditions";
+import DateOfBirthField from "./DateOfBirthField";
 
 type RegistrationResult = {
   studentId: string;
@@ -152,7 +153,7 @@ export default function GoogleRegistrationPage({ onComplete, onSignOut }: { onCo
       <label className="field-label">Full legal name<input required maxLength={120} autoComplete="name" value={fullName} onChange={event => { setFullName(event.target.value); setAccepted(false); setAcceptedByName(event.target.value); }} placeholder="Your full name"/></label>
       <label className="field-label">What should we call you?<input required maxLength={80} value={preferredName} onChange={event => setPreferredName(event.target.value)} placeholder="Your preferred name"/></label>
       <div className="form-grid">
-        <label className="field-label">Date of birth<input required type="date" max={new Date().toISOString().slice(0, 10)} value={dateOfBirth} onChange={event => setDateOfBirth(event.target.value)}/>{age !== null && <small>{age} years old</small>}</label>
+        <div className="field-label"><DateOfBirthField value={dateOfBirth} onChange={setDateOfBirth} idPrefix="google-student-dob"/>{age !== null && <small>{age} years old</small>}</div>
         <label className="field-label">Sex<select required value={sex} onChange={event => setSex(event.target.value as "male" | "female" | "")}><option value="">Select</option><option value="female">Female</option><option value="male">Male</option></select></label>
       </div>
       <label className="field-label">Country<input required maxLength={80} value={country} onChange={event => setCountry(event.target.value)} placeholder="Country where you live"/></label>
