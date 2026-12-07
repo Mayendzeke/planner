@@ -134,3 +134,165 @@
 .country-select{width:100%;min-height:48px;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--text);font:500 13px inherit;cursor:pointer}
 .country-select:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 4px rgba(121,226,196,.13);background:var(--panel-strong)}
 .country-select option{background:var(--panel);color:var(--text)}
+
+
+/* Interaction polish: cohesive field reveals, focus feedback and responsive motion. */
+.student-access-heading,
+.student-access-tabs,
+.student-access-form > *,
+.student-google-signin,
+.google-registration-card > .eyebrow,
+.google-registration-card > h1,
+.google-registration-card > p,
+.google-registration-card > .google-registration-email,
+.google-registration-card > .onboarding-fields > *,
+.google-registration-card > .secondary-button,
+.student-access-notice,
+.student-access-install,
+.student-access-icon {
+  animation: ss-auth-content-in .48s cubic-bezier(.2,.75,.25,1) both;
+}
+.student-access-heading { animation-delay: .06s; }
+.student-access-tabs { animation-delay: .10s; }
+.student-access-form > *:nth-child(1),
+.google-registration-card > .eyebrow { animation-delay: .08s; }
+.student-access-form > *:nth-child(2),
+.google-registration-card > h1 { animation-delay: .12s; }
+.student-access-form > *:nth-child(3),
+.google-registration-card > p { animation-delay: .16s; }
+.student-access-form > *:nth-child(4),
+.google-registration-card > .google-registration-email { animation-delay: .20s; }
+.student-access-form > *:nth-child(5) { animation-delay: .24s; }
+.student-access-form > *:nth-child(6) { animation-delay: .28s; }
+.student-access-form > *:nth-child(7) { animation-delay: .32s; }
+.student-access-form > *:nth-child(8) { animation-delay: .36s; }
+.student-google-signin { animation-delay: .18s; }
+.student-access-notice { animation-duration: .36s; }
+.student-access-form > label,
+.student-access-form > .dob-fieldset,
+.student-access-form > fieldset,
+.google-registration-card .field-label,
+.google-registration-card .dob-fieldset {
+  transition: opacity .22s ease, transform .22s ease;
+}
+.student-access-form input,
+.student-access-form select,
+.google-registration-card input,
+.google-registration-card select,
+.country-select,
+.dob-select-grid select {
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease, transform .2s ease;
+}
+.student-access-form input:hover:not(:disabled),
+.student-access-form select:hover:not(:disabled),
+.google-registration-card input:hover:not(:disabled),
+.google-registration-card select:hover:not(:disabled),
+.country-select:hover,
+.dob-select-grid select:hover {
+  border-color: color-mix(in srgb, var(--mint) 52%, var(--border));
+}
+.student-access-form input:focus-visible,
+.student-access-form select:focus-visible,
+.google-registration-card input:focus-visible,
+.google-registration-card select:focus-visible,
+.country-select:focus-visible,
+.dob-select-grid select:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--mint) 72%, transparent);
+  outline-offset: 2px;
+}
+.student-access-form .password-visibility-toggle,
+.student-access-form button,
+.student-access-card .secondary-button,
+.google-registration-card button {
+  -webkit-tap-highlight-color: transparent;
+}
+.student-access-form button:disabled,
+.google-registration-card button:disabled {
+  cursor: wait;
+  filter: saturate(.72);
+}
+.student-access-tabs button:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+.student-access-notice[role="alert"],
+.inline-message[role="alert"],
+.student-access-notice[role="status"] {
+  animation: ss-auth-notice-in .32s cubic-bezier(.2,.75,.25,1) both;
+}
+.student-access-card .access-expiry-backdrop {
+  animation: ss-auth-overlay-in .24s ease both;
+}
+.student-access-card .access-expiry-dialog {
+  animation: ss-auth-dialog-in .32s cubic-bezier(.2,.8,.2,1) both;
+}
+.google-registration-card .onboarding-fields > *:nth-child(1) { animation-delay: .12s; }
+.google-registration-card .onboarding-fields > *:nth-child(2) { animation-delay: .16s; }
+.google-registration-card .onboarding-fields > *:nth-child(3) { animation-delay: .20s; }
+.google-registration-card .onboarding-fields > *:nth-child(4) { animation-delay: .24s; }
+.google-registration-card .onboarding-fields > *:nth-child(5) { animation-delay: .28s; }
+.google-registration-card .onboarding-fields > *:nth-child(6) { animation-delay: .32s; }
+.google-registration-card .onboarding-fields > *:nth-child(7) { animation-delay: .36s; }
+.google-registration-card .onboarding-fields > *:nth-child(8) { animation-delay: .40s; }
+@keyframes ss-auth-content-in {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ss-auth-notice-in {
+  from { opacity: 0; transform: translateY(6px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ss-auth-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ss-auth-dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .student-access-card { transition: box-shadow .35s ease, border-color .35s ease; }
+  .student-access-card:hover {
+    border-color: color-mix(in srgb, var(--mint) 30%, var(--border));
+    box-shadow: 0 32px 100px rgba(12,24,50,.18), 0 2px 10px rgba(12,24,50,.06), inset 0 1px 0 rgba(255,255,255,.24);
+  }
+  .google-registration-card { transition: box-shadow .35s ease, border-color .35s ease; }
+}
+@media (max-width: 420px) {
+  .student-access-form input,
+  .student-access-form select,
+  .google-registration-card input,
+  .google-registration-card select,
+  .dob-select-grid select { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .student-access-heading,
+  .student-access-tabs,
+  .student-access-form > *,
+  .student-google-signin,
+  .google-registration-card > *,
+  .google-registration-card .onboarding-fields > *,
+  .student-access-notice,
+  .student-access-install,
+  .student-access-icon,
+  .student-access-notice[role="alert"],
+  .inline-message[role="alert"],
+  .student-access-notice[role="status"],
+  .student-access-card .access-expiry-backdrop,
+  .student-access-card .access-expiry-dialog {
+    animation: none !important;
+  }
+  .student-access-form > *,
+  .google-registration-card .field-label,
+  .google-registration-card .dob-fieldset,
+  .student-access-form input,
+  .student-access-form select,
+  .google-registration-card input,
+  .google-registration-card select,
+  .country-select,
+  .dob-select-grid select,
+  .student-access-card,
+  .google-registration-card {
+    transition: none !important;
+  }
+}
