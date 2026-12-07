@@ -23,7 +23,7 @@ export default function GamesHub({ profile }: { profile: Partial<StudentProfile>
   const meta = active ? gameByKey(active.key) : undefined;
   if (!isGameFeatureEnabled("practice")) return <div className="gm-hub glass-panel"><p>Games are temporarily unavailable. Please try again later.</p></div>;
   if (active && meta) {
-    return <GameShell meta={meta} band={band} seed={active.seed} onExit={() => setActive(null)} />;
+    return <GameShell meta={meta} band={band} seed={active.seed} onExit={() => { setActive(null); void getPracticeHistory().then(records => setPracticeCount(records.length)).catch(() => {}); }} />;
   }
 
   const scored = GAMES.filter((g) => g.scored);
