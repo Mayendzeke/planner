@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { BookOpen, LockKeyhole, ShieldCheck, Sparkles, UserRound, MessageCircle, X, Users, Download } from "lucide-react";
 import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "../lib/supabase";
 import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./TermsAndConditions";
+import DateOfBirthField from "./DateOfBirthField";
 
 
 async function describeAccessError(reason: unknown): Promise<string> {
@@ -309,7 +310,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
           <label>Full legal name<input value={fullName} onChange={e=>{setFullName(e.target.value);setTermsAcceptedByName(e.target.value);}} type="text" autoComplete="name" placeholder="Enter your full name as it appears on school records" minLength={2} maxLength={120} required/></label>
           <label>Preferred name <small>Optional</small><input value={preferredName} onChange={e=>setPreferredName(e.target.value)} type="text" placeholder="What should we call you?" maxLength={80}/></label>
           <label>Referral code <small>Optional</small><input value={referralCode} onChange={e=>setReferralCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,10))} type="text" placeholder="Enter a friend’s 10-character code" minLength={10} maxLength={10} autoComplete="off"/><small>Your friend receives XP after you finish setting up your academic profile.</small></label>
-          <label>Date of birth<input value={dateOfBirth} onChange={e=>{setDateOfBirth(e.target.value);setTermsAccepted(false);}} type="date" max={todayDate()} required/><small>We calculate your age using Eswatini local time. Date of birth is locked after registration; contact an authorised StudySpace administrator if it was entered incorrectly.</small></label>
+          <DateOfBirthField value={dateOfBirth} onChange={value=>{setDateOfBirth(value);setTermsAccepted(false);}} helpText="We calculate age using Eswatini local time. Date of birth is locked after registration; contact an authorised StudySpace administrator if it was entered incorrectly." idPrefix="student-dob"/>
           <fieldset className="student-access-sex-field">
             <legend>Sex <span aria-hidden="true">*</span></legend>
             <div>
