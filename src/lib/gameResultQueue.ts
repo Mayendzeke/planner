@@ -103,23 +103,25 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
       if (guessFailed) continue;
     }
 
-    let response: Awaited<ReturnType<typeof supabase.rpc>>;
+    let data: unknown;
+    let error: { code?: string; message: string } | null = null;
     try {
-      response = await supabase.rpc("submit_studyspace_game_with_badges", {
-      p_session_id: item.sessionId,
-      p_answer: item.answer,
-      p_duration_seconds: item.durationSeconds,
+      const response = await supabase.rpc("submit_studyspace_game_with_badges", {
+        p_session_id: item.sessionId,
+        p_answer: item.answer,
+        p_duration_seconds: item.durationSeconds,
       });
-    } catch (error) {
+      data = response.data;
+      error = response.error;
+    } catch (requestError) {
       await db.gameResults.update(item.id, {
         status: "failed", retryable: true,
-        lastError: error instanceof Error ? error.message.slice(0, 240) : "Temporary network error",
+        lastError: requestError instanceof Error ? requestError.message.slice(0, 240) : "Temporary network error",
         updatedAt: new Date().toISOString(),
       });
       failed += 1;
       continue;
     }
-    const { data, error } = response;
 
     if (error) {
       const code = error.code ?? "";
@@ -133,7 +135,7 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
       continue;
     }
 
-    const result = firstRow(data as Array<{ score: number; xp_awarded: number }> | { score: number; xp_awarded: number } | null);
+    const result = firstRow(data as Array<{ score: number; xp_awarded: number; total_xp?: number; level?: number; new_badges?: unknown }> | { score: number; xp_awarded: number; total_xp?: number; level?: number; new_badges?: unknown } | null);
     if (!result || typeof result.score !== "number" || typeof result.xp_awarded !== "number") {
       await db.gameResults.update(item.id, {
         status: "failed", retryable: true,
@@ -149,9 +151,9 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
       answer: null,
       score: result.score,
       xpAwarded: result.xp_awarded,
-      totalXp: typeof (result as {total_xp?:unknown}).total_xp === "number" ? (result as {total_xp:number}).total_xp : undefined,
-      level: typeof (result as {level?:unknown}).level === "number" ? (result as {level:number}).level : undefined,
-      newBadges: Array.isArray((result as {new_badges?:unknown}).new_badges) ? (result as {new_badges:string[]}).new_badges : [],
+      totalXp: typeof result.total_xp === "number" ? result.total_xp : undefined,
+      level: typeof result.level === "number" ? result.level : undefined,
+      newBadges: Array.isArray(result.new_badges) ? result.new_badges.map((badge) => typeof badge === "string" ? badge : badge && typeof badge === "object" ? String((badge as {name?: string; display_name?: string; badge_key?: string}).name ?? (badge as {display_name?: string}).display_name ?? (badge as {badge_key?: string}).badge_key ?? "") : "").filter(Boolean) : [],
       retryable: false,
       lastError: undefined,
       updatedAt: new Date().toISOString(),
