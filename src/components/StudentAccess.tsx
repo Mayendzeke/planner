@@ -46,7 +46,6 @@ function ageOnDate(value: string): number {
   return age;
 }
 function isAdultOnDate(value: string): boolean { return ageOnDate(value) >= 18; }
-const todayDate = eswatiniToday;
 
 export default function StudentAccess({ installAvailable = false, onInstall }: { installAvailable?: boolean; onInstall?: () => void }) {
   const [mode, setMode] = useState<"signin" | "enrol">(() => new URLSearchParams(window.location.search).get("register") === "1" ? "enrol" : "signin");
