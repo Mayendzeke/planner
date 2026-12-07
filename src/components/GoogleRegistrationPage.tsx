@@ -154,7 +154,7 @@ export default function GoogleRegistrationPage({ onComplete, onSignOut }: { onCo
       <label className="field-label">Full legal name<input required maxLength={120} autoComplete="name" value={fullName} onChange={event => { setFullName(event.target.value); setAccepted(false); setAcceptedByName(event.target.value); }} placeholder="Your full name"/></label>
       <label className="field-label">What should we call you?<input required maxLength={80} value={preferredName} onChange={event => setPreferredName(event.target.value)} placeholder="Your preferred name"/></label>
       <div className="form-grid">
-        <div className="field-label"><DateOfBirthField value={dateOfBirth} onChange={setDateOfBirth} idPrefix="google-student-dob"/>{age !== null && <small>{age} years old</small>}</div>
+        <div className="field-label"><DateOfBirthField label="Date of birth" value={dateOfBirth} onChange={setDateOfBirth} idPrefix="google-student-dob"/>{age !== null && <small>{age} years old</small>}</div>
         <label className="field-label">Sex<select required value={sex} onChange={event => setSex(event.target.value as "male" | "female" | "")}><option value="">Select</option><option value="female">Female</option><option value="male">Male</option></select></label>
       </div>
       <label className="field-label">Country<CountrySelect value={country} onChange={setCountry} id="google-registration-country"/></label>
