@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const flags=readFileSync(new URL("../src/games/featureFlags.ts",import.meta.url),"utf8");
+const analytics=readFileSync(new URL("../src/games/analytics.ts",import.meta.url),"utf8");
+const hub=readFileSync(new URL("../src/games/GamesHub.tsx",import.meta.url),"utf8");
+const shell=readFileSync(new URL("../src/games/GameShell.tsx",import.meta.url),"utf8");
+test("practice is enabled while verified play and PostHog default off",()=>{assert.match(flags,/practice: true/);assert.match(flags,/verified: false/);assert.match(flags,/posthog: false/);});
+test("analytics is allowlisted and never includes learner identifiers or answer content",()=>{assert.match(analytics,/game_opened/);assert.match(analytics,/game_completed/);assert.match(analytics,/ALLOWED_GAME_KEYS/);assert.doesNotMatch(analytics,/user_id|learner_id|email|answer_key|answer_text/);});
+test("hub and shell emit only privacy-minimised practice events",()=>{assert.match(hub,/trackGameEvent\("game_opened"/);assert.match(shell,/trackGameEvent\("game_completed"/);});

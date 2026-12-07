@@ -1,0 +1,76 @@
+/* Study Space games. Uses the app's existing design tokens (--panel, --border, --text, --mint ...). */
+.gm-hub,.gm-shell{display:grid;gap:16px}
+.gm-shell{padding:22px;max-width:780px;margin:0 auto;width:100%}
+.gm-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gm-head h2{display:flex;align-items:center;gap:8px;margin:0;font:800 18px Manrope,sans-serif}
+.gm-lead{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 6px}
+.gm-intro,.gm-result,.gm-play{display:grid;gap:14px}
+.gm-intro h3{margin:4px 0 0;font:700 13px Manrope,sans-serif}
+.gm-intro ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:12px;color:var(--muted);line-height:1.55}
+.gm-check{display:flex;align-items:center;gap:9px;font-size:12px}
+.gm-muted{color:var(--muted);font-size:11px;line-height:1.5;margin:0}
+.gm-warn{color:var(--danger)}
+.gm-big{font:800 34px Manrope,sans-serif;margin:0}
+.gm-xp{font:700 18px Manrope,sans-serif;color:var(--mint);margin:0}
+.gm-actions{display:flex;gap:10px;flex-wrap:wrap}
+.gm-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px}
+.gm-band{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.gm-band select{border:1px solid var(--border);background:var(--panel-strong);color:var(--text);padding:9px;border-radius:9px;font-size:11px}
+.gm-offline{display:flex;align-items:center;gap:6px;margin-left:auto}
+.gm-section{display:flex;align-items:center;gap:7px;margin:6px 0 0;font:700 14px Manrope,sans-serif}
+.gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.gm-card{display:grid;gap:7px;text-align:left;padding:16px;border-radius:16px;color:var(--text);cursor:pointer;transition:transform .15s,border-color .15s}
+.gm-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--mint) 45%,var(--border))}
+.gm-card strong{font:700 14px Manrope,sans-serif}
+.gm-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--mint) 13%,transparent);color:var(--mint)}
+.gm-tags{display:flex;gap:5px;flex-wrap:wrap}
+.gm-tags em{font-style:normal;font-size:9px;padding:3px 7px;border-radius:7px;border:1px solid var(--border);color:var(--muted)}
+.gm-stats{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.gm-stats strong{color:var(--text)}
+.gm-bar{width:100%;height:8px;border-radius:8px;border:0;background:color-mix(in srgb,var(--subtle) 20%,transparent);overflow:hidden}
+.gm-bar::-webkit-progress-bar{background:color-mix(in srgb,var(--subtle) 20%,transparent);border-radius:8px}
+.gm-bar::-webkit-progress-value{background:linear-gradient(90deg,var(--mint),var(--blue));border-radius:8px}
+.gm-bar::-moz-progress-bar{background:var(--mint);border-radius:8px}
+.gm-prompt{font:800 clamp(22px,5vw,32px) Manrope,sans-serif;text-align:center;margin:6px 0;overflow-wrap:anywhere}
+.gm-feedback{min-height:20px;text-align:center;font-size:12px;font-weight:700}
+.gm-good{color:var(--mint)}.gm-bad{color:var(--danger)}
+.gm-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gm-choice{min-width:88px;min-height:52px;padding:12px 18px;border-radius:14px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:700 18px Manrope,sans-serif}
+.gm-choice:hover:not(:disabled){border-color:var(--mint)}
+.gm-choice.good{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 16%,var(--panel))}
+.gm-choice.bad{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,var(--panel))}
+.gm-choice.selected{outline:2px solid var(--blue)}
+.gm-input{width:100%;max-width:340px;margin:0 auto;padding:13px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);color:var(--text);font:700 18px Manrope,sans-serif;text-align:center}
+.gm-letters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.gm-tile{width:52px;height:52px;border-radius:13px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:800 20px Manrope,sans-serif;text-transform:uppercase}
+.gm-tile:disabled{opacity:.35}
+.gm-word{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;min-height:46px}
+.gm-slot{min-width:30px;padding:4px 2px;border-bottom:3px solid var(--subtle);text-align:center;font:800 24px Manrope,sans-serif;text-transform:uppercase}
+.gm-keyboard{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.gm-key{width:36px;height:42px;border-radius:9px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:700 14px Manrope,sans-serif;text-transform:uppercase}
+.gm-key:disabled{opacity:.3}
+.gm-sudoku{display:grid;gap:0;width:min(100%,430px);margin:0 auto;border:2px solid var(--text);border-radius:6px;overflow:hidden;grid-template-columns:repeat(var(--n),1fr)}
+.gm-cell{aspect-ratio:1;display:grid;place-items:center;border:0;border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--panel);color:var(--text);font:700 clamp(14px,4vw,20px) Manrope,sans-serif;padding:0;border-radius:0}
+.gm-cell.given{font-weight:800;background:color-mix(in srgb,var(--subtle) 14%,var(--panel))}
+.gm-cell.mine{color:var(--blue)}
+.gm-cell.same{background:color-mix(in srgb,var(--mint) 14%,var(--panel))}
+.gm-cell.selected{background:color-mix(in srgb,var(--blue) 24%,var(--panel))}
+.gm-cell.wrong{background:color-mix(in srgb,var(--danger) 25%,var(--panel))}
+.gm-cell.edge-r{border-right:2px solid var(--text)}.gm-cell.edge-b{border-bottom:2px solid var(--text)}
+.gm-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:min(100%,440px);margin:0 auto}
+.gm-flip{aspect-ratio:1;border-radius:13px;border:1px solid var(--border);background:linear-gradient(145deg,var(--panel-strong),var(--panel));color:var(--text);font:700 clamp(11px,3vw,15px) Manrope,sans-serif;padding:4px;overflow-wrap:anywhere}
+.gm-flip.open{background:color-mix(in srgb,var(--blue) 16%,var(--panel))}
+.gm-flip.done{background:color-mix(in srgb,var(--mint) 20%,var(--panel));border-color:var(--mint)}
+.gm-clues{display:grid;gap:8px;margin:0;padding-left:20px;font-size:13px;line-height:1.55}
+.gm-slider{width:100%}
+.gm-taboo{display:grid;gap:8px;text-align:center}
+.gm-forbidden{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.gm-forbidden span{padding:6px 10px;border-radius:9px;background:color-mix(in srgb,var(--danger) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--danger) 30%,transparent);font-size:12px;font-weight:700}
+@media (max-width:520px){.gm-shell{padding:16px}.gm-offline{margin-left:0}.gm-tile{width:46px;height:46px}.gm-key{width:30px;height:40px}}
+@media (prefers-reduced-motion:reduce){.gm-card,.gm-card:hover{transition:none;transform:none}}
+
+.gm-practice-label{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--mint,#38b99b) 38%,transparent);border-radius:999px;background:color-mix(in srgb,var(--mint,#38b99b) 12%,transparent);color:var(--text);font-size:.82rem;font-weight:750}
+
+/* Distinct, subject-aware game icon palette: the glyph and hue identify each activity. */
+.gm-icon-target24{--game-color:#f59e0b}.gm-icon-mental-math{--game-color:#ef4444}.gm-icon-sequence-runner{--game-color:#0ea5e9}.gm-icon-grid-match{--game-color:#8b5cf6}.gm-icon-the-rescue{--game-color:#06b6d4}.gm-icon-word-snap{--game-color:#ec4899}.gm-icon-context-clues{--game-color:#6366f1}.gm-icon-spelling-bee{--game-color:#ca8a04}.gm-icon-time-anchor{--game-color:#f97316}.gm-icon-who-am-i{--game-color:#a855f7}.gm-icon-memory-match{--game-color:#14b8a6}.gm-icon-science-sorter{--game-color:#16a34a}.gm-icon-charades{--game-color:#e11d48}.gm-icon-taboo{--game-color:#64748b}
+.gm-icon[class*="gm-icon-"]{background:color-mix(in srgb,var(--game-color,var(--mint)) 16%,transparent);color:var(--game-color,var(--mint));border:1px solid color-mix(in srgb,var(--game-color,var(--mint)) 38%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 18%,transparent),0 5px 14px color-mix(in srgb,var(--game-color,var(--mint)) 12%,transparent)}

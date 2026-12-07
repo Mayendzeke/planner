@@ -350,43 +350,33 @@ async function main() {
         await page.getByRole("heading", { name: "First Steps" }).waitFor({ state: "visible" });
       }
       if (destination === "Games") {
-        await page.waitForFunction(() => document.querySelectorAll(".ss-game-card").length === 14 || Boolean(document.querySelector(".ss-game-error")?.textContent?.trim()), null, { timeout: 15_000 });
-        const gameCardCount = await page.locator(".ss-game-card").count();
-        if (gameCardCount !== 14) {
-          const gameErrors = (await page.locator(".ss-game-error").allTextContents()).map(value => value.trim()).filter(Boolean);
-          throw new Error("Games should render all 14 catalogue entries; rendered " + gameCardCount + ". " + (gameErrors.join(" | ") || "The catalogue did not finish loading."));
-        }
+        await page.waitForFunction(() => document.querySelectorAll(".gm-card").length === 14, null, { timeout: 15_000 });
+        const gameCardCount = await page.locator(".gm-card").count();
+        assert.equal(gameCardCount, 14, "Games should render all 14 catalogue entries.");
+
+        // The new Games Hub makes every game a single launch card. Practice is
+        // local-first, so the same launch path must work while the browser is offline.
         await page.evaluate(() => {
           Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
           window.dispatchEvent(new Event("offline"));
         });
-        const rescueCard = page.locator(".ss-game-card").filter({ has: page.getByRole("heading", { name: "The Rescue" }) });
-        await page.waitForFunction(() => {
-          const card = [...document.querySelectorAll(".ss-game-card")].find(element => element.textContent?.includes("The Rescue"));
-          const button = card?.querySelector("button");
-          return Boolean(button && !button.disabled && button.textContent?.includes("Play offline practice"));
-        });
-        assert.equal(await rescueCard.getByRole("button", { name: "Play offline practice" }).isEnabled(), true, "The Rescue must offer a local practice round offline.");
-        await rescueCard.getByRole("button", { name: "Play offline practice" }).click();
-        await page.getByText("OFFLINE PRACTICE · LOCAL ONLY").waitFor({ state: "visible" });
-        await page.getByText(/does not award XP/).waitFor({ state: "visible" });
-        await page.getByRole("button", { name: /All games/ }).click();
-        await page.getByRole("heading", { name: "Games", exact: true }).waitFor({ state: "visible" });
-        const offlineTarget = page.locator(".ss-game-card").filter({ has: page.getByRole("heading", { name: "Target 24" }) }).getByRole("button", { name: "Play game" });
-        assert.equal(await offlineTarget.isEnabled(), true, "Prepared scored games must remain playable offline.");
+        await page.getByRole("button", { name: /The Rescue\./ }).click();
+        await page.getByRole("heading", { name: "The Rescue", exact: true }).waitFor({ state: "visible" });
+        await page.getByText("Practice mode · no XP").waitFor({ state: "visible" });
+        await page.getByText(/does not change official XP, levels, badges, streaks or leaderboards/).waitFor({ state: "visible" });
+        await page.getByRole("button", { name: "Start practice" }).click();
+        await page.locator(".gm-shell").getByRole("button", { name: "Games" }).click();
+        await page.getByRole("heading", { name: "Practice games", exact: true }).waitFor({ state: "visible" });
+
+        await page.getByRole("button", { name: /Target 24\./ }).click();
+        await page.getByRole("heading", { name: "Target 24", exact: true }).waitFor({ state: "visible" });
+        await page.getByText("Practice mode · no XP").waitFor({ state: "visible" });
+        await page.locator(".gm-shell").getByRole("button", { name: "Games" }).click();
+        await page.getByRole("heading", { name: "Practice games", exact: true }).waitFor({ state: "visible" });
         await page.evaluate(() => {
           Object.defineProperty(navigator, "onLine", { configurable: true, get: () => true });
           window.dispatchEvent(new Event("online"));
         });
-        await page.waitForFunction(() => {
-          const card = [...document.querySelectorAll(".ss-game-card")].find(element => element.textContent?.includes("The Rescue"));
-          const button = card?.querySelector("button");
-          return Boolean(button && !button.disabled && button.textContent?.includes("Play game"));
-        });
-        await page.locator(".ss-game-card").filter({ has: page.getByRole("heading", { name: "Target 24" }) }).getByRole("button", { name: "Play game" }).click();
-        await page.getByRole("heading", { name: "Target 24" }).waitFor({ state: "visible" });
-        await page.getByRole("button", { name: /All games/ }).click();
-        await page.getByRole("heading", { name: "Games", exact: true }).waitFor({ state: "visible" });
       }
       if (destination === "MIΛ") {
         // MIΛ is intentionally full-screen and hides the main sidebar until the learner exits.
