@@ -130,3 +130,7 @@
 .student-access-input .password-visibility-toggle{flex:0 0 42px;min-height:44px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer}
 .student-access-input .password-visibility-toggle:hover{color:var(--text);background:color-mix(in srgb,var(--panel-strong) 70%,transparent)}
 .student-access-input .password-visibility-toggle:focus-visible{outline:2px solid var(--mint);outline-offset:-3px}
+
+.country-select{width:100%;min-height:48px;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--text);font:500 13px inherit;cursor:pointer}
+.country-select:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 4px rgba(121,226,196,.13);background:var(--panel-strong)}
+.country-select option{background:var(--panel);color:var(--text)}
