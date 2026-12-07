@@ -114,3 +114,15 @@
  .student-access-shell::before,.student-access-shell::after,.student-access-glow,.student-access-card,.google-registration-card{animation:none!important}
  .student-access-brand>span,.student-access-tabs button,.student-access-submit,.student-google-signin .secondary-button,.google-registration-card .primary-button{transition:none!important}
 }
+
+/* Clear, predictable date-of-birth entry across both registration routes. */
+.dob-fieldset{min-width:0;margin:0;padding:0;border:0;display:grid;gap:9px}
+.dob-fieldset legend{padding:0;color:var(--muted);font-size:11px;font-weight:750}
+.dob-fieldset legend span{color:var(--mint)}
+.dob-select-grid{display:grid;grid-template-columns:.8fr 1.35fr 1fr;gap:9px}
+.dob-select-grid label{display:grid;gap:5px;min-width:0}
+.dob-select-grid label>span{color:var(--subtle);font-size:10px;font-weight:650}
+.dob-select-grid select{width:100%;min-width:0;min-height:48px;padding:10px 11px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--text);font:500 13px inherit}
+.dob-select-grid select:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 4px rgba(121,226,196,.13);background:var(--panel-strong)}
+.dob-help{display:block;color:var(--muted);font-size:10px;font-weight:450;line-height:1.55}
+@media(max-width:420px){.dob-select-grid{grid-template-columns:.75fr 1.2fr 1fr;gap:6px}.dob-select-grid select{padding:9px 7px;font-size:12px}}
