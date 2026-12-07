@@ -31,8 +31,10 @@ test("student toolbar is clean and keeps only essential controls", () => {
   assert.match(header, /Search tasks and subjects/);
   assert.match(header, /StudentNotificationCenter/);
   assert.match(header, /top-avatar-button/);
-  assert.doesNotMatch(header, /topbar-brand-home/);
-  assert.doesNotMatch(header, /favicon\.svg|brand-logo-image/);
+  assert.match(header, /topbar-brand-home/);
+  assert.match(header, /brand-logo-image/);
+  assert.match(navStyles, /@media \(min-width: 761px\)[\s\S]*?topbar-brand-home[\s\S]*?display: none !important/);
+  assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?topbar-brand-home[\s\S]*?display: inline-flex !important/);
   assert.doesNotMatch(header, /desktop-sidebar-toggle|mobile-menu-button|hamburger|menu-button/);
 });
 
@@ -216,7 +218,7 @@ test("mobile glass rendering limits backdrop blur to navigation surfaces", () =>
   assert.match(appStyles, /\.onboarding-glow,[\s\S]*?display:\s*none !important/);
 });
 
-test("the brand stays anchored in the sidebar and the toolbar uses the shared glass surface", () => {
+test("the brand stays in the desktop sidebar and moves to the mobile toolbar", () => {
   assert.match(main, /import "\.\/student-navigation-premium\.css"/);
   assert.match(app, /className="nav-label">MENU/);
   assert.match(navStyles, /nav-label::after/);
@@ -229,7 +231,9 @@ test("the brand stays anchored in the sidebar and the toolbar uses the shared gl
   assert.doesNotMatch(sidebar, /<X size=/);
   const headerStart = app.indexOf('<header className="topbar"');
   const headerEnd = app.indexOf("</header>", headerStart);
-  assert.doesNotMatch(app.slice(headerStart, headerEnd), /brand-logo-image|favicon\.svg/);
+  assert.match(app.slice(headerStart, headerEnd), /topbar-brand-home[\s\S]*?brand-logo-image/);
+  assert.match(navStyles, /@media \(min-width: 761px\)[\s\S]*?topbar-brand-home[\s\S]*?display: none !important/);
+  assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?topbar-brand-home[\s\S]*?display: inline-flex !important/);
 });
 
 

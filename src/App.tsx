@@ -1472,6 +1472,9 @@ export default function App() {
     {mobileMenu&&<button className="mobile-scrim" aria-label="Close navigation overlay" onClick={()=>setMobileMenu(false)}/>}
     <main ref={mainAreaRef} className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
       <header className="topbar" aria-label="Student workspace toolbar">
+        <button type="button" className="topbar-brand-home" onClick={() => setPage("Overview")} aria-label="Study Space home" title="Study Space home">
+          <img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space graduation cap"/>
+        </button>
         <div className="topbar-actions">
           <div className="search-box">
             <button type="button" className="search-launch-button" aria-label="Search tasks and subjects across Study Space" title="Search Study Space" onClick={()=>{setGlobalSearchQuery("");setGlobalSearchOpen(true);}} disabled={expiredAccess}><Search size={16}/></button>

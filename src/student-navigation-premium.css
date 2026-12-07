@@ -70,9 +70,21 @@
 .app-shell:not(.app-shell-mia) > .main-area > .topbar .topbar-actions {
   margin-left: auto;
 }
-.app-shell:not(.app-shell-mia) .topbar-brand-home,
 .app-shell:not(.app-shell-mia) .desktop-sidebar-reopen {
   display: none !important;
+}
+
+/* Desktop keeps the single brand anchor in the sidebar.
+   On phones the off-canvas drawer is closed, so the toolbar carries the home logo. */
+@media (min-width: 761px) {
+  .app-shell:not(.app-shell-mia) .topbar-brand-home {
+    display: none !important;
+  }
+}
+@media (max-width: 760px) {
+  .app-shell:not(.app-shell-mia) .topbar-brand-home {
+    display: inline-flex !important;
+  }
 }
 
 /* A compact rail keeps the same single logo anchor and moves the label away cleanly. */
