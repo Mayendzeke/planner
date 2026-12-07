@@ -1,6 +1,7 @@
 import { Suspense, useRef, useState } from "react";
 import { ArrowLeft, RotateCcw, Sparkles } from "lucide-react";
 import type { AgeBand, GameFinish, GameMeta } from "./types";
+import { trackGameEvent } from "./analytics";
 type Phase = "intro" | "play" | "result";
 export default function GameShell({ meta, band, seed, onExit }: { meta: GameMeta; band: AgeBand; seed?: number; onExit: () => void }) {
   const [phase,setPhase]=useState<Phase>("intro"); const [round,setRound]=useState(0); const [result,setResult]=useState<GameFinish|null>(null); const finishedRound=useRef(-1); const Game=meta.component;

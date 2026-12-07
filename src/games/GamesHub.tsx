@@ -5,6 +5,8 @@ import { BANDS, bandFromProfile, dailySeed } from "./engine";
 import { GAMES, gameByKey } from "./registry";
 import GameShell from "./GameShell";
 import type { AgeBand } from "./types";
+import { trackGameEvent } from "./analytics";
+import { isGameFeatureEnabled } from "./featureFlags";
 import "./games.css";
 
 const BAND_LABEL: Record<AgeBand, string> = { junior: "Junior (under 11)", middle: "Middle (11 to 14)", senior: "Senior (15 and over)" };
@@ -16,6 +18,7 @@ export default function GamesHub({ profile }: { profile: Partial<StudentProfile>
 
   useEffect(() => setBand(autoBand), [autoBand]);
   const meta = active ? gameByKey(active.key) : undefined;
+  if (!isGameFeatureEnabled("practice")) return <div className="gm-hub glass-panel"><p>Games are temporarily unavailable. Please try again later.</p></div>;
   if (active && meta) {
     return <GameShell meta={meta} band={band} seed={active.seed} onExit={() => setActive(null)} />;
   }
@@ -31,7 +34,7 @@ export default function GamesHub({ profile }: { profile: Partial<StudentProfile>
             {BANDS.map((b) => <option key={b} value={b}>{BAND_LABEL[b]}{b === autoBand ? " (recommended)" : ""}</option>)}
           </select>
         </label>
-        <button type="button" className="primary-button" onClick={() => setActive({ key: "target24", seed: dailySeed() })}>
+        <button type="button" className="primary-button" onClick={() => { trackGameEvent("game_opened", "target24"); setActive({ key: "target24", seed: dailySeed() }); }}>
           <CalendarCheck size={15} /> Daily practice challenge
         </button>
         <p className="gm-muted gm-offline"><CloudOff size={14} aria-hidden="true" /> All 14 games are available offline. Practice never awards XP.</p>
@@ -42,7 +45,7 @@ export default function GamesHub({ profile }: { profile: Partial<StudentProfile>
         {scored.map((g) => {
           const Icon = g.icon;
           return (
-            <button key={g.key} type="button" className="gm-card glass-panel" onClick={() => setActive({ key: g.key })} aria-label={`${g.title}. ${g.tagline}`}>
+            <button key={g.key} type="button" className="gm-card glass-panel" onClick={() => { trackGameEvent("game_opened", g.key); setActive({ key: g.key }); }} aria-label={`${g.title}. ${g.tagline}`}>
               <span className="gm-icon"><Icon size={20} aria-hidden="true" /></span>
               <strong>{g.title}</strong>
               <span className="gm-muted">{g.tagline}</span>
