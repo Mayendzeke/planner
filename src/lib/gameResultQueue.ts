@@ -20,7 +20,7 @@ function firstRow<T>(value: T[] | T | null): T | null {
 }
 
 export async function queueGameResult(ownerId: string, submission: GameSubmission): Promise<OfflineGameResult> {
-  if (!/^[0-9a-f-]{36}$/i.test(submission.sessionId) || !/^[a-z0-9_]{2,60}$/.test(submission.gameKey)) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submission.sessionId) || !/^[a-z0-9_]{2,60}$/.test(submission.gameKey)) {
     throw new Error("A valid game session is required.");
   }
   if (submission.answer === null || submission.answer === undefined) throw new Error("Enter an answer before saving this round.");
@@ -65,7 +65,7 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
   const interrupted = await db.gameResults.where("status").equals("syncing").toArray();
   for (const item of interrupted) {
     if (new Date(item.updatedAt).getTime() < staleBefore) {
-      await db.gameResults.update(item.id, { status: "pending", updatedAt: new Date().toISOString() });
+      await db.gameResults.update(item.id, { status: "pending", retryable: true, updatedAt: new Date().toISOString() });
     }
   }
   const pending = await db.gameResults.where("status").equals("pending").sortBy("createdAt");
@@ -103,15 +103,29 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
       if (guessFailed) continue;
     }
 
-    const { data, error } = await supabase.rpc("submit_studyspace_game", {
+    let response: Awaited<ReturnType<typeof supabase.rpc>>;
+    try {
+      response = await supabase.rpc("submit_studyspace_game_with_badges", {
       p_session_id: item.sessionId,
       p_answer: item.answer,
       p_duration_seconds: item.durationSeconds,
-    });
+      });
+    } catch (error) {
+      await db.gameResults.update(item.id, {
+        status: "failed", retryable: true,
+        lastError: error instanceof Error ? error.message.slice(0, 240) : "Temporary network error",
+        updatedAt: new Date().toISOString(),
+      });
+      failed += 1;
+      continue;
+    }
+    const { data, error } = response;
 
     if (error) {
+      const code = error.code ?? "";
+      const retryable = !code || code.startsWith("5") || code.startsWith("08") || ["PGRST202", "PGRST000", "PGRST001"].includes(code);
       await db.gameResults.update(item.id, {
-        status: "failed",
+        status: "failed", retryable,
         lastError: error.message.slice(0, 240),
         updatedAt: new Date().toISOString(),
       });
@@ -122,7 +136,7 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
     const result = firstRow(data as Array<{ score: number; xp_awarded: number }> | { score: number; xp_awarded: number } | null);
     if (!result || typeof result.score !== "number" || typeof result.xp_awarded !== "number") {
       await db.gameResults.update(item.id, {
-        status: "failed",
+        status: "failed", retryable: true,
         lastError: "The game server returned an incomplete result.",
         updatedAt: new Date().toISOString(),
       });
@@ -135,6 +149,10 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
       answer: null,
       score: result.score,
       xpAwarded: result.xp_awarded,
+      totalXp: typeof (result as {total_xp?:unknown}).total_xp === "number" ? (result as {total_xp:number}).total_xp : undefined,
+      level: typeof (result as {level?:unknown}).level === "number" ? (result as {level:number}).level : undefined,
+      newBadges: Array.isArray((result as {new_badges?:unknown}).new_badges) ? (result as {new_badges:string[]}).new_badges : [],
+      retryable: false,
       lastError: undefined,
       updatedAt: new Date().toISOString(),
     });
@@ -147,7 +165,7 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
 
 export async function retryFailedGameResults(ownerId: string): Promise<number> {
   const db = getPlannerDatabaseForUser(ownerId);
-  const failed = await db.gameResults.where("status").equals("failed").toArray();
+  const failed = (await db.gameResults.where("status").equals("failed").toArray()).filter(item => item.retryable !== false);
   let retried = 0;
   await db.transaction("rw", db.gameResults, db.gameChallenges, async () => {
     for (const item of failed) {
@@ -155,6 +173,7 @@ export async function retryFailedGameResults(ownerId: string): Promise<number> {
       if (challenge && new Date(challenge.expiresAt).getTime() <= Date.now()) {
         await db.gameResults.update(item.id, {
           answer: null,
+          retryable: false,
           lastError: "This challenge expired before it could be verified. Start a new round for a fresh score.",
           updatedAt: new Date().toISOString(),
         });
@@ -162,6 +181,7 @@ export async function retryFailedGameResults(ownerId: string): Promise<number> {
       }
       await db.gameResults.update(item.id, {
         status: "pending",
+        retryable: true,
         lastError: undefined,
         updatedAt: new Date().toISOString(),
       });
