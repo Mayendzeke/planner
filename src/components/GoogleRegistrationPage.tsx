@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, ShieldCheck, UserRound } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import TermsAndConditions, { TERMS_VERSION } from "./TermsAndConditions";
 import DateOfBirthField from "./DateOfBirthField";
+import CountrySelect from "./CountrySelect";
 
 type RegistrationResult = {
   studentId: string;
@@ -156,7 +157,7 @@ export default function GoogleRegistrationPage({ onComplete, onSignOut }: { onCo
         <div className="field-label"><DateOfBirthField value={dateOfBirth} onChange={setDateOfBirth} idPrefix="google-student-dob"/>{age !== null && <small>{age} years old</small>}</div>
         <label className="field-label">Sex<select required value={sex} onChange={event => setSex(event.target.value as "male" | "female" | "")}><option value="">Select</option><option value="female">Female</option><option value="male">Male</option></select></label>
       </div>
-      <label className="field-label">Country<input required maxLength={80} value={country} onChange={event => setCountry(event.target.value)} placeholder="Country where you live"/></label>
+      <label className="field-label">Country<CountrySelect value={country} onChange={setCountry} id="google-registration-country"/></label>
       {age !== null && age < 9 && <p className="inline-message error-message" role="alert">StudySpace registration is not available for children under 9 years old.</p>}
       {age !== null && age < 18 && <div className="google-registration-guardian-note"><ShieldCheck size={17}/><p>A parent or legal guardian must approve your account. StudySpace will keep it locked until guardian verification is completed. You cannot accept the terms on your own.</p></div>}
       {adultLearner && <TermsAndConditions accepted={accepted} onAcceptedChange={setAccepted} acceptedByName={acceptedByName} onAcceptedByNameChange={setAcceptedByName} acceptanceRole="adult_learner" onAcceptanceRoleChange={() => undefined} adultLearnerOnly/>}
