@@ -1,4 +1,5 @@
 import { getPlannerDatabaseForUser, type OfflineGameResult } from "../data/db";
+import { isCanonicalGameSessionId, isRetryableGameSubmissionError } from "./gameQueuePolicy.js";
 import { supabase } from "./supabase";
 
 export type GameSubmission = {
@@ -20,7 +21,7 @@ function firstRow<T>(value: T[] | T | null): T | null {
 }
 
 export async function queueGameResult(ownerId: string, submission: GameSubmission): Promise<OfflineGameResult> {
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submission.sessionId) || !/^[a-z0-9_]{2,60}$/.test(submission.gameKey)) {
+  if (!isCanonicalGameSessionId(submission.sessionId) || !/^[a-z0-9_]{2,60}$/.test(submission.gameKey)) {
     throw new Error("A valid game session is required.");
   }
   if (submission.answer === null || submission.answer === undefined) throw new Error("Enter an answer before saving this round.");
@@ -124,8 +125,7 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
     }
 
     if (error) {
-      const code = error.code ?? "";
-      const retryable = !code || code.startsWith("5") || code.startsWith("08") || ["PGRST202", "PGRST000", "PGRST001"].includes(code);
+      const retryable = isRetryableGameSubmissionError(error.code);
       await db.gameResults.update(item.id, {
         status: "failed", retryable,
         lastError: error.message.slice(0, 240),
