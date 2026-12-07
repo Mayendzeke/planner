@@ -70,3 +70,7 @@
 @media (prefers-reduced-motion:reduce){.gm-card,.gm-card:hover{transition:none;transform:none}}
 
 .gm-practice-label{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--mint,#38b99b) 38%,transparent);border-radius:999px;background:color-mix(in srgb,var(--mint,#38b99b) 12%,transparent);color:var(--text);font-size:.82rem;font-weight:750}
+
+/* Distinct, subject-aware game icon palette: the glyph and hue identify each activity. */
+.gm-icon-target24{--game-color:#f59e0b}.gm-icon-mental-math{--game-color:#ef4444}.gm-icon-sequence-runner{--game-color:#0ea5e9}.gm-icon-grid-match{--game-color:#8b5cf6}.gm-icon-the-rescue{--game-color:#06b6d4}.gm-icon-word-snap{--game-color:#ec4899}.gm-icon-context-clues{--game-color:#6366f1}.gm-icon-spelling-bee{--game-color:#ca8a04}.gm-icon-time-anchor{--game-color:#f97316}.gm-icon-who-am-i{--game-color:#a855f7}.gm-icon-memory-match{--game-color:#14b8a6}.gm-icon-science-sorter{--game-color:#16a34a}.gm-icon-charades{--game-color:#e11d48}.gm-icon-taboo{--game-color:#64748b}
+.gm-icon[class*="gm-icon-"]{background:color-mix(in srgb,var(--game-color,var(--mint)) 16%,transparent);color:var(--game-color,var(--mint));border:1px solid color-mix(in srgb,var(--game-color,var(--mint)) 38%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 18%,transparent),0 5px 14px color-mix(in srgb,var(--game-color,var(--mint)) 12%,transparent)}

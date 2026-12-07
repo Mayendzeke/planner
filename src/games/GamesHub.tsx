@@ -50,7 +50,7 @@ export default function GamesHub({ profile }: { profile: Partial<StudentProfile>
           const Icon = g.icon;
           return (
             <button key={g.key} type="button" className="gm-card glass-panel" onClick={() => { trackGameEvent("game_opened", g.key); setActive({ key: g.key }); }} aria-label={`${g.title}. ${g.tagline}`}>
-              <span className="gm-icon"><Icon size={20} aria-hidden="true" /></span>
+              <span className={`gm-icon gm-icon-${g.key}`}><Icon size={20} aria-hidden="true" /></span>
               <strong>{g.title}</strong>
               <span className="gm-muted">{g.tagline}</span>
               <span className="gm-tags">{g.subjects.map((s) => <em key={s}>{s}</em>)}</span>
