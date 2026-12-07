@@ -2443,7 +2443,7 @@ select option, select optgroup {
 .studyspace-splash-welcome{min-height:19px;margin:0;color:var(--splash-ink);font-size:13px;font-weight:750;letter-spacing:.15px;opacity:0;animation:studyspace-text-in .65s ease-out 2.68s forwards}
 .studyspace-splash-tagline{margin:7px 0 24px;color:var(--splash-muted);font-size:11px;letter-spacing:.25px;opacity:0;animation:studyspace-text-in .65s ease-out 2.84s forwards}
 .studyspace-splash-progress{width:178px;height:4px;border-radius:20px;background:rgba(142,151,176,.22);overflow:hidden}
-.studyspace-splash-progress span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#70d7b6,#8db9ff,#a993ff);animation:studyspace-splash-progress 4.8s cubic-bezier(.22,.75,.2,1) forwards}
+.studyspace-splash-progress span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#70d7b6,#8db9ff,#a993ff);animation:studyspace-splash-progress 8s cubic-bezier(.22,.75,.2,1) forwards}
 .studyspace-splash-status{margin-top:12px;color:var(--splash-muted);font-size:8px;font-weight:800;letter-spacing:1.8px;opacity:0;animation:studyspace-text-in .5s ease-out 3.02s forwards}
 .studyspace-splash-footnote{position:static;margin-top:30px;color:var(--splash-muted);font-size:8px;font-weight:700;letter-spacing:1.7px;white-space:nowrap;opacity:0;animation:studyspace-text-in .6s ease-out 3.16s forwards}
 @keyframes studyspace-cap-draw{to{stroke-dashoffset:0}}
