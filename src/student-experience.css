@@ -478,3 +478,11 @@
     align-self: flex-end;
   }
 }
+
+/* Learning and achievement destinations carry their own recognisable icon colours. */
+.sidebar .nav-item-games>svg{color:#a77ae8}
+.sidebar .nav-item-games{background:linear-gradient(100deg,rgba(167,122,232,.085),transparent 75%)}
+.sidebar .nav-item-games.active{border-color:rgba(167,122,232,.42);background:linear-gradient(100deg,rgba(167,122,232,.2),rgba(94,145,226,.08));box-shadow:inset 3px 0 0 #a77ae8}
+.sidebar .nav-item-my-level-badges>svg{color:#d6a43c}
+.sidebar .nav-item-my-level-badges{background:linear-gradient(100deg,rgba(214,164,60,.075),transparent 75%)}
+.sidebar .nav-item-my-level-badges.active{border-color:rgba(214,164,60,.42);background:linear-gradient(100deg,rgba(214,164,60,.18),rgba(239,194,91,.06));box-shadow:inset 3px 0 0 #d6a43c}
