@@ -365,13 +365,13 @@ async function main() {
         await page.getByText("Practice mode · no XP").waitFor({ state: "visible" });
         await page.getByText(/does not change official XP, levels, badges, streaks or leaderboards/).waitFor({ state: "visible" });
         await page.getByRole("button", { name: "Start practice" }).click();
-        await page.getByRole("button", { name: "Games" }).click();
+        await page.locator(".gm-shell").getByRole("button", { name: "Games" }).click();
         await page.getByRole("heading", { name: "Practice games", exact: true }).waitFor({ state: "visible" });
 
         await page.getByRole("button", { name: /Target 24\./ }).click();
         await page.getByRole("heading", { name: "Target 24", exact: true }).waitFor({ state: "visible" });
         await page.getByText("Practice mode · no XP").waitFor({ state: "visible" });
-        await page.getByRole("button", { name: "Games" }).click();
+        await page.locator(".gm-shell").getByRole("button", { name: "Games" }).click();
         await page.getByRole("heading", { name: "Practice games", exact: true }).waitFor({ state: "visible" });
         await page.evaluate(() => {
           Object.defineProperty(navigator, "onLine", { configurable: true, get: () => true });
