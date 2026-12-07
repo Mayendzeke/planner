@@ -7,6 +7,7 @@ import GameShell from "./GameShell";
 import type { AgeBand } from "./types";
 import { trackGameEvent } from "./analytics";
 import { isGameFeatureEnabled } from "./featureFlags";
+import { getPracticeHistory } from "./practiceHistory";
 import "./games.css";
 
 const BAND_LABEL: Record<AgeBand, string> = { junior: "Junior (under 11)", middle: "Middle (11 to 14)", senior: "Senior (15 and over)" };
@@ -15,8 +16,10 @@ export default function GamesHub({ profile }: { profile: Partial<StudentProfile>
   const autoBand = useMemo(() => bandFromProfile(profile), [profile]);
   const [band, setBand] = useState<AgeBand>(autoBand);
   const [active, setActive] = useState<{ key: string; seed?: number } | null>(null);
+  const [practiceCount, setPracticeCount] = useState(0);
 
   useEffect(() => setBand(autoBand), [autoBand]);
+  useEffect(() => { void getPracticeHistory().then(records => setPracticeCount(records.length)).catch(() => setPracticeCount(0)); }, []);
   const meta = active ? gameByKey(active.key) : undefined;
   if (!isGameFeatureEnabled("practice")) return <div className="gm-hub glass-panel"><p>Games are temporarily unavailable. Please try again later.</p></div>;
   if (active && meta) {
@@ -38,6 +41,7 @@ export default function GamesHub({ profile }: { profile: Partial<StudentProfile>
           <CalendarCheck size={15} /> Daily practice challenge
         </button>
         <p className="gm-muted gm-offline"><CloudOff size={14} aria-hidden="true" /> All 14 games are available offline. Practice never awards XP.</p>
+        <p className="gm-muted">{practiceCount} practice round{practiceCount === 1 ? "" : "s"} saved on this device.</p>
       </div>
 
       <h2 className="gm-section">Practice games</h2>

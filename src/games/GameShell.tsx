@@ -2,10 +2,11 @@ import { Suspense, useRef, useState } from "react";
 import { ArrowLeft, RotateCcw, Sparkles } from "lucide-react";
 import type { AgeBand, GameFinish, GameMeta } from "./types";
 import { trackGameEvent } from "./analytics";
+import { recordPracticeResult } from "./practiceHistory";
 type Phase = "intro" | "play" | "result";
 export default function GameShell({ meta, band, seed, onExit }: { meta: GameMeta; band: AgeBand; seed?: number; onExit: () => void }) {
   const [phase,setPhase]=useState<Phase>("intro"); const [round,setRound]=useState(0); const [result,setResult]=useState<GameFinish|null>(null); const finishedRound=useRef(-1); const Game=meta.component;
-  const handleFinish=(raw:GameFinish)=>{if(finishedRound.current===round)return;finishedRound.current=round;trackGameEvent("game_completed",meta.key);setResult({...raw,score:Math.max(0,Math.min(meta.maxScore,Math.round(raw.score)))});setPhase("result");};
+  const handleFinish=(raw:GameFinish)=>{if(finishedRound.current===round)return;finishedRound.current=round;trackGameEvent("game_completed",meta.key);void recordPracticeResult({gameKey:meta.key,result:raw,band});setResult({...raw,score:Math.max(0,Math.min(meta.maxScore,Math.round(raw.score)))});setPhase("result");};
   const Icon=meta.icon;
   return <section className="gm-shell glass-panel" aria-labelledby="gm-title">
     <header className="gm-head"><button type="button" className="secondary-button compact-button" onClick={onExit}><ArrowLeft size={15}/> Games</button><h2 id="gm-title"><Icon size={18} aria-hidden="true"/> {meta.title}</h2></header>
