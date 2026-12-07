@@ -93,6 +93,7 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
         if (guessError) {
           await db.gameResults.update(item.id, {
             status: "failed",
+            retryable: isRetryableGameSubmissionError(guessError.code),
             lastError: guessError.message.slice(0, 240),
             updatedAt: new Date().toISOString(),
           });
