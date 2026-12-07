@@ -47,7 +47,6 @@ const StudentTimetable = lazy(() => import("./components/StudentTimetable"));
 const StudentProgressPage = lazy(() => import("./components/StudentProgressPage"));
 const StudentReferralPage = lazy(() => import("./components/StudentReferralPage"));
 const StudentGamificationPage = lazy(() => import("./components/StudentGamificationPage"));
-const StudentGamesPage = lazy(() => import("./components/StudentGamesPage"));
 const GamesHub = lazy(() => import("./games/GamesHub"));
 const StudentMessagesPage = lazy(() => import("./components/StudentMessagesPage"));
 const StudentFriendsPage = lazy(() => import("./components/StudentFriendsPage"));

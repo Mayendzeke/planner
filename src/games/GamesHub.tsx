@@ -17,7 +17,7 @@ export default function GamesHub({ profile }: { profile: Partial<StudentProfile>
   useEffect(() => setBand(autoBand), [autoBand]);
   const meta = active ? gameByKey(active.key) : undefined;
   if (active && meta) {
-    return <GameShell meta={meta} band={band} seed={active.seed} onExit={() => { setActive(null); void pendingResultCount().then(setWaiting); }} />;
+    return <GameShell meta={meta} band={band} seed={active.seed} onExit={() => setActive(null)} />;
   }
 
   const scored = GAMES.filter((g) => g.scored);
