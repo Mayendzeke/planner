@@ -10,7 +10,8 @@ const queue = readFileSync(new URL("../src/lib/gameResultQueue.ts", import.meta.
 
 test("Games is a first-class Student navigation page and receives the authenticated owner", () => {
   assert.match(app, /"Games" \|/);
-  assert.match(app, /\{ name: "Games", icon: Brain \}/);
+  assert.match(app, /\{ name: "Games", icon: Gamepad2 \}/);
+  assert.match(app, /\{ name: "My Level & Badges", icon: Trophy \}/);
   assert.match(app, /page==="Games"&&<StudentGamesPage ownerId=\{cloudUserId\}/);
 });
 
