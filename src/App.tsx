@@ -3,7 +3,7 @@ import {
   AlarmClock, ArrowDownRight, BookOpen, CalendarDays, Check, Cloud, RefreshCw, Gift,
   ChevronRight, CircleHelp, Clock3, Download, GraduationCap, ClipboardList, LayoutDashboard, LockKeyhole,
   LifeBuoy, ArrowLeft, ArrowRight, MoreHorizontal, Moon, Plus, Search, Settings2, Sparkles, Brain, Sun, Target, MessageCircle, FlaskConical,
-  Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy
+  Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy, Gamepad2, Trophy
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
 import { setStudentStorageOwner, studentStorageKey } from "./lib/studentStorage";
@@ -97,8 +97,8 @@ const pages: { name: Page; icon: typeof LayoutDashboard }[] = [
   { name: "Timetable", icon: CalendarDays },
   { name: "Academic Calendar", icon: CalendarDays },
   { name: "Progress", icon: TrendingUp },
-  { name: "My Level & Badges", icon: Gift },
-  { name: "Games", icon: Brain },
+  { name: "My Level & Badges", icon: Trophy },
+  { name: "Games", icon: Gamepad2 },
   { name: "Rewards & referrals", icon: Gift },
   { name: "Messages", icon: MessageCircle },
   { name: "Friends", icon: Users },
@@ -1459,7 +1459,7 @@ export default function App() {
             if (!items.length) return null;
             return <section className="nav-group" key={group.label}>
               <div className="nav-group-label">{group.label}</div>
-              {items.map(({ name, icon: Icon }) => <button type="button" key={name} className={"nav-item " + (page === name ? "active" : "")} aria-label={name} title={name} aria-current={page === name ? "page" : undefined} onClick={() => { setPage(name); setMobileMenu(false); }}>
+              {items.map(({ name, icon: Icon }) => <button type="button" key={name} className={"nav-item nav-item-" + name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + " " + (page === name ? "active" : "")} aria-label={name} title={name} aria-current={page === name ? "page" : undefined} onClick={() => { setPage(name); setMobileMenu(false); }}>
                 <Icon size={18}/><span>{name}</span>{name === "Planner" && openTasks.length > 0 && <span className="nav-count">{openTasks.length}</span>}
               </button>)}
             </section>;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Award, Crown, RefreshCw, ShieldCheck, Trophy } from "lucide-react";
+import { Award, BookOpen, Calculator, Crown, Flame, Medal, RefreshCw, Rocket, ShieldCheck, Star, Trophy, Zap, Atom, Target } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import "./StudentGamificationPage.css";
 
@@ -14,6 +14,23 @@ type Summary = {
 };
 type Badge = { badge_key: string; display_name: string; description: string; awarded_at: string };
 type LeaderboardRow = { rank: number; display_name: string; institution: string; total_xp: number; level: number };
+
+function badgeVisual(badge:Badge):{tone:string;icon:typeof Award;label:string}{
+  const key=(badge.badge_key+" "+badge.display_name).toLowerCase();
+  if(/streak|daily|consistent|week/.test(key))return {tone:"fire",icon:Flame,label:"Consistency"};
+  if(/first|start|welcome|begin/.test(key))return {tone:"blue",icon:Rocket,label:"First steps"};
+  if(/math|number|calcul/.test(key))return {tone:"amber",icon:Calculator,label:"Mathematics"};
+  if(/science|lab|experiment/.test(key))return {tone:"teal",icon:Atom,label:"Science"};
+  if(/book|read|language|word/.test(key))return {tone:"indigo",icon:BookOpen,label:"Reading"};
+  if(/perfect|accuracy|master|excellent/.test(key))return {tone:"violet",icon:Star,label:"Mastery"};
+  if(/level|crown|leader|top/.test(key))return {tone:"gold",icon:Crown,label:"Achievement"};
+  if(/target|goal|task|complete/.test(key))return {tone:"green",icon:Target,label:"Milestone"};
+  if(/speed|quick|fast|xp/.test(key))return {tone:"coral",icon:Zap,label:"Momentum"};
+  if(/competition|trophy|champion|rank/.test(key))return {tone:"gold",icon:Trophy,label:"Champion"};
+  return {tone:"silver",icon:Medal,label:"Achievement"};
+}
+
+function BadgeIcon({badge}:{badge:Badge}){const Icon=badgeVisual(badge).icon;return <Icon size={22} strokeWidth={2.2} aria-hidden="true"/>;}
 
 function firstRow<T>(value: T[] | T | null): T | null {
   return Array.isArray(value) ? value[0] ?? null : value;
@@ -120,7 +137,7 @@ export default function StudentGamificationPage() {
       </div>
       {busy ? <p>Loading badges…</p> : badges.length ? <div className="gamification-badge-grid">
         {badges.map(badge => <article className="gamification-badge" key={badge.badge_key}>
-          <span className="gamification-badge-icon"><Award size={19}/></span>
+          <span className={"gamification-badge-icon badge-tone-"+badgeVisual(badge).tone} aria-label={badgeVisual(badge).label}><BadgeIcon badge={badge}/></span>
           <div><h3>{badge.display_name}</h3><p>{badge.description}</p><small>Earned {new Date(badge.awarded_at).toLocaleDateString()}</small></div>
         </article>)}
       </div> : <p className="gamification-empty">Your badges will appear here as you reach learning milestones.</p>}
