@@ -81,19 +81,19 @@ test("game cards identify subject and skill without inventing per-round difficul
 
 test("scored games without approved questions show an educator-review notice", () => {
   assert.match(page, /No approved question is available for this game yet/);
-  assert.match(page, /awaiting fresh educator-reviewed content/);
-  assert.match(page, /Local practice games remain available/);
+  assert.match(page, /Verified rounds are temporarily unavailable/);
+  assert.match(page, /Local practice activities remain available/);
 });
 
 test("unreviewed scored games are visible but cannot be started", () => {
   assert.match(page, /has_approved_content!==true/);
-  assert.match(page, /AWAITING REVIEW/);
-  assert.match(page, /Awaiting review/);
+  assert.match(page, /VERIFIED CONTENT UNAVAILABLE/);
+  assert.match(page, /Verified play unavailable/);
   assert.match(page, /get_studyspace_game_catalog_with_availability/);
 });
 
 test("offline preparation includes only approved scored games", () => {
   assert.match(page, /game\.has_approved_content===true/);
-  assert.match(page, /Scored rounds are awaiting educator review/);
+  assert.match(page, /Verified rounds are temporarily unavailable/);
   assert.match(page, /games\.some\(game=>game\.game_mode==="scored"&&game\.game_key!=="the_rescue"&&game\.has_approved_content===true\)/);
 });
