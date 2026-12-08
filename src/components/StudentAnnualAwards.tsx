@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Award, CheckCircle2, Clock3, Crown, Medal, RefreshCw, ShieldCheck, Zap } from 'lucide-react'
+import { Award, CheckCircle2, Crown, Medal, RefreshCw, ShieldCheck } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import ReferralQRCode from './ReferralQRCode'
 import './StudentAnnualAwards.css'
