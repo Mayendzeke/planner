@@ -4288,3 +4288,29 @@ textarea:focus-visible {
 @media(prefers-reduced-motion:reduce){
   .app-shell .mobile-bottom-nav-item{transition:none!important}
 }
+
+
+/* Approved Study Space light palette. Dark student mode retains its existing identity. */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F4F0EC;--bg2:#F4F0EC;--panel:rgba(244,240,236,.88);--panel-strong:#F4F0EC;
+  --border:rgba(10,25,49,.13);--text:#0A1931;--muted:rgba(10,25,49,.70);--subtle:rgba(10,25,49,.52);
+  --mint:#5d45c8;--blue:#5d45c8;--violet:#927df5;--brand-primary:#927df5;--brand-primary-strong:#5d45c8;
+  --brand-secondary:#5d45c8;--purple:var(--brand-primary);--purple-dark:var(--brand-primary-strong);
+  --ink:var(--text);--accent:var(--blue);--raised-small:0 5px 14px rgba(10,25,49,.09);
+  --shadow:0 18px 45px rgba(10,25,49,.08);
+}
+:root[data-theme="light"] html,:root[data-theme="light"] body{background:#F4F0EC;color:#0A1931}
+:root[data-theme="light"] body{background:radial-gradient(ellipse at 65% 0%,rgba(146,125,245,.08),transparent 48%),#F4F0EC}
+:root[data-theme="light"] .ambient-one,:root[data-theme="light"] .ambient-two{background:#5d45c8;opacity:.045}
+:root[data-theme="light"] .brand-dot,:root[data-theme="light"] .footer-dot,:root[data-theme="light"] .eyebrow,:root[data-theme="light"] .text-button,:root[data-theme="light"] .streak-icon,:root[data-theme="light"] .status-dot{color:#5d45c8}
+:root[data-theme="light"] .primary-button{background:linear-gradient(135deg,#927df5,#5d45c8);border-color:rgba(93,69,200,.32);color:#F4F0EC;box-shadow:0 7px 20px rgba(93,69,200,.16)}
+:root[data-theme="light"] .nav-item.active{background:linear-gradient(100deg,rgba(146,125,245,.13),rgba(93,69,200,.06));box-shadow:inset 3px 0 0 #5d45c8}
+:root[data-theme="light"] .nav-item.active svg,:root[data-theme="light"] .nav-item:hover,:root[data-theme="light"] .add-subject-card>span{color:#5d45c8}
+:root[data-theme="light"] .streak-card,:root[data-theme="light"] .bottom-note{background:rgba(93,69,200,.045)}
+:root[data-theme="light"] .streak-icon,:root[data-theme="light"] .note-icon,:root[data-theme="light"] .empty-icon{background:rgba(93,69,200,.09);color:#5d45c8}
+:root[data-theme="light"] .goal-track>span,:root[data-theme="light"] .progress-track>span,:root[data-theme="light"] .subject-progress i{background:linear-gradient(90deg,#927df5,#5d45c8)}
+:root[data-theme="light"] .task-check.checked{border-color:#5d45c8;background:#5d45c8;color:#F4F0EC}
+:root[data-theme="light"] .filter-tabs button.selected,:root[data-theme="light"] .theme-options button.chosen{background:rgba(93,69,200,.09);border-color:rgba(93,69,200,.24);color:#5d45c8}
+:root[data-theme="light"] .theme-options button{background:#F4F0EC}
+:root[data-theme="light"] .search-box,:root[data-theme="light"] .task-modal,:root[data-theme="light"] .field-label input,:root[data-theme="light"] .field-label select,:root[data-theme="light"] .field-label textarea{background:#F4F0EC}
