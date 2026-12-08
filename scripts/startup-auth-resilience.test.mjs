@@ -27,6 +27,8 @@ test("post-intro authentication and hydration gates use a separate status view",
   ]) assert.ok(app.includes(gate), "Missing non-splash state: " + gate);
   assert.ok(startupStatus.includes('aria-live="polite"'));
   assert.ok(startupStatus.includes("aria-busy={busy}"));
+  assert.ok(startupStatus.includes("busy ? <LoaderCircle"));
+  assert.ok(startupStatus.includes("<AlertCircle"));
   assert.ok(startupCss.includes("prefers-reduced-motion: reduce"));
   assert.ok(startupCss.includes("var(--bg, #171c29)"));
 });
@@ -45,6 +47,9 @@ test("account access, cloud profile hydration and IndexedDB hydration cannot lea
   assert.ok(app.includes('.single(), 15000, "The account access check timed out.'));
   assert.ok(app.includes("withTimeout(Promise.all([\n          supabase.from(\"profiles\")"));
   assert.ok(app.includes("The learning profile request timed out."));
+  assert.ok(app.includes("setProfileRestoreError(reason instanceof Error"));
+  assert.ok(app.includes("if (profileRestoreError) return <StartupStatus"));
+  assert.ok(app.includes("actionLabel=\"Try again\""));
   assert.ok(app.includes("}, [cloudUserId, termsAccepted, accessRetry]);"));
   assert.ok(app.includes("withTimeout(Promise.all([plannerDb.subjects.toArray()"));
   assert.ok(app.includes("setAccessLoading(false)"));
