@@ -12,6 +12,14 @@ This branch begins Phase 1 of the Study Space expansion. The full cross-app spec
 - Manuscripts are persisted and versioned. The app must not trigger manuscript generation while a learner opens a story.
 - All 110 planned works must be approved and published before claiming the inventory is complete.
 
+## Games and XP policy
+- Preserve the existing distinction between local-only practice and verified, server-scored play.
+- Local practice and offline-only games award no official XP, badges, streak credit or leaderboard entries.
+- Verified game rewards are aggregated per learner. The official game XP contribution equals 50% of that learner's cumulative eligible raw game XP; the server credits only the difference not already settled.
+- Keep fractional halves in the cumulative calculation so repeated rounding does not discard earned value. Never combine different learners' XP.
+- The browser never calculates or submits official XP. Server transactions and idempotency keys protect settlement.
+- Verified play remains disabled for any game mechanic without its own server-side action/answer validation and tamper tests.
+
 ## Integration constraints
 - Reuse existing Supabase auth and student profile context.
 - Do not weaken RLS or expose drafts/unapproved content.
