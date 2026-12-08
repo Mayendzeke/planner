@@ -1409,7 +1409,7 @@ export default function App() {
   if (new URLSearchParams(window.location.search).has("studyspace_terms")) return <TermsReviewPage />;
   if (new URLSearchParams(window.location.search).has("guardian_consent")) return <GuardianConsentPage />;
   if (!splashElapsed) return <SplashScreen theme={theme} displayName={profile?.preferredName || cloudUserName} />;
-  if (authInitializationError) return <StartupStatus theme={theme} message="Your secure sign-in could not be checked." detail={authInitializationError} actionLabel="Refresh and retry" onAction={() => window.location.reload()} />;
+  if (authInitializationError) return <StartupStatus theme={theme} busy={false} message="Your secure sign-in could not be checked." detail={authInitializationError} actionLabel="Refresh and retry" onAction={() => window.location.reload()} />;
   if (!supabase) return <StudentAccess installAvailable={Boolean(installPrompt)} onInstall={() => void installStudyspace()} />;
   if (!cloudAuthReady) return <StartupStatus theme={theme} message="Checking your secure sign-in…" />;
   if (!cloudAuthenticated) return <StudentAccess installAvailable={Boolean(installPrompt)} onInstall={() => void installStudyspace()} />;
