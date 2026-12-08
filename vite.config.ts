@@ -84,13 +84,6 @@ export default defineConfig({
               expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 90 }
             }
           },
-          {
-            urlPattern: /\/studyspace-website\/assets\/fonts\/.*\.woff2$/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "studyspace-shared-brand-fonts",
-              expiration: { maxEntries: 4, maxAgeSeconds: 60 * 60 * 24 * 365 }
-            }
           }
         ],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024
