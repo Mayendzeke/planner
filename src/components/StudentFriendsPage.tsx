@@ -31,14 +31,14 @@ type LearnerSuggestion = {
   can_invite: boolean;
 };
 type PublicAward = { award_year:number; award_rank:number; school_name:string; xp_reward:number; access_months:number };
-type PublicProfileDetails = { learner_id:string; is_visible:boolean; avatar_path:string|null; xp_total:number|string|null; awards:PublicAward[]; avatarUrl?:string };
+type PublicProfileDetails = { learner_id:string; is_visible:boolean; institution_type:string; avatar_path:string|null; xp_total:number|string|null; awards:PublicAward[]; avatarUrl?:string };
 type FriendsView = "suggestions" | "requests" | "friends";
 
 function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() ?? "").join("") || "S";
 }
-function detailLine(person: { institution?: string; education_level?: string; grade?: string; curriculum?: string; country?: string }) {
-  return [person.institution, person.education_level, person.grade, person.curriculum, person.country]
+function detailLine(person: { institution?: string; institution_type?:string; education_level?: string; grade?: string; curriculum?: string; country?: string }) {
+  return [person.institution, person.institution_type, person.education_level, person.grade, person.curriculum, person.country]
     .map(value => String(value || "").trim()).filter(Boolean).join(" · ") || "StudySpace learner";
 }
 
@@ -220,7 +220,7 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
       {personAvatar(person.learner_id,person.display_name)}
       <div className="student-friend-copy">
         <strong>{person.display_name}</strong>
-        <span>{detailLine(person)}</span>
+        <span>{detailLine({...person,institution_type:publicDetails[person.learner_id]?.institution_type})}</span>
         <small>
           {person.shared_subjects ? person.shared_subjects + " shared subject" + (person.shared_subjects === 1 ? "" : "s") : "Suggested StudySpace connection"}
           {!person.can_invite ? " · Guardian approval required" : ""}
@@ -281,8 +281,8 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
     </header>
 
     <div className="student-friends-privacy-card">
-      <label><input type="checkbox" checked={shareProfile} disabled={privacyBusy} onChange={event=>void updateVisibility(event.target.checked)}/><span>Share my profile, XP and awards</span></label>
-      <small>Off by default. When enabled, other learners can see your profile picture, school details, XP total and earned school awards.</small>
+      <label><input type="checkbox" checked={shareProfile} disabled={privacyBusy} onChange={event=>void updateVisibility(event.target.checked)}/><span>Share my profile, school, XP and awards</span></label>
+      <small>Off by default. When enabled, other learners can see your profile picture, school/institution details, XP total and earned school awards. This also enables your public leaderboard visibility.</small>
     </div>
 
     <div className="student-friends-stats">
