@@ -30,6 +30,7 @@ export default class StudentAppErrorBoundary extends Component<{ children: React
 
   private copyDiagnostics = async () => {
     const error = this.state.error;
+    const componentStack = this.state.componentStack;
     if (!error) return;
     const details = [
       "Study Space Student — workspace render error",
