@@ -37,7 +37,7 @@ function reedSolomonRemainder(data:number[],degree:number) {
   return remainder.slice(-degree)
 }
 
-/** Version 1-L QR, alphanumeric mode. Ten-character Study Space referral codes fit comfortably. */
+/** Version 1-L QR, alphanumeric mode. Study Space codes from 10 to 25 characters fit comfortably. */
 export function buildReferralQrMatrix(value:string):boolean[][]|null {
   const code=value.toUpperCase()
   if(code.length<10||code.length>25||![...code].every(character=>ALPHANUMERIC.includes(character))) return null
