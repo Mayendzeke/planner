@@ -168,7 +168,7 @@ export default function VerifiedGameShell({ meta, ownerId, onExit }: { meta: Gam
         const synced = await syncPendingGameResults(ownerId, 5);
         const saved = await getPlannerDatabaseForUser(ownerId).gameResults.get(session.session_id);
         if (saved?.status === "synced") {
-          setResult({ score: saved.score ?? 0, max_score: 100, xp_awarded: saved.xpAwarded ?? 0, total_xp: saved.totalXp, level: saved.level, new_badges: saved.newBadges });
+          setResult({ score: saved.score ?? 0, max_score: saved.maxScore ?? 100, xp_awarded: saved.xpAwarded ?? 0, total_xp: saved.totalXp, level: saved.level, new_badges: saved.newBadges });
           setNotice("Your answer has been verified and your XP has been updated.");
         } else if (synced.failed) {
           setNotice("Your result is safely saved on this device. It will be retried when you reconnect, provided the challenge has not expired.");
