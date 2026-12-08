@@ -8,7 +8,7 @@
   background:
     radial-gradient(ellipse at 18% 18%, rgba(124, 156, 255, .13), transparent 38%),
     radial-gradient(ellipse at 84% 82%, rgba(107, 215, 189, .10), transparent 40%),
-    var(--page-bg, #171c29);
+    var(--bg, #171c29);
 }
 .student-startup-status-card {
   width: min(100%, 440px);
