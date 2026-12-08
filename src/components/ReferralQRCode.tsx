@@ -40,7 +40,7 @@ function reedSolomonRemainder(data:number[],degree:number) {
 /** Version 1-L QR, alphanumeric mode. Ten-character Study Space referral codes fit comfortably. */
 export function buildReferralQrMatrix(value:string):boolean[][]|null {
   const code=value.toUpperCase()
-  if(code.length!==10||![...code].every(character=>ALPHANUMERIC.includes(character))) return null
+  if(code.length<10||code.length>25||![...code].every(character=>ALPHANUMERIC.includes(character))) return null
 
   const bits:number[]=[...bitsOf(0b0010,4),...bitsOf(code.length,9)]
   let index=0
@@ -125,7 +125,7 @@ export default function ReferralQRCode({value,size=156}:{value:string;size?:numb
     matrix.forEach((row,r)=>row.forEach((black,c)=>{if(black)commands+=`M${c+4} ${r+4}h1v1h-1z`}))
     return commands
   },[matrix])
-  if(!matrix)return <div className="referral-qr-placeholder">Your QR code will appear when your invitation code is ready.</div>
+  if(!matrix)return <div className="referral-qr-placeholder">Your QR code will appear when your code is ready.</div>
   return <svg className="referral-qr-code" viewBox="0 0 29 29" width={size} height={size} role="img" aria-label={`QR code for Study Space invitation code ${value}`} shapeRendering="crispEdges">
     <rect width="29" height="29" fill="#ffffff"/>
     <path d={path} fill="#111827"/>
