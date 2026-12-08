@@ -83,7 +83,6 @@ export default defineConfig({
               cacheName: "studyspace-learning-engines",
               expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 90 }
             }
-          },
           }
         ],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024
