@@ -781,6 +781,9 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.content = theme === "light" ? "#F4F0EC" : "#080e1c";
     try { localStorage.setItem("studyspace-theme", theme); } catch { /* Theme still works for this session. */ }
   }, [theme]);
 
