@@ -55,7 +55,7 @@ test("local-only pass-and-play prompts never enter the scored result queue", () 
 test("Games has a clear page title and does not claim syllabus alignment for general starter rounds", () => {
   assert.match(app, /page==="Games"\?"Games"/);
   assert.match(app, /page==="Games"\?"Play, practise and build skills through short challenges\."/);
-  const disclaimer = "English starter rounds are general skill-building practice, not syllabus-specific exam questions.";
+  const disclaimer = "Local practice rounds are starter exercises, not syllabus-specific exam questions.";
   assert.equal(page.split(disclaimer).length - 1, 1);
   assert.doesNotMatch(page, /curriculum-friendly|syllabus-aligned/i);
 });
@@ -65,7 +65,7 @@ test("The Rescue offers offline local practice while server-scored rounds remain
   assert.match(page, /game\.game_key==="the_rescue"&&!online/);
   assert.match(page, /localPrompts\.the_rescue/);
   assert.match(page, /OFFLINE PRACTICE · LOCAL ONLY/);
-  assert.match(page, /This local round does not award XP/);
+  assert.match(page, /This local word round does not award official XP/);
   assert.match(page, /The Rescue also has offline local practice/);
   assert.match(page, /disabled=\{busy\}/);
   assert.doesNotMatch(page, /Online required/);
@@ -79,21 +79,18 @@ test("game cards identify subject and skill without inventing per-round difficul
   assert.match(styles, /\.ss-game-meta/);
 });
 
-test("scored games without approved questions show an educator-review notice", () => {
-  assert.match(page, /No approved question is available for this game yet/);
-  assert.match(page, /Verified rounds are temporarily unavailable/);
-  assert.match(page, /Local practice activities remain available/);
-});
-
-test("unreviewed scored games are visible but cannot be started", () => {
-  assert.match(page, /has_approved_content!==true/);
-  assert.match(page, /VERIFIED CONTENT UNAVAILABLE/);
-  assert.match(page, /Verified play unavailable/);
+test("scored games without approved questions remain playable in local practice mode", () => {
+  assert.match(page, /startLocalPractice\(game\)/);
+  assert.match(page, /PRACTICE MODE/);
+  assert.match(page, /Play practice/);
+  assert.match(page, /session\.localOnly/);
+  assert.match(page, /xp_awarded:0/);
+  assert.doesNotMatch(page, /AWAITING REVIEW|awaiting fresh educator-reviewed content/i);
   assert.match(page, /get_studyspace_game_catalog_with_availability/);
 });
 
 test("offline preparation includes only approved scored games", () => {
   assert.match(page, /game\.has_approved_content===true/);
-  assert.match(page, /Verified rounds are temporarily unavailable/);
+  assert.match(page, /has_approved_content===true/);
   assert.match(page, /games\.some\(game=>game\.game_mode==="scored"&&game\.game_key!=="the_rescue"&&game\.has_approved_content===true\)/);
 });
