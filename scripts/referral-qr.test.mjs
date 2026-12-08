@@ -19,6 +19,6 @@ test("the in-app scanner claims the scanned code and preserves manual entry fall
   assert.match(referral, /BarcodeDetector/);
   assert.match(referral, /detector\.detect\(video\)/);
   assert.match(referral, /claimCode\(candidate, true\)/);
-  assert.match(referral, /Enter the 10-character code manually/);
+  assert.match(referral, /enter the 10-character code manually/);
   assert.match(referral, /stopScanner/);
 });
