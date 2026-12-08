@@ -210,6 +210,7 @@ export default function App() {
   const [accessLoading, setAccessLoading] = useState(false);
   const [adminAccountDetected, setAdminAccountDetected] = useState(false);
   const [accessStatusError, setAccessStatusError] = useState("");
+  const [profileRestoreError, setProfileRestoreError] = useState("");
   const [accessRetry, setAccessRetry] = useState(0);
   const [termsAccepted, setTermsAccepted] = useState<boolean | null>(null);
   const [termsConsentChecked, setTermsConsentChecked] = useState(false);
@@ -612,6 +613,7 @@ export default function App() {
       setProfileSetupPromptOpen(false);
       setProfileOwnerId(null);
       setProfileGoalDataSaved(false);
+      setProfileRestoreError("");
       return;
     }
     if (termsAccepted !== true) {
@@ -619,9 +621,11 @@ export default function App() {
       setProfileSetupPromptOpen(false);
       setProfileOwnerId(cloudUserId);
       setProfileGoalDataSaved(false);
+      setProfileRestoreError("");
       return;
     }
     let alive = true;
+    setProfileRestoreError("");
     setProfileOwnerId(null);
     const loadProfile = async () => {
       const key = "studyspace-profile:" + cloudUserId;
@@ -728,6 +732,7 @@ export default function App() {
           setProfile(cachedProfile);
           setProfileSetupPromptOpen(!cachedComplete);
           setProfileOwnerId(cloudUserId);
+          setProfileRestoreError("");
           setError(reason instanceof Error
             ? "Using your saved offline profile. Cloud refresh failed: " + reason.message
             : "Using your saved offline profile. Cloud refresh failed; your local copy is retained.");
@@ -735,7 +740,10 @@ export default function App() {
           setProfile(null);
           setProfileSetupPromptOpen(false);
           setProfileOwnerId(cloudUserId);
-          setError(reason instanceof Error ? "Your cloud profile could not be restored: " + reason.message : "Your cloud profile could not be restored. Check your connection.");
+          setProfileRestoreError(reason instanceof Error
+            ? "Your saved profile could not be verified: " + reason.message
+            : "Your saved profile could not be verified. Check your connection and retry.");
+          setError("");
         }
       }
     };
@@ -1448,6 +1456,7 @@ export default function App() {
     <button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button>
   </section></main>;
   if (profileOwnerId !== cloudUserId) return <StartupStatus theme={theme} message="Restoring your learning profile…" detail="Your saved profile is being synchronised securely." />;
+  if (profileRestoreError) return <StartupStatus theme={theme} busy={false} message="Your learning profile could not be restored." detail={profileRestoreError} actionLabel="Try again" onAction={() => setAccessRetry(value => value + 1)} />;
   if (!profile && expiredAccess) return <main className="onboarding-shell">
     <section className="onboarding-card glass-panel access-expired-setup-card">
       <div className="onboarding-brand"><span className="onboarding-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></span><span>studyspace<span className="brand-dot">.</span></span></div>
