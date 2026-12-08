@@ -14,7 +14,7 @@ const startupCss = read("src/startup-status.css");
 test("the full branded splash is rendered in one place only", () => {
   assert.equal(count(app, "<SplashScreen"), 1);
   assert.ok(app.includes("setTimeout(() => setSplashDelayElapsed(true), 8000)"));
-  assert.ok(app.includes("if (!splashDelayElapsed || splashElapsed) return"));
+  assert.match(app, /if\s*\(!splashDelayElapsed\s*\|\|\s*splashElapsed\s*\|\|\s*splashHandoffStartedRef\.current\)\s*return/);
   assert.ok(app.includes("const splashHandoffStartedRef = useRef(false)"));
   assert.ok(app.includes("splashHandoffStartedRef.current = true"));
 });
