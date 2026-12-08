@@ -17,7 +17,12 @@ export type OfflineGameResult = {
   updatedAt: string;
   lastError?: string;
   score?: number;
+  maxScore?: number;
   xpAwarded?: number;
+  totalXp?: number;
+  level?: number;
+  newBadges?: string[];
+  retryable?: boolean;
 };
 let activeOwnerId: string | null = null;
 const cloudSyncPauseCounts = new Map<string, number>();

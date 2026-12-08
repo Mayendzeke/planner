@@ -74,3 +74,21 @@
 /* Distinct, subject-aware game icon palette: the glyph and hue identify each activity. */
 .gm-icon-target24{--game-color:#f59e0b}.gm-icon-mental-math{--game-color:#ef4444}.gm-icon-sequence-runner{--game-color:#0ea5e9}.gm-icon-grid-match{--game-color:#8b5cf6}.gm-icon-the-rescue{--game-color:#06b6d4}.gm-icon-word-snap{--game-color:#ec4899}.gm-icon-context-clues{--game-color:#6366f1}.gm-icon-spelling-bee{--game-color:#ca8a04}.gm-icon-time-anchor{--game-color:#f97316}.gm-icon-who-am-i{--game-color:#a855f7}.gm-icon-memory-match{--game-color:#14b8a6}.gm-icon-science-sorter{--game-color:#16a34a}.gm-icon-charades{--game-color:#e11d48}.gm-icon-taboo{--game-color:#64748b}
 .gm-icon[class*="gm-icon-"]{background:color-mix(in srgb,var(--game-color,var(--mint)) 16%,transparent);color:var(--game-color,var(--mint));border:1px solid color-mix(in srgb,var(--game-color,var(--mint)) 38%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 18%,transparent),0 5px 14px color-mix(in srgb,var(--game-color,var(--mint)) 12%,transparent)}
+
+
+/* Server-verified challenge actions sit beside, never inside, the offline-practice button. */
+.gm-card{cursor:default}
+.gm-card-open{display:grid;gap:7px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.gm-card-open:focus-visible,.gm-verified-button:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:10px}
+.gm-verified-button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 12px;border:1px solid color-mix(in srgb,var(--mint) 45%,var(--border));border-radius:11px;background:color-mix(in srgb,var(--mint) 10%,var(--panel));color:var(--text);font:700 11px Manrope,sans-serif;cursor:pointer}
+.gm-verified-button:hover{background:color-mix(in srgb,var(--mint) 18%,var(--panel));border-color:var(--mint)}
+.gm-verified-question{display:grid;gap:14px}
+.gm-verified-question h3{margin:0;font:750 18px Manrope,sans-serif;text-align:center}
+.gm-verified-mapping{display:grid;gap:10px}
+.gm-verified-mapping label,.gm-verified-field{display:grid;gap:7px;font-size:12px;font-weight:700;color:var(--text)}
+.gm-verified-mapping select{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);font:600 13px Manrope,sans-serif}
+.gm-verified-field .gm-input{text-align:left;max-width:none}
+.gm-clock{width:140px;margin:0 auto;color:var(--text)}
+.gm-clock svg{display:block;width:100%;height:auto}
+.gm-verified-rescue{display:grid;gap:10px}
+.gm-verified-rescue .gm-prompt{letter-spacing:.15em}
