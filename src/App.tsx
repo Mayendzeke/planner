@@ -321,10 +321,15 @@ export default function App() {
       // Token refreshes for the same user must not clear the already-checked
       // terms state or restart the initial splash sequence.
       const nextName = session?.user.user_metadata?.full_name ?? session?.user.user_metadata?.fullName ?? "";
-      setCloudUserId(nextUserId);
-      setCloudUserName(typeof nextName === "string" ? nextName : "");
-      setMustChangePassword(session?.user.app_metadata?.must_change_password === true);
-      setCloudAuthReady(true);
+      // Auth events can reveal a workspace containing lazy-loaded routes.
+      // Keep that reveal non-urgent so a pending chunk does not suspend an
+      // urgent render during the sign-in callback.
+      startTransition(() => {
+        setCloudUserId(nextUserId);
+        setCloudUserName(typeof nextName === "string" ? nextName : "");
+        setMustChangePassword(session?.user.app_metadata?.must_change_password === true);
+        setCloudAuthReady(true);
+      });
     });
 
     void withTimeout(
@@ -337,15 +342,17 @@ export default function App() {
       const initialUserId = data.session?.user.id ?? null;
       const initialName = data.session?.user.user_metadata?.full_name ?? data.session?.user.user_metadata?.fullName ?? "";
       lastAuthUserIdRef.current = initialUserId;
-      setCloudUserId(initialUserId);
-      setCloudUserName(typeof initialName === "string" ? initialName : "");
-      setMustChangePassword(data.session?.user.app_metadata?.must_change_password === true);
       setAuthInitializationError("");
+      startTransition(() => {
+        setCloudUserId(initialUserId);
+        setCloudUserName(typeof initialName === "string" ? initialName : "");
+        setMustChangePassword(data.session?.user.app_metadata?.must_change_password === true);
+      });
     }).catch(reason => {
       if (!alive || authEventReceived) return;
       setAuthInitializationError(reason instanceof Error ? reason.message : "The secure sign-in check could not be completed.");
     }).finally(() => {
-      if (alive && !authEventReceived) setCloudAuthReady(true);
+      if (alive && !authEventReceived) startTransition(() => setCloudAuthReady(true));
     });
 
     return () => { alive = false; subscription.unsubscribe(); };
