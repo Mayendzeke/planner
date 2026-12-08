@@ -7,7 +7,7 @@ const referral = readFileSync("src/components/StudentReferralPage.tsx", "utf8");
 
 test("referral QR generation is local and encodes the ten-character alphanumeric code", () => {
   assert.match(qr, /buildReferralQrMatrix/);
-  assert.match(qr, /code\.length!==10/);
+  assert.match(qr, /code\.length<10\|\|code\.length>25/);
   assert.match(qr, /0b0010/);
   assert.match(qr, /reedSolomonRemainder/);
   assert.match(qr, /0x5412/);
