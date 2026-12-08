@@ -21,25 +21,26 @@ export default function ReadingLibrary(){
  const visibleBooks=useMemo(()=>books.filter(book=>(genre==='All'||book.genre===genre)&&(language==='All'||book.language===language)&&[book.title,book.author,book.genre,book.synopsis].join(' ').toLowerCase().includes(search.toLowerCase())),[books,genre,language,search])
  const chapters=active?.studyspace_book_chapters||[],currentChapter=chapters.find(chapter=>chapter.chapter_number===chapterNumber)||chapters[0]||null
  const load=useCallback(async()=>{
-  if(!supabase){setNotice('The reading library is not connected yet.');setLoading(false);return}
+  const client=supabase
+  if(!client){setNotice('The reading library is not connected yet.');setLoading(false);return}
   setLoading(true)
-  const {data:sessionData}=await supabase.auth.getSession(),userId=sessionData.session?.user.id||''
+  const {data:sessionData}=await client.auth.getSession(),userId=sessionData.session?.user.id||''
   if(!userId){setNotice('Sign in to open your reading library.');setLoading(false);return}
   setOwner(userId)
   const local=readLocalProgress(userId)
-  const {data,error}=await supabase.from('studyspace_books').select('id,slug,title,author,language,genre,education_level,reading_length,synopsis,learning_outcomes,estimated_read_minutes,studyspace_book_chapters(id,book_id,chapter_number,title,body,word_count)').eq('status','published').order('title')
+  const {data,error}=await client.from('studyspace_books').select('id,slug,title,author,language,genre,education_level,reading_length,synopsis,learning_outcomes,estimated_read_minutes,studyspace_book_chapters(id,book_id,chapter_number,title,body,word_count)').eq('status','published').order('title')
   let nextBooks:Book[]=[]
   if(!error&&data){
    nextBooks=(data as unknown as Book[]).map(book=>({...book,studyspace_book_chapters:[...(book.studyspace_book_chapters||[])].sort((a,b)=>a.chapter_number-b.chapter_number)}))
    try{await writeCache({id:userId,books:nextBooks,saved_at:new Date().toISOString()})}catch{}
-   const {data:cloudRows}=await supabase.from('studyspace_book_progress').select('book_id,last_chapter,bookmark_chapter,completed_chapters,updated_at').eq('learner_id',userId)
+   const {data:cloudRows}=await client.from('studyspace_book_progress').select('book_id,last_chapter,bookmark_chapter,completed_chapters,updated_at').eq('learner_id',userId)
    const cloud:LocalProgress={}
    for(const row of cloudRows||[])cloud[row.book_id]={last_chapter:Number(row.last_chapter)||1,bookmark_chapter:row.bookmark_chapter,completed_chapters:Array.isArray(row.completed_chapters)?row.completed_chapters:[],updated_at:row.updated_at||emptyProgress().updated_at}
    const merged:LocalProgress={...cloud}
    for(const [bookId,value] of Object.entries(local))if(!cloud[bookId]||Date.parse(value.updated_at)>Date.parse(cloud[bookId].updated_at))merged[bookId]=value
    setProgressByBook(merged);try{localStorage.setItem(progressKey(userId),JSON.stringify(merged))}catch{}
    const pending=Object.entries(merged).filter(([bookId,value])=>!cloud[bookId]||Date.parse(value.updated_at)>Date.parse(cloud[bookId].updated_at))
-   if(pending.length&&navigator.onLine)await Promise.all(pending.map(([bookId,value])=>supabase.from('studyspace_book_progress').upsert({learner_id:userId,book_id:bookId,last_chapter:value.last_chapter,bookmark_chapter:value.bookmark_chapter,completed_chapters:value.completed_chapters,updated_at:value.updated_at},{onConflict:'learner_id,book_id'})))
+   if(pending.length&&navigator.onLine)await Promise.all(pending.map(([bookId,value])=>client.from('studyspace_book_progress').upsert({learner_id:userId,book_id:bookId,last_chapter:value.last_chapter,bookmark_chapter:value.bookmark_chapter,completed_chapters:value.completed_chapters,updated_at:value.updated_at},{onConflict:'learner_id,book_id'})))
    setOffline(false);setNotice('')
   }else{
    const cached=await readCache(userId).catch(()=>null);nextBooks=cached?.books||[];setProgressByBook(local);setOffline(true);setNotice(nextBooks.length?'Offline reading mode · showing the last library synced on this device.':'The library could not be reached and no offline books are saved yet.')
@@ -53,7 +54,7 @@ export default function ReadingLibrary(){
   const stamped={...next,updated_at:new Date().toISOString()}
   setProgressByBook(current=>{const merged={...current,[bookId]:stamped};if(owner){try{localStorage.setItem(progressKey(owner),JSON.stringify(merged))}catch{}}return merged})
   if(!owner||!supabase||!navigator.onLine){setNotice('Progress saved on this device and will sync when you reconnect.');return}
-  const {error}=await supabase.from('studyspace_book_progress').upsert({learner_id:owner,book_id:bookId,last_chapter:stamped.last_chapter,bookmark_chapter:stamped.bookmark_chapter,completed_chapters:stamped.completed_chapters,updated_at:stamped.updated_at},{onConflict:'learner_id,book_id'})
+  const {error}=await client.from('studyspace_book_progress').upsert({learner_id:owner,book_id:bookId,last_chapter:stamped.last_chapter,bookmark_chapter:stamped.bookmark_chapter,completed_chapters:stamped.completed_chapters,updated_at:stamped.updated_at},{onConflict:'learner_id,book_id'})
   setNotice(error?'Progress is saved on this device and will sync later.':'Reading progress synced.')
  }
  function openBook(book:Book){setActive(book);const saved=progressByBook[book.id]||emptyProgress();setChapterNumber(Math.max(1,Math.min(book.studyspace_book_chapters.length||1,saved.bookmark_chapter||saved.last_chapter||1)));setNotice('')}
