@@ -28,6 +28,7 @@ import SplashScreen from "./components/SplashScreen";
 import StartupStatus from "./components/StartupStatus";
 import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "./lib/supabase";
 import { runLogoHandoff } from "./lib/logoTransition";
+import { withTimeout } from "./lib/withTimeout.js";
 import DailyXpRewardToast from "./components/DailyXpRewardToast";
 
 const StudentProfileEditor = lazy(() => import("./components/StudentProfileEditor"));
@@ -133,15 +134,6 @@ const dateLabel = (value: string) => {
   return date + (value.length > 10 ? " · " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
 };
 const dueValue = (value: string) => value ? new Date(value).toISOString() : "";
-function withStartupTimeout<T>(operation: PromiseLike<T>, timeoutMs: number, message: string): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = window.setTimeout(() => reject(new Error(message)), timeoutMs);
-    Promise.resolve(operation).then(
-      value => { window.clearTimeout(timer); resolve(value); },
-      reason => { window.clearTimeout(timer); reject(reason); },
-    );
-  });
-}
 const downloadJson = (filename: string, value: unknown) => {
   const blob = new Blob([JSON.stringify(value, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob); const a = document.createElement("a");
@@ -318,7 +310,7 @@ export default function App() {
       setCloudAuthReady(true);
     });
 
-    void withStartupTimeout(
+    void withTimeout(
       supabase.auth.getSession(),
       12000,
       "The secure sign-in check timed out. Refresh the page to try again.",
@@ -382,7 +374,7 @@ export default function App() {
 
     const checkAccess = async () => {
       try {
-      const { data, error: checkError } = await withStartupTimeout(supabase!
+      const { data, error: checkError } = await withTimeout(supabase!
         .from("profiles")
         .select("role,student_id,account_status,date_of_birth,subscription_tier,subscription_expires_at,trial_started_at,trial_expires_at,trial_reminder_shown_at,terms_accepted_at,terms_version")
         .eq("id", cloudUserId)
@@ -656,7 +648,7 @@ export default function App() {
         if (!supabase) throw new Error("Studyspace is not connected.");
         // Always refresh from the cloud when online. A local cache must not
         // silently overwrite profile changes made on another signed-in device.
-        const [profileResult, goalResult, subjectsResult] = await withStartupTimeout(Promise.all([
+        const [profileResult, goalResult, subjectsResult] = await withTimeout(Promise.all([
           supabase.from("profiles").select("full_name,preferred_name,country,institution,course,education_level,institution_type,qualification_level,grade,curriculum,academic_year,avatar_path,date_of_birth,sex,profile_setup_dismissed_at").eq("id", cloudUserId).single(),
           supabase.from("student_goals").select("goal_text,target_mark,weekly_hours,preferred_days").eq("learner_id", cloudUserId).maybeSingle(),
           supabase.from("student_subjects").select("name").eq("learner_id", cloudUserId).order("name"),
@@ -858,7 +850,7 @@ export default function App() {
 
   async function refresh() {
     try {
-      const [s, t, l] = await withStartupTimeout(Promise.all([plannerDb.subjects.toArray(), plannerDb.tasks.toArray(), plannerDb.sessions.toArray()]), 12000, "The local study workspace took too long to open.");
+      const [s, t, l] = await withTimeout(Promise.all([plannerDb.subjects.toArray(), plannerDb.tasks.toArray(), plannerDb.sessions.toArray()]), 12000, "The local study workspace took too long to open.");
       setSubjects(s.sort((a,b) => a.name.localeCompare(b.name)));
       setTasks(t.sort((a,b) => (a.dueAt || "9999").localeCompare(b.dueAt || "9999")));
       setSessions(l.sort((a,b) => b.date.localeCompare(a.date)));
