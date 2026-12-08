@@ -48,7 +48,7 @@ export default function StudentAnnualAwards(){
  async function redeemCode(){
   if(!supabase||!activeCode)return
   setBusy(true);setError('');setNotice('')
-  const {data,error:redeemError}=await supabase.rpc('redeem_studyspace_annual_school_award',{p_code:activeCode})
+  const {error:redeemError}=await supabase.rpc('redeem_studyspace_annual_school_award',{p_code:activeCode})
   if(redeemError)setError(redeemError.message)
   else{setNotice('Your award has been redeemed and the XP/access benefit has been applied.');setActiveCode('');setActiveAwardId('');await load()}
   setBusy(false)
