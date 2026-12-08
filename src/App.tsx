@@ -33,6 +33,7 @@ const StudentProfileEditor = lazy(() => import("./components/StudentProfileEdito
 const StudentProfileEngagementCard = lazy(() => import("./components/StudentProfileEngagementCard"));
 const StudentAccountSecurity = lazy(() => import("./components/StudentAccountSecurity"));
 const StudentLibrary = lazy(() => import("./components/StudentLibrary"));
+const ReadingLibrary = lazy(() => import("./components/ReadingLibrary"));
 const LearningStudio = lazy(() => import("./components/LearningStudio"));
 const AcademicCalendar = lazy(() => import("./components/AcademicCalendar"));
 const UpcomingCalendar = lazy(() => import("./components/UpcomingCalendar"));
@@ -78,7 +79,7 @@ class MiaChatErrorBoundary extends Component<{ children: ReactNode }, { hasError
   }
 }
 
-type Page = "Overview" | "Today's Session" | "Labs" | "MIΛ" | "Learning Studio" | "Languages" | "Subjects" | "Planner" | "Timetable" | "Study & Exams" | "Study Materials & Resources" | "Academic Calendar" | "Progress" | "My Level & Badges" | "Games" | "Rewards & referrals" | "Messages" | "Friends" | "Testimonials" | "Help & feedback" | "My profile" | "Settings" | "Subscription";
+type Page = "Overview" | "Today's Session" | "Labs" | "MIΛ" | "Learning Studio" | "Languages" | "Subjects" | "Planner" | "Timetable" | "Study & Exams" | "Study Materials & Resources" | "Reading Library" | "Academic Calendar" | "Progress" | "My Level & Badges" | "Games" | "Rewards & referrals" | "Messages" | "Friends" | "Testimonials" | "Help & feedback" | "My profile" | "Settings" | "Subscription";
 type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 type TaskForm = { title: string; subjectId: string; dueAt: string; minutes: string; priority: PlannerTask["priority"]; kind: PlannerTask["kind"]; notes: string };
 const blankTask: TaskForm = { title: "", subjectId: "", dueAt: "", minutes: "30", priority: "Medium", kind: "Study", notes: "" };
@@ -92,6 +93,7 @@ const pages: { name: Page; icon: typeof LayoutDashboard }[] = [
   { name: "Labs", icon: FlaskConical },
   { name: "Study & Exams", icon: GraduationCap },
   { name: "Study Materials & Resources", icon: BookOpen },
+  { name: "Reading Library", icon: BookOpen },
   { name: "Languages", icon: Languages },
   { name: "Planner", icon: CalendarDays },
   { name: "Timetable", icon: CalendarDays },
@@ -1557,6 +1559,7 @@ export default function App() {
         {page==="My profile"&&profile&&<><StudentProfileEditor profile={profile} avatarUrl={avatarUrl} onSaved={(next, planSaved) => { setProfile(next); if (planSaved) setProfileGoalDataSaved(true); if (cloudUserId) { try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); } catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); } } setSyncRequested(value => value + 1); }}/><StudentProfileEngagementCard /></>} 
         {page==="Subscription"&&<StudentSubscription onAccessRestored={() => setAccessRetry(value => value + 1)}/>} 
         {page==="Study Materials & Resources"&&<StudentLibrary subjects={subjects} onAskMia={startMiaWithResource} initialSearchTerm={librarySearchTerm}/>}
+        {page==="Reading Library"&&<ReadingLibrary/>}
         {page==="Timetable"&&<StudentTimetable subjects={subjects}/>}
         {page==="Planner"&&<section className="glass-panel planner-panel"><div className="section-heading"><div><h2>Study calendar</h2><p>Plan around your deadlines. Select a day to add a task.</p></div><span className="count-chip">{visibleTasks.length} shown</span></div><div className="filter-row"><div className="filter-tabs">{["All","Open","Overdue","Completed"].map(v=><button key={v} className={filter===v?"selected":""} onClick={()=>setFilter(v)}>{v}</button>)}</div><div className="filter-tabs"><button className={plannerMode==="week"?"selected":""} onClick={()=>setPlannerMode("week")}>Week view</button><button className={plannerMode==="list"?"selected":""} onClick={()=>setPlannerMode("list")}>List view</button><button className="primary-button compact-button" onClick={()=>openNewTask()}><Plus size={15}/> Add task</button></div></div>{plannerMode==="week"&&<WeekCalendar tasks={visibleTasks} subjects={subjectById} offset={weekOffset} onOffset={setWeekOffset} onAdd={openNewTask} onEdit={openEditTask}/ >}{plannerMode==="list"&&(visibleTasks.length?<TaskList tasks={visibleTasks} subjects={subjectById} onToggle={toggleTask} onEdit={openEditTask} onDelete={deleteTask}/>:<Empty icon={<CalendarDays size={22}/>} title={search||filter!=="All"?"No tasks match this view":"Your planner is ready"} text={search||filter!=="All"?"Try changing your search or filter.":"Add a task with a deadline, subject and priority to start planning."} action="Add a task" onAction={()=>openNewTask()}/>)}</section>}
         {page==="Academic Calendar"&&<><UpcomingCalendar tasks={tasks}/><AcademicCalendar/></>}
