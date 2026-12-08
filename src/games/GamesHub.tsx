@@ -43,7 +43,8 @@ export default function GamesHub({ profile, ownerId }: { profile: Partial<Studen
       }
     };
     void loadAvailability();
-    return () => { activeRequest = false; };
+    window.addEventListener("focus", loadAvailability);
+    return () => { activeRequest = false; window.removeEventListener("focus", loadAvailability); };
   }, [ownerId]);
   const meta = active ? gameByKey(active.key) : undefined;
   if (!isGameFeatureEnabled("practice")) return <div className="gm-hub glass-panel"><p>Games are temporarily unavailable. Please try again later.</p></div>;
