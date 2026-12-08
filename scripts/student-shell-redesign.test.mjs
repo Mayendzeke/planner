@@ -78,7 +78,7 @@ test("learning workspace headers include the new language studio", () => {
   assert.ok(app.includes('Study, practise, build visual understanding'));
   assert.ok(app.includes('Manage your appearance, reminders, privacy'));
   assert.match(app, /page==="Languages"&&<LanguageLearningHub onStartPractice=\{startMiaWithPrompt\} educationLevel=/);
-  assert.match(app, /onOpenProfile=\{\(\)=>setPage\("My profile"\)\}/);
+  assert.match(app, /onOpenProfile=\{\(\)=>navigateToPage\("My profile"\)\}/);
 });
 
 test("shared page controls use Study Space purple tokens and accessible theme surfaces", () => {

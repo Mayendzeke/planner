@@ -230,7 +230,16 @@ async function main() {
 
     const page = await context.newPage();
     const pageErrors = [];
+    const reactSuspenseErrors = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
+    page.on("console", (message) => {
+      const text = message.text();
+      if (message.type() === "error"
+        && (text.includes("Minified React error #426")
+          || text.includes("A component suspended while responding to synchronous input"))) {
+        reactSuspenseErrors.push(text);
+      }
+    });
 
     await page.goto(previewUrl, { waitUntil: "domcontentloaded" });
     await page.locator(".app-shell").waitFor({ state: "visible", timeout: 45_000 });
@@ -541,6 +550,7 @@ async function main() {
     await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
 
     assert.equal(pageErrors.length, 0, `The browser reported uncaught runtime errors: ${pageErrors.join(" | ")}`);
+    assert.equal(reactSuspenseErrors.length, 0, `React reported a synchronous Suspense transition error: ${reactSuspenseErrors.join(" | ")}`);
     console.log("Student browser smoke passed: authenticated shell, all destinations including Games and My Level & Badges, game launch, responsive geometry at six widths in both themes, and MIΛ return. Top and bottom viewport screenshots saved to artifacts/gamification-responsive.");
     await context.close();
   } finally {

@@ -4,6 +4,7 @@ import "../student-app-error.css";
 
 type State = {
   error: Error | null;
+  componentStack: string;
   copied: boolean;
   copyUnavailable: boolean;
 };
@@ -14,24 +15,27 @@ type State = {
  * the learner with a blank page after authentication.
  */
 export default class StudentAppErrorBoundary extends Component<{ children: ReactNode }, State> {
-  state: State = { error: null, copied: false, copyUnavailable: false };
+  state: State = { error: null, componentStack: "", copied: false, copyUnavailable: false };
 
   static getDerivedStateFromError(error: Error): State {
-    return { error, copied: false, copyUnavailable: false };
+    return { error, componentStack: "", copied: false, copyUnavailable: false };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     // Keep the stack and React component trace in the browser console for support.
     // Do not send session tokens, profile data or other learner information anywhere.
+    this.setState({ componentStack: info.componentStack || "" });
     console.error("[Study Space Student] The workspace could not render.", error, info.componentStack);
   }
 
   private copyDiagnostics = async () => {
     const error = this.state.error;
+    const componentStack = this.state.componentStack;
     if (!error) return;
     const details = [
       "Study Space Student — workspace render error",
       error.name + ": " + (error.message || "No error message supplied."),
+      componentStack ? "Component trace:\n" + componentStack : "",
       "Path: " + window.location.origin + window.location.pathname,
     ].join("\n");
 
@@ -45,7 +49,7 @@ export default class StudentAppErrorBoundary extends Component<{ children: React
   };
 
   render() {
-    const { error, copied, copyUnavailable } = this.state;
+    const { error, componentStack, copied, copyUnavailable } = this.state;
     if (!error) return this.props.children;
 
     return (
@@ -73,7 +77,7 @@ export default class StudentAppErrorBoundary extends Component<{ children: React
           </div>
           <details className="student-app-error-details">
             <summary>Technical details for support</summary>
-            <pre>{error.name}: {error.message || "No error message supplied."}</pre>
+            <pre>{error.name}: {error.message || "No error message supplied."}{componentStack ? "\n\n" + componentStack : ""}</pre>
             {copyUnavailable && <p role="status">Automatic copying is unavailable. Select and copy the technical details above.</p>}
           </details>
           <p className="student-app-error-footnote">Your Study Space account and cloud records are not deleted by this display error.</p>

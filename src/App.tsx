@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Component, lazy, Suspense, type ReactNode, useCallback, useEffect, useMemo, useRef, useState, startTransition } from "react";
 import {
   AlarmClock, ArrowDownRight, BookOpen, CalendarDays, Check, Cloud, RefreshCw, Gift,
   ChevronRight, CircleHelp, Clock3, Download, GraduationCap, ClipboardList, LayoutDashboard, LockKeyhole,
@@ -147,6 +147,9 @@ const downloadJson = (filename: string, value: unknown) => {
 
 export default function App() {
   const [page, setPage] = useState<Page>("Overview");
+  const navigateToPage = useCallback((nextPage: Page) => {
+    startTransition(() => setPage(nextPage));
+  }, []);
   const mainAreaRef = useRef<HTMLElement | null>(null);
 
   // Disable browser scroll restoration for this single-page workspace. Older
@@ -177,12 +180,12 @@ export default function App() {
   const [miaResourceStart, setMiaResourceStart] = useState<{ file: File | null; prompt: string } | null>(null);
   const startMiaWithResource = useCallback((file: File, prompt: string) => {
     setMiaResourceStart({ file, prompt });
-    setPage("MIΛ");
-  }, []);
+    navigateToPage("MIΛ");
+  }, [navigateToPage]);
   const startMiaWithPrompt = useCallback((prompt: string) => {
     setMiaResourceStart({ file: null, prompt });
-    setPage("MIΛ");
-  }, []);
+    navigateToPage("MIΛ");
+  }, [navigateToPage]);
   const consumeMiaResourceStart = useCallback(() => setMiaResourceStart(null), []);
   const [cloudAuthReady, setCloudAuthReady] = useState(!supabase);
   const [authInitializationError, setAuthInitializationError] = useState("");
@@ -194,9 +197,9 @@ export default function App() {
   const cloudAuthenticated = Boolean(cloudUserId);
   useEffect(() => {
     if (liveFocusSession && ["Games", "My Level & Badges", "Rewards & referrals", "Friends", "Testimonials"].includes(page)) {
-      setPage("Today's Session");
+      navigateToPage("Today's Session");
     }
-  }, [liveFocusSession, page]);
+  }, [liveFocusSession, page, navigateToPage]);
   const [profileOwnerId, setProfileOwnerId] = useState<string | null>(null);
   const [studentNumber,setStudentNumber] = useState("");
   const [studentNumberCopied,setStudentNumberCopied] = useState(false);
@@ -318,10 +321,15 @@ export default function App() {
       // Token refreshes for the same user must not clear the already-checked
       // terms state or restart the initial splash sequence.
       const nextName = session?.user.user_metadata?.full_name ?? session?.user.user_metadata?.fullName ?? "";
-      setCloudUserId(nextUserId);
-      setCloudUserName(typeof nextName === "string" ? nextName : "");
-      setMustChangePassword(session?.user.app_metadata?.must_change_password === true);
-      setCloudAuthReady(true);
+      // Auth events can reveal a workspace containing lazy-loaded routes.
+      // Keep that reveal non-urgent so a pending chunk does not suspend an
+      // urgent render during the sign-in callback.
+      startTransition(() => {
+        setCloudUserId(nextUserId);
+        setCloudUserName(typeof nextName === "string" ? nextName : "");
+        setMustChangePassword(session?.user.app_metadata?.must_change_password === true);
+        setCloudAuthReady(true);
+      });
     });
 
     void withTimeout(
@@ -334,15 +342,17 @@ export default function App() {
       const initialUserId = data.session?.user.id ?? null;
       const initialName = data.session?.user.user_metadata?.full_name ?? data.session?.user.user_metadata?.fullName ?? "";
       lastAuthUserIdRef.current = initialUserId;
-      setCloudUserId(initialUserId);
-      setCloudUserName(typeof initialName === "string" ? initialName : "");
-      setMustChangePassword(data.session?.user.app_metadata?.must_change_password === true);
       setAuthInitializationError("");
+      startTransition(() => {
+        setCloudUserId(initialUserId);
+        setCloudUserName(typeof initialName === "string" ? initialName : "");
+        setMustChangePassword(data.session?.user.app_metadata?.must_change_password === true);
+      });
     }).catch(reason => {
       if (!alive || authEventReceived) return;
       setAuthInitializationError(reason instanceof Error ? reason.message : "The secure sign-in check could not be completed.");
     }).finally(() => {
-      if (alive && !authEventReceived) setCloudAuthReady(true);
+      if (alive && !authEventReceived) startTransition(() => setCloudAuthReady(true));
     });
 
     return () => { alive = false; subscription.unsubscribe(); };
@@ -858,10 +868,10 @@ export default function App() {
   }
 
   useEffect(() => {
-    const openAssignedWork = () => setPage("Study & Exams");
+    const openAssignedWork = () => navigateToPage("Study & Exams");
     window.addEventListener("studyspace-open-assigned-work", openAssignedWork);
     return () => window.removeEventListener("studyspace-open-assigned-work", openAssignedWork);
-  }, []);
+  }, [navigateToPage]);
 
   useEffect(() => {
     const handleLocalDataUpdated = () => {
@@ -1173,11 +1183,11 @@ export default function App() {
   },[globalSearchQuery,subjects,tasks,subjectById,globalSearchMaterials]);
   function openGlobalSearchResult(result:{page:Page;kind:"page"|"subject"|"task"|"resource"|"assessment"|"institution"|"curriculum";value:string}){
     setGlobalSearchOpen(false);
-    if(result.kind==="task"){setSearch(result.value);setPage("Planner");return;}
-    if(result.kind==="resource"){setLibrarySearchTerm(result.value);setPage("Study Materials & Resources");return;}
-    if(result.kind==="institution"){setPage("My profile");return;}
-    if(result.kind==="curriculum"){setPage("Study & Exams");return;}
-    setPage(result.page);
+    if(result.kind==="task"){setSearch(result.value);navigateToPage("Planner");return;}
+    if(result.kind==="resource"){setLibrarySearchTerm(result.value);navigateToPage("Study Materials & Resources");return;}
+    if(result.kind==="institution"){navigateToPage("My profile");return;}
+    if(result.kind==="curriculum"){navigateToPage("Study & Exams");return;}
+    navigateToPage(result.page);
   }
   async function copyStudentNumber(){
     if(!studentNumber)return;
@@ -1496,18 +1506,18 @@ export default function App() {
     <DailyXpRewardToast learnerId={cloudUserId} enabled={Boolean(profileProgressReady && !expiredAccess && termsAccepted === true && !profileSetupPromptOpen)} />
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
     <aside id="student-navigation-drawer" role={mobileMenu ? "dialog" : undefined} aria-modal={mobileMenu ? true : undefined} aria-label="Student navigation" tabIndex={-1} className={"sidebar glass-panel " + (mobileMenu ? "sidebar-open" : "")}>
-      <div className="brand"><button type="button" className="brand-home-link" onClick={() => { setPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">studyspace<span className="brand-dot">.</span></span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className="icon-button mobile-close" aria-label="Back to workspace" title="Back to workspace" onClick={() => setMobileMenu(false)}><ArrowLeft size={18}/></button></div>
+      <div className="brand"><button type="button" className="brand-home-link" onClick={() => { navigateToPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">studyspace<span className="brand-dot">.</span></span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className="icon-button mobile-close" aria-label="Back to workspace" title="Back to workspace" onClick={() => setMobileMenu(false)}><ArrowLeft size={18}/></button></div>
       <div className="workspace-label">YOUR WORKSPACE</div>
       <div className="profile-card profile-card-with-id">
         <div className="avatar">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</div>
         <div className="profile-copy">
-          <button type="button" className="profile-name-link" aria-label="View and edit my profile" onClick={()=>{setPage("My profile");setMobileMenu(false);}}><strong>{profile?.preferredName || profile?.fullName || "My study space"}</strong></button>
+          <button type="button" className="profile-name-link" aria-label="View and edit my profile" onClick={()=>{navigateToPage("My profile");setMobileMenu(false);}}><strong>{profile?.preferredName || profile?.fullName || "My study space"}</strong></button>
           <span>{profile?.institution || profile?.level || (subjects.length + " subjects · " + openTasks.length + " open tasks")}</span>
           <div className="profile-student-number"><span>Student ID</span><strong>{studentNumber || "Pending"}</strong>
             {studentNumber&&<button type="button" className="student-id-copy" onClick={()=>void copyStudentNumber()} aria-label={studentNumberCopied?"Student ID copied":"Copy Student ID"} title={studentNumberCopied?"Copied":"Copy Student ID"}>{studentNumberCopied?<Check size={13}/>:<Copy size={13}/>}</button>}
           </div>
         </div>
-        <button type="button" className="profile-open-icon profile-card-open" onClick={()=>{setPage("My profile");setMobileMenu(false);}} aria-label="Open profile"><UserRound size={15}/></button>
+        <button type="button" className="profile-open-icon profile-card-open" onClick={()=>{navigateToPage("My profile");setMobileMenu(false);}} aria-label="Open profile"><UserRound size={15}/></button>
       </div>
       <div className="nav-label">MENU</div>
       <div className="sidebar-nav-slot">
@@ -1525,7 +1535,7 @@ export default function App() {
               <div className="nav-group-label">{group.label}</div>
               {items.map(({ name, icon: Icon }) => {
                 const focusRestricted = Boolean(liveFocusSession && ["Games", "My Level & Badges", "Rewards & referrals", "Friends", "Testimonials"].includes(name));
-                return <button type="button" key={name} disabled={focusRestricted} className={"nav-item nav-item-" + name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + " " + (page === name ? "active" : "")} aria-label={name} title={focusRestricted ? "Paused until your live tutor session ends" : name} aria-current={page === name ? "page" : undefined} onClick={() => { setPage(name); setMobileMenu(false); }}>
+                return <button type="button" key={name} disabled={focusRestricted} className={"nav-item nav-item-" + name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + " " + (page === name ? "active" : "")} aria-label={name} title={focusRestricted ? "Paused until your live tutor session ends" : name} aria-current={page === name ? "page" : undefined} onClick={() => { navigateToPage(name); setMobileMenu(false); }}>
                   <Icon size={18}/><span>{name}</span>{name === "Planner" && openTasks.length > 0 && <span className="nav-count">{openTasks.length}</span>}
                 </button>;
               })}
@@ -1533,13 +1543,13 @@ export default function App() {
           })}
         </nav>
       </div>
-      <div className="sidebar-bottom">{!expiredAccess && <><button type="button" className={"nav-item settings-link "+(page==="Settings"?"active":"")} aria-label="Settings and backup" title="Settings and backup" onClick={()=>{setPage("Settings");setMobileMenu(false);}}><Settings2 size={18}/><span>Settings &amp; backup</span></button><button type="button" className="nav-item install-app-link" aria-label="Install StudySpace" title="Install StudySpace" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install StudySpace":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install StudySpace</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Access paused · renew to continue":error?"Storage issue":syncStatus==="syncing"?"Syncing to Studyspace…":syncStatus==="synced"?"Synced to Studyspace":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to StudySpace":"Opening workspace"}</div></div>
+      <div className="sidebar-bottom">{!expiredAccess && <><button type="button" className={"nav-item settings-link "+(page==="Settings"?"active":"")} aria-label="Settings and backup" title="Settings and backup" onClick={()=>{navigateToPage("Settings");setMobileMenu(false);}}><Settings2 size={18}/><span>Settings &amp; backup</span></button><button type="button" className="nav-item install-app-link" aria-label="Install StudySpace" title="Install StudySpace" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install StudySpace":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install StudySpace</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Access paused · renew to continue":error?"Storage issue":syncStatus==="syncing"?"Syncing to Studyspace…":syncStatus==="synced"?"Synced to Studyspace":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to StudySpace":"Opening workspace"}</div></div>
       <button type="button" className="desktop-sidebar-toggle desktop-sidebar-footer-toggle" aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setSidebarCollapsed(value => !value)}>{sidebarCollapsed ? <ArrowRight size={18}/> : <ArrowLeft size={18}/>}</button>
     </aside>
     {mobileMenu&&<button className="mobile-scrim" aria-label="Close navigation overlay" onClick={()=>setMobileMenu(false)}/>}
     <main ref={mainAreaRef} className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
       <header className="topbar" aria-label="Student workspace toolbar">
-        <button type="button" className="topbar-brand-home" onClick={() => setPage("Overview")} aria-label="Study Space home" title="Study Space home">
+        <button type="button" className="topbar-brand-home" onClick={() => navigateToPage("Overview")} aria-label="Study Space home" title="Study Space home">
           <img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space graduation cap"/>
         </button>
         <div className="topbar-actions">
@@ -1548,14 +1558,14 @@ export default function App() {
             <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Filter planner tasks…" aria-label="Filter planner tasks" disabled={expiredAccess}/>
             <kbd>/</kbd>
           </div>
-          <Suspense fallback={<span className="notification-loading" role="status">Loading notifications…</span>}><StudentNotificationCenter onNavigate={destination=>{setPage(destination as Page);setMobileMenu(false);}}/></Suspense>
-          <button type="button" className="top-avatar top-avatar-button" onClick={()=>setPage("My profile")} aria-label="Open my profile">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</button>
+          <Suspense fallback={<span className="notification-loading" role="status">Loading notifications…</span>}><StudentNotificationCenter onNavigate={destination=>{navigateToPage(destination as Page);setMobileMenu(false);}}/></Suspense>
+          <button type="button" className="top-avatar top-avatar-button" onClick={()=>navigateToPage("My profile")} aria-label="Open my profile">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</button>
         </div>
       </header>
       <StudentLiveSessionFocus userId={cloudUserId} onChange={handleLiveFocusChange}/>
-      {liveFocusSession && <section className="live-session-focus-banner" role="status" aria-live="polite"><span className="live-session-focus-indicator"/><div><strong>Focus mode is active · {liveFocusSession.title}</strong><span>{liveFocusSession.subject_name} · Your tutor has started the live lesson. Games, rewards and social features are paused until the session ends.</span></div><button type="button" onClick={() => setPage("Today's Session")}>Open session</button></section>}
+      {liveFocusSession && <section className="live-session-focus-banner" role="status" aria-live="polite"><span className="live-session-focus-indicator"/><div><strong>Focus mode is active · {liveFocusSession.title}</strong><span>{liveFocusSession.subject_name} · Your tutor has started the live lesson. Games, rewards and social features are paused until the session ends.</span></div><button type="button" onClick={() => navigateToPage("Today's Session")}>Open session</button></section>}
       <div key={page} data-page={page} className={"page-content "+(expiredAccess && page!=="Subscription" ? "access-locked-content" : "")} aria-disabled={expiredAccess && page!=="Subscription"}>
-        <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR PERSONAL STUDY SPACE</div><h1>{page==="Learning Studio"?"Your learning studio.":page==="Languages"?"Grow your language skills.":page==="Settings"?"Your account and preferences.":page==="My profile"?"Your profile.":page==="Overview"?`${new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening"}, ${profile.preferredName.trim()||profile.fullName.split(" ")[0]||"there"}.`:page==="Today's Session"?"Your classroom is ready.":page==="Subjects"?"Your subjects.":page==="Labs"?"Explore your subject labs.":page==="Planner"?"Your study plan.":page==="Timetable"?"Your timetable, organised.":page==="MIΛ"?"Your learning companion.":page==="Testimonials"?"Your StudySpace story.":page==="Study & Exams"?"Test your knowledge.":page==="Study Materials & Resources"?"Your study materials, organised.":page==="Reading Library"?"Your reading room.":page==="Academic Calendar"?"Your academic year.":page==="Progress"?"Progress you can measure.":page==="Games"?"Games":page==="My Level & Badges"?"Your level, badges and learner leaderboard.":page==="Rewards & referrals"?"Invite friends and earn rewards.":page==="Messages"?"Your conversations.":page==="Friends"?"Your StudySpace friends.":page==="Help & feedback"?"We are here to help.":page==="Subscription"?"Your Studyspace plan.":"Make it yours."}</h1><p className="welcome-subtitle">{page==="Learning Studio"?"Study, practise, build visual understanding and keep your revision moving.":page==="Languages"?"Practise SiSwati vocabulary, grammar, reading, writing and examination skills with MIΛ.":page==="Settings"?"Manage your appearance, reminders, privacy, account security and data backups.":page==="My profile"?"View and update the details you choose to share.":page==="Overview"?"Welcome back. Let’s make today count.":page==="Today's Session"?"Continue your lesson, work through the worksheet, review notes and manage homework.":page==="Subjects"?"Organise the subjects that shape your learning.":page==="Labs"?"Interactive tools matched to your enrolled subjects and assigned modules.":page==="Planner"?"Keep deadlines, assignments and study tasks together.":page==="Timetable"?"View your school lessons and personal study availability in one place.":page==="MIΛ"?"Educational support for your subjects, homework, revision and study planning.":page==="Testimonials"?"Share how StudySpace has helped you learn. Your testimonial stays private unless separate marketing permission is given and it is approved.":page==="Study & Exams"?"Complete teacher assignments, practise by subject and prepare for examinations.":page==="Study Materials & Resources"?"Keep your own notes and teacher-assigned learning materials together, ready to preview and study.":page==="Reading Library"?"Explore original stories and novels selected for your education level.":page==="Academic Calendar"?"Keep school terms, holidays and examinations in one place.":page==="Progress"?"Your results, learning history and MIΛ guidance.":page==="Games"?"Play, practise and build skills through short challenges.":page==="My Level & Badges"?"Track your level, celebrate earned badges and choose whether to join the learner leaderboard.":page==="Rewards & referrals"?"Share your invitation code, track successful referrals and discover your surprise rewards.":page==="Messages"?"Contact your teacher, ask for help or connect with approved classmates.":page==="Friends"?"Find learners, manage friend requests and message accepted connections.":page==="Help & feedback"?"Send a private report, share an idea or contact the Studyspace team directly.":page==="Subscription"?"View your current access and choose a plan to request.":"Control your appearance, privacy and backups."}</p></div>{(page==="Overview"||page==="Planner")&&<button className="primary-button" onClick={() => openNewTask()}><Plus size={17}/> Add a task</button>}{page==="Subjects"&&<button className="primary-button" onClick={()=>setSubjectOpen(true)}><Plus size={17}/> Add subject</button>}{page==="Learning Studio"&&<div className="welcome-actions"><button type="button" className="secondary-button" onClick={()=>setPage("Study Materials & Resources")}><BookOpen size={15}/> Resources</button><button type="button" className="primary-button" onClick={()=>setPage("Study & Exams")}><GraduationCap size={15}/> Assessments</button></div>}{page==="Today's Session"&&<button type="button" className="secondary-button" onClick={()=>setPage("MIΛ")}><Brain size={15}/> Ask MIΛ</button>}</section>
+        <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR PERSONAL STUDY SPACE</div><h1>{page==="Learning Studio"?"Your learning studio.":page==="Languages"?"Grow your language skills.":page==="Settings"?"Your account and preferences.":page==="My profile"?"Your profile.":page==="Overview"?`${new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening"}, ${profile.preferredName.trim()||profile.fullName.split(" ")[0]||"there"}.`:page==="Today's Session"?"Your classroom is ready.":page==="Subjects"?"Your subjects.":page==="Labs"?"Explore your subject labs.":page==="Planner"?"Your study plan.":page==="Timetable"?"Your timetable, organised.":page==="MIΛ"?"Your learning companion.":page==="Testimonials"?"Your StudySpace story.":page==="Study & Exams"?"Test your knowledge.":page==="Study Materials & Resources"?"Your study materials, organised.":page==="Reading Library"?"Your reading room.":page==="Academic Calendar"?"Your academic year.":page==="Progress"?"Progress you can measure.":page==="Games"?"Games":page==="My Level & Badges"?"Your level, badges and learner leaderboard.":page==="Rewards & referrals"?"Invite friends and earn rewards.":page==="Messages"?"Your conversations.":page==="Friends"?"Your StudySpace friends.":page==="Help & feedback"?"We are here to help.":page==="Subscription"?"Your Studyspace plan.":"Make it yours."}</h1><p className="welcome-subtitle">{page==="Learning Studio"?"Study, practise, build visual understanding and keep your revision moving.":page==="Languages"?"Practise SiSwati vocabulary, grammar, reading, writing and examination skills with MIΛ.":page==="Settings"?"Manage your appearance, reminders, privacy, account security and data backups.":page==="My profile"?"View and update the details you choose to share.":page==="Overview"?"Welcome back. Let’s make today count.":page==="Today's Session"?"Continue your lesson, work through the worksheet, review notes and manage homework.":page==="Subjects"?"Organise the subjects that shape your learning.":page==="Labs"?"Interactive tools matched to your enrolled subjects and assigned modules.":page==="Planner"?"Keep deadlines, assignments and study tasks together.":page==="Timetable"?"View your school lessons and personal study availability in one place.":page==="MIΛ"?"Educational support for your subjects, homework, revision and study planning.":page==="Testimonials"?"Share how StudySpace has helped you learn. Your testimonial stays private unless separate marketing permission is given and it is approved.":page==="Study & Exams"?"Complete teacher assignments, practise by subject and prepare for examinations.":page==="Study Materials & Resources"?"Keep your own notes and teacher-assigned learning materials together, ready to preview and study.":page==="Reading Library"?"Explore original stories and novels selected for your education level.":page==="Academic Calendar"?"Keep school terms, holidays and examinations in one place.":page==="Progress"?"Your results, learning history and MIΛ guidance.":page==="Games"?"Play, practise and build skills through short challenges.":page==="My Level & Badges"?"Track your level, celebrate earned badges and choose whether to join the learner leaderboard.":page==="Rewards & referrals"?"Share your invitation code, track successful referrals and discover your surprise rewards.":page==="Messages"?"Contact your teacher, ask for help or connect with approved classmates.":page==="Friends"?"Find learners, manage friend requests and message accepted connections.":page==="Help & feedback"?"Send a private report, share an idea or contact the Studyspace team directly.":page==="Subscription"?"View your current access and choose a plan to request.":"Control your appearance, privacy and backups."}</p></div>{(page==="Overview"||page==="Planner")&&<button className="primary-button" onClick={() => openNewTask()}><Plus size={17}/> Add a task</button>}{page==="Subjects"&&<button className="primary-button" onClick={()=>setSubjectOpen(true)}><Plus size={17}/> Add subject</button>}{page==="Learning Studio"&&<div className="welcome-actions"><button type="button" className="secondary-button" onClick={()=>navigateToPage("Study Materials & Resources")}><BookOpen size={15}/> Resources</button><button type="button" className="primary-button" onClick={()=>navigateToPage("Study & Exams")}><GraduationCap size={15}/> Assessments</button></div>}{page==="Today's Session"&&<button type="button" className="secondary-button" onClick={()=>navigateToPage("MIΛ")}><Brain size={15}/> Ask MIΛ</button>}</section>
         {profileProgressReady && !profileSetupPromptOpen && page !== "Subscription" && (profileCompletion < 100 || page === "Settings") && <section className={"profile-completion-card " + (profileCompletion === 100 ? "is-complete" : "")}>
           <div className="profile-completion-top">
             <div>
@@ -1565,8 +1575,8 @@ export default function App() {
                 ? "All required identity, academic and study-plan details are saved. This completion summary now lives in Settings."
                 : (100 - profileCompletion) + "% left · Complete the missing identity, academic and study-plan details to personalise MIΛ and your timetable."}</p>
             </div>
-            {profileCompletion < 100 && page !== "My profile" && <button type="button" className="secondary-button" onClick={() => setPage(subjects.length ? "My profile" : "Subjects")}>{subjects.length ? "Continue setup" : "Add subjects"}</button>}
-            {profileCompletion === 100 && page === "Settings" && <button type="button" className="secondary-button" onClick={() => setPage("My profile")}>Review profile</button>}
+            {profileCompletion < 100 && page !== "My profile" && <button type="button" className="secondary-button" onClick={() => navigateToPage(subjects.length ? "My profile" : "Subjects")}>{subjects.length ? "Continue setup" : "Add subjects"}</button>}
+            {profileCompletion === 100 && page === "Settings" && <button type="button" className="secondary-button" onClick={() => navigateToPage("My profile")}>Review profile</button>}
           </div>
           <div className="profile-completion-track" role="progressbar" aria-label="Profile setup progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={profileCompletion}><span style={{width: profileCompletion + "%"}} /></div>
         </section>}
@@ -1581,45 +1591,45 @@ export default function App() {
           <section className="dashboard-referral-promo glass-panel">
             <span className="dashboard-referral-promo-icon"><Gift size={21}/></span>
             <div><span className="eyebrow">SHARE THE STUDYSPACE EXPERIENCE</span><h2>Invite a study partner. Get a surprise reward.</h2><p>Every successful referral unlocks an automatic reward for both learners.</p></div>
-            <button type="button" className="primary-button" onClick={()=>setPage("Rewards & referrals")}>Invite &amp; earn <ChevronRight size={15}/></button>
+            <button type="button" className="primary-button" onClick={()=>navigateToPage("Rewards & referrals")}>Invite &amp; earn <ChevronRight size={15}/></button>
           </section>
           <section className="dashboard-shortcuts" aria-label="Study Space quick navigation">
             <div className="dashboard-shortcuts-heading">
               <div><span className="eyebrow">YOUR WORKSPACE</span><h2>Choose your next step</h2><p>Move between learning, planning and progress without searching through menus.</p></div>
-              <button type="button" className="secondary-button" onClick={()=>setPage("Messages")}><MessageCircle size={15}/> Messages</button>
+              <button type="button" className="secondary-button" onClick={()=>navigateToPage("Messages")}><MessageCircle size={15}/> Messages</button>
             </div>
             <div className="dashboard-shortcut-grid">
               <article className="dashboard-shortcut-card">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><Target size={19}/></span><span className="dashboard-shortcut-index">01</span></div>
                 <h3>Learn</h3><p>Lessons, focused practice and personal study support.</p>
-                <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>setPage("Learning Studio")}>Learning Studio <ChevronRight size={14}/></button><button type="button" onClick={()=>setPage("MIΛ")}>Ask MIΛ <Brain size={14}/></button></div>
+                <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Learning Studio")}>Learning Studio <ChevronRight size={14}/></button><button type="button" onClick={()=>navigateToPage("MIΛ")}>Ask MIΛ <Brain size={14}/></button></div>
               </article>
               <article className="dashboard-shortcut-card">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><BookOpen size={19}/></span><span className="dashboard-shortcut-index">02</span></div>
                 <h3>Subjects &amp; resources</h3><p>Keep your subjects, class materials and personal notes together.</p>
-                <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>setPage("Subjects")}>My subjects <ChevronRight size={14}/></button><button type="button" onClick={()=>setPage("Study Materials & Resources")}>Resources <ChevronRight size={14}/></button></div>
+                <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Subjects")}>My subjects <ChevronRight size={14}/></button><button type="button" onClick={()=>navigateToPage("Study Materials & Resources")}>Resources <ChevronRight size={14}/></button></div>
               </article>
               <article className="dashboard-shortcut-card">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><CalendarDays size={19}/></span><span className="dashboard-shortcut-index">03</span></div>
                 <h3>Plan your week</h3><p>Bring deadlines, lessons and your study time into focus.</p>
-                <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>setPage("Planner")}>Study planner <ChevronRight size={14}/></button><button type="button" onClick={()=>setPage("Timetable")}>Timetable <ChevronRight size={14}/></button></div>
+                <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Planner")}>Study planner <ChevronRight size={14}/></button><button type="button" onClick={()=>navigateToPage("Timetable")}>Timetable <ChevronRight size={14}/></button></div>
               </article>
               <article className="dashboard-shortcut-card">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><GraduationCap size={19}/></span><span className="dashboard-shortcut-index">04</span></div>
                 <h3>Assess &amp; improve</h3><p>Practise for assessments and understand your progress.</p>
-                <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>setPage("Study & Exams")}>Assessments <ChevronRight size={14}/></button><button type="button" onClick={()=>setPage("Progress")}>My progress <ChevronRight size={14}/></button></div>
+                <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Study & Exams")}>Assessments <ChevronRight size={14}/></button><button type="button" onClick={()=>navigateToPage("Progress")}>My progress <ChevronRight size={14}/></button></div>
               </article>
             </div>
           </section>
-          <section className="dashboard-grid"><div className="glass-panel focus-panel"><div className="section-heading"><div><h2>Up next</h2><p>Your nearest deadlines and priorities.</p></div><button className="icon-button" aria-label="Open planner" onClick={()=>setPage("Planner")}><ChevronRight size={19}/></button></div>{openTasks.length?<TaskList tasks={openTasks.slice(0,5)} subjects={subjectById} onToggle={toggleTask} onEdit={openEditTask} onDelete={deleteTask}/>:<Empty icon={<Check size={21}/>} title="Nothing waiting on you" text="Add a task when you have something to plan." action="Add your first task" onAction={()=>openNewTask()}/>}<button className="text-button" onClick={()=>setPage("Planner")}>Open full planner <ArrowDownRight size={15}/></button></div>
+          <section className="dashboard-grid"><div className="glass-panel focus-panel"><div className="section-heading"><div><h2>Up next</h2><p>Your nearest deadlines and priorities.</p></div><button className="icon-button" aria-label="Open planner" onClick={()=>navigateToPage("Planner")}><ChevronRight size={19}/></button></div>{openTasks.length?<TaskList tasks={openTasks.slice(0,5)} subjects={subjectById} onToggle={toggleTask} onEdit={openEditTask} onDelete={deleteTask}/>:<Empty icon={<Check size={21}/>} title="Nothing waiting on you" text="Add a task when you have something to plan." action="Add your first task" onAction={()=>openNewTask()}/>}<button className="text-button" onClick={()=>navigateToPage("Planner")}>Open full planner <ArrowDownRight size={15}/></button></div>
           <div className="glass-panel week-panel"><div className="section-heading"><div><h2>Study time</h2><p>Minutes you have logged this week.</p></div><Clock3 size={20}/></div><div className="week-summary"><div><strong>{Math.floor(weekMinutes/60)}h {weekMinutes%60}m</strong><span>recorded this week</span></div><span className="week-trend">{Math.min(100,Math.round(weeklyHours/Math.max(1,goal)*100))}% of goal</span></div><div className="goal-track"><span style={{width:Math.min(100,weeklyHours/Math.max(1,goal)*100)+"%"}}/></div><div className="goal-label"><span>0h</span><span>{goal}h weekly goal</span></div><div className="session-actions"><label>Log a session<select id="quick-session-subject" defaultValue=""><option value="">General study</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><button className="secondary-button" onClick={()=>{const el=document.getElementById("quick-session-subject") as HTMLSelectElement|null;void logSession(el?.value?Number(el.value):null,25);}}>+25 min</button><button className="secondary-button" onClick={()=>{const el=document.getElementById("quick-session-subject") as HTMLSelectElement|null;void logSession(el?.value?Number(el.value):null,50);}}>+50 min</button></div><p className="subtle-note">Sessions are logged when you choose a duration. This does not run a background timer.</p></div></section>
           <UpcomingCalendar tasks={tasks} compact/>\n          <section className="bottom-note"><div className="note-icon"><Check size={15}/></div><p><strong>Your Studyspace data travels with your account.</strong> Subjects, tasks, study sessions, academic calendar records and personal files sync to your private Studyspace account when online. This device keeps an offline copy so you can continue studying without a connection.</p><span className="note-pill">CLOUD + OFFLINE</span></section></>}
         {page==="Today's Session"&&<TodaySession subjects={subjects}/>}
-        {page==="MIΛ"&&profile&&<MiaChatErrorBoundary><MiaChat profile={profile} subjects={subjects} variant="studio" onExit={() => { setPage("Overview"); setMobileMenu(false); }} initialAttachment={miaResourceStart?.file} initialPrompt={miaResourceStart?.prompt} onAttachmentConsumed={consumeMiaResourceStart}/></MiaChatErrorBoundary>}
-        {page==="Learning Studio"&&profile&&<LearningStudio subjects={subjects} learnerLevel={profile.level} grade={profile.grade} curriculum={profile.curriculum} onAskMia={startMiaWithPrompt} onOpenAssessments={()=>setPage("Study & Exams")} onOpenMaterials={()=>setPage("Study Materials & Resources")}/>}
-         {page==="Languages"&&<LanguageLearningHub onStartPractice={startMiaWithPrompt} educationLevel={profile?.level||""} grade={profile?.grade||""} curriculum={profile?.curriculum||""} subjects={profile?.subjects||[]} onOpenProfile={()=>setPage("My profile")}/>}
+        {page==="MIΛ"&&profile&&<MiaChatErrorBoundary><MiaChat profile={profile} subjects={subjects} variant="studio" onExit={() => { navigateToPage("Overview"); setMobileMenu(false); }} initialAttachment={miaResourceStart?.file} initialPrompt={miaResourceStart?.prompt} onAttachmentConsumed={consumeMiaResourceStart}/></MiaChatErrorBoundary>}
+        {page==="Learning Studio"&&profile&&<LearningStudio subjects={subjects} learnerLevel={profile.level} grade={profile.grade} curriculum={profile.curriculum} onAskMia={startMiaWithPrompt} onOpenAssessments={()=>navigateToPage("Study & Exams")} onOpenMaterials={()=>navigateToPage("Study Materials & Resources")}/>}
+         {page==="Languages"&&<LanguageLearningHub onStartPractice={startMiaWithPrompt} educationLevel={profile?.level||""} grade={profile?.grade||""} curriculum={profile?.curriculum||""} subjects={profile?.subjects||[]} onOpenProfile={()=>navigateToPage("My profile")}/>}
         {page==="Labs"&&<SubjectLabs subjects={subjects} studentId={cloudUserId}/>}
-        {page==="Subjects"&&<SubjectManager profile={profile} onSubjectsChanged={()=>void refresh()} onOpenPlanner={name=>{setPage("Planner");setSearch(name);}}/>}
+        {page==="Subjects"&&<SubjectManager profile={profile} onSubjectsChanged={()=>void refresh()} onOpenPlanner={name=>{navigateToPage("Planner");setSearch(name);}}/>}
         {page==="Study & Exams"&&<StudyExamsErrorBoundary><StudyExamsPage subjects={subjects} curriculum={profile?.curriculum || ""} educationLevel={profile?.level || ""}/></StudyExamsErrorBoundary>}
         {page==="Testimonials"&&<StudentFeedback currentPage="Testimonials" initialCategory="Testimonial" lockCategory/>}
         {page==="Help & feedback"&&<StudentFeedback currentPage={page}/> }
@@ -1630,13 +1640,13 @@ export default function App() {
         {page==="Timetable"&&<StudentTimetable subjects={subjects}/>}
         {page==="Planner"&&<section className="glass-panel planner-panel"><div className="section-heading"><div><h2>Study calendar</h2><p>Plan around your deadlines. Select a day to add a task.</p></div><span className="count-chip">{visibleTasks.length} shown</span></div><div className="filter-row"><div className="filter-tabs">{["All","Open","Overdue","Completed"].map(v=><button key={v} className={filter===v?"selected":""} onClick={()=>setFilter(v)}>{v}</button>)}</div><div className="filter-tabs"><button className={plannerMode==="week"?"selected":""} onClick={()=>setPlannerMode("week")}>Week view</button><button className={plannerMode==="list"?"selected":""} onClick={()=>setPlannerMode("list")}>List view</button><button className="primary-button compact-button" onClick={()=>openNewTask()}><Plus size={15}/> Add task</button></div></div>{plannerMode==="week"&&<WeekCalendar tasks={visibleTasks} subjects={subjectById} offset={weekOffset} onOffset={setWeekOffset} onAdd={openNewTask} onEdit={openEditTask}/ >}{plannerMode==="list"&&(visibleTasks.length?<TaskList tasks={visibleTasks} subjects={subjectById} onToggle={toggleTask} onEdit={openEditTask} onDelete={deleteTask}/>:<Empty icon={<CalendarDays size={22}/>} title={search||filter!=="All"?"No tasks match this view":"Your planner is ready"} text={search||filter!=="All"?"Try changing your search or filter.":"Add a task with a deadline, subject and priority to start planning."} action="Add a task" onAction={()=>openNewTask()}/>)}</section>}
         {page==="Academic Calendar"&&<><UpcomingCalendar tasks={tasks}/><AcademicCalendar/></>}
-        {page==="Progress"&&<><section className="stats-grid"><Stat label="TOTAL STUDY TIME" value={Math.floor(totalMinutes/60)+"h "+totalMinutes%60+"m"} detail={sessions.length+" sessions logged"} icon={<Clock3 size={17}/>} tone="blue"/><Stat label="TASKS COMPLETED" value={String(completedTasks.length)} detail={"of "+tasks.length+" total tasks"} icon={<Check size={17}/>} tone="mint"/><Stat label="SUBJECTS" value={String(subjects.length)} detail="In your workspace" icon={<BookOpen size={17}/>} tone="violet"/><Stat label="OVERDUE TASKS" value={String(overdue.length)} detail="Open tasks past their deadline" icon={<AlarmClock size={17}/>} tone="rose"/></section><section className="glass-panel progress-detail"><div className="section-heading"><div><h2>Subject progress</h2><p>Calculated from the tasks you have entered.</p></div><TrendingUp size={21}/></div>{subjects.length?<div className="progress-subject-list">{subjects.map(s=>{const ts=tasks.filter(t=>t.subjectId===s.id);const done=ts.filter(t=>t.done).length;const mins=sessions.filter(l=>l.subjectId===s.id).reduce((n,l)=>n+l.minutes,0);return <div className="progress-subject" key={s.id}><div className="progress-subject-heading"><span className="subject-dot" style={{background:s.color}}/><strong>{s.name}</strong><span>{done}/{ts.length} tasks · {Math.floor(mins/60)}h {mins%60}m</span></div><div className="progress-track"><span style={{width:(ts.length?done/ts.length*100:0)+"%",background:s.color}}/></div></div>})}</div>:<Empty icon={<TrendingUp size={22}/>} title="Progress starts with your data" text="Add subjects and complete tasks to see meaningful progress here." action="Add a subject" onAction={()=>setPage("Subjects")}/>}<div className="progress-total"><strong>{completedTasks.length} of {tasks.length}</strong><span>tasks completed</span><div className="progress-track"><span style={{width:(tasks.length?completedTasks.length/tasks.length*100:0)+"%"}}/></div></div></section><section className="glass-panel session-history"><div className="section-heading"><div><h2>Recent study sessions</h2><p>Sessions you explicitly logged.</p></div><Clock3 size={20}/></div>{sessions.length?<div className="session-list">{sessions.slice(0,12).map(s=><div className="session-row" key={s.id}><div className="session-icon"><Clock3 size={16}/></div><div><strong>{subjectById.get(s.subjectId??-1)?.name??"General study"}</strong><span>{new Date(s.date).toLocaleString()}</span></div><b>{s.minutes} min</b></div>)}</div>:<p className="subtle-note">No study sessions logged yet. Log one from the Overview page.</p>}</section><StudentProgressPage onOpenReferrals={()=>setPage("Rewards & referrals")}/></>}
+        {page==="Progress"&&<><section className="stats-grid"><Stat label="TOTAL STUDY TIME" value={Math.floor(totalMinutes/60)+"h "+totalMinutes%60+"m"} detail={sessions.length+" sessions logged"} icon={<Clock3 size={17}/>} tone="blue"/><Stat label="TASKS COMPLETED" value={String(completedTasks.length)} detail={"of "+tasks.length+" total tasks"} icon={<Check size={17}/>} tone="mint"/><Stat label="SUBJECTS" value={String(subjects.length)} detail="In your workspace" icon={<BookOpen size={17}/>} tone="violet"/><Stat label="OVERDUE TASKS" value={String(overdue.length)} detail="Open tasks past their deadline" icon={<AlarmClock size={17}/>} tone="rose"/></section><section className="glass-panel progress-detail"><div className="section-heading"><div><h2>Subject progress</h2><p>Calculated from the tasks you have entered.</p></div><TrendingUp size={21}/></div>{subjects.length?<div className="progress-subject-list">{subjects.map(s=>{const ts=tasks.filter(t=>t.subjectId===s.id);const done=ts.filter(t=>t.done).length;const mins=sessions.filter(l=>l.subjectId===s.id).reduce((n,l)=>n+l.minutes,0);return <div className="progress-subject" key={s.id}><div className="progress-subject-heading"><span className="subject-dot" style={{background:s.color}}/><strong>{s.name}</strong><span>{done}/{ts.length} tasks · {Math.floor(mins/60)}h {mins%60}m</span></div><div className="progress-track"><span style={{width:(ts.length?done/ts.length*100:0)+"%",background:s.color}}/></div></div>})}</div>:<Empty icon={<TrendingUp size={22}/>} title="Progress starts with your data" text="Add subjects and complete tasks to see meaningful progress here." action="Add a subject" onAction={()=>navigateToPage("Subjects")}/>}<div className="progress-total"><strong>{completedTasks.length} of {tasks.length}</strong><span>tasks completed</span><div className="progress-track"><span style={{width:(tasks.length?completedTasks.length/tasks.length*100:0)+"%"}}/></div></div></section><section className="glass-panel session-history"><div className="section-heading"><div><h2>Recent study sessions</h2><p>Sessions you explicitly logged.</p></div><Clock3 size={20}/></div>{sessions.length?<div className="session-list">{sessions.slice(0,12).map(s=><div className="session-row" key={s.id}><div className="session-icon"><Clock3 size={16}/></div><div><strong>{subjectById.get(s.subjectId??-1)?.name??"General study"}</strong><span>{new Date(s.date).toLocaleString()}</span></div><b>{s.minutes} min</b></div>)}</div>:<p className="subtle-note">No study sessions logged yet. Log one from the Overview page.</p>}</section><StudentProgressPage onOpenReferrals={()=>navigateToPage("Rewards & referrals")}/></>}
         {page==="My Level & Badges"&&<StudentGamificationPage/>}
         {page==="Games"&&<GamesHub profile={profile} ownerId={cloudUserId}/> }
         {page==="Rewards & referrals"&&<StudentReferralPage/>}
-        {page==="Friends"&&<StudentFriendsPage onOpenMessages={learnerId=>{setMessageInitialContactId(learnerId);setPage("Messages");}}/>}
+        {page==="Friends"&&<StudentFriendsPage onOpenMessages={learnerId=>{setMessageInitialContactId(learnerId);navigateToPage("Messages");}}/>}
          {page==="Messages"&&<StudentMessagesPage initialContactId={messageInitialContactId}/> }
-        {page==="Settings"&&<section className="settings-stack"><div className="glass-panel settings-card"><div className="section-heading"><div><h2>My profile</h2><p>Manage your name preference, school details, subjects and profile picture.</p></div><UserRound size={20}/></div><div className="setting-row"><div><strong>Profile and academic details</strong><span>Some account identity and guardian details remain protected.</span></div><button type="button" className="secondary-button" onClick={()=>setPage("My profile")}>Open my profile <ChevronRight size={15}/></button></div></div><StudentAccountSecurity/><div className="glass-panel settings-card"><div className="section-heading"><div><h2>Appearance</h2><p>Choose the look that works best for you.</p></div><Sun size={20}/></div><div className="setting-row"><div><strong>Colour theme</strong><span>Switch between dark and light glass styles.</span></div><div className="theme-options" role="group" aria-label="Colour theme"><button type="button" className={theme==="dark"?"chosen":""} aria-pressed={theme==="dark"} onClick={()=>setTheme("dark")}><Moon size={15}/> Dark</button><button type="button" className={theme==="light"?"chosen":""} aria-pressed={theme==="light"} onClick={()=>setTheme("light")}><Sun size={15}/> Light</button></div></div><div className="setting-row"><div><strong>Weekly study goal</strong><span>Used to calculate your progress indicator.</span></div><label className="goal-input"><input type="number" min="1" max="168" value={goal} onChange={e=>{const n=Math.max(1,Math.min(168,Number(e.target.value)||1));setGoal(n);try{localStorage.setItem(studentStorageKey("studyspace-weekly-goal"),String(n));localStorage.setItem(studentStorageKey("studyspace-weekly-goal-updated-at"),new Date().toISOString());}catch{/* Goal still works for this session. */}}}/> hours</label></div></div>
+        {page==="Settings"&&<section className="settings-stack"><div className="glass-panel settings-card"><div className="section-heading"><div><h2>My profile</h2><p>Manage your name preference, school details, subjects and profile picture.</p></div><UserRound size={20}/></div><div className="setting-row"><div><strong>Profile and academic details</strong><span>Some account identity and guardian details remain protected.</span></div><button type="button" className="secondary-button" onClick={()=>navigateToPage("My profile")}>Open my profile <ChevronRight size={15}/></button></div></div><StudentAccountSecurity/><div className="glass-panel settings-card"><div className="section-heading"><div><h2>Appearance</h2><p>Choose the look that works best for you.</p></div><Sun size={20}/></div><div className="setting-row"><div><strong>Colour theme</strong><span>Switch between dark and light glass styles.</span></div><div className="theme-options" role="group" aria-label="Colour theme"><button type="button" className={theme==="dark"?"chosen":""} aria-pressed={theme==="dark"} onClick={()=>setTheme("dark")}><Moon size={15}/> Dark</button><button type="button" className={theme==="light"?"chosen":""} aria-pressed={theme==="light"} onClick={()=>setTheme("light")}><Sun size={15}/> Light</button></div></div><div className="setting-row"><div><strong>Weekly study goal</strong><span>Used to calculate your progress indicator.</span></div><label className="goal-input"><input type="number" min="1" max="168" value={goal} onChange={e=>{const n=Math.max(1,Math.min(168,Number(e.target.value)||1));setGoal(n);try{localStorage.setItem(studentStorageKey("studyspace-weekly-goal"),String(n));localStorage.setItem(studentStorageKey("studyspace-weekly-goal-updated-at"),new Date().toISOString());}catch{/* Goal still works for this session. */}}}/> hours</label></div></div>
           <StudyReminders preferredDays={profile.preferredDays} showSettings={true} userId={cloudUserId}/>
           <NotificationPreferencesPanel/>
           <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Cloud synchronisation</h2><p>Keep your planner consistent across devices. Offline changes are queued on this device and uploaded when your connection returns.</p></div><Cloud size={20}/></div><div className="setting-row"><div><strong>{syncStatus==="synced"?"Connected and synchronised":syncStatus==="syncing"?"Synchronising your workspace":syncStatus==="offline"?"Offline · safe to keep studying":syncStatus==="error"?"Synchronisation needs attention":"Checking your connection"}</strong><span>{syncMessage || "Studyspace is checking your student account and available cloud records."}{lastSyncAt ? " Last successful sync: " + new Date(lastSyncAt).toLocaleString() + "." : ""}</span></div><button className="secondary-button" onClick={()=>setSyncRequested(value=>value+1)} disabled={syncStatus==="syncing" || !navigator.onLine}><RefreshCw size={15}/>{syncStatus==="syncing"?"Syncing…":"Sync now"}</button></div></div>
@@ -1655,7 +1665,7 @@ export default function App() {
         { label: "Planner", page: "Planner" as Page, icon: CalendarDays, active: ["Planner", "Timetable", "Academic Calendar"].includes(page) },
         { label: "Tests", page: "Study & Exams" as Page, icon: GraduationCap, active: page === "Study & Exams" },
         { label: "MIΛ", page: "MIΛ" as Page, icon: Brain, active: false },
-      ].map(item => <button type="button" key={item.label} className={"mobile-bottom-nav-item" + (item.active ? " active" : "")} aria-current={item.active ? "page" : undefined} onClick={() => setPage(item.page)}>
+      ].map(item => <button type="button" key={item.label} className={"mobile-bottom-nav-item" + (item.active ? " active" : "")} aria-current={item.active ? "page" : undefined} onClick={() => navigateToPage(item.page)}>
         <item.icon size={19}/><span>{item.label}</span>
       </button>)}
       <button type="button" className={"mobile-bottom-nav-item" + (mobileMenu ? " active" : "")} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(value => !value)}>
@@ -1706,6 +1716,7 @@ export default function App() {
           <div><span className="eyebrow">YOUR LEARNING PROFILE</span><h2 id="profile-setup-title">Complete your profile</h2><p>Confirm your education stage, grade or year, curriculum or qualification details, and subjects so MIΛ and your study plan can use the right academic context. You can do this now or choose Later and return to it.</p></div>
           <button type="button" className="secondary-button" onClick={() => setProfileSetupPromptOpen(false)}>Later</button>
         </div>
+        <Suspense fallback={<section className="glass-panel loading-panel" role="status"><div className="loader"/><strong>Opening your profile…</strong><p>Loading your saved profile details.</p></section>}>
         <StudentProfileEditor profile={profile} avatarUrl={avatarUrl} startEditing={true} onSaved={(next, planSaved) => {
           setProfile(next);
           if (planSaved) setProfileGoalDataSaved(true);
@@ -1717,6 +1728,7 @@ export default function App() {
           }
           setSyncRequested(value => value + 1);
         }}/>
+        </Suspense>
       </section>
     </div>}
     {expiredAccess && page !== "Subscription" && <div className="access-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="access-lock-title">
@@ -1726,7 +1738,7 @@ export default function App() {
         <h2 id="access-lock-title">Your learning space is locked</h2>
         <p>Your free trial or paid plan has ended. Your Student ID, profile and saved work remain linked to your account, but learning features are paused until a paid plan is activated.</p>
         <p>Open Subscriptions to choose a plan. You will be taken to WhatsApp to send your Student ID and selected plan to StudySpace.</p>
-        <button className="primary-button" onClick={() => { setPage("Subscription"); setMobileMenu(false); }}>Choose a subscription plan</button>
+        <button className="primary-button" onClick={() => { navigateToPage("Subscription"); setMobileMenu(false); }}>Choose a subscription plan</button>
       </section>
     </div>}
     {trialReminder && !expiredAccess && <div className="trial-reminder-overlay" role="dialog" aria-modal="true" aria-labelledby="trial-reminder-title">
@@ -1735,7 +1747,7 @@ export default function App() {
         <span className="eyebrow">24-HOUR TRIAL REMINDER</span>
         <h2 id="trial-reminder-title">Your free trial ends tomorrow</h2>
         <p>You have enjoyed 6 days of free StudySpace access. There are 24 hours remaining. Choose a plan now to avoid interruption when your trial ends.</p>
-        <button className="primary-button" onClick={() => { setTrialReminder(false); setPage("Subscription"); }}>Choose a plan</button>
+        <button className="primary-button" onClick={() => { setTrialReminder(false); navigateToPage("Subscription"); }}>Choose a plan</button>
         <button className="access-expiry-secondary" onClick={() => setTrialReminder(false)}>Continue studying</button>
       </section>
     </div>}
