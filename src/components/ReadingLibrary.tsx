@@ -50,10 +50,11 @@ export default function ReadingLibrary(){
  useEffect(()=>{void load()},[load])
  useEffect(()=>{const onOnline=()=>{setOffline(false);void load()},onOffline=()=>setOffline(true);window.addEventListener('online',onOnline);window.addEventListener('offline',onOffline);return()=>{window.removeEventListener('online',onOnline);window.removeEventListener('offline',onOffline)}},[load])
  async function saveProgress(next:Progress,bookId=active?.id){
+  const client=supabase
   if(!bookId)return
   const stamped={...next,updated_at:new Date().toISOString()}
   setProgressByBook(current=>{const merged={...current,[bookId]:stamped};if(owner){try{localStorage.setItem(progressKey(owner),JSON.stringify(merged))}catch{}}return merged})
-  if(!owner||!supabase||!navigator.onLine){setNotice('Progress saved on this device and will sync when you reconnect.');return}
+  if(!owner||!client||!navigator.onLine){setNotice('Progress saved on this device and will sync when you reconnect.');return}
   const {error}=await client.from('studyspace_book_progress').upsert({learner_id:owner,book_id:bookId,last_chapter:stamped.last_chapter,bookmark_chapter:stamped.bookmark_chapter,completed_chapters:stamped.completed_chapters,updated_at:stamped.updated_at},{onConflict:'learner_id,book_id'})
   setNotice(error?'Progress is saved on this device and will sync later.':'Reading progress synced.')
  }
