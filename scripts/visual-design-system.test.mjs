@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+const pwa = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
 
 test("student experience keeps the premium glass design layer", () => {
   assert.match(css, /Study Space premium glass experience/);
@@ -44,6 +45,7 @@ test("Student typography uses the shared self-hosted DM Sans font without remote
   assert.match(css, /@font-face\{font-family:'DM Sans'/);
   assert.match(css, /studyspace-website\/assets\/fonts\/dm-sans-latin-wght-normal\.woff2/);
   assert.doesNotMatch(css, /fonts\.googleapis\.com|Manrope/);
+  assert.match(pwa, /studyspace-shared-brand-fonts/);
 });
 test("Student light palette keeps accessible purple text and dark purple controls", () => {
   assert.match(css, /--bg:#F4F0EC/);
