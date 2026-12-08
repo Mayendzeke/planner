@@ -73,14 +73,19 @@ export default function ReadingLibrary(){
   if(!answer){setFeedback(current=>({...current,[question.id]:{error:'Choose or enter an answer first.'}}));return}
   if(!supabase||!owner||!navigator.onLine){setNotice('Connect to the internet to submit and mark comprehension answers. Your reading progress remains available offline.');return}
   setSubmitting(current=>({...current,[question.id]:true}))
-  const {data,error}=await supabase.rpc('submit_studyspace_book_answer',{p_question_id:question.id,p_answer:answer})
-  if(error)setFeedback(current=>({...current,[question.id]:{error:error.message}}))
-  else{
-   const row=(Array.isArray(data)?data[0]:data) as {is_correct:boolean;correct_answer:unknown;explanation:string;attempt_number:number}|null
-   if(!row)setFeedback(current=>({...current,[question.id]:{error:'The answer could not be marked. Please try again.'}}))
-   else setFeedback(current=>({...current,[question.id]:{is_correct:row.is_correct,correct_answer:row.correct_answer,explanation:row.explanation,attempt_number:row.attempt_number}}))
+  try{
+   const {data,error}=await supabase.rpc('submit_studyspace_book_answer',{p_question_id:question.id,p_answer:answer})
+   if(error)setFeedback(current=>({...current,[question.id]:{error:error.message}}))
+   else{
+    const row=(Array.isArray(data)?data[0]:data) as {is_correct:boolean;correct_answer:unknown;explanation:string;attempt_number:number}|null
+    if(!row)setFeedback(current=>({...current,[question.id]:{error:'The answer could not be marked. Please try again.'}}))
+    else setFeedback(current=>({...current,[question.id]:{is_correct:row.is_correct,correct_answer:row.correct_answer,explanation:row.explanation,attempt_number:row.attempt_number}}))
+   }
+  }catch(submitError){
+   setFeedback(current=>({...current,[question.id]:{error:submitError instanceof Error?submitError.message:'The answer could not be submitted.'}}))
+  }finally{
+   setSubmitting(current=>({...current,[question.id]:false}))
   }
-  setSubmitting(current=>({...current,[question.id]:false}))
  }
  if(active)return <section className="reading-library"><header className="reading-topbar"><button type="button" className="reading-back" onClick={()=>setActive(null)}><ArrowLeft size={17}/> Library</button><div><span>{active.language} · {active.genre}</span><strong>{active.title}</strong></div><div className="reading-type-controls"><button type="button" aria-label="Decrease text size" onClick={()=>setFontScale(v=>Math.max(.85,v-.1))}>A−</button><Type size={16}/><button type="button" aria-label="Increase text size" onClick={()=>setFontScale(v=>Math.min(1.4,v+.1))}>A+</button></div></header><div className="reading-book-layout"><aside className="reading-chapter-list"><div className="reading-book-cover"><BookOpen size={26}/><strong>{active.title}</strong><span>{active.author}</span></div><p>CONTENTS</p>{chapters.map(chapter=><button type="button" key={chapter.id} className={chapter.chapter_number===currentChapter?.chapter_number?'selected':''} onClick={()=>chooseChapter(chapter.chapter_number)}><span>{String(chapter.chapter_number).padStart(2,'0')}</span>{chapter.title}{progress.completed_chapters.includes(chapter.chapter_number)&&<CheckCircle2 size={14}/>}</button>)}</aside><article className="reading-page"><div className="reading-chapter-kicker">CHAPTER {currentChapter?.chapter_number||1} OF {chapters.length}</div><h1>{currentChapter?.title||'No chapter available'}</h1><div className="reading-prose" style={{fontSize:(1.05*fontScale)+'rem'}}>{(currentChapter?.body||'This book has no published chapters yet.').split(/\n{2,}/).map((paragraph,index)=><p key={index}>{paragraph}</p>)}</div>
  {currentGlossary.length>0&&<section className="reading-glossary"><div className="reading-section-heading"><h2>Vocabulary for revision</h2><span>{active.language==='siSwati'?'siSwati · English':'English · siSwati'}</span></div><div className="reading-glossary-grid">{currentGlossary.map((entry,index)=><article className="reading-glossary-entry" key={entry.term+index}><strong>{entry.term}</strong><p>{entry.definition}</p>{entry.translation&&<small>Translation: {entry.translation}</small>}{entry.example&&<small>Example: {entry.example}</small>}</article>)}</div></section>}
