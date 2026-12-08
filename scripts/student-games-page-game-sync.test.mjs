@@ -12,7 +12,7 @@ test("Games is a first-class Student navigation page and receives the authentica
   assert.match(app, /"Games" \|/);
   assert.match(app, /\{ name: "Games", icon: Gamepad2 \}/);
   assert.match(app, /\{ name: "My Level & Badges", icon: Trophy \}/);
-  assert.match(app, /page==="Games"&&<StudentGamesPage ownerId=\{cloudUserId\}/);
+  assert.match(app, /page\s*===\s*"Games"\s*&&\s*<StudentGamesPage\s+ownerId=\{cloudUserId\}/);
 });
 
 test("game hub loads only the server catalogue and starts scored games through server RPC", () => {
