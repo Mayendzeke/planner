@@ -29,3 +29,7 @@ test("student-facing game states do not display an awaiting-review lock", () => 
   assert.doesNotMatch(component, /AWAITING REVIEW|awaiting fresh educator-reviewed content/i);
   assert.match(component, /PRACTICE MODE/);
 });
+
+test("analogue clock hour hand advances by half a degree per minute", () => {
+  assert.match(component, /c\.hour_hand\*30\+c\.minute_hand\*0\.5/);
+});
