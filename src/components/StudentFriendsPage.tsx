@@ -60,10 +60,12 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
 
   const loadPublicDetails = useCallback(async (learnerIds:string[]) => {
     if (!supabase || !learnerIds.length) return;
-    const ids = [...new Set(learnerIds)].slice(0,24);
-    const { data, error: detailsError } = await supabase.rpc("get_studyspace_friend_public_details", { p_learner_ids: ids });
-    if (detailsError) return;
-    const rows = (data ?? []) as PublicProfileDetails[];
+    const ids = [...new Set(learnerIds)];
+    const batches = await Promise.all(Array.from({length:Math.ceil(ids.length/24)},(_,index)=>
+      supabase!.rpc("get_studyspace_friend_public_details",{p_learner_ids:ids.slice(index*24,(index+1)*24)})
+    ));
+    if (batches.some(batch=>batch.error)) return;
+    const rows = batches.flatMap(batch=>(batch.data??[]) as PublicProfileDetails[]);
     const enriched = await Promise.all(rows.map(async row => {
       let avatarUrl = "";
       if (row.is_visible && row.avatar_path) {
