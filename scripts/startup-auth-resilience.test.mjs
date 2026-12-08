@@ -44,6 +44,7 @@ test("account access, cloud profile hydration and IndexedDB hydration cannot lea
   assert.ok(app.includes('.single(), 15000, "The account access check timed out.'));
   assert.ok(app.includes("withTimeout(Promise.all([\n          supabase.from(\"profiles\")"));
   assert.ok(app.includes("The learning profile request timed out."));
+  assert.ok(app.includes("}, [cloudUserId, termsAccepted, accessRetry]);"));
   assert.ok(app.includes("withTimeout(Promise.all([plannerDb.subjects.toArray()"));
   assert.ok(app.includes("setAccessLoading(false)"));
 });
