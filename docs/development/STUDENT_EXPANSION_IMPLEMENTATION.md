@@ -2,6 +2,19 @@
 
 This branch begins Phase 1 of the Study Space expansion. The full cross-app specification and confirmed annual award rules are maintained in the Monitor repository at `docs/development/STUDY_SPACE_EXPANSION_BUILD_PLAN.md`.
 
+## Current draft-branch status — not deployed
+
+The Student implementation now includes:
+- Reading Library discovery and reader with chapter navigation, text sizing, bookmarks, reading progress and account-separated IndexedDB offline caching.
+- Live tutor-session focus mode driven by the authoritative live session state; scheduled sessions do not lock the entertainment areas.
+- Local referral QR generation and in-app camera scanning, with manual code entry fallback.
+- Annual school award shelf on the student profile, with rank/year/benefit display, account-bound QR issue and direct redemption.
+- People You May Know profile image, institution, XP and award badges, gated by an explicit public-profile opt-in that is off by default.
+
+These features depend on the matching Monitor PR #93 migrations for the reading library, annual awards and privacy controls. The PRs remain drafts; nothing in this branch has been deployed or applied to production.
+
+The 110 manuscripts are not yet authored, reviewed or published. The 14 local-practice games remain non-rewarding; scored play stays disabled until the server validation/content requirements are satisfied. Android APK and Windows EXE packaging is still outstanding.
+
 ## Phase 1 student deliverables
 - A native-feeling in-app reading library and reader, integrated into existing navigation and design patterns.
 - Catalogue discovery by genre, language and reading level, with server-enforced eligibility; primary learners see only works approved for their education level.
