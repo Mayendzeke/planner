@@ -69,7 +69,7 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
     const enriched = await Promise.all(rows.map(async row => {
       let avatarUrl = "";
       if (row.is_visible && row.avatar_path) {
-        const { data: signed } = await supabase!.storage.from("studyspace-avatars").createSignedUrl(row.avatar_path, 3600);
+        const { data: signed } = await supabase!.storage.from("studyspace-avatars").createSignedUrl(row.avatar_path, 300);
         avatarUrl = signed?.signedUrl || "";
       }
       return { ...row, avatarUrl };
