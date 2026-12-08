@@ -22,8 +22,8 @@ test("student sidebar navigation is grouped by learning task", () => {
 });
 
 test("SiSwati language learning is available in the LEARN navigation group", () => {
-  assert.match(app, /names: \["Learning Studio", "MIΛ", "Subjects", "Labs", "Study & Exams", "Study Materials & Resources", "Languages"\]/);
-  assert.match(app, /label: "Learn"[\s\S]*?"Languages"\].includes\(page\)/);
+  assert.match(app, /names: \["Learning Studio", "MIΛ", "Subjects", "Labs", "Study & Exams", "Study Materials & Resources", "Reading Library", "Languages"\]/);
+  assert.match(app, /label: "Learn"[\s\S]*?"Reading Library", "Languages"\].includes\(page\)/);
   assert.match(app, /name: "Languages", icon: Languages/);
 });
 
