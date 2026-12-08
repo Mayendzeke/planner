@@ -33,3 +33,8 @@ test("queue retries preserve server-authoritative scoring and expose durable sta
   assert.match(queue, /retryFailedGameResults/);
   assert.match(queue, /typeof navigator !== "undefined" && !navigator\.onLine/);
 });
+
+test("server maximum scores are stored and exposed in the typed offline result", () => {
+  assert.match(db, /maxScore\?: number/);
+  assert.match(queue, /maxScore: result\.max_score/);
+});
