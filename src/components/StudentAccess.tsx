@@ -2,6 +2,7 @@ import "../auth-experience.css";
 import { useEffect, useState } from "react";
 import { BookOpen, LockKeyhole, ShieldCheck, Sparkles, UserRound, MessageCircle, X, Users, Download, Eye, EyeOff } from "lucide-react";
 import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "../lib/supabase";
+import { withTimeout } from "../lib/withTimeout.js";
 import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./TermsAndConditions";
 import DateOfBirthField from "./DateOfBirthField";
 
@@ -95,10 +96,10 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
     if (originError) { setError(originError); return; }
     setError(""); setNotice(""); setGoogleBusy(true);
     try {
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      const { error: oauthError } = await withTimeout(supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: STUDENT_AUTH_REDIRECT_URL, queryParams: { prompt: "select_account" } },
-      });
+      }), 15000, "Google sign-in did not respond. Check your connection and try again.");
       if (oauthError) throw oauthError;
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Google sign-in could not be started.");
@@ -127,7 +128,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
     setBusy(true);
     try {
       if (mode === "enrol") {
-        const { data, error: invokeError } = await supabase.functions.invoke("enrol-learner", {
+        const { data, error: invokeError } = await withTimeout(supabase.functions.invoke("enrol-learner", {
           // Public enrolment sends no pre-issued credentials; the server generates the Student ID.
           // Invitation details are only sent when the deployment is in invitation-only mode.
           body: {
@@ -143,7 +144,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
             acceptedByName: adultRegistration ? fullName.trim() : "",
             acceptanceRole: adultRegistration ? "adult_learner" : "",
           }
-        });
+        }), 20000, "Registration is taking longer than expected. Check your connection before retrying.");
         if (invokeError) throw invokeError;
         if (!data?.success) throw new Error(data?.error || "The account could not be created.");
         const registeredStudentId = typeof data.studentId === "string" && /^STU-[A-Z0-9]{8}$/.test(data.studentId)
@@ -155,9 +156,9 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
           let guardianUrl = typeof data.guardianUrl === "string" ? data.guardianUrl : null;
           let pendingMessage = data.message || "Your account is registered and waiting for guardian verification.";
           if (!guardianUrl) {
-            const linkResult = await supabase.functions.invoke("guardian-consent", {
+            const linkResult = await withTimeout(supabase.functions.invoke("guardian-consent", {
               body: { action: "issue_invite", studentId: registeredStudentId, password },
-            });
+            }), 15000, "Your account is registered, but the guardian invitation is taking longer than expected. A StudySpace representative can complete this step in Monitor.");
             if (!linkResult.error && linkResult.data?.success && typeof linkResult.data.guardianUrl === "string") {
               guardianUrl = linkResult.data.guardianUrl;
             } else {
@@ -185,14 +186,14 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
         setTermsAccepted(false);
         setTermsAcceptedByName("");
         try {
-          const { data: signInData, error: signInError } = await supabase.functions.invoke("student-sign-in", {
+          const { data: signInData, error: signInError } = await withTimeout(supabase.functions.invoke("student-sign-in", {
             body: { studentId: registeredStudentId, password }
-          });
+          }), 15000, "Your account was created, but automatic sign-in timed out. Sign in using your new Student ID.");
           if (!signInError && signInData?.success && signInData?.access_token && signInData?.refresh_token) {
-            const { error: sessionError } = await supabase.auth.setSession({
+            const { error: sessionError } = await withTimeout(supabase.auth.setSession({
               access_token: signInData.access_token,
               refresh_token: signInData.refresh_token
-            });
+            }), 12000, "Your secure sign-in session could not be saved. Please sign in again.");
             if (!sessionError) return;
           }
         } catch {
@@ -202,14 +203,14 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
         setPassword("");
         setMode("signin");
       } else {
-        const { data, error: invokeError } = await supabase.functions.invoke("student-sign-in", {
+        const { data, error: invokeError } = await withTimeout(supabase.functions.invoke("student-sign-in", {
           body: { studentId: studentId.trim().toUpperCase(), password }
-        });
+        }), 15000, "Sign-in is taking longer than expected. Check your connection and try again.");
         if (invokeError) throw invokeError;
         if (!data?.success || !data?.access_token || !data?.refresh_token) throw new Error(data?.error || "Student ID or password is incorrect.");
-        const { error: sessionError } = await supabase.auth.setSession({
+        const { error: sessionError } = await withTimeout(supabase.auth.setSession({
           access_token: data.access_token, refresh_token: data.refresh_token
-        });
+        }), 12000, "Your secure sign-in session could not be saved. Please try again.");
         if (sessionError) throw sessionError;
         // App-level auth state listener opens the workspace after this session is stored.
       }

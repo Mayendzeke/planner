@@ -25,8 +25,10 @@ import "./brand-home-link.css";
 
 import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./components/TermsAndConditions";
 import SplashScreen from "./components/SplashScreen";
+import StartupStatus from "./components/StartupStatus";
 import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "./lib/supabase";
 import { runLogoHandoff } from "./lib/logoTransition";
+import { withTimeout } from "./lib/withTimeout.js";
 import DailyXpRewardToast from "./components/DailyXpRewardToast";
 import StudentLiveSessionFocus, { type LiveFocusSession } from "./components/StudentLiveSessionFocus";
 import "./student-focus-mode.css";
@@ -183,6 +185,7 @@ export default function App() {
   }, []);
   const consumeMiaResourceStart = useCallback(() => setMiaResourceStart(null), []);
   const [cloudAuthReady, setCloudAuthReady] = useState(!supabase);
+  const [authInitializationError, setAuthInitializationError] = useState("");
   const [cloudUserId, setCloudUserId] = useState<string | null>(null);
   const [liveFocusSession, setLiveFocusSession] = useState<LiveFocusSession | null>(null);
   const handleLiveFocusChange = useCallback((session: LiveFocusSession | null) => setLiveFocusSession(session), []);
@@ -215,10 +218,12 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [splashElapsed, setSplashElapsed] = useState(false);
   const [splashDelayElapsed, setSplashDelayElapsed] = useState(false);
+  const splashHandoffStartedRef = useRef(false);
   const [expiredAccess, setExpiredAccess] = useState(false);
   const [accessLoading, setAccessLoading] = useState(false);
   const [adminAccountDetected, setAdminAccountDetected] = useState(false);
   const [accessStatusError, setAccessStatusError] = useState("");
+  const [profileRestoreError, setProfileRestoreError] = useState("");
   const [accessRetry, setAccessRetry] = useState(0);
   const [termsAccepted, setTermsAccepted] = useState<boolean | null>(null);
   const [termsConsentChecked, setTermsConsentChecked] = useState(false);
@@ -274,17 +279,13 @@ export default function App() {
   useEffect(() => {
     if (!supabase) { setCloudAuthReady(true); return; }
     let alive = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!alive) return;
-      const initialUserId = data.session?.user.id ?? null;
-      const initialName = data.session?.user.user_metadata?.full_name ?? data.session?.user.user_metadata?.fullName ?? "";
-      lastAuthUserIdRef.current = initialUserId;
-      setCloudUserId(initialUserId);
-      setCloudUserName(typeof initialName === "string" ? initialName : "");
-      setMustChangePassword(data.session?.user.app_metadata?.must_change_password === true);
-      setCloudAuthReady(true);
-    });
+    let authEventReceived = false;
+
+    // Subscribe before reading the persisted session. This prevents an OAuth
+    // callback event from being overwritten by a slower initial getSession().
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      authEventReceived = true;
+      setAuthInitializationError("");
       const nextUserId = session?.user.id ?? null;
       const identityChanged = nextUserId !== lastAuthUserIdRef.current;
       if (identityChanged) {
@@ -315,13 +316,35 @@ export default function App() {
         }
       }
       // Token refreshes for the same user must not clear the already-checked
-      // terms state or the app would remain on the splash screen indefinitely.
+      // terms state or restart the initial splash sequence.
       const nextName = session?.user.user_metadata?.full_name ?? session?.user.user_metadata?.fullName ?? "";
       setCloudUserId(nextUserId);
       setCloudUserName(typeof nextName === "string" ? nextName : "");
       setMustChangePassword(session?.user.app_metadata?.must_change_password === true);
       setCloudAuthReady(true);
     });
+
+    void withTimeout(
+      supabase.auth.getSession(),
+      12000,
+      "The secure sign-in check timed out. Refresh the page to try again.",
+    ).then(({ data, error: sessionError }) => {
+      if (!alive || authEventReceived) return;
+      if (sessionError) throw sessionError;
+      const initialUserId = data.session?.user.id ?? null;
+      const initialName = data.session?.user.user_metadata?.full_name ?? data.session?.user.user_metadata?.fullName ?? "";
+      lastAuthUserIdRef.current = initialUserId;
+      setCloudUserId(initialUserId);
+      setCloudUserName(typeof initialName === "string" ? initialName : "");
+      setMustChangePassword(data.session?.user.app_metadata?.must_change_password === true);
+      setAuthInitializationError("");
+    }).catch(reason => {
+      if (!alive || authEventReceived) return;
+      setAuthInitializationError(reason instanceof Error ? reason.message : "The secure sign-in check could not be completed.");
+    }).finally(() => {
+      if (alive && !authEventReceived) setCloudAuthReady(true);
+    });
+
     return () => { alive = false; subscription.unsubscribe(); };
   }, []);
 
@@ -364,11 +387,12 @@ export default function App() {
     setAccessStatusError("");
 
     const checkAccess = async () => {
-      const { data, error: checkError } = await supabase!
+      try {
+      const { data, error: checkError } = await withTimeout(supabase!
         .from("profiles")
         .select("role,student_id,account_status,date_of_birth,subscription_tier,subscription_expires_at,trial_started_at,trial_expires_at,trial_reminder_shown_at,terms_accepted_at,terms_version")
         .eq("id", cloudUserId)
-        .single();
+        .single(), 15000, "The account access check timed out. Please retry.");
 
       if (!alive) return;
       if (checkError || !data) {
@@ -441,6 +465,15 @@ export default function App() {
         const { data: marked, error: reminderError } = await supabase!.rpc("mark_studyspace_trial_reminder_shown");
         if (alive && !reminderError && marked === true) setTrialReminder(true);
       }
+      } catch (reason) {
+        if (!alive) return;
+        setStudentNumber("");
+        setAccessStatusError("StudySpace could not verify this account’s access status. "
+          + (reason instanceof Error ? reason.message : "Reconnect and retry."));
+        setAccessLoading(false);
+        setExpiredAccess(true);
+        suppressCloudSyncRef.current = true;
+      }
     };
 
     void checkAccess();
@@ -472,8 +505,18 @@ export default function App() {
   );
 
   useEffect(() => {
-    if (!splashDelayElapsed || !splashDestinationReady || splashElapsed) return;
-    runLogoHandoff(() => setSplashElapsed(true));
+    if (!splashDelayElapsed || splashElapsed || splashHandoffStartedRef.current) return;
+    // Guard the logo transition itself, not just its completion callback. This
+    // prevents destination readiness changes from starting a second handoff.
+    splashHandoffStartedRef.current = true;
+    if (splashDestinationReady) {
+      runLogoHandoff(() => setSplashElapsed(true));
+      return;
+    }
+    // The animated intro is shown once only. If account/profile checks take
+    // longer than the intro, move to a compact status view instead of replaying
+    // the full splash or leaving the welcome screen looking frozen.
+    setSplashElapsed(true);
   }, [splashDelayElapsed, splashDestinationReady, splashElapsed]);
 
   const profileReady = Boolean(cloudUserId && profile && profileOwnerId === cloudUserId);
@@ -586,6 +629,7 @@ export default function App() {
       setProfileSetupPromptOpen(false);
       setProfileOwnerId(null);
       setProfileGoalDataSaved(false);
+      setProfileRestoreError("");
       return;
     }
     if (termsAccepted !== true) {
@@ -593,9 +637,11 @@ export default function App() {
       setProfileSetupPromptOpen(false);
       setProfileOwnerId(cloudUserId);
       setProfileGoalDataSaved(false);
+      setProfileRestoreError("");
       return;
     }
     let alive = true;
+    setProfileRestoreError("");
     setProfileOwnerId(null);
     const loadProfile = async () => {
       const key = "studyspace-profile:" + cloudUserId;
@@ -622,11 +668,11 @@ export default function App() {
         if (!supabase) throw new Error("Studyspace is not connected.");
         // Always refresh from the cloud when online. A local cache must not
         // silently overwrite profile changes made on another signed-in device.
-        const [profileResult, goalResult, subjectsResult] = await Promise.all([
+        const [profileResult, goalResult, subjectsResult] = await withTimeout(Promise.all([
           supabase.from("profiles").select("full_name,preferred_name,country,institution,course,education_level,institution_type,qualification_level,grade,curriculum,academic_year,avatar_path,date_of_birth,sex,profile_setup_dismissed_at").eq("id", cloudUserId).single(),
           supabase.from("student_goals").select("goal_text,target_mark,weekly_hours,preferred_days").eq("learner_id", cloudUserId).maybeSingle(),
           supabase.from("student_subjects").select("name").eq("learner_id", cloudUserId).order("name"),
-        ]);
+        ]), 15000, "The learning profile request timed out. Your saved profile will be used when available.");
         if (profileResult.error) throw profileResult.error;
         if (goalResult.error) throw goalResult.error;
         if (subjectsResult.error) throw subjectsResult.error;
@@ -702,6 +748,7 @@ export default function App() {
           setProfile(cachedProfile);
           setProfileSetupPromptOpen(!cachedComplete);
           setProfileOwnerId(cloudUserId);
+          setProfileRestoreError("");
           setError(reason instanceof Error
             ? "Using your saved offline profile. Cloud refresh failed: " + reason.message
             : "Using your saved offline profile. Cloud refresh failed; your local copy is retained.");
@@ -709,13 +756,16 @@ export default function App() {
           setProfile(null);
           setProfileSetupPromptOpen(false);
           setProfileOwnerId(cloudUserId);
-          setError(reason instanceof Error ? "Your cloud profile could not be restored: " + reason.message : "Your cloud profile could not be restored. Check your connection.");
+          setProfileRestoreError(reason instanceof Error
+            ? "Your saved profile could not be verified: " + reason.message
+            : "Your saved profile could not be verified. Check your connection and retry.");
+          setError("");
         }
       }
     };
     void loadProfile();
     return () => { alive = false; };
-  }, [cloudUserId, termsAccepted]);
+  }, [cloudUserId, termsAccepted, accessRetry]);
 
   useEffect(() => {
     let alive = true;
@@ -824,7 +874,7 @@ export default function App() {
 
   async function refresh() {
     try {
-      const [s, t, l] = await Promise.all([plannerDb.subjects.toArray(), plannerDb.tasks.toArray(), plannerDb.sessions.toArray()]);
+      const [s, t, l] = await withTimeout(Promise.all([plannerDb.subjects.toArray(), plannerDb.tasks.toArray(), plannerDb.sessions.toArray()]), 12000, "The local study workspace took too long to open.");
       setSubjects(s.sort((a,b) => a.name.localeCompare(b.name)));
       setTasks(t.sort((a,b) => (a.dueAt || "9999").localeCompare(b.dueAt || "9999")));
       setSessions(l.sort((a,b) => b.date.localeCompare(a.date)));
@@ -1382,11 +1432,12 @@ export default function App() {
 
   if (new URLSearchParams(window.location.search).has("studyspace_terms")) return <TermsReviewPage />;
   if (new URLSearchParams(window.location.search).has("guardian_consent")) return <GuardianConsentPage />;
-  if (!splashElapsed || !splashDestinationReady) return <SplashScreen theme={theme} displayName={profile?.preferredName || cloudUserName} />;
+  if (!splashElapsed) return <SplashScreen theme={theme} displayName={profile?.preferredName || cloudUserName} />;
+  if (authInitializationError) return <StartupStatus theme={theme} busy={false} message="Your secure sign-in could not be checked." detail={authInitializationError} actionLabel="Refresh and retry" onAction={() => window.location.reload()} />;
   if (!supabase) return <StudentAccess installAvailable={Boolean(installPrompt)} onInstall={() => void installStudyspace()} />;
-  if (!cloudAuthReady) return <SplashScreen theme={theme} displayName={profile?.preferredName || cloudUserName} />;
+  if (!cloudAuthReady) return <StartupStatus theme={theme} message="Checking your secure sign-in…" />;
   if (!cloudAuthenticated) return <StudentAccess installAvailable={Boolean(installPrompt)} onInstall={() => void installStudyspace()} />;
-  if (accessLoading) return <SplashScreen theme={theme} />;
+  if (accessLoading) return <StartupStatus theme={theme} message="Verifying your Study Space account…" detail="Your learning space will open as soon as your access is confirmed." />;
   if (adminAccountDetected) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div>
     <div className="eyebrow"><ShieldCheck size={14}/> ADMINISTRATOR ACCOUNT DETECTED</div>
     <h1>Welcome to StudySpace.</h1>
@@ -1403,7 +1454,7 @@ export default function App() {
   </section></main>;
   if (googleRegistrationRequired) return <GoogleRegistrationPage onComplete={() => { setGoogleRegistrationRequired(false); setAccessRetry(value => value + 1); }} onSignOut={() => void signOutStudent()}/>;
   if (accessStatusError) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div><h1>Unable to verify access</h1><p>{accessStatusError}</p><button className="primary-button" onClick={() => setAccessRetry(value => value + 1)}>Retry access check</button><button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button></section></main>;
-  if (termsAccepted === null) return <SplashScreen theme={theme} />;
+  if (termsAccepted === null) return <StartupStatus theme={theme} message="Preparing your account…" detail="Checking your learner permissions and account agreement." />;
   if (termsAccepted === false) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div>
     <div className="eyebrow"><ShieldCheck size={14}/> STUDYSPACE AGREEMENT</div>
     <h1>Before you enter your study space</h1>
@@ -1420,7 +1471,8 @@ export default function App() {
     <button className="primary-button terms-accept-button" disabled={!termsConsentChecked || termsAcceptedByName.trim().length < 2} onClick={() => void acceptCurrentTerms()}>Accept and continue</button>
     <button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button>
   </section></main>;
-  if (profileOwnerId !== cloudUserId) return <SplashScreen theme={theme} />;
+  if (profileOwnerId !== cloudUserId) return <StartupStatus theme={theme} message="Restoring your learning profile…" detail="Your saved profile is being synchronised securely." />;
+  if (profileRestoreError) return <StartupStatus theme={theme} busy={false} message="Your learning profile could not be restored." detail={profileRestoreError} actionLabel="Try again" onAction={() => setAccessRetry(value => value + 1)} />;
   if (!profile && expiredAccess) return <main className="onboarding-shell">
     <section className="onboarding-card glass-panel access-expired-setup-card">
       <div className="onboarding-brand"><span className="onboarding-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></span><span>studyspace<span className="brand-dot">.</span></span></div>
@@ -1434,7 +1486,7 @@ export default function App() {
     </section>
   </main>;
   if (!profile) return <StudentOnboarding onComplete={finishOnboarding} initialFullName={cloudUserName} />;
-  if (!ready || !splashElapsed) return <SplashScreen theme={theme} />;
+  if (!ready) return <StartupStatus theme={theme} message="Opening your learning space…" detail="Preparing your saved subjects, tasks and study sessions." />;
 
   return <div className={"app-shell" + (page === "MIΛ" ? " app-shell-mia" : "") + (sidebarCollapsed ? " app-shell-sidebar-collapsed" : "")} data-theme={theme}>
     <ConnectionStatus />
