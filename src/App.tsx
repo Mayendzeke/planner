@@ -33,6 +33,7 @@ import "./student-focus-mode.css";
 
 const StudentProfileEditor = lazy(() => import("./components/StudentProfileEditor"));
 const StudentProfileEngagementCard = lazy(() => import("./components/StudentProfileEngagementCard"));
+const StudentAnnualAwards = lazy(() => import("./components/StudentAnnualAwards"));
 const StudentAccountSecurity = lazy(() => import("./components/StudentAccountSecurity"));
 const StudentLibrary = lazy(() => import("./components/StudentLibrary"));
 const ReadingLibrary = lazy(() => import("./components/ReadingLibrary"));
@@ -1570,7 +1571,7 @@ export default function App() {
         {page==="Study & Exams"&&<StudyExamsErrorBoundary><StudyExamsPage subjects={subjects} curriculum={profile?.curriculum || ""} educationLevel={profile?.level || ""}/></StudyExamsErrorBoundary>}
         {page==="Testimonials"&&<StudentFeedback currentPage="Testimonials" initialCategory="Testimonial" lockCategory/>}
         {page==="Help & feedback"&&<StudentFeedback currentPage={page}/> }
-        {page==="My profile"&&profile&&<><StudentProfileEditor profile={profile} avatarUrl={avatarUrl} onSaved={(next, planSaved) => { setProfile(next); if (planSaved) setProfileGoalDataSaved(true); if (cloudUserId) { try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); } catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); } } setSyncRequested(value => value + 1); }}/><StudentProfileEngagementCard /></>} 
+        {page==="My profile"&&profile&&<><StudentProfileEditor profile={profile} avatarUrl={avatarUrl} onSaved={(next, planSaved) => { setProfile(next); if (planSaved) setProfileGoalDataSaved(true); if (cloudUserId) { try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); } catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); } } setSyncRequested(value => value + 1); }}/><StudentProfileEngagementCard /><StudentAnnualAwards /></>} 
         {page==="Subscription"&&<StudentSubscription onAccessRestored={() => setAccessRetry(value => value + 1)}/>} 
         {page==="Study Materials & Resources"&&<StudentLibrary subjects={subjects} onAskMia={startMiaWithResource} initialSearchTerm={librarySearchTerm}/>}
         {page==="Reading Library"&&<ReadingLibrary/>}
