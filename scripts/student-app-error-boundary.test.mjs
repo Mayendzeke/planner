@@ -9,7 +9,7 @@ const styles = read("src/student-app-error.css");
 
 test("the Student app root is protected against post-auth render failures", () => {
   assert.match(entry, /import StudentAppErrorBoundary from "\.\/components\/StudentAppErrorBoundary"/);
-  assert.match(entry, /<StudentAppErrorBoundary>\s*<App\s*\/>\s*<\/StudentAppErrorBoundary>/);
+  assert.match(entry, /<StudentAppErrorBoundary>\s*<React\.Suspense fallback=\{<StudentRootSuspenseFallback \/>\}>\s*<App\s*\/>\s*<\/React\.Suspense>\s*<\/StudentAppErrorBoundary>/);
 });
 
 test("render failures produce a recoverable, branded screen instead of an empty root", () => {
