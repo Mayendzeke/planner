@@ -17,6 +17,7 @@ export type OfflineGameResult = {
   updatedAt: string;
   lastError?: string;
   score?: number;
+  maxScore?: number;
   xpAwarded?: number;
   totalXp?: number;
   level?: number;
