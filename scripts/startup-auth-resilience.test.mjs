@@ -26,8 +26,9 @@ test("post-intro authentication and hydration gates use a separate status view",
     "if (!ready) return <StartupStatus",
   ]) assert.ok(app.includes(gate), "Missing non-splash state: " + gate);
   assert.ok(startupStatus.includes('aria-live="polite"'));
-  assert.ok(startupStatus.includes('aria-busy="true"'));
+  assert.ok(startupStatus.includes("aria-busy={busy}"));
   assert.ok(startupCss.includes("prefers-reduced-motion: reduce"));
+  assert.ok(startupCss.includes("var(--bg, #171c29)"));
 });
 
 test("the startup session read subscribes before the initial read and has a bounded failure path", () => {
