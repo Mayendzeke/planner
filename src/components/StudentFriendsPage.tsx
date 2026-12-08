@@ -245,10 +245,10 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
 
   const relationCard = (person: FriendRecord, kind: "incoming" | "outgoing" | "friend") =>
     <article className="student-friend-card" key={person.request_id}>
-      <span className="student-friend-avatar" aria-hidden="true">{initials(person.display_name)}</span>
+      {personAvatar(person.learner_id,person.display_name)}
       <div className="student-friend-copy">
         <strong>{person.display_name}</strong>
-        <span>{detailLine(person)}</span>
+        <span>{detailLine({...person,institution_type:publicDetails[person.learner_id]?.institution_type})}</span>
         <small>{kind === "incoming" ? "Sent you a friend request" : kind === "outgoing" ? "Friend request sent" : "StudySpace friend"}</small>
         {publicAchievementLine(person.learner_id)}
       </div>
