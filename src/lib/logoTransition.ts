@@ -1,24 +1,38 @@
-import { flushSync } from "react-dom";
+import { startTransition } from "react";
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (callback: () => void) => { finished?: Promise<void> };
 };
 
-/** Move the named splash logo into its permanent brand position when supported. */
+/**
+ * Reveal the next app state as a React transition. Lazy-loaded workspace
+ * components may suspend during the handoff, so never force this update with
+ * flushSync. Keeping it non-urgent lets React retain the current screen until
+ * the destination is ready.
+ */
 export function runLogoHandoff(update: () => void): void {
+  let scheduled = false;
+  const scheduleUpdate = () => {
+    if (scheduled) return;
+    scheduled = true;
+    startTransition(update);
+  };
+
   if (typeof document === "undefined" || typeof window === "undefined") {
-    update();
+    scheduleUpdate();
     return;
   }
+
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const transitionDocument = document as ViewTransitionDocument;
   if (reducedMotion || typeof transitionDocument.startViewTransition !== "function") {
-    update();
+    scheduleUpdate();
     return;
   }
+
   try {
-    transitionDocument.startViewTransition(() => flushSync(update));
+    transitionDocument.startViewTransition(scheduleUpdate);
   } catch {
-    update();
+    scheduleUpdate();
   }
 }
