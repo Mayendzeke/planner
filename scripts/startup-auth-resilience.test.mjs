@@ -60,6 +60,7 @@ test("account access, cloud profile hydration and IndexedDB hydration cannot lea
 test("Google and Student ID sign-in, enrolment, and session storage have bounded requests", () => {
   assert.ok(access.includes("withTimeout(supabase.auth.signInWithOAuth("));
   assert.ok(access.includes('withTimeout(supabase.functions.invoke("enrol-learner"'));
+  assert.ok(access.includes('withTimeout(supabase.functions.invoke("guardian-consent"'));
   assert.equal(count(access, 'withTimeout(supabase.functions.invoke("student-sign-in"'), 2);
   assert.equal(count(access, "withTimeout(supabase.auth.setSession("), 2);
 });
