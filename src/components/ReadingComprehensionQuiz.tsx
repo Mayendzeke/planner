@@ -81,6 +81,7 @@ export default function ReadingComprehensionQuiz({ chapterId, language }: { chap
     {notice && <p className="reading-comprehension-notice" role="status">{notice}</p>}
     {error && <p className="reading-comprehension-error" role="alert">{error}</p>}
     {loading ? <p className="reading-comprehension-empty">Loading chapter questions…</p>
+      : !online && questions.length === 0 ? <p className="reading-comprehension-empty"><CloudOff size={18}/> Connect to the internet to load this chapter’s comprehension questions.</p>
       : questions.length === 0 ? <p className="reading-comprehension-empty"><CircleHelp size={18}/> No comprehension set has been published for this chapter yet.</p>
       : <div className="reading-question-list">{questions.map((question,index)=>{
         const result=results[question.id]
