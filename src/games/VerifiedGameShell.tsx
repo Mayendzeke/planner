@@ -121,13 +121,26 @@ export default function VerifiedGameShell({ meta, ownerId, onExit }: { meta: Gam
   useEffect(() => {
     if (!ownerId) return;
     void refreshQueue();
-    const onOnline = () => { setOnline(true); void syncPendingGameResults(ownerId, 10).then(refreshQueue).catch(() => refreshQueue()); };
+    const onOnline = async () => {
+      setOnline(true);
+      try {
+        await syncPendingGameResults(ownerId, 10);
+        if (session) {
+          const saved = await getPlannerDatabaseForUser(ownerId).gameResults.get(session.session_id);
+          if (saved?.status === "synced") {
+            setResult({ score: saved.score ?? 0, max_score: saved.maxScore ?? 100, xp_awarded: saved.xpAwarded ?? 0, total_xp: saved.totalXp, level: saved.level, new_badges: saved.newBadges });
+            setNotice("Your saved answer has now been verified and your XP has been updated.");
+          }
+        }
+      } catch { /* queued result remains available for another retry */ }
+      await refreshQueue();
+    };
     const onOffline = () => { setOnline(false); void refreshQueue(); };
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
-    if (navigator.onLine) onOnline();
+    if (navigator.onLine) void onOnline();
     return () => { window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); };
-  }, [ownerId, refreshQueue]);
+  }, [ownerId, refreshQueue, session]);
 
   useEffect(() => {
     if (!session || session.challenge.answer_type !== "mapping" || !session.challenge.cards) return;
