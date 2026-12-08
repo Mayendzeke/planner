@@ -152,6 +152,12 @@ export default function StudentReferralPage() {
           if (raw) {
             let candidate = raw;
             try { const url = new URL(raw); candidate = url.searchParams.get("ref") || url.searchParams.get("referral") || raw; } catch { /* A plain ten-character code is expected. */ }
+            candidate = candidate.trim().toUpperCase();
+            if (!/^[A-Z0-9]{10}$/.test(candidate)) {
+              stopScanner();
+              setError("That QR code is not a referral invitation. Award QR codes must be redeemed from your annual awards section.");
+              return;
+            }
             stopScanner();
             void claimCode(candidate, true);
             return;
