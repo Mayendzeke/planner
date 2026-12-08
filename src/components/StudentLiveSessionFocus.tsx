@@ -17,25 +17,29 @@ export default function StudentLiveSessionFocus({ userId, onChange }: {
     const client = supabase
     if (!client || !userId) { onChange(null); return }
     let active = true
+    const cacheKey = 'studyspace:live-focus:' + userId
+    try { const cached = localStorage.getItem(cacheKey); if (cached) onChange(JSON.parse(cached) as LiveFocusSession) } catch {}
     const refresh = async () => {
       const { data: memberships, error: membershipError } = await client
         .from('class_session_members').select('session_id').eq('learner_id', userId)
       if (!active || membershipError) return
       const ids = (memberships || []).map(row => row.session_id).filter(Boolean)
-      if (!ids.length) { onChange(null); return }
+      if (!ids.length) { try { localStorage.removeItem(cacheKey) } catch {}; onChange(null); return }
       const { data, error } = await client.from('class_sessions')
         .select('id,title,subject_name,starts_at,duration_minutes,status')
         .in('id', ids).eq('status', 'live')
         .order('starts_at', { ascending: false }).limit(1)
       if (!active || error) return
       const session = data?.[0]
-      onChange(session ? {
+      const next = session ? {
         id: session.id,
         title: session.title || 'Live tutor session',
         subject_name: session.subject_name || 'Learning session',
         starts_at: session.starts_at,
         duration_minutes: Number(session.duration_minutes) || 0,
-      } : null)
+      } : null
+      try { if (next) localStorage.setItem(cacheKey, JSON.stringify(next)); else localStorage.removeItem(cacheKey) } catch {}
+      onChange(next)
     }
     void refresh()
     const channel = client.channel('student-live-focus-' + userId)
