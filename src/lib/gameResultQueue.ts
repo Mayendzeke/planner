@@ -136,8 +136,8 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
       continue;
     }
 
-    const result = firstRow(data as Array<{ score: number; xp_awarded: number; total_xp?: number; level?: number; new_badges?: unknown }> | { score: number; xp_awarded: number; total_xp?: number; level?: number; new_badges?: unknown } | null);
-    if (!result || typeof result.score !== "number" || typeof result.xp_awarded !== "number") {
+    const result = firstRow(data as Array<{ score: number; max_score: number; xp_awarded: number; total_xp?: number; level?: number; new_badges?: unknown }> | { score: number; max_score: number; xp_awarded: number; total_xp?: number; level?: number; new_badges?: unknown } | null);
+    if (!result || typeof result.score !== "number" || typeof result.max_score !== "number" || typeof result.xp_awarded !== "number") {
       await db.gameResults.update(item.id, {
         status: "failed", retryable: true,
         lastError: "The game server returned an incomplete result.",
@@ -151,6 +151,7 @@ export async function syncPendingGameResults(ownerId: string, limit = 10): Promi
       status: "synced",
       answer: null,
       score: result.score,
+      maxScore: result.max_score,
       xpAwarded: result.xp_awarded,
       totalXp: typeof result.total_xp === "number" ? result.total_xp : undefined,
       level: typeof result.level === "number" ? result.level : undefined,
