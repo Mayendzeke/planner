@@ -156,9 +156,9 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
           let guardianUrl = typeof data.guardianUrl === "string" ? data.guardianUrl : null;
           let pendingMessage = data.message || "Your account is registered and waiting for guardian verification.";
           if (!guardianUrl) {
-            const linkResult = await supabase.functions.invoke("guardian-consent", {
+            const linkResult = await withTimeout(supabase.functions.invoke("guardian-consent", {
               body: { action: "issue_invite", studentId: registeredStudentId, password },
-            });
+            }), 15000, "Your account is registered, but the guardian invitation is taking longer than expected. A StudySpace representative can complete this step in Monitor.");
             if (!linkResult.error && linkResult.data?.success && typeof linkResult.data.guardianUrl === "string") {
               guardianUrl = linkResult.data.guardianUrl;
             } else {
