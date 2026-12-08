@@ -36,7 +36,7 @@ export default function GamesHub({ profile, ownerId }: { profile: Partial<Studen
         const rows = (Array.isArray(data) ? data : []) as Array<{ game_key: string; has_approved_content: boolean }>;
         const byServerKey = new Map(rows.map(row => [row.game_key, row.has_approved_content === true]));
         const next: Record<string, boolean> = {};
-        for (const [localKey, serverKey] of Object.entries(VERIFIED_GAME_KEY_BY_LOCAL)) next[localKey] = byServerKey.get(serverKey) === true;
+        for (const [localKey, serverKey] of Object.entries(VERIFIED_GAME_KEY_BY_LOCAL)) if (serverKey) next[localKey] = byServerKey.get(serverKey) === true;
         if (activeRequest) setVerifiedAvailability(next);
       } catch {
         if (activeRequest) setVerifiedAvailability({});
