@@ -32,6 +32,11 @@
 .student-startup-status-indicator svg {
   animation: student-startup-rotate 1.2s linear infinite;
 }
+.student-startup-status-indicator.is-error {
+  color: var(--danger, #c14c5c);
+  border-color: color-mix(in srgb, var(--danger, #c14c5c) 38%, transparent);
+  background: color-mix(in srgb, var(--danger, #c14c5c) 10%, transparent);
+}
 .student-startup-status-card .eyebrow {
   margin: 2px 0 0;
   letter-spacing: .13em;
