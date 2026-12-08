@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, CheckCircle2, Cloud, CloudOff, RefreshCw, ShieldCheck, Trophy } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { getPlannerDatabaseForUser } from "../data/db";
@@ -68,12 +68,12 @@ export default function VerifiedGameShell({ meta, ownerId, onExit }: { meta: Gam
   const [rescueFailed, setRescueFailed] = useState(false);
   const [queue, setQueue] = useState<GameQueueSummary>({ pending: 0, syncing: 0, synced: 0, failed: 0 });
   const [revealed, setRevealed] = useState(false);
-  const online = typeof navigator === "undefined" ? false : navigator.onLine;
+  const [online, setOnline] = useState(() => typeof navigator === "undefined" ? false : navigator.onLine);
 
-  const refreshQueue = async () => {
+  const refreshQueue = useCallback(async () => {
     if (!ownerId) return;
     try { setQueue(await getGameQueueSummary(ownerId)); } catch { /* local queue remains safe */ }
-  };
+  }, [ownerId]);
 
   useEffect(() => {
     let active = true;
@@ -121,11 +121,13 @@ export default function VerifiedGameShell({ meta, ownerId, onExit }: { meta: Gam
   useEffect(() => {
     if (!ownerId) return;
     void refreshQueue();
-    const sync = () => { void syncPendingGameResults(ownerId, 10).then(refreshQueue).catch(() => refreshQueue()); };
-    window.addEventListener("online", sync);
-    if (navigator.onLine) sync();
-    return () => window.removeEventListener("online", sync);
-  }, [ownerId]);
+    const onOnline = () => { setOnline(true); void syncPendingGameResults(ownerId, 10).then(refreshQueue).catch(() => refreshQueue()); };
+    const onOffline = () => { setOnline(false); void refreshQueue(); };
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    if (navigator.onLine) onOnline();
+    return () => { window.removeEventListener("online", onOnline); window.removeEventListener("offline", onOffline); };
+  }, [ownerId, refreshQueue]);
 
   useEffect(() => {
     if (!session || session.challenge.answer_type !== "mapping" || !session.challenge.cards) return;
@@ -140,7 +142,7 @@ export default function VerifiedGameShell({ meta, ownerId, onExit }: { meta: Gam
   const setMapping = (key: string, value: string) => setAnswer(JSON.stringify({ ...mappingValue(), [key]: value }));
 
   const guessLetter = async (letter: string) => {
-    if (!ownerId || !session || !supabase || !navigator.onLine || rescueGuesses.includes(letter) || rescueFailed) return;
+    if (!ownerId || !session || !supabase || !online || rescueGuesses.includes(letter) || rescueFailed) return;
     setBusy(true); setError("");
     try {
       const { data, error: rpcError } = await supabase.rpc("guess_studyspace_game_letter", { p_session_id: session.session_id, p_letter: letter });
@@ -162,7 +164,7 @@ export default function VerifiedGameShell({ meta, ownerId, onExit }: { meta: Gam
       const durationSeconds = Math.max(1, Math.min(3600, Math.round((Date.now() - startedAt) / 1000)));
       const value = normaliseAnswer(answer, session.challenge.answer_type);
       await queueGameResult(ownerId, { sessionId: session.session_id, gameKey: session.game_key, answer: value, durationSeconds });
-      if (navigator.onLine && supabase) {
+      if (online && supabase) {
         const synced = await syncPendingGameResults(ownerId, 5);
         const saved = await getPlannerDatabaseForUser(ownerId).gameResults.get(session.session_id);
         if (saved?.status === "synced") {
