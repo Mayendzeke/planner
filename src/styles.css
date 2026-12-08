@@ -4298,7 +4298,7 @@ textarea:focus-visible {
   color-scheme:light;
   --bg:#F4F0EC;--bg2:#F4F0EC;--panel:rgba(244,240,236,.88);--panel-strong:#F4F0EC;
   --border:rgba(10,25,49,.13);--text:#0A1931;--muted:rgba(10,25,49,.70);--subtle:rgba(10,25,49,.52);
-  --mint:#5d45c8;--blue:#5d45c8;--violet:#5d45c8;--brand-primary:#5d45c8;--brand-primary-strong:#5d45c8;--brand-gradient-start:#927df5;
+  --mint:#5d45c8;--blue:#5d45c8;--violet:#927df5;--brand-primary:#927df5;--brand-primary-strong:#5d45c8;--brand-gradient-start:#927df5;
   --brand-secondary:#5d45c8;--purple:var(--brand-primary);--purple-dark:var(--brand-primary-strong);
   --ink:var(--text);--accent:var(--blue);--raised-small:0 5px 14px rgba(10,25,49,.09);
   --shadow:0 18px 45px rgba(10,25,49,.08);
@@ -4317,3 +4317,37 @@ textarea:focus-visible {
 :root[data-theme="light"] .filter-tabs button.selected,:root[data-theme="light"] .theme-options button.chosen{background:rgba(93,69,200,.09);border-color:rgba(93,69,200,.24);color:#5d45c8}
 :root[data-theme="light"] .theme-options button{background:#F4F0EC}
 :root[data-theme="light"] .search-box,:root[data-theme="light"] .task-modal,:root[data-theme="light"] .field-label input,:root[data-theme="light"] .field-label select,:root[data-theme="light"] .field-label textarea{background:#F4F0EC}
+
+
+/* Final palette audit: the light-mode startup surfaces use the same warm off-white. */
+.splash-screen[data-theme="light"]{
+  --bg:#F4F0EC;--text:#0A1931;--muted:rgba(10,25,49,.70);--subtle:rgba(10,25,49,.52);
+  --mint:#5d45c8;--blue:#5d45c8;--violet:#927df5;
+  background:radial-gradient(ellipse at 50% 42%,rgba(146,125,245,.13),transparent 38%),var(--bg);
+  color:var(--text);
+}
+.studyspace-splash[data-theme="light"]{
+  --splash-bg:#F4F0EC;--splash-ink:#0A1931;--splash-muted:rgba(10,25,49,.70);
+  --splash-accent:#927df5;
+  background:radial-gradient(ellipse at 50% 42%,rgba(146,125,245,.15),transparent 42%),var(--splash-bg);
+  color:var(--splash-ink);
+}
+
+
+/* Brand-colour tuning for reward and progress surfaces in light mode. */
+:root[data-theme="light"] .gamification-progress-track span{
+  background:linear-gradient(90deg,#927df5,#5d45c8);
+}
+:root[data-theme="light"] .daily-xp-toast{
+  border-color:color-mix(in srgb,#5d45c8 34%,var(--border));
+  background:linear-gradient(125deg,
+    color-mix(in srgb,var(--panel-strong) 96%,rgba(146,125,245,.12)),
+    color-mix(in srgb,var(--panel) 94%,rgba(93,69,200,.09)));
+}
+:root[data-theme="light"] .daily-xp-orbit{border-color:rgba(93,69,200,.34)}
+:root[data-theme="light"] .daily-xp-orbit-two{border-color:rgba(146,125,245,.48)}
+:root[data-theme="light"] .daily-xp-core{
+  background:linear-gradient(140deg,#927df5,#5d45c8);
+  color:#F4F0EC;
+  box-shadow:0 8px 24px rgba(93,69,200,.24);
+}
