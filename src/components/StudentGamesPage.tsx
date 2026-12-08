@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Atom, BookOpen, Brain, Calculator, CheckCircle2, Clock, Cloud, CloudOff, Grid3X3, Lightbulb, Pencil, Puzzle, RefreshCw, Search, ShieldCheck, Sparkles, TrendingUp, Trophy, Zap } from "lucide-react";
 import { getPlannerDatabaseForUser, type CachedGameChallenge } from "../data/db";
 import { getGameQueueSummary, queueGameResult, retryFailedGameResults, syncPendingGameResults, type GameQueueSummary } from "../lib/gameResultQueue";
+import { getLocalPracticeRound } from "../data/localGamePractice";
 import { supabase } from "../lib/supabase";
 import "./StudentGamesPage.css";
 
 type Game = { game_key: string; title: string; description: string; game_mode: "scored" | "local_only"; content_language: string; has_approved_content?: boolean };
-type Challenge = { answer_type: string; instruction?: string; prompt?: string; hint?: string; word?: string; options?: string[]; sequence?: Array<number|null>; sentence?: string; clues?: string[]; items?: string[]; categories?: string[]; left?: string[]; right?: string[]; pairs?: Array<{label:string;value:string}>; cards?: string[]; numbers?: number[]; target?: number; hour_hand?: number; minute_hand?: number; word_length?: number };
-type Session = { session_id: string; game_key: string; challenge: Challenge; expires_at: string };
+type Challenge = { answer_type: string; instruction?: string; prompt?: string; hint?: string; word?: string; options?: string[]; sequence?: Array<number|null>; sentence?: string; clues?: string[]; items?: string[]; categories?: string[]; left?: string[]; right?: string[]; pairs?: Array<{label:string;value:string}>; cards?: string[]; numbers?: number[]; target?: number; hour_hand?: number; minute_hand?: number; word_length?: number; answer_key?: unknown; explanation?: string };
+type Session = { session_id: string; game_key: string; challenge: Challenge; expires_at: string; localOnly?: boolean };
 type Result = { score: number; max_score: number; xp_awarded: number; total_xp?: number; level?: number; new_badges?: string[] };
 const localPrompts = {
   digital_charades: ["Brushing your teeth","A football goalkeeper","Planting a seed","A person riding a bicycle","A scientist doing an experiment","A teacher writing on a board","A bird building a nest","Someone making breakfast","A person swimming","A driver at a roundabout"],
@@ -74,6 +75,15 @@ function normaliseAnswer(value:string,type:string):unknown {
   if(type==="mapping") { try{return JSON.parse(value);}catch{return {};}}
   if(type==="accepted_expression") return value.replace(/\s+/g,"").replace(/×/g,"*").replace(/÷/g,"/").replace(/[−–]/g,"-");
   return value.trim();
+}
+function localAnswerMatches(actual:unknown,expected:unknown,type:string):boolean {
+  if(type==="mapping"){
+    if(!actual||!expected||typeof actual!=="object"||typeof expected!=="object")return false;
+    const a=actual as Record<string,unknown>,e=expected as Record<string,unknown>;
+    return Object.keys(a).length===Object.keys(e).length&&Object.entries(e).every(([key,value])=>a[key]===value);
+  }
+  if(type==="text")return String(actual).trim().toLocaleLowerCase()===String(expected).trim().toLocaleLowerCase();
+  return Object.is(actual,expected);
 }
 async function verifyLearnerOwner(ownerId:string):Promise<void>{
   if(!supabase)throw new Error("Study Space cloud services are not available.");
@@ -145,7 +155,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     }
   },[loadGames,refreshQueue,ownerId,online]);
   useEffect(()=>{
-    if(!ownerId||!session)return;
+    if(!ownerId||!session||session.localOnly)return;
     void getPlannerDatabaseForUser(ownerId).gameResults.get(session.session_id).then(saved=>{
       if(saved?.status==="synced")setResult({score:saved.score??0,max_score:100,xp_awarded:saved.xpAwarded??0,total_xp:saved.totalXp,level:saved.level,new_badges:saved.newBadges??[]});
     }).catch(()=>{});
@@ -156,6 +166,15 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     const hide=window.setTimeout(()=>setRevealed(false),5000);
     return()=>window.clearTimeout(hide);
   },[session?.session_id]);
+  const startLocalPractice=(game:Game)=>{
+    const challenge=getLocalPracticeRound(game.game_key);
+    if(!challenge){setError("A local practice round is not available for this game yet.");return;}
+    setError("");setResult(null);setAnswer("");setRevealed(false);setLocalGame(null);
+    setSession({session_id:"local-"+game.game_key+"-"+Date.now(),game_key:game.game_key,challenge,expires_at:new Date(Date.now()+60*60*1000).toISOString(),localOnly:true});
+    setStartedAt(Date.now());
+    setNotice("Practice mode only. This round is checked on this device and does not award official XP or send your answer to Study Space.");
+  };
+
   const startGame=async(game:Game)=>{
     setError("");setNotice("");setResult(null);setAnswer("");setRevealed(false);
     if(game.game_mode==="local_only"){setLocalGame(game);setSession(null);setLocalRescueGuesses([]);setLocalRescueWrong(0);const prompts=game.game_key==="digital_charades"?localPrompts.digital_charades:localPrompts.taboo_trivia;setLocalPrompt(prompts[Math.floor(Math.random()*prompts.length)] as string);return;}
@@ -209,6 +228,17 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
 
   const submit=async()=>{
     if(!ownerId||!session)return;
+    if(session.localOnly){
+      setBusy(true);setError("");setNotice("");
+      try{
+        const value=normaliseAnswer(answer,session.challenge.answer_type);
+        const correct=localAnswerMatches(value,session.challenge.answer_key,session.challenge.answer_type);
+        setResult({score:correct?100:0,max_score:100,xp_awarded:0});
+        setNotice(correct?"Correct. "+(session.challenge.explanation??"Well done."):"Not quite. "+(session.challenge.explanation??"Review the prompt and try another round."));
+      }catch(e){setError(e instanceof Error?e.message:"Your practice answer could not be checked.");}
+      finally{setBusy(false);}
+      return;
+    }
     setBusy(true);setError("");setNotice("");
     try{
       const duration=Math.max(1,Math.min(3600,Math.round((Date.now()-startedAt)/1000)));
@@ -307,7 +337,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     return <section className="ss-games-shell">
       <button className="ss-game-back" onClick={()=>setSession(null)}><ArrowLeft size={16}/>All games</button>
       <div className="ss-game-play"><span className="ss-game-eyebrow">STUDY SPACE GAMES · {online?"CONNECTED":"OFFLINE PRACTICE"}</span><h2>{games.find(g=>g.game_key===session.game_key)?.title??"Game"}</h2>
-      {result?<div className="ss-game-result"><Trophy size={36}/><h3>{result.score} / {result.max_score}</h3><p>XP awarded: {result.xp_awarded}</p>{typeof result.total_xp==="number"&&<p>Total XP: {result.total_xp} · Level {result.level??1}</p>}{(result.new_badges??[]).length>0&&<p>New badge{result.new_badges!.length===1?"":"s"}: {result.new_badges!.join(", ")}</p>}<button className="ss-game-primary" onClick={()=>{setSession(null);setResult(null);}}>Play another round</button></div>:renderChallenge()}
+      {result?<div className="ss-game-result"><Trophy size={36}/><h3>{result.score} / {result.max_score}</h3>{session.localOnly?<p>Practice mode · No official XP awarded</p>:<><p>XP awarded: {result.xp_awarded}</p>{typeof result.total_xp==="number"&&<p>Total XP: {result.total_xp} · Level {result.level??1}</p>}{(result.new_badges??[]).length>0&&<p>New badge{result.new_badges!.length===1?"":"s"}: {result.new_badges!.join(", ")}</p>}</>}<button className="ss-game-primary" onClick={()=>{setSession(null);setResult(null);setNotice("");}}>Play another round</button></div>:renderChallenge()}
       {notice&&<p className="ss-game-notice" role="status">{notice}</p>}
       {error&&<p className="ss-game-error" role="alert">{error}</p>}
       </div>
@@ -318,7 +348,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     <div className="ss-game-sync"><span>{online?<Cloud size={16}/>:<CloudOff size={16}/>} {online?"Connected":"Offline"}</span><span><CheckCircle2 size={15}/> {queue.synced} synced</span><span>{queue.pending+queue.syncing} waiting</span>{queue.failed>0&&<button onClick={()=>void retry()} disabled={busy}><RefreshCw size={14}/> Retry {queue.failed}</button>}{online&&supabase&&<button onClick={()=>void prepareOfflineRounds()} disabled={busy||loading||!games.some(game=>game.game_mode==="scored"&&game.game_key!=="the_rescue"&&game.has_approved_content===true)}><Cloud size={14}/> Prepare offline rounds</button>}</div>
     {!online&&<p className="ss-game-notice">Offline mode: play prepared scored challenges and local games. The Rescue is available in local practice without XP; reconnect for its server-scored round.</p>}
     {games.some(game=>game.game_mode==="scored"&&game.has_approved_content!==true)&&<p className="ss-game-notice">Verified rounds are temporarily unavailable for some games. Local practice activities remain available where offered.</p>}
-    {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className={`ss-game-card ss-game-card-${game.game_key}`} key={game.game_key}><div className={`ss-game-card-icon ss-game-art ss-game-tone-${gameTone(game)}`} aria-hidden="true">{gameIcon(game)}</div><span className="ss-game-eyebrow">{game.game_key==="the_rescue"&&!online?"LOCAL PRACTICE":game.game_mode==="scored"&&game.has_approved_content!==true?"VERIFIED CONTENT UNAVAILABLE":game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><div className="ss-game-meta"><span>{gameLearningInfo[game.game_key]?.subject??"General learning"}</span><span>{gameLearningInfo[game.game_key]?.skill??"Group activity"}</span><span>{game.game_mode==="scored"?"Difficulty varies by round":"Local activity"}</span></div><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy||(game.game_mode==="scored"&&game.has_approved_content!==true&&!(game.game_key==="the_rescue"&&!online))}>{busy?"Preparing…":game.game_key==="the_rescue"&&!online?"Play offline practice":game.game_mode==="scored"&&game.has_approved_content!==true?"Verified play unavailable":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
+    {loading?<p role="status">Loading games…</p>:<div className="ss-games-grid">{games.map(game=><article className={`ss-game-card ss-game-card-${game.game_key}`} key={game.game_key}><div className={`ss-game-card-icon ss-game-art ss-game-tone-${gameTone(game)}`} aria-hidden="true">{gameIcon(game)}</div><span className="ss-game-eyebrow">{game.game_key==="the_rescue"&&!online?"LOCAL PRACTICE":game.game_mode==="scored"&&game.has_approved_content!==true?"PRACTICE MODE":game.game_mode==="scored"?"SCORED CHALLENGE":"PASS AND PLAY"}</span><div className="ss-game-meta"><span>{gameLearningInfo[game.game_key]?.subject??"General learning"}</span><span>{gameLearningInfo[game.game_key]?.skill??"Group activity"}</span><span>{game.game_mode==="scored"?"Difficulty varies by round":"Local activity"}</span></div><h3>{game.title}</h3><p>{game.description}</p><button className="ss-game-primary" onClick={()=>void startGame(game)} disabled={busy}>{busy?"Preparing…":game.game_key==="the_rescue"&&!online?"Play offline practice":game.game_mode==="scored"&&game.has_approved_content!==true?"Play practice":game.game_mode==="scored"?"Play game":"Start local game"}</button></article>)}</div>}
     {error&&<p className="ss-game-error" role="alert">{error}</p>}
     {notice&&<p className="ss-game-notice" role="status">{notice}</p>}
     <p className="ss-game-muted"><ShieldCheck size={15}/> English starter rounds are general skill-building practice, not syllabus-specific exam questions. Scores and XP are verified by Study Space. Offline results remain on this device until they can be submitted.</p>
