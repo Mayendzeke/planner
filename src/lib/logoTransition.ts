@@ -7,7 +7,7 @@ type ViewTransitionDocument = Document & {
 /**
  * Reveal the next app state as a React transition. Lazy-loaded workspace
  * components may suspend during the handoff, so never force this update with
- * flushSync. Keeping it non-urgent lets React retain the current screen until
+ * a forced synchronous commit. Keeping it non-urgent lets React retain the current screen until
  * the destination is ready.
  */
 export function runLogoHandoff(update: () => void): void {
