@@ -4,10 +4,13 @@ This branch begins Phase 1 of the Study Space expansion. The full cross-app spec
 
 ## Phase 1 student deliverables
 - A native-feeling in-app reading library and reader, integrated into existing navigation and design patterns.
-- Catalogue discovery by genre and reading level, with server-enforced eligibility; primary learners see only works approved for their education level.
+- Catalogue discovery by genre, language and reading level, with server-enforced eligibility; primary learners see only works approved for their education level.
+- Initial inventory target: 110 original works — 50 long English novels, 20 short English novels, 30 English primary stories and 10 additional substantial original siSwati books.
+- The siSwati collection must contain ten distinct genres, with each book fully developed into a quality manuscript with chapters, coherent structure, developed characters or teaching narrative, and a satisfying conclusion. It must not be a set of summaries or machine-translated English books.
+- Display language and genre clearly, and support siSwati characters and punctuation correctly throughout catalogue, reader, search and offline storage.
 - Reader supports chapters, saved progress, bookmarks, accessible text sizing and offline downloads using the existing Dexie/PWA architecture.
 - Manuscripts are persisted and versioned. The app must not trigger manuscript generation while a learner opens a story.
-- All 100 planned works (50 long novels, 20 short novels, 30 primary stories) must be approved and published before claiming the inventory is complete.
+- All 110 planned works must be approved and published before claiming the inventory is complete.
 
 ## Integration constraints
 - Reuse existing Supabase auth and student profile context.
