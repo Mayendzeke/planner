@@ -1,0 +1,125 @@
+.student-app-error-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-items: center;
+  padding-top: max(24px, env(safe-area-inset-top));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+.student-app-error-card {
+  width: min(620px, 100%);
+  margin: auto;
+  text-align: center;
+}
+
+.student-app-error-card .terms-gate-brand {
+  justify-content: center;
+  margin-bottom: 26px;
+}
+
+.student-app-error-mark {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  border: 1px solid color-mix(in srgb, var(--danger, #c14c5c) 36%, var(--border));
+  border-radius: 17px;
+  color: var(--danger, #c14c5c);
+  background: color-mix(in srgb, var(--danger, #c14c5c) 9%, transparent);
+}
+
+.student-app-error-card > .eyebrow {
+  display: block;
+  margin: 0 0 8px;
+  text-align: center;
+}
+
+.student-app-error-card > h1 {
+  margin: 0 0 12px;
+  font: 800 clamp(23px, 4vw, 32px)/1.2 "DM Sans", sans-serif;
+  letter-spacing: -.7px;
+}
+
+.student-app-error-card > p {
+  max-width: 54ch;
+  margin: 0 auto 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.student-app-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.student-app-error-actions .primary-button,
+.student-app-error-actions .secondary-button {
+  min-height: 42px;
+}
+
+.student-app-error-details {
+  margin-top: 22px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  text-align: left;
+}
+
+.student-app-error-details summary {
+  color: var(--text);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.student-app-error-details pre {
+  max-height: 150px;
+  overflow: auto;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font: 11px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.student-app-error-details > p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.student-app-error-card > .student-app-error-footnote {
+  margin-top: 18px;
+  margin-bottom: 0;
+  font-size: 11px;
+}
+
+@media (max-width: 520px) {
+  .student-app-error-card {
+    padding: 22px 18px;
+  }
+
+  .student-app-error-actions {
+    flex-direction: column;
+  }
+
+  .student-app-error-actions > button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-app-error-shell *,
+  .student-app-error-shell *::before,
+  .student-app-error-shell *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
