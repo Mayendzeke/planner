@@ -127,7 +127,7 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
     setPrivacyBusy(true);setError("");setNotice("");
     const { data, error: visibilityError } = await supabase.rpc("set_studyspace_leaderboard_visibility", { p_visible: next });
     if (visibilityError) setError(visibilityError.message);
-    else { setShareProfile(Boolean(data));setNotice(next ? "Your profile picture, XP and awards are now visible to other learners." : "Your profile picture, XP and awards are private again."); }
+    else { setShareProfile(Boolean(data));setNotice(next ? "Your profile picture, school details, XP and awards are now visible to other learners and on the public leaderboard." : "Your profile details, XP and awards are private again; leaderboard visibility is off."); }
     setPrivacyBusy(false);
   }
 
