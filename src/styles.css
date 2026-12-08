@@ -4351,3 +4351,25 @@ textarea:focus-visible {
   color:#F4F0EC;
   box-shadow:0 8px 24px rgba(93,69,200,.24);
 }
+
+
+/* Light-mode floating navigation: warm, opaque-enough glass with the brand purple. */
+@media(max-width:760px){
+  :root[data-theme="light"] .app-shell .mobile-bottom-nav{
+    border-color:rgba(10,25,49,.16)!important;
+    background:
+      radial-gradient(ellipse at 18% 0%,rgba(146,125,245,.14),transparent 44%),
+      linear-gradient(145deg,rgba(244,240,236,.97),rgba(244,240,236,.93))!important;
+    box-shadow:inset 0 1px 0 rgba(244,240,236,.95),0 14px 38px rgba(10,25,49,.14)!important;
+    -webkit-backdrop-filter:blur(24px) saturate(145%)!important;
+    backdrop-filter:blur(24px) saturate(145%)!important;
+  }
+  :root[data-theme="light"] .app-shell .mobile-bottom-nav::before{
+    background:linear-gradient(90deg,transparent,rgba(146,125,245,.30),transparent);
+  }
+  :root[data-theme="light"] .app-shell .mobile-bottom-nav-item.active{
+    border-color:rgba(93,69,200,.22)!important;
+    background:linear-gradient(145deg,rgba(146,125,245,.18),rgba(93,69,200,.08))!important;
+    box-shadow:inset 0 1px 0 rgba(244,240,236,.85),0 3px 10px rgba(10,25,49,.07);
+  }
+}
