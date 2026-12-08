@@ -741,7 +741,7 @@ export default function App() {
     };
     void loadProfile();
     return () => { alive = false; };
-  }, [cloudUserId, termsAccepted]);
+  }, [cloudUserId, termsAccepted, accessRetry]);
 
   useEffect(() => {
     let alive = true;
