@@ -4332,3 +4332,22 @@ textarea:focus-visible {
   background:radial-gradient(ellipse at 50% 42%,rgba(146,125,245,.15),transparent 42%),var(--splash-bg);
   color:var(--splash-ink);
 }
+
+
+/* Brand-colour tuning for reward and progress surfaces in light mode. */
+:root[data-theme="light"] .gamification-progress-track span{
+  background:linear-gradient(90deg,#927df5,#5d45c8);
+}
+:root[data-theme="light"] .daily-xp-toast{
+  border-color:color-mix(in srgb,#5d45c8 34%,var(--border));
+  background:linear-gradient(125deg,
+    color-mix(in srgb,var(--panel-strong) 96%,rgba(146,125,245,.12)),
+    color-mix(in srgb,var(--panel) 94%,rgba(93,69,200,.09)));
+}
+:root[data-theme="light"] .daily-xp-orbit{border-color:rgba(93,69,200,.34)}
+:root[data-theme="light"] .daily-xp-orbit-two{border-color:rgba(146,125,245,.48)}
+:root[data-theme="light"] .daily-xp-core{
+  background:linear-gradient(140deg,#927df5,#5d45c8);
+  color:#F4F0EC;
+  box-shadow:0 8px 24px rgba(93,69,200,.24);
+}
