@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2, Clock3, Copy, Gift, RefreshCw, Share2, ShieldCheck, Users, Zap, Crown } from "lucide-react";
+import { Camera, CheckCircle2, Clock3, Copy, Gift, RefreshCw, Share2, ShieldCheck, Users, Zap, Crown, X } from "lucide-react";
+import ReferralQRCode from "./ReferralQRCode";
 import { supabase } from "../lib/supabase";
 import "./StudentReferralPage.css";
 
@@ -33,7 +34,16 @@ export default function StudentReferralPage() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const pendingClaimStarted = useRef(false);
+
+  const stopScanner = useCallback(() => {
+    streamRef.current?.getTracks().forEach(track => track.stop());
+    streamRef.current = null;
+    setScannerOpen(false);
+  }, []);
 
   const refresh = useCallback(async (silent = false) => {
     if (!supabase) {
@@ -91,6 +101,21 @@ export default function StudentReferralPage() {
     }
   }, [busy, refresh]);
 
+  async function startScanner() {
+    const Detector = (window as Window & { BarcodeDetector?: new (options:{formats:string[]}) => { detect(source:CanvasImageSource):Promise<Array<{rawValue:string}>> } }).BarcodeDetector;
+    if (!Detector) { setNotice("Camera QR scanning is not supported in this browser. You can still enter the 10-character code manually."); return; }
+    if (!navigator.mediaDevices?.getUserMedia) { setError("Camera access is unavailable. Enter the invitation code manually."); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      streamRef.current = stream;
+      setScannerOpen(true);
+      setError("");
+      setNotice("Camera ready. Point it at the Study Space invitation QR code.");
+    } catch {
+      setError("Camera permission was not granted. You can still enter the invitation code manually.");
+    }
+  }
+
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => {
     const syncWhenVisible = () => {
@@ -105,6 +130,48 @@ export default function StudentReferralPage() {
       document.removeEventListener("visibilitychange", syncWhenVisible);
     };
   }, [refresh]);
+
+  useEffect(() => {
+    if (!scannerOpen) return;
+    const Detector = (window as Window & { BarcodeDetector?: new (options:{formats:string[]}) => { detect(source:CanvasImageSource):Promise<Array<{rawValue:string}>> } }).BarcodeDetector;
+    const video = videoRef.current;
+    if (!Detector || !video || !streamRef.current) return;
+    video.srcObject = streamRef.current;
+    void video.play().catch(() => setError("The camera preview could not start."));
+    const detector = new Detector({ formats: ["qr_code"] });
+    let frame = 0;
+    let stopped = false;
+    let detecting = false;
+    const scan = async () => {
+      if (stopped) return;
+      if (!detecting && video.readyState >= 2) {
+        detecting = true;
+        try {
+          const results = await detector.detect(video);
+          const raw = results[0]?.rawValue;
+          if (raw) {
+            let candidate = raw;
+            try { const url = new URL(raw); candidate = url.searchParams.get("ref") || url.searchParams.get("referral") || raw; } catch { /* A plain ten-character code is expected. */ }
+            candidate = candidate.trim().toUpperCase();
+            if (!/^[A-Z0-9]{10}$/.test(candidate)) {
+              stopScanner();
+              setError("That QR code is not a referral invitation. Award QR codes must be redeemed from your annual awards section.");
+              return;
+            }
+            stopScanner();
+            void claimCode(candidate, true);
+            return;
+          }
+        } catch { /* Continue scanning; camera frames can be temporarily unreadable. */ }
+        finally { detecting = false; }
+      }
+      if (!stopped) frame = window.requestAnimationFrame(() => { void scan(); });
+    };
+    frame = window.requestAnimationFrame(() => { void scan(); });
+    return () => { stopped = true; window.cancelAnimationFrame(frame); };
+  }, [scannerOpen, claimCode, stopScanner]);
+
+  useEffect(() => () => stopScanner(), [stopScanner]);
 
   useEffect(() => {
     const pending = readPendingCode();
@@ -180,6 +247,7 @@ export default function StudentReferralPage() {
       <div className="student-referral-code-card">
         <span>YOUR PERSONAL CODE</span>
         <strong>{loading ? "Loading…" : code || "Unavailable"}</strong>
+        <div className="student-referral-qr-card"><ReferralQRCode value={code} size={144}/><small>Scan this code inside Study Space to link your invitation.</small></div>
         <button type="button" className="secondary-button" onClick={() => void copyText(code, "Invitation code copied.")} disabled={!code || loading}><Copy size={14}/>{copied ? "Copied" : "Copy code"}</button>
       </div>
     </section>
@@ -203,6 +271,8 @@ export default function StudentReferralPage() {
 
     <section className="glass-panel student-referral-claim-panel">
       <div className="section-heading"><div><h3>Have an invitation code?</h3><p>Enter a code from another learner. If you opened their invitation link, we will fill it in automatically.</p></div><Users size={20}/></div>
+      <div className="student-referral-scan-actions"><button type="button" className="secondary-button" onClick={() => void startScanner()} disabled={busy || scannerOpen}><Camera size={15}/> Scan QR code</button></div>
+      {scannerOpen && <div className="student-referral-scanner"><video ref={videoRef} autoPlay playsInline muted/><div><span>Align the QR code within the camera view.</span><button type="button" className="secondary-button" onClick={stopScanner}><X size={14}/> Stop scanner</button></div></div>}
       <form onSubmit={event => { event.preventDefault(); void claimCode(codeInput); }}>
         <label htmlFor="student-referral-code-input">Invitation code</label>
         <div><input id="student-referral-code-input" value={codeInput} onChange={event => setCodeInput(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10))} placeholder="Enter 10-character code" maxLength={10} autoComplete="off"/><button type="submit" className="primary-button" disabled={busy || codeInput.length !== 10}>{busy ? "Applying…" : "Apply code"}</button></div>

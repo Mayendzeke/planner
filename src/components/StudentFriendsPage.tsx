@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Check, Clock3, MessageCircle, RefreshCw,
+  Award, Check, Clock3, MessageCircle, RefreshCw,
   Search, ShieldCheck, Sparkles, UserCheck, UserPlus, Users, X
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
@@ -30,13 +30,15 @@ type LearnerSuggestion = {
   shared_subjects?: number;
   can_invite: boolean;
 };
+type PublicAward = { award_year:number; award_rank:number; school_name:string; xp_reward:number; access_months:number };
+type PublicProfileDetails = { learner_id:string; is_visible:boolean; institution_type:string; avatar_path:string|null; xp_total:number|string|null; awards:PublicAward[]; avatarUrl?:string };
 type FriendsView = "suggestions" | "requests" | "friends";
 
 function initials(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() ?? "").join("") || "S";
 }
-function detailLine(person: { institution?: string; education_level?: string; grade?: string; curriculum?: string; country?: string }) {
-  return [person.institution, person.education_level, person.grade, person.curriculum, person.country]
+function detailLine(person: { institution?: string; institution_type?:string; education_level?: string; grade?: string; curriculum?: string; country?: string }) {
+  return [person.institution, person.institution_type, person.education_level, person.grade, person.curriculum, person.country]
     .map(value => String(value || "").trim()).filter(Boolean).join(" · ") || "StudySpace learner";
 }
 
@@ -52,6 +54,28 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [shareProfile, setShareProfile] = useState(false);
+  const [privacyBusy, setPrivacyBusy] = useState(false);
+  const [publicDetails, setPublicDetails] = useState<Record<string,PublicProfileDetails>>({});
+
+  const loadPublicDetails = useCallback(async (learnerIds:string[]) => {
+    if (!supabase || !learnerIds.length) return;
+    const ids = [...new Set(learnerIds)];
+    const batches = await Promise.all(Array.from({length:Math.ceil(ids.length/24)},(_,index)=>
+      supabase!.rpc("get_studyspace_friend_public_details",{p_learner_ids:ids.slice(index*24,(index+1)*24)})
+    ));
+    if (batches.some(batch=>batch.error)) return;
+    const rows = batches.flatMap(batch=>(batch.data??[]) as PublicProfileDetails[]);
+    const enriched = await Promise.all(rows.map(async row => {
+      let avatarUrl = "";
+      if (row.is_visible && row.avatar_path) {
+        const { data: signed } = await supabase!.storage.from("studyspace-avatars").createSignedUrl(row.avatar_path, 300);
+        avatarUrl = signed?.signedUrl || "";
+      }
+      return { ...row, avatarUrl };
+    }));
+    setPublicDetails(previous => ({ ...previous, ...Object.fromEntries(enriched.map(row => [row.learner_id,row])) }));
+  }, []);
 
   const refresh = async (showSpinner = true) => {
     if (!supabase) {
@@ -65,14 +89,20 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (authError || !auth.user) throw new Error("Your student session has expired. Sign in again.");
       setUserId(auth.user.id);
-      const [overview, discovery] = await Promise.all([
+      const [overview, discovery, privacy] = await Promise.all([
         supabase.rpc("get_studyspace_friend_overview"),
-        supabase.rpc("get_studyspace_friend_suggestions", { p_limit: 18 })
+        supabase.rpc("get_studyspace_friend_suggestions", { p_limit: 18 }),
+        supabase.from("student_leaderboard_preferences").select("is_visible").eq("learner_id",auth.user.id).maybeSingle()
       ]);
       if (overview.error) throw overview.error;
       if (discovery.error) throw discovery.error;
-      setConnections((overview.data ?? []) as FriendRecord[]);
-      setSuggestions((discovery.data ?? []) as LearnerSuggestion[]);
+      if (privacy.error) throw privacy.error;
+      const nextConnections = (overview.data ?? []) as FriendRecord[];
+      const nextSuggestions = (discovery.data ?? []) as LearnerSuggestion[];
+      setConnections(nextConnections);
+      setSuggestions(nextSuggestions);
+      setShareProfile(Boolean(privacy.data?.is_visible));
+      void loadPublicDetails([...nextConnections.map(row=>row.learner_id),...nextSuggestions.map(row=>row.learner_id)]);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Your friends could not be loaded.");
     } finally {
@@ -92,6 +122,15 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
     return () => { void supabase?.removeChannel(channel); };
   }, [userId]);
 
+  async function updateVisibility(next:boolean) {
+    if (!supabase || privacyBusy) return;
+    setPrivacyBusy(true);setError("");setNotice("");
+    const { data, error: visibilityError } = await supabase.rpc("set_studyspace_leaderboard_visibility", { p_is_visible: next });
+    if (visibilityError) setError(visibilityError.message);
+    else { setShareProfile(Boolean(data));setNotice(next ? "Your profile picture, school details, XP and awards are now visible to other learners and on the public leaderboard." : "Your profile details, XP and awards are private again; leaderboard visibility is off."); }
+    setPrivacyBusy(false);
+  }
+
   useEffect(() => {
     let alive = true;
     const runSearch = async () => {
@@ -105,12 +144,16 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
       const { data, error: searchError } = await supabase.rpc("search_studyspace_learners", { p_query: query });
       if (!alive) return;
       if (searchError) setError(searchError.message);
-      else setSearchResults((data ?? []) as LearnerSuggestion[]);
+      else {
+        const results = (data ?? []) as LearnerSuggestion[];
+        setSearchResults(results);
+        void loadPublicDetails(results.map(person=>person.learner_id));
+      }
       setSearching(false);
     };
     const handle = window.setTimeout(() => void runSearch(), 250);
     return () => { alive = false; window.clearTimeout(handle); };
-  }, [search]);
+  }, [search, loadPublicDetails]);
 
   const friends = useMemo(() => connections.filter(row => row.status === "accepted" && row.direction === "friend"), [connections]);
   const incoming = useMemo(() => connections.filter(row => row.status === "pending" && row.direction === "incoming"), [connections]);
@@ -119,6 +162,19 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
 
   const currentConnection = (learnerId: string) =>
     connections.find(row => row.learner_id === learnerId);
+
+  const personAvatar = (learnerId:string,name:string) => {
+    const details = publicDetails[learnerId];
+    return <span className="student-friend-avatar" aria-hidden="true">{details?.avatarUrl ? <img src={details.avatarUrl} alt="" loading="lazy"/> : initials(name)}</span>;
+  };
+  const publicAchievementLine = (learnerId:string) => {
+    const details = publicDetails[learnerId];
+    if (!details?.is_visible) return null;
+    return <div className="student-friend-public-achievements">
+      {details.xp_total !== null && <span className="student-friend-public-xp">{Number(details.xp_total||0).toLocaleString()} XP</span>}
+      {details.awards?.slice(0,2).map(award=><span className="student-friend-public-award" key={award.award_year+'-'+award.award_rank} title={award.school_name}><Award size={11}/>{award.award_year} · #{award.award_rank}</span>)}
+    </div>;
+  };
 
   async function sendRequest(person: LearnerSuggestion) {
     if (!supabase || !userId || !person.can_invite || busyId) return;
@@ -161,14 +217,15 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
     const pending = connection?.status === "pending";
     const closed = connection?.status === "rejected";
     return <article className="student-friend-card" key={person.learner_id}>
-      <span className="student-friend-avatar" aria-hidden="true">{initials(person.display_name)}</span>
+      {personAvatar(person.learner_id,person.display_name)}
       <div className="student-friend-copy">
         <strong>{person.display_name}</strong>
-        <span>{detailLine(person)}</span>
+        <span>{detailLine({...person,institution_type:publicDetails[person.learner_id]?.institution_type})}</span>
         <small>
           {person.shared_subjects ? person.shared_subjects + " shared subject" + (person.shared_subjects === 1 ? "" : "s") : "Suggested StudySpace connection"}
           {!person.can_invite ? " · Guardian approval required" : ""}
         </small>
+        {publicAchievementLine(person.learner_id)}
       </div>
       <div className="student-friend-actions">
         {connected
@@ -188,11 +245,12 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
 
   const relationCard = (person: FriendRecord, kind: "incoming" | "outgoing" | "friend") =>
     <article className="student-friend-card" key={person.request_id}>
-      <span className="student-friend-avatar" aria-hidden="true">{initials(person.display_name)}</span>
+      {personAvatar(person.learner_id,person.display_name)}
       <div className="student-friend-copy">
         <strong>{person.display_name}</strong>
-        <span>{detailLine(person)}</span>
+        <span>{detailLine({...person,institution_type:publicDetails[person.learner_id]?.institution_type})}</span>
         <small>{kind === "incoming" ? "Sent you a friend request" : kind === "outgoing" ? "Friend request sent" : "StudySpace friend"}</small>
+        {publicAchievementLine(person.learner_id)}
       </div>
       <div className="student-friend-actions">
         {kind === "incoming" ? <>
@@ -221,6 +279,11 @@ export default function StudentFriendsPage({ onOpenMessages }: { onOpenMessages:
         <RefreshCw size={15}/>{loading ? "Refreshing…" : "Refresh"}
       </button>
     </header>
+
+    <div className="student-friends-privacy-card">
+      <label><input type="checkbox" checked={shareProfile} disabled={privacyBusy} onChange={event=>void updateVisibility(event.target.checked)}/><span>Share my profile, school, XP and awards</span></label>
+      <small>Off by default. When enabled, other learners can see your profile picture, school/institution details, XP total and earned school awards. This also enables your public leaderboard visibility.</small>
+    </div>
 
     <div className="student-friends-stats">
       <div><Users size={17}/><strong>{friends.length}</strong><span>Friends</span></div>
