@@ -2,6 +2,7 @@ import "../auth-experience.css";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowRight, CheckCircle2, ShieldCheck, UserRound } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { withTimeout } from "../lib/withTimeout.js";
 import TermsAndConditions, { TERMS_VERSION } from "./TermsAndConditions";
 import DateOfBirthField from "./DateOfBirthField";
 import CountrySelect from "./CountrySelect";
@@ -56,13 +57,25 @@ export default function GoogleRegistrationPage({ onComplete, onSignOut }: { onCo
     let active = true;
     const loadGoogleAccount = async () => {
       if (!supabase) return;
-      const { data, error: userError } = await supabase.auth.getUser();
-      if (!active || userError || !data.user) return;
-      const name = String(data.user.user_metadata?.full_name || data.user.user_metadata?.name || "").trim();
-      setEmail(data.user.email || "");
-      setFullName(name);
-      setPreferredName(String(data.user.user_metadata?.preferred_name || name));
-      setAcceptedByName(name);
+      try {
+        const { data, error: userError } = await withTimeout(
+          supabase.auth.getUser(),
+          12000,
+          "Google account verification timed out. Refresh and sign in again.",
+        );
+        if (!active) return;
+        if (userError || !data.user) {
+          setError("Your Google account could not be verified. Sign out and try Google sign-in again.");
+          return;
+        }
+        const name = String(data.user.user_metadata?.full_name || data.user.user_metadata?.name || "").trim();
+        setEmail(data.user.email || "");
+        setFullName(name);
+        setPreferredName(String(data.user.user_metadata?.preferred_name || name));
+        setAcceptedByName(name);
+      } catch (reason) {
+        if (active) setError(reason instanceof Error ? reason.message : "Your Google account could not be verified. Sign in again.");
+      }
     };
     void loadGoogleAccount();
     return () => { active = false; };
@@ -95,14 +108,14 @@ export default function GoogleRegistrationPage({ onComplete, onSignOut }: { onCo
 
     setBusy(true);
     try {
-      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const { data: sessionData, error: sessionError } = await withTimeout(supabase.auth.getSession(), 12000, "Your Google sign-in session check timed out. Sign in again.");
       const session = sessionData.session;
       if (sessionError || !session?.access_token) throw new Error("Your Google sign-in session could not be verified. Sign in again.");
-      const { data: userData, error: userError } = await supabase.auth.getUser(session.access_token);
+      const { data: userData, error: userError } = await withTimeout(supabase.auth.getUser(session.access_token), 12000, "Google account verification timed out. Please try again.");
       if (userError || !userData.user || userData.user.id !== session.user.id) throw new Error("Your Google account could not be verified. Sign in again.");
       if (!userData.user.email || !userData.user.email_confirmed_at) throw new Error("Google has not confirmed this email address. Use a verified Google account.");
 
-      const { data, error: invokeError } = await supabase.functions.invoke("complete-google-student-registration", {
+      const { data, error: invokeError } = await withTimeout(supabase.functions.invoke("complete-google-student-registration", {
         body: {
           fullName: fullName.trim(),
           preferredName: preferredName.trim(),
@@ -115,7 +128,7 @@ export default function GoogleRegistrationPage({ onComplete, onSignOut }: { onCo
           acceptanceRole: adultLearner ? "adult_learner" : "",
         },
         headers: { Authorization: "Bearer " + session.access_token },
-      });
+      }), 20000, "Google registration is taking longer than expected. Refresh before submitting again.");
       if (invokeError) throw invokeError;
       if (!data?.success || !data.studentId || !["active", "pending_guardian_verification"].includes(data.accountStatus)) {
         throw new Error(data?.error || "StudySpace could not finish your registration. Please try again.");
