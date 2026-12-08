@@ -179,7 +179,10 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
     setError("");setNotice("");setResult(null);setAnswer("");setRevealed(false);
     if(game.game_mode==="local_only"){setLocalGame(game);setSession(null);setLocalRescueGuesses([]);setLocalRescueWrong(0);const prompts=game.game_key==="digital_charades"?localPrompts.digital_charades:localPrompts.taboo_trivia;setLocalPrompt(prompts[Math.floor(Math.random()*prompts.length)] as string);return;}
     if(game.game_key==="the_rescue"&&!online){const prompts=localPrompts.the_rescue;const prompt=prompts[Math.floor(Math.random()*prompts.length)];setLocalGame(game);setSession(null);setLocalPrompt(prompt.word);setLocalRescueGuesses([]);setLocalRescueWrong(0);setNotice("Offline practice only. This local round does not award XP; reconnect for a server-scored Rescue round.");return;}
-    if(game.game_mode==="scored"&&game.has_approved_content!==true){setNotice("This scored game is awaiting fresh educator-reviewed content. It will become playable after a verified educator reviews it and Study Space approves it.");return;}
+    if(game.game_mode==="scored"&&game.has_approved_content!==true){
+      if(game.game_key==="the_rescue"){const prompt=localPrompts.the_rescue[Math.floor(Math.random()*localPrompts.the_rescue.length)];setLocalGame(game);setSession(null);setLocalPrompt(prompt.word);setLocalRescueGuesses([]);setLocalRescueWrong(0);setNotice("Practice mode only. This local word round does not award official XP.");return;}
+      startLocalPractice(game);return;
+    }
     if(!ownerId){setError("Sign in to save your game progress.");return;}
     setBusy(true);
     try{
@@ -204,7 +207,7 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
         setStartedAt(Date.now());setLocalGame(null);setRescuePattern("_ ".repeat(cachedChallenge.word_length??0).trim());setRescueGuesses([]);setRescueWrong(0);setRescueFailed(false);
         setNotice("Offline practice: this saved round can be submitted when your connection returns. XP is confirmed by the server.");
       }
-    }catch(e){const message=e instanceof Error?e.message:"Could not start this game.";if(message.includes("No approved question is available for this game yet"))setNotice("Scored rounds for this game are awaiting fresh educator-reviewed content. Local practice games remain available.");else setError(message);}
+    }catch(e){const message=e instanceof Error?e.message:"Could not start this game.";if(message.includes("No approved question is available for this game yet")){if(game.game_key==="the_rescue"){const prompt=localPrompts.the_rescue[Math.floor(Math.random()*localPrompts.the_rescue.length)];setLocalGame(game);setSession(null);setLocalPrompt(prompt.word);setLocalRescueGuesses([]);setLocalRescueWrong(0);setNotice("Practice mode only. This local word round does not award official XP.");}else startLocalPractice(game);}else setError(message);}
     finally{setBusy(false);}
   };
 
