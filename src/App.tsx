@@ -206,6 +206,7 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [splashElapsed, setSplashElapsed] = useState(false);
   const [splashDelayElapsed, setSplashDelayElapsed] = useState(false);
+  const splashHandoffStartedRef = useRef(false);
   const [expiredAccess, setExpiredAccess] = useState(false);
   const [accessLoading, setAccessLoading] = useState(false);
   const [adminAccountDetected, setAdminAccountDetected] = useState(false);
@@ -492,7 +493,10 @@ export default function App() {
   );
 
   useEffect(() => {
-    if (!splashDelayElapsed || splashElapsed) return;
+    if (!splashDelayElapsed || splashElapsed || splashHandoffStartedRef.current) return;
+    // Guard the logo transition itself, not just its completion callback. This
+    // prevents destination readiness changes from starting a second handoff.
+    splashHandoffStartedRef.current = true;
     if (splashDestinationReady) {
       runLogoHandoff(() => setSplashElapsed(true));
       return;
