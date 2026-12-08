@@ -7,12 +7,13 @@ type Props = {
   detail?: string;
   actionLabel?: string;
   onAction?: () => void;
+  busy?: boolean;
 };
 
 /** A compact, non-splash loading state used after the single branded intro. */
-export default function StartupStatus({ theme = "dark", message, detail, actionLabel, onAction }: Props) {
+export default function StartupStatus({ theme = "dark", message, detail, actionLabel, onAction, busy = true }: Props) {
   return (
-    <main className="student-startup-status" data-theme={theme} role="status" aria-live="polite" aria-busy="true">
+    <main className="student-startup-status" data-theme={theme} role="status" aria-live="polite" aria-busy={busy}>
       <section className="student-startup-status-card glass-panel">
         <span className="student-startup-status-indicator" aria-hidden="true">
           <LoaderCircle size={25} strokeWidth={2.1} />
