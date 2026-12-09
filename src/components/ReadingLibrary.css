@@ -29,3 +29,5 @@
 .reading-answer-feedback p{margin:.3rem 0 0;color:var(--muted,rgba(10,25,49,.7))}
 @media(prefers-reduced-motion:reduce){.reading-book-card{transition:none}.reading-book-card:hover{transform:none}}
 @media(max-width:560px){.reading-glossary,.reading-comprehension{padding:1rem}.reading-question-actions{align-items:flex-start;flex-direction:column}}
+
+.reading-question-options label:focus-within,.reading-answer-field input:focus-visible,.reading-question-actions button:focus-visible{outline:3px solid var(--accent,#5D45C8);outline-offset:2px}
