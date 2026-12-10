@@ -17,6 +17,8 @@ test("desktop sidebar collapses to an icon rail and remembers the student's pref
   assert.match(app, /desktop-sidebar-reopen/);
   assert.match(app, /setSidebarCollapsed\(false\)/);
   assert.doesNotMatch(app, /desktop-sidebar-footer-toggle/);
+  assert.match(navStyles, /app-shell-sidebar-collapsed[\\s\\S]*?desktop-sidebar-toggle[\\s\\S]*?display: none !important/);
+  assert.match(navStyles, /app-shell-sidebar-collapsed[\\s\\S]*?desktop-sidebar-reopen[\\s\\S]*?display: grid !important/);
   assert.match(styles, /app-shell-sidebar-collapsed/);
   assert.match(styles, /width:76px/);
   assert.match(styles, /left:112px/);
