@@ -42,3 +42,9 @@ test('empty Reading Room explains the full-length quality standard', () => {
   assert.match(reader, /Full-length books are being prepared/);
   assert.match(reader, /50-page reading standard/);
 });
+
+
+test('default reader font scale starts at a comfortable reading size', () => {
+  const reader = readFileSync('src/components/ReadingLibrary.tsx', 'utf8');
+  assert.match(reader, /fontScale,setFontScale\]=useState\(1\.1\)/);
+});
