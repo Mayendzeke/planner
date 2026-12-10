@@ -623,5 +623,6 @@ html {
   }
   .app-shell-sidebar-collapsed:not(.app-shell-mia) .desktop-sidebar-reopen {
     display: grid !important;
+    margin-right: auto;
   }
 }
