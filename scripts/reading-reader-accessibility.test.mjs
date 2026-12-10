@@ -35,3 +35,10 @@ test('reader controls and focus indicators remain visible and keyboard accessibl
   assert.match(css, /min-height:\s*42px/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
+
+
+test('empty Reading Room explains the full-length quality standard', () => {
+  const reader = readFileSync('src/components/ReadingLibrary.tsx', 'utf8');
+  assert.match(reader, /Full-length books are being prepared/);
+  assert.match(reader, /50-page reading standard/);
+});
