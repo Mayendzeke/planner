@@ -613,3 +613,15 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
 }
+
+
+/* The compact desktop rail uses the topbar arrow to reopen; its X is hidden
+   until the full sidebar is expanded again. */
+@media (min-width: 761px) {
+  .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .desktop-sidebar-toggle {
+    display: none !important;
+  }
+  .app-shell-sidebar-collapsed:not(.app-shell-mia) .desktop-sidebar-reopen {
+    display: grid !important;
+  }
+}
