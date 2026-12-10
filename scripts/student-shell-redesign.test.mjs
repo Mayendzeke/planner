@@ -50,7 +50,7 @@ test("desktop collapse does not replace the mobile drawer or bottom navigation",
   assert.match(app, /className="mobile-bottom-nav"/);
   assert.match(app, /aria-label="Quick navigation"/);
   assert.match(appStyles, /@media\(max-width:760px\)/);
-  assert.match(navStyles, /desktop-sidebar-toggle[\s\S]*?display: none/);
+  assert.match(appStyles, /@media\(max-width:760px\)[\s\S]*?desktop-sidebar-toggle[\s\S]*?display:none/);
 });
 
 test("learning pages expose contextual shortcuts without removing destinations", () => {
@@ -167,7 +167,7 @@ test("sidebar shows exactly one close control at each responsive breakpoint", ()
   assert.match(app, /className="icon-button mobile-close"/);
   assert.match(app, /className="icon-button mobile-close"/);
   assert.match(appStyles, /@media \(min-width: 761px\)[\s\S]*?\.app-shell > \.sidebar \.mobile-close \{ display: none !important; \}/);
-  assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?desktop-sidebar-toggle[\s\S]*?display: none/);
+  assert.match(appStyles, /@media\(max-width:760px\)[\s\S]*?desktop-sidebar-toggle[\s\S]*?display:none/);
 });
 
 
@@ -222,7 +222,7 @@ test("mobile glass rendering limits backdrop blur to navigation surfaces", () =>
 
 test("the brand stays in the desktop sidebar and moves to the mobile toolbar", () => {
   assert.match(main, /import "\.\/student-navigation-premium\.css"/);
-  assert.match(app, /className="nav-label">MENU/);
+  assert.match(app, /className="nav-label">STUDY/);
   assert.match(navStyles, /nav-label::after/);
   assert.match(navStyles, /brand-home-link > div:last-child[\s\S]*?transition:/);
   assert.match(navStyles, /topbar[\s\S]*?backdrop-filter: blur\(22px\) saturate\(145%\)/);
