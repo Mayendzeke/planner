@@ -4389,5 +4389,5 @@ textarea:focus-visible {
 .desktop-sidebar-toggle{width:34px;height:34px;display:grid;place-items:center;flex:none;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--muted)}
 .desktop-sidebar-toggle:hover,.desktop-sidebar-reopen:hover{color:var(--text);border-color:var(--blue)}
 .desktop-sidebar-reopen{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--border);border-radius:11px;background:var(--panel);color:var(--text);flex:none}
-@media(max-width:760px){.desktop-sidebar-toggle,.desktop-sidebar-reopen{display:none}}
+@media(max-width:760px){.app-shell > .sidebar .desktop-sidebar-toggle,.desktop-sidebar-reopen{display:none !important}}
 @media(prefers-reduced-motion:reduce){.cookie-consent *{scroll-behavior:auto!important;transition:none!important}}
