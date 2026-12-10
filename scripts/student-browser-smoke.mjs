@@ -287,7 +287,7 @@ async function main() {
     // Verify the mobile drawer overlays the workspace and returns fully off-canvas.
     await page.setViewportSize({ width: 390, height: 844 });
     const mainWidthBeforeDrawer = await page.locator(".main-area").evaluate((element) => element.getBoundingClientRect().width);
-    await page.getByRole("button", { name: "Open menu", exact: true }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
     await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
     await delay(400);
     const openedDrawer = await sidebar.boundingBox();
