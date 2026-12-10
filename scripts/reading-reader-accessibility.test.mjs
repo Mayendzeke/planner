@@ -19,7 +19,7 @@ test('book pages use a dedicated warm-paper reading surface in either app theme'
 });
 
 test('reading ink meets WCAG AA normal-text contrast on the paper surface', () => {
-  const ratio = (luminance('0A1931') + 0.05) / (luminance('F4F0EC') + 0.05);
+  const ratio = (Math.max(luminance('0A1931'), luminance('F4F0EC')) + 0.05) / (Math.min(luminance('0A1931'), luminance('F4F0EC')) + 0.05);
   assert.ok(ratio >= 4.5, `Reader contrast is ${ratio.toFixed(2)}:1`);
 });
 
