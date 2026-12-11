@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const consent = readFileSync("src/components/CookieConsentBanner.tsx", "utf8");
 const terms = readFileSync("src/components/TermsAndConditions.tsx", "utf8");
 const subscription = readFileSync("src/components/StudentSubscription.tsx", "utf8");
+const accountSecurity = readFileSync("src/components/StudentAccountSecurity.tsx", "utf8");
 const websiteContact = "https://mayendzeke.github.io/studyspace-website/#contact";
 
 test("student consent banner links to the live privacy contact, not an unpublished policy", () => {
@@ -15,11 +16,12 @@ test("student consent banner links to the live privacy contact, not an unpublish
 });
 
 test("terms and subscription pages do not link to unpublished public policy pages", () => {
-  for (const source of [terms, subscription]) {
+  for (const source of [terms, subscription, accountSecurity]) {
     assert.doesNotMatch(source, /studyspace-website\/(?:cookies|privacy|refunds)\.html/);
     assert.ok(source.includes(websiteContact));
   }
   assert.match(terms, /Supporting public notices are being prepared/i);
+  assert.match(accountSecurity, /Public privacy, local-storage and payment notices are being prepared/i);
 });
 
 test("optional consent controls do not imply that analytics or marketing providers are active", () => {
