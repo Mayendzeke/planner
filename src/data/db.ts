@@ -179,7 +179,8 @@ class PlannerDatabase extends Dexie {
   events!: EntityTable<CalendarEvent, "id">;
   gameResults!: EntityTable<OfflineGameResult, "id">;
   gameChallenges!: EntityTable<CachedGameChallenge, "id">;
-  gameCatalog!: EntityTable<CachedGameCatalogItem, "game_key">;\n  labActivityAttempts!: EntityTable<LabActivityAttemptRecord, "id">;
+  gameCatalog!: EntityTable<CachedGameCatalogItem, "game_key">;
+    labActivityAttempts!: EntityTable<LabActivityAttemptRecord, "id">;
 
   constructor(name: string, private readonly ownerId: string | null) {
     super(name);
