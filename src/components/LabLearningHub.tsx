@@ -6,7 +6,7 @@ import {
   Play, Plus, RotateCcw, Search, Sparkles, Target, Timer, Trophy, X,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
-import { saveLabActivityAttempt, listLabActivityAttempts } from "../lib/labActivityPersistence";
+import { saveLabActivityAttempt, listLabActivityAttempts, setLabActivityAttemptSyncStatus } from "../lib/labActivityPersistence";
 import "./LabLearningHub.css";
 
 type MaterialType =
@@ -310,6 +310,11 @@ export default function LabLearningHub({
             const updated = nextAttempts.map(item => synced.has(item.id) ? { ...item, syncStatus: "synced" as const } : item);
             if (alive) setAttempts(updated);
             saveLocal(storageKey + ":attempts", updated);
+            // Keep the durable offline queue in step with the existing,
+            // schema-compatible Supabase attempt upsert.
+            await Promise.all(pendingAttempts.map(item =>
+              setLabActivityAttemptSyncStatus(studentId, item.id, "synced").catch(() => undefined)
+            ));
           }
         }
       } catch (reason) {
