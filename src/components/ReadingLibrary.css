@@ -710,3 +710,18 @@
 .reading-detail-actions button:focus-visible,.reading-detail-close:focus-visible{outline:3px solid #927DF5;outline-offset:3px}
 @media(max-width:650px){.reading-detail-backdrop{align-items:start;padding:10px}.reading-book-detail{grid-template-columns:1fr;max-height:calc(100vh - 20px);border-radius:18px}.reading-detail-art{position:relative;min-height:170px;gap:10px;padding:22px}.reading-detail-art>svg{width:30px;height:30px}.reading-detail-content{padding:22px 18px}.reading-detail-content>h2{font-size:25px}.reading-detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.reading-detail-actions{flex-direction:column}.reading-detail-actions button{width:100%}}
 @media(prefers-reduced-motion:reduce){.reading-detail-backdrop{backdrop-filter:none}}
+
+
+/* Reading progress dashboard */
+.reading-progress-dashboard{margin:24px 0;padding:22px;border:1px solid rgba(93,69,200,.13);border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(240,236,255,.78));box-shadow:0 12px 32px rgba(35,28,78,.06)}
+.reading-dashboard-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;color:#5D45C8}
+.reading-dashboard-heading>div>span{font-size:9px;font-weight:850;letter-spacing:1.4px}
+.reading-dashboard-heading h2{margin:4px 0;color:#0A1931;font-size:21px;letter-spacing:-.4px}
+.reading-dashboard-heading p{margin:0;color:#64748b;font-size:12px}
+.reading-dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.reading-dashboard-grid article{display:flex;min-width:0;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(10,25,49,.08);border-radius:14px;background:rgba(255,255,255,.76)}
+.reading-dashboard-grid article>span{font-size:8px;font-weight:850;letter-spacing:.8px;color:#718096}
+.reading-dashboard-grid article>strong{font-size:clamp(20px,3vw,28px);line-height:1.1;color:#0A1931;font-variant-numeric:tabular-nums}
+.reading-dashboard-grid article>small{font-size:10px;line-height:1.45;color:#64748b}
+@media(max-width:760px){.reading-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.reading-progress-dashboard{padding:16px}}
+@media(max-width:390px){.reading-dashboard-grid{gap:7px}.reading-dashboard-grid article{padding:11px}}
