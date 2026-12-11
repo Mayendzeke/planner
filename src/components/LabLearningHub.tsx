@@ -841,7 +841,7 @@ export default function LabLearningHub({
             <div className="lab-hub-weak-copy"><strong>{topic.topic}</strong><small>{topic.subject} · {topic.attempts} attempts · latest {topic.latest}%</small></div>
             <div className="lab-hub-topic-actions">
               <button type="button" className="lab-hub-topic-action" onClick={()=>{
-                if(revision){setSelectedMaterial(revision);setFlashcardIndex(0);setFlashcardFlipped(false);setTab("library");}
+                if(revision){setSelectedMaterial(revision);setFlashcardIndex(0);setFlashcardFlipped(false);setFlashcardDueOnly(false);setTab("library");}
                 else {setForm(current=>({...current,subjectName:topic.subject,topic:topic.topic,materialType:topic.latest<60?"revision_notes":"study_guide",difficulty:topic.latest<60?"foundation":"mixed"}));setTab("create");setMessage("Build targeted revision material for "+topic.topic+".");}
               }}>{revision?"Study material":"Create revision"}</button>
               <button type="button" className="lab-hub-topic-action is-practice" onClick={()=>{
