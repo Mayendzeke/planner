@@ -9,8 +9,10 @@ export function validateLabActivity(activity: LabActivity): LabActivityValidatio
   if (!clean(activity.id)) errors.push("Activity id is required.");
   if (!clean(activity.subject)) errors.push("Subject is required.");
   if (!["primary", "jc", "egcse", "matric", "tertiary"].includes(activity.level)) errors.push("A supported education level is required.");
+  if (!clean(activity.objective)) errors.push("A learning objective is required.");
   if (!clean(activity.title)) errors.push("Title is required.");
   if (!clean(activity.instructions)) errors.push("Instructions are required.");
+  if (!clean(activity.prompt)) errors.push("A learner-facing prompt is required.");
   if (!Array.isArray(activity.hints) || activity.hints.some(hint => !clean(hint))) errors.push("Hints must be an array of non-empty steps.");
   if (activity.syllabusYear && !/^20\d{2}(?:[-–]20\d{2})?$/.test(activity.syllabusYear)) errors.push("Syllabus year must be a year or year range.");
   if (activity.illustrative && !/illustrative|simplified|teaching model/i.test(activity.instructions)) {
