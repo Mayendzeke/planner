@@ -643,7 +643,7 @@
 .reading-genre-shelf-heading>div>strong{font-size:15px;letter-spacing:-.25px}
 .reading-genre-shelf-heading>small{font-size:10px;color:var(--text-secondary,#64748b)}
 .reading-genre-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 6px;scrollbar-width:thin}
-.reading-genre-chips button{display:inline-flex;align-items:center;gap:8px;flex:none;padding:8px 11px;border:1px solid var(--border,rgba(100,116,139,.2));border-radius:999px;background:var(--surface,rgba(255,255,255,.6));color:var(--text-primary,#182235);font:650 10px inherit;cursor:pointer;white-space:nowrap;transition:background .16s ease,border-color .16s ease}
+.reading-genre-chips button{display:inline-flex;align-items:center;gap:8px;flex:none;padding:8px 11px;border:1px solid var(--border,rgba(100,116,139,.2));border-radius:999px;background:var(--surface,rgba(255,255,255,.6));color:var(--text-primary,#182235);font-family:inherit;font-size:10px;font-weight:650;cursor:pointer;white-space:nowrap;transition:background .16s ease,border-color .16s ease}
 .reading-genre-chips button span{display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:rgba(120,125,150,.12);font-size:9px}
 .reading-genre-chips button.active{border-color:var(--accent,#7058d8);background:color-mix(in srgb,var(--accent,#7058d8) 12%,var(--surface,white));color:var(--accent,#7058d8)}
 .reading-genre-chips button:focus-visible{outline:2px solid var(--accent,#7058d8);outline-offset:3px}
