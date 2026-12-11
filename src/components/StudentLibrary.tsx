@@ -422,6 +422,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
   const subjectsForFilter = Array.from(new Set([
     ...subjects.map(item => item.name),
     ...teacherFiles.map(item => item.subject_name || "General"),
+    ...studyPacks.map(item => item.subject_name || "General"),
   ])).filter(Boolean).sort((a,b)=>a.localeCompare(b));
 
   const topicsForFilter = Array.from(new Set([
@@ -530,7 +531,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
           <label className="library-search"><Search size={15}/><input value={searchTerm} onChange={event=>setSearchTerm(event.target.value)} placeholder="Search materials…"/></label>
           <select aria-label="Filter by source" value={filterSource} onChange={event=>setFilterSource(event.target.value)}><option>All</option><option>Teacher</option><option>Personal</option></select>
           <select aria-label="Filter by subject" value={filterSubject} onChange={event=>setFilterSubject(event.target.value)}><option>All</option>{subjectsForFilter.map(subject=><option key={subject}>{subject}</option>)}</select>
-          <select aria-label="Filter by topic or chapter" value={filterTopic} onChange={event=>setFilterTopic(event.target.value)}><option>All topics</option>{topicsForFilter.map(value=><option key={value} value={value}>{value}</option>)}</select>
+          <select aria-label="Filter by topic or chapter" value={filterTopic} onChange={event=>setFilterTopic(event.target.value)}><option value="All">All topics</option>{topicsForFilter.map(value=><option key={value} value={value}>{value}</option>)}</select>
           <select aria-label="Filter by file format" value={filterType} onChange={event=>setFilterType(event.target.value)}><option>All</option>{["PDF","PPTX","PPT","DOCX","DOC","XLSX","XLS","CSV","JPG","JPEG","PNG","WEBP","TXT","RTF"].map(type=><option key={type}>{type}</option>)}</select>
         </div>
       </section>
@@ -539,7 +540,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
         <div className="library-section-heading"><div><h3>From your teacher</h3><p>{visibleTeacherFiles.length} assigned resource(s) shown · opens only for your account</p></div><BookOpen size={19}/></div>
         {teacherLoading?<div className="library-empty"><strong>Loading assigned materials…</strong></div>:visibleTeacherFiles.length?<div className="library-files">{visibleTeacherFiles.map(file=><article className="library-file" key={file.id}>
           <span className="library-file-icon"><FileText size={18}/></span>
-          <div className="library-file-copy"><strong>{file.title}</strong><span>{file.subject_name||"General"} · {formatCategory(file.resource_type)} · {fileType(file.title)} · {formatSize(Number(file.file_size))}</span>{file.description&&<span>{file.description}</span>}</div>
+          <div className="library-file-copy"><strong>{file.title}</strong><span>{file.subject_name||"General"} · {formatCategory(file.resource_type)} · {fileType(file.title)} · {formatSize(Number(file.file_size))}</span>{file.topic&&<span>Topic · {file.topic}</span>}{file.description&&<span>{file.description}</span>}</div>
           <div className="library-file-actions">
             <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Download original file" disabled={teacherBusyId===file.id} onClick={()=>void (async()=>{if(!supabase)return;setTeacherBusyId(file.id);try{const {data,error}=await supabase.storage.from("studyspace-resources").download(file.storage_path);if(error)throw error;downloadFile({file:data,name:file.title});}catch(reason){setMessage(reason instanceof Error?reason.message:"The file could not be downloaded.");setMessageIsError(true);}finally{setTeacherBusyId("");}})()}><Download size={15}/></button>
             {canStudyWithMia(file.title, Number(file.file_size))&&<button type="button" className="icon-button" aria-label={"Study "+file.title+" with MIΛ"} title="Study with MIΛ · summarise, explain and practise" disabled={teacherBusyId===file.id} onClick={()=>void studyTeacherFileWithMia(file)}><Brain size={15}/></button>}
