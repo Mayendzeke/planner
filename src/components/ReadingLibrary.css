@@ -633,3 +633,45 @@
 .reading-continue-copy button:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
 @media(max-width:520px){.reading-continue-section{padding:13px}.reading-continue-heading{align-items:flex-start;flex-direction:column}.reading-continue-card{grid-template-columns:64px minmax(0,1fr)}.reading-continue-art{min-height:116px}}
 @media(prefers-reduced-motion:reduce){.reading-continue-track span{transition:none}}
+
+
+/* Editorial genre discovery and illustrated, self-contained book jackets */
+.reading-genre-shelf{display:grid;gap:11px;margin:18px 0;padding:16px 17px;border:1px solid var(--border,rgba(100,116,139,.18));border-radius:19px;background:linear-gradient(115deg,rgba(146,125,245,.085),rgba(107,215,189,.055))}
+.reading-genre-shelf-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reading-genre-shelf-heading>div{display:grid;gap:3px}
+.reading-genre-shelf-heading>div>span{font-size:9px;font-weight:850;letter-spacing:1.25px;color:var(--accent,#7058d8)}
+.reading-genre-shelf-heading>div>strong{font-size:15px;letter-spacing:-.25px}
+.reading-genre-shelf-heading>small{font-size:10px;color:var(--text-secondary,#64748b)}
+.reading-genre-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 6px;scrollbar-width:thin}
+.reading-genre-chips button{display:inline-flex;align-items:center;gap:8px;flex:none;padding:8px 11px;border:1px solid var(--border,rgba(100,116,139,.2));border-radius:999px;background:var(--surface,rgba(255,255,255,.6));color:var(--text-primary,#182235);font:650 10px inherit;cursor:pointer;white-space:nowrap;transition:background .16s ease,border-color .16s ease}
+.reading-genre-chips button span{display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:rgba(120,125,150,.12);font-size:9px}
+.reading-genre-chips button.active{border-color:var(--accent,#7058d8);background:color-mix(in srgb,var(--accent,#7058d8) 12%,var(--surface,white));color:var(--accent,#7058d8)}
+.reading-genre-chips button:focus-visible{outline:2px solid var(--accent,#7058d8);outline-offset:3px}
+.reading-book-card{position:relative;overflow:hidden}
+.reading-cover-art{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:flex-start;width:100%;height:142px;min-height:142px;overflow:hidden;padding:13px;border-radius:12px;background:linear-gradient(145deg,#927df5,#5d45c8);color:#fff}
+.reading-cover-art:before,.reading-cover-art:after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.reading-cover-art:before{width:170px;height:170px;right:-44px;top:-72px;border:1px solid rgba(255,255,255,.35);border-radius:50%;box-shadow:0 0 0 15px rgba(255,255,255,.07),0 0 0 31px rgba(255,255,255,.05)}
+.reading-cover-art:after{width:100px;height:100px;right:18px;bottom:-56px;border:1px solid rgba(255,255,255,.3);transform:rotate(45deg)}
+.reading-cover-orbit{position:absolute;right:24px;top:18px;width:62px;height:62px;border:1px solid rgba(255,255,255,.48);border-radius:50%;transform:rotate(-25deg)}
+.reading-cover-symbol{position:absolute;right:43px;top:29px;font:400 30px Georgia,serif;color:rgba(255,255,255,.92)}
+.reading-cover-caption{font-size:8px;font-weight:850;letter-spacing:1.15px;text-transform:uppercase;color:rgba(255,255,255,.88)}
+.reading-cover-adventure{background:linear-gradient(145deg,#db9a52,#9b4d2e)}
+.reading-cover-adventure:before{width:125px;height:125px;right:-10px;top:4px;border-radius:18px 70px 12px 70px;transform:rotate(25deg)}
+.reading-cover-fantasy{background:linear-gradient(145deg,#927df5,#39276f)}
+.reading-cover-fantasy:before{width:110px;height:110px;right:12px;top:14px;border:1px solid rgba(240,224,255,.6);border-radius:50% 50% 8% 50%;transform:rotate(45deg)}
+.reading-cover-mystery{background:linear-gradient(145deg,#526c8e,#172c49)}
+.reading-cover-mystery:before{width:120px;height:120px;right:5px;top:8px;border-radius:50%;box-shadow:0 0 32px rgba(177,208,255,.25),0 0 0 17px rgba(255,255,255,.05)}
+.reading-cover-science-fiction,.reading-cover-science{background:linear-gradient(145deg,#288e91,#153b56)}
+.reading-cover-science-fiction:before,.reading-cover-science:before{width:96px;height:96px;right:18px;top:16px;border-radius:50%;box-shadow:0 0 0 13px rgba(255,255,255,.09),0 0 0 27px rgba(255,255,255,.06)}
+.reading-cover-history{background:linear-gradient(145deg,#b38a56,#55402f)}
+.reading-cover-history:after{width:140px;height:90px;right:-14px;bottom:-30px;border:2px solid rgba(255,255,255,.28);transform:rotate(-20deg)}
+.reading-cover-poetry{background:linear-gradient(145deg,#bd7896,#65466d)}
+.reading-cover-poetry:before{width:120px;height:70px;right:5px;top:22px;border-radius:100% 0 100% 0;transform:rotate(-25deg)}
+.reading-cover-folktale,.reading-cover-folklore{background:linear-gradient(145deg,#57977d,#24584d)}
+.reading-cover-biography{background:linear-gradient(145deg,#6e83a6,#293e61)}
+.reading-cover-realistic-fiction,.reading-cover-fiction{background:linear-gradient(145deg,#c47e61,#704a47)}
+.reading-cover-general{background:linear-gradient(145deg,#927df5,#5d45c8)}
+.reading-book-card>strong{font-size:1.08rem;line-height:1.3}
+.reading-book-card>p{font-size:.86rem;line-height:1.5}
+@media(max-width:520px){.reading-genre-shelf{padding:13px}.reading-genre-shelf-heading{align-items:flex-start;flex-direction:column}.reading-cover-art{height:126px;min-height:126px}}
+@media(prefers-reduced-motion:reduce){.reading-genre-chips button{transition:none}}
