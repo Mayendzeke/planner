@@ -72,8 +72,8 @@ test("readable draft manuscripts open as clearly labelled previews without being
 });
 
 test("Night reader body copy uses high-contrast ink rather than muted secondary text", () => {
-  assert.match(reading, /reading-theme-night \.reading-page \.reading-prose\{\s*color:#F0F4FC !important/);
-  assert.match(reading, /reading-theme-night \.reading-page \.reading-prose p \{ color:#F0F4FC !important/);
+  assert.match(reading, /\.reading-library\.reading-theme-night \.reading-page \.reading-prose p \{ color:#F0F4FC !important/);
+  assert.match(reading, /\.reading-library\.reading-theme-night \.reading-page \.reading-chapter-kicker,[\s\S]*?color:#C0CBDE/);
   assert.ok(contrast("F0F4FC", "111B2D") >= 7);
-  assert.ok(contrast("D5DEED", "1D2D47") >= 7);
+  assert.ok(contrast("C0CBDE", "111B2D") >= 7);
 });
