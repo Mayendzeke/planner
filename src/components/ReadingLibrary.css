@@ -718,7 +718,7 @@
 .reading-dashboard-heading>div>span{font-size:9px;font-weight:850;letter-spacing:1.4px}
 .reading-dashboard-heading h2{margin:4px 0;color:#0A1931;font-size:21px;letter-spacing:-.4px}
 .reading-dashboard-heading p{margin:0;color:#64748b;font-size:12px}
-.reading-dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.reading-dashboard-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .reading-dashboard-grid article{display:flex;min-width:0;flex-direction:column;gap:6px;padding:14px;border:1px solid rgba(10,25,49,.08);border-radius:14px;background:rgba(255,255,255,.76)}
 .reading-dashboard-grid article>span{font-size:8px;font-weight:850;letter-spacing:.8px;color:#718096}
 .reading-dashboard-grid article>strong{font-size:clamp(20px,3vw,28px);line-height:1.1;color:#0A1931;font-variant-numeric:tabular-nums}
