@@ -5,27 +5,94 @@ import "./MathsInvestigationLab.css";
 
 type Tool = "function" | "constructions" | "statistics" | "probability";
 
-function parseQuadraticFunction(input: string): { a: number; b: number; c: number } | null {
+type FunctionEvaluator = (x: number) => number | null;
+
+function parseFunctionExpression(input: string): FunctionEvaluator | null {
   const expression = input.toLowerCase().replace(/\s+/g, "").replace(/^y=/, "");
   if (!expression || expression.length > 60) return null;
-  const terms = expression.match(/[+-]?[^+-]+/g);
-  if (!terms || terms.join("") !== expression) return null;
-  let a = 0, b = 0, c = 0;
-  for (const term of terms) {
-    if (term.includes("x")) {
-      const squared = term.endsWith("x^2");
-      const coefficientText = term.slice(0, squared ? -3 : -1);
-      if (coefficientText && !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)?$/.test(coefficientText)) return null;
-      const coefficient = coefficientText === "" || coefficientText === "+" ? 1 : coefficientText === "-" ? -1 : Number(coefficientText);
-      if (!Number.isFinite(coefficient)) return null;
-      if (squared) a += coefficient;
-      else b += coefficient;
-    } else {
-      if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(term)) return null;
-      c += Number(term);
+  const tokens = expression.match(/(?:\d+(?:\.\d*)?|\.\d+)|(?:sin|cos|tan|sqrt|abs|log|pi|e|x)|[()+\-*/^]/g);
+  if (!tokens || tokens.join("") !== expression) return null;
+  let cursor = 0;
+  const safe = (calculate: (x: number) => number): FunctionEvaluator => x => {
+    try {
+      const value = calculate(x);
+      return Number.isFinite(value) ? value : null;
+    } catch { return null; }
+  };
+  const parseExpression = (): FunctionEvaluator | null => {
+    let left = parseTerm();
+    if (!left) return null;
+    while (tokens[cursor] === "+" || tokens[cursor] === "-") {
+      const operator = tokens[cursor++];
+      const right = parseTerm();
+      if (!right) return null;
+      const previous = left;
+      left = safe(x => operator === "+" ? (previous(x) ?? NaN) + (right(x) ?? NaN) : (previous(x) ?? NaN) - (right(x) ?? NaN));
     }
-  }
-  return { a, b, c };
+    return left;
+  };
+  const parseTerm = (): FunctionEvaluator | null => {
+    let left = parseUnary();
+    if (!left) return null;
+    while (tokens[cursor] === "*" || tokens[cursor] === "/") {
+      const operator = tokens[cursor++];
+      const right = parseUnary();
+      if (!right) return null;
+      const previous = left;
+      left = safe(x => operator === "*" ? (previous(x) ?? NaN) * (right(x) ?? NaN) : (previous(x) ?? NaN) / (right(x) ?? NaN));
+    }
+    return left;
+  };
+  const parseUnary = (): FunctionEvaluator | null => {
+    if (tokens[cursor] === "+") { cursor++; return parseUnary(); }
+    if (tokens[cursor] === "-") {
+      cursor++;
+      const value = parseUnary();
+      return value ? safe(x => -(value(x) ?? NaN)) : null;
+    }
+    return parsePower();
+  };
+  const parsePower = (): FunctionEvaluator | null => {
+    const base = parsePrimary();
+    if (!base) return null;
+    if (tokens[cursor] === "^") {
+      cursor++;
+      const exponent = parseUnary();
+      if (!exponent) return null;
+      return safe(x => Math.pow(base(x) ?? NaN, exponent(x) ?? NaN));
+    }
+    return base;
+  };
+  const parsePrimary = (): FunctionEvaluator | null => {
+    const token = tokens[cursor++];
+    if (!token) return null;
+    if (token === "(") {
+      const nested = parseExpression();
+      if (!nested || tokens[cursor] !== ")") return null;
+      cursor++;
+      return nested;
+    }
+    const functions: Record<string, (value: number) => number> = {
+      sin: Math.sin, cos: Math.cos, tan: Math.tan,
+      sqrt: Math.sqrt, abs: Math.abs, log: Math.log,
+    };
+    if (functions[token]) {
+      if (tokens[cursor++] !== "(") return null;
+      const argument = parseExpression();
+      if (!argument || tokens[cursor] !== ")") return null;
+      cursor++;
+      return safe(x => functions[token](argument(x) ?? NaN));
+    }
+    if (token === "x") return x => x;
+    if (token === "pi") return () => Math.PI;
+    if (token === "e") return () => Math.E;
+    if (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(token)) return () => Number(token);
+    return null;
+  };
+
+  const evaluator = parseExpression();
+  if (!evaluator || cursor !== tokens.length) return null;
+  return evaluator;
 }
 
 function median(values: number[]) {
@@ -44,15 +111,13 @@ export default function MathsInvestigationLab() {
   const [datasetInput, setDatasetInput] = useState("4, 7, 7, 9, 10, 12, 15, 16");
   const [event, setEvent] = useState("even");
 
-  const parsed = parseQuadraticFunction(functionInput);
+  const parsed = parseFunctionExpression(functionInput);
+  const yAtZero = parsed?.(0) ?? null;
   const graph: LabGraphConfig | undefined = parsed ? {
     title: "Graph of " + functionInput,
     xMin: -10, xMax: 10, xLabel: "x", yLabel: "y",
-    curves: [{ label: functionInput, evaluate: x => parsed.a * x * x + parsed.b * x + parsed.c }],
-    points: parsed.a !== 0 ? [
-      { x: -parsed.b / (2 * parsed.a), y: parsed.c - parsed.b * parsed.b / (4 * parsed.a), label: "Turning point" },
-      ...(parsed.c >= -100 && parsed.c <= 100 ? [{ x: 0, y: parsed.c, label: "Y-intercept" }] : []),
-    ] : [{ x: 0, y: parsed.c, label: "Y-intercept" }],
+    curves: [{ label: functionInput, evaluate: x => parsed(x) }],
+    points: yAtZero === null ? [] : [{ x: 0, y: yAtZero, label: "Y-intercept" }],
   } : undefined;
 
   const values = useMemo(() => {
@@ -123,9 +188,9 @@ export default function MathsInvestigationLab() {
     </nav>
 
     {tool === "function" && <div className="maths-investigation-grid">
-      <section className="maths-investigation-panel"><h3>Type a function</h3><label>Function<input value={functionInput} onChange={event => setFunctionInput(event.target.value)} placeholder="e.g. y = 2x^2 - 3x + 1" maxLength={60}/></label><p className="maths-investigation-help">Use forms such as <code>y = 2x^2 - 3x + 1</code>, <code>y = -x + 4</code> or <code>y = 5</code>. Use <code>x^2</code> for a squared term.</p>
-        {!parsed && <p className="maths-investigation-warning" role="alert">I can’t read that expression. Check the signs and use only x, x^2 and numeric coefficients.</p>}
-        {parsed && <div className="maths-investigation-result"><span>Parsed coefficients</span><strong>a = {parsed.a}, b = {parsed.b}, c = {parsed.c}</strong><small>y = ax² + bx + c</small></div>}
+      <section className="maths-investigation-panel"><h3>Type a function</h3><label>Function<input value={functionInput} onChange={event => setFunctionInput(event.target.value)} placeholder="e.g. y = 2x^2 - 3x + 1" maxLength={60}/></label><p className="maths-investigation-help">Use explicit multiplication: <code>y = 2*x^2 - 3*x + 1</code>, <code>y = sin(x)</code>, <code>y = sqrt(x)</code> or <code>y = 5</code>. Supported operators are +, −, ×, ÷ and powers; supported functions include sin, cos, tan, sqrt, abs and log.</p>
+        {!parsed && <p className="maths-investigation-warning" role="alert">I can’t read that expression. Check the operators, brackets and supported function names.</p>}
+        {parsed && <div className="maths-investigation-result"><span>Expression accepted</span><strong>y(0) = {parsed(0) === null ? "undefined here" : parsed(0)?.toFixed(3)}</strong><small>Other sample values: y(1) = {parsed(1) === null ? "undefined" : parsed(1)?.toFixed(3)} · y(2) = {parsed(2) === null ? "undefined" : parsed(2)?.toFixed(3)}</small></div>}
       </section>
       <section className="maths-investigation-panel">{graph ? <LabGraphSheet graph={graph} compact/> : <p className="maths-investigation-empty">Enter a supported function to display its graph.</p>}</section>
     </div>}
