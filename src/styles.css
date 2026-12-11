@@ -70,6 +70,7 @@
 .academic-empty{padding:35px 20px;text-align:center;display:grid;justify-items:center;gap:10px}
 .academic-empty h3{font:700 15px DM Sans,sans-serif;margin:0}
 .academic-empty p{font-size:10px;color:var(--muted);max-width:420px;line-height:1.6;margin:0 0 5px}
+.subject-empty-hint{font-size:10px;color:var(--subtle);max-width:420px;line-height:1.55;margin:0}
 .academic-calendar-footnote{font-size:9px;color:var(--subtle);line-height:1.5;margin:0}
 @media(max-width:600px){.academic-calendar-intro{align-items:flex-start;flex-wrap:wrap;padding:15px}.academic-calendar-intro>div:nth-child(2){flex:1 1 calc(100% - 60px)}.academic-calendar-intro>.primary-button{width:100%;justify-content:center}.academic-period-form,.academic-period-group{padding:15px}}
 
