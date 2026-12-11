@@ -27,3 +27,12 @@ test("Learning Hub persists reviews by learner and material, and exposes due car
  assert.ok(css.includes(".lab-hub-flash-rating"),"Recall rating controls need styles");
  assert.ok(css.includes(".lab-hub-flash-due-list"),"Due deck list needs styles");
 });
+
+test("weak-topic insights link learners to matching revision material or a focused creation flow",()=>{
+ const hub=readFileSync("src/components/LabLearningHub.tsx","utf8");
+ const css=readFileSync("src/components/LabLearningHub.css","utf8");
+ for(const term of ["Study material","Create revision","Create quiz","topicMaterials","lab-hub-topic-actions","lab-hub-topic-action"]) assert.ok(hub.includes(term)||css.includes(term),`Missing weak-topic action: ${term}`);
+ assert.ok(hub.includes("setSelectedMaterial(revision)"),"Existing revision material should open directly");
+ assert.ok(hub.includes("startAttempt(quiz)"),"Existing topic quiz should launch directly");
+ assert.ok(css.includes(".lab-hub-topic-action:focus-visible"),"Recommendation actions need visible keyboard focus");
+});
