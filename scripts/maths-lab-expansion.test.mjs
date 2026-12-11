@@ -14,7 +14,7 @@ test("algebra practice checks the intermediate transformation and final solution
 });
 
 test("typed function parser accepts quadratic, linear and constant polynomial forms safely", () => {
-  assert.match(investigation, /function parseQuadraticFunction/);
+  assert.match(investigation, /function parseFunctionExpression/);
   assert.match(investigation, /x\^2/);
   assert.match(investigation, /Graph of /);
   assert.doesNotMatch(investigation, /\beval\s*\(|new Function/);
