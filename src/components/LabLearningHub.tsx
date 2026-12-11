@@ -283,6 +283,17 @@ export default function LabLearningHub({
         const remoteAttempts = (attemptResult.data ?? []).map(row => ({ ...row, syncStatus: "synced" as const })) as LabAttempt[];
         const mergedMaterials = new Map(remoteMaterials.map(item => [item.id, item]));
         const mergedAttempts = new Map(remoteAttempts.map(item => [item.id, item]));
+        // Include durable IndexedDB snapshots in the merge before replacing UI state.
+        // Pending local snapshots win over stale cloud copies; synced snapshots only
+        // fill gaps (for example, records outside the cloud query's page limit).
+        const durableAttempts = await listLabActivityAttempts(studentId);
+        for (const record of durableAttempts) {
+          const snapshot = record.answer as LabAttempt;
+          if (!snapshot?.id || snapshot.learner_id !== studentId) continue;
+          if (!mergedAttempts.has(snapshot.id) || record.syncStatus !== "synced") {
+            mergedAttempts.set(snapshot.id, { ...snapshot, syncStatus: record.syncStatus === "synced" ? "synced" : "local" });
+          }
+        }
         for (const item of localMaterials.filter(item => item.syncStatus === "local")) mergedMaterials.set(item.id, item);
         for (const item of localAttempts.filter(item => item.syncStatus === "local")) mergedAttempts.set(item.id, item);
         const nextMaterials = [...mergedMaterials.values()].sort((a,b) => b.updated_at.localeCompare(a.updated_at));
@@ -373,20 +384,23 @@ export default function LabLearningHub({
     // Persist to the learner's isolated IndexedDB immediately, including while
     // offline. This copy is independent of official assessment records.
     if (studentId) {
-      void saveLabActivityAttempt({
-        id: item.id,
-        activityId: item.material_id || item.id,
-        studentId,
-        answer: item,
-        correct: null,
-        hintsUsed: 0,
-        createdAt: item.created_at,
-        status: item.status === "submitted" ? "submitted" : "in_progress",
-        syncStatus: "local",
-        assessmentType: "personal_practice",
-      }).catch(() => {
-        // Keep the existing localStorage fallback; cloud sync is still attempted.
-      });
+      try {
+        // Await the durable write before any cloud acknowledgement can race it.
+        await saveLabActivityAttempt({
+          id: item.id,
+          activityId: item.material_id || item.id,
+          studentId,
+          answer: item,
+          correct: null,
+          hintsUsed: 0,
+          createdAt: item.created_at,
+          status: item.status === "submitted" ? "submitted" : "in_progress",
+          syncStatus: "local",
+          assessmentType: "personal_practice",
+        });
+      } catch {
+        // The existing localStorage cache remains the fallback if IndexedDB is unavailable.
+      }
     }
     const client = supabase;
     if (!client || !studentId || !navigator.onLine) return;
@@ -395,6 +409,7 @@ export default function LabLearningHub({
       const queued = previous.catch(() => undefined).then(async () => {
         const { error: saveError } = await client.from("lab_practice_attempts").upsert(toAttemptPayload(item));
         if (saveError) return;
+        await setLabActivityAttemptSyncStatus(studentId, item.id, "synced", item).catch(() => undefined);
         setAttempts(current => {
           const next = current.map(value => value.id === item.id
             ? { ...value, syncStatus: value.status === item.status && JSON.stringify(value.responses) === JSON.stringify(item.responses) ? "synced" as const : "local" as const }
