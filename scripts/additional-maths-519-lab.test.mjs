@@ -21,5 +21,5 @@ test("519 practice uses the shared saved attempt runner and stays formative", ()
 
 test("519 tool is gated to a registered 519 subject", () => {
   assert.match(subjectLabs, /AdditionalMaths519Lab/);
-  assert.match(subjectLabs, /is519Subject/);
+  assert.match(subjectLabs, /\\b519\\b/);\n  assert.match(subjectLabs, /additional\\s\+maths\|additional\\s\+mathematics/i);
 });
