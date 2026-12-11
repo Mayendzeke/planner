@@ -13,10 +13,15 @@ export interface LabActivity {
   level: Level;
   syllabusCode?: string;
   syllabusYear?: string;
-  objective?: string;
+  objective: string;
   title: string;
   instructions: string;
+  prompt: string;
   hints: string[];
+  /** Omit expectedAnswer for open-ended work that must be reviewed by a tutor. */
+  expectedAnswer?: string | string[];
+  acceptedAnswers?: string[];
+  explanation?: string;
   /** Optional module gate; activity is unavailable unless the learner has this module. */
   module?: string;
   /** Explicitly identify simplified teaching models. */
