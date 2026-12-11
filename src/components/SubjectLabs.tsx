@@ -262,7 +262,7 @@ export default function SubjectLabs({ subjects, studentId }: { subjects: Subject
               <p>Subject-specific simulations and tools are available alongside your shared learning workspace.</p>
             </header>
             {activeLab.key === "maths" && <><MathsLab/><MathsInvestigationLab studentId={studentId ?? null} registeredSubjects={activeLab.subjects} assignedModules={activeLab.modules}/><MathEquationStudio studentId={studentId ?? null} subjectName={activeLab.subjects[0] ?? activeLab.modules[0] ?? "Mathematics"}/></>}
-            {activeLab.key === "maths" && studentId && activeLab.subjects.some(name => /\\b519\\b/.test(name) && /additional\\s+maths|additional\\s+mathematics/i.test(name)) && <AdditionalMaths519Lab studentId={studentId}/>}
+            {activeLab.key === "maths" && studentId && activeLab.subjects.some(name => /\b519\b/.test(name) && /additional\s+maths|additional\s+mathematics/i.test(name)) && <AdditionalMaths519Lab studentId={studentId}/>}
             {activeLab.key === "science" && <ScienceLab areas={activeLab.scienceAreas.length ? activeLab.scienceAreas : ["physics", "chemistry", "biology"]}/>}
             {activeLab.key === "geography" && <GeographyLab/>}
             {activeLab.key === "business" && <BusinessLab/>}
