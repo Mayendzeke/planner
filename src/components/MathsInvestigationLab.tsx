@@ -5,7 +5,7 @@ import { listLabActivityAttempts, listPendingLabActivityAttempts, saveLabActivit
 import { syncLabPracticeRecord } from "../lib/labActivitySync";
 import "./MathsInvestigationLab.css";
 
-type Tool = "function" | "constructions" | "statistics" | "probability";
+type Tool = "function" | "constructions" | "statistics" | "probability" | "linear-algebra";
 
 type FunctionEvaluator = (x: number) => number | null;
 
@@ -112,6 +112,14 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
   const [angle, setAngle] = useState(70);
   const [datasetInput, setDatasetInput] = useState("4, 7, 7, 9, 10, 12, 15, 16");
   const [event, setEvent] = useState("even");
+  const [linearMode, setLinearMode] = useState<"vectors" | "matrices">("vectors");
+  const [vectorAX, setVectorAX] = useState(3);
+  const [vectorAY, setVectorAY] = useState(4);
+  const [vectorBX, setVectorBX] = useState(1);
+  const [vectorBY, setVectorBY] = useState(2);
+  const [vectorOperation, setVectorOperation] = useState<"add" | "subtract" | "dot">("add");
+  const [matrixA, setMatrixA] = useState<number[][]>([[1, 2], [3, 4]]);
+  const [matrixB, setMatrixB] = useState<number[][]>([[2, 0], [1, 3]]);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("Investigations are personal practice, not official marks.");
 
@@ -157,6 +165,16 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
     event === "greater" ? value > 4 : value <= 3
   );
   const eventLabel = event === "even" ? "an even number" : event === "prime" ? "a prime number" : event === "greater" ? "a number greater than 4" : "a number no greater than 3";
+  const vectorResult = vectorOperation === "add" ? [vectorAX + vectorBX, vectorAY + vectorBY] : vectorOperation === "subtract" ? [vectorAX - vectorBX, vectorAY - vectorBY] : [vectorAX * vectorBX + vectorAY * vectorBY];
+  const vectorMagnitudeA = Math.hypot(vectorAX, vectorAY);
+  const vectorMagnitudeB = Math.hypot(vectorBX, vectorBY);
+  const vectorCross = vectorAX * vectorBY - vectorAY * vectorBX;
+  const determinantA = matrixA[0][0] * matrixA[1][1] - matrixA[0][1] * matrixA[1][0];
+  const determinantB = matrixB[0][0] * matrixB[1][1] - matrixB[0][1] * matrixB[1][0];
+  const matrixProduct = [
+    [matrixA[0][0] * matrixB[0][0] + matrixA[0][1] * matrixB[1][0], matrixA[0][0] * matrixB[0][1] + matrixA[0][1] * matrixB[1][1]],
+    [matrixA[1][0] * matrixB[0][0] + matrixA[1][1] * matrixB[1][0], matrixA[1][0] * matrixB[0][1] + matrixA[1][1] * matrixB[1][1]],
+  ];
 
   const scale = 12;
   const segmentPx = segmentLength * scale;
@@ -183,12 +201,14 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
     { id: "constructions" as const, label: "Geometry constructions", description: "Explore compass-and-straightedge methods", icon: Shapes },
     { id: "statistics" as const, label: "Statistics", description: "Analyse a real data set", icon: BarChart3 },
     { id: "probability" as const, label: "Probability", description: "Explore a fair six-sided die", icon: CheckCircle2 },
+    { id: "linear-algebra" as const, label: "Vectors & matrices", description: "Calculate vector and matrix operations", icon: Sigma },
   ];
 
   function currentSnapshot(): Record<string, unknown> {
     if (tool === "function") return { expression: functionInput, valid: Boolean(parsed), samples: parsed ? [-1, 0, 1, 2].map(x => ({ x, y: parsed(x) })) : [] };
     if (tool === "constructions") return { construction, segmentLength, compassRadius, angle };
     if (tool === "statistics") return { datasetInput, sortedValues: values, statistics: stats };
+    if (tool === "linear-algebra") return { linearMode, vectorAX, vectorAY, vectorBX, vectorBY, vectorOperation, matrixA, matrixB, determinantA, determinantB, matrixProduct };
     return { event, sampleSpace: dieOutcomes, favourableOutcomes: favourable };
   }
 
@@ -247,6 +267,16 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
       }
       if (saved.tool === "statistics" && typeof snapshot.datasetInput === "string") setDatasetInput(snapshot.datasetInput);
       if (saved.tool === "probability" && typeof snapshot.event === "string") setEvent(snapshot.event);
+      if (saved.tool === "linear-algebra") {
+        if (snapshot.linearMode === "vectors" || snapshot.linearMode === "matrices") setLinearMode(snapshot.linearMode);
+        if (typeof snapshot.vectorAX === "number") setVectorAX(snapshot.vectorAX);
+        if (typeof snapshot.vectorAY === "number") setVectorAY(snapshot.vectorAY);
+        if (typeof snapshot.vectorBX === "number") setVectorBX(snapshot.vectorBX);
+        if (typeof snapshot.vectorBY === "number") setVectorBY(snapshot.vectorBY);
+        if (snapshot.vectorOperation === "add" || snapshot.vectorOperation === "subtract" || snapshot.vectorOperation === "dot") setVectorOperation(snapshot.vectorOperation);
+        if (Array.isArray(snapshot.matrixA)) setMatrixA(snapshot.matrixA as number[][]);
+        if (Array.isArray(snapshot.matrixB)) setMatrixB(snapshot.matrixB as number[][]);
+      }
       setSaveMessage("Your latest saved Maths investigation has been restored.");
     }).catch(() => {
       if (active) setSaveMessage("Saved Maths investigations remain available when local storage is accessible.");
@@ -336,6 +366,30 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
       </div><p className="maths-investigation-help">Quartiles use the median-of-halves method. For an odd-sized data set, the overall median is excluded from both halves.</p></> : <p className="maths-investigation-empty">Enter a valid data set to calculate its statistics.</p>}</section>
     </div>}
 
+    {tool === "linear-algebra" && <div className="maths-investigation-grid">
+      <section className="maths-investigation-panel"><h3>Vectors and matrices</h3><div className="maths-linear-mode"><button type="button" className={linearMode === "vectors" ? "active" : ""} onClick={() => setLinearMode("vectors")}>Vectors</button><button type="button" className={linearMode === "matrices" ? "active" : ""} onClick={() => setLinearMode("matrices")}>2 × 2 matrices</button></div>
+        {linearMode === "vectors" ? <>
+          <h4>Vector A = ({vectorAX}, {vectorAY})</h4><div className="maths-vector-inputs"><label>A x<input type="number" value={vectorAX} onChange={event=>setVectorAX(Number(event.target.value)||0)}/></label><label>A y<input type="number" value={vectorAY} onChange={event=>setVectorAY(Number(event.target.value)||0)}/></label></div>
+          <h4>Vector B = ({vectorBX}, {vectorBY})</h4><div className="maths-vector-inputs"><label>B x<input type="number" value={vectorBX} onChange={event=>setVectorBX(Number(event.target.value)||0)}/></label><label>B y<input type="number" value={vectorBY} onChange={event=>setVectorBY(Number(event.target.value)||0)}/></label></div>
+          <label>Operation<select value={vectorOperation} onChange={event=>setVectorOperation(event.target.value as typeof vectorOperation)}><option value="add">A + B</option><option value="subtract">A − B</option><option value="dot">A · B (dot product)</option></select></label>
+        </> : <>
+          <h4>Matrix A</h4><div className="maths-matrix-input">{matrixA.map((row,r)=>row.map((value,col)=><input key={"a"+r+col} type="number" value={value} aria-label={"Matrix A row "+(r+1)+" column "+(col+1)} onChange={event=>setMatrixA(current=>current.map((line,i)=>line.map((item,j)=>i===r&&j===col?(Number(event.target.value)||0):item)))}/>))}</div>
+          <h4>Matrix B</h4><div className="maths-matrix-input">{matrixB.map((row,r)=>row.map((value,col)=><input key={"b"+r+col} type="number" value={value} aria-label={"Matrix B row "+(r+1)+" column "+(col+1)} onChange={event=>setMatrixB(current=>current.map((line,i)=>line.map((item,j)=>i===r&&j===col?(Number(event.target.value)||0):item)))}/>))}</div>
+        </>}
+      </section>
+      <section className="maths-investigation-panel">
+        {linearMode === "vectors" ? <>
+          <h3>Vector results</h3>
+          <div className="maths-stat-grid"><div><span>|A| magnitude</span><strong>{vectorMagnitudeA.toFixed(3)}</strong></div><div><span>|B| magnitude</span><strong>{vectorMagnitudeB.toFixed(3)}</strong></div><div><span>Cross-product z component</span><strong>{vectorCross}</strong></div><div><span>Parallel?</span><strong>{vectorCross === 0 ? "Yes" : "No"}</strong></div></div>
+          <div className="maths-investigation-result"><span>{vectorOperation === "dot" ? "Dot product A · B" : "Result vector"}</span><strong>{vectorOperation === "dot" ? vectorResult[0] : "(" + vectorResult[0] + ", " + vectorResult[1] + ")"}</strong><small>{vectorOperation === "dot" ? "A · B = ax × bx + ay × by" : vectorOperation === "add" ? "Add corresponding components." : "Subtract corresponding components."}</small></div>
+        </> : <>
+          <h3>Matrix calculations</h3>
+          <div className="maths-stat-grid"><div><span>det(A)</span><strong>{determinantA}</strong></div><div><span>det(B)</span><strong>{determinantB}</strong></div></div>
+          <div className="maths-matrix-result"><span>Matrix product A × B</span>{matrixProduct.map((row,index)=><strong key={index}>[ {row.join("   ")} ]</strong>)}</div>
+          <p className="maths-investigation-help">For a 2 × 2 matrix, det(A) = ad − bc. Matrix multiplication uses row-by-column products; it is not generally commutative.</p>
+        </>}
+      </section>
+    </div>}
     {tool === "probability" && <div className="maths-investigation-grid">
       <section className="maths-investigation-panel"><h3>Fair six-sided die</h3><p>Choose an event and inspect the favourable outcomes in the sample space.</p><label>Event<select value={event} onChange={event=>setEvent(event.target.value)}><option value="even">Roll an even number</option><option value="prime">Roll a prime number</option><option value="greater">Roll greater than 4</option><option value="atmost">Roll 3 or less</option></select></label><div className="maths-die-outcomes">{dieOutcomes.map(value=><span key={value} className={favourable.includes(value)?"favourable":""}>{value}</span>)}</div></section>
       <section className="maths-investigation-panel maths-probability-result"><span className="eyebrow">THEORETICAL PROBABILITY</span><strong>{favourable.length}/6</strong><div className="maths-probability-bar"><i style={{width:(favourable.length/6*100)+"%"}}/></div><p>P({eventLabel}) = favourable outcomes ÷ total equally likely outcomes.</p><div className="maths-investigation-result"><span>Probability</span><strong>{favourable.length/6} = {(favourable.length/6*100).toFixed(1)}%</strong><small>Favourable outcomes: {favourable.join(", ")}</small></div></section>
