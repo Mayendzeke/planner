@@ -17,8 +17,23 @@ import "./SubjectLabs.css";
 
 type LabKey = "maths" | "science" | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
 type ScienceArea = "physics" | "chemistry" | "biology" | "environment";
+type LabArea = "maths" | ScienceArea | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
 type LabAccess = { key: LabKey; subjects: string[]; modules: string[]; scienceAreas: ScienceArea[] };
 type AssignedLabSource = { subjectName: string; topics: string[] };
+
+const assignmentAreas: Record<LabKey, LabArea[]> = {
+  maths: ["maths"],
+  science: ["physics", "chemistry", "biology", "environment"],
+  geography: ["geography"],
+  business: ["business"],
+  accounting: ["accounting"],
+  computing: ["computing"],
+  agriculture: ["agriculture"],
+  engineering: ["engineering"],
+  languages: ["languages"],
+  hospitality: ["hospitality"],
+  design: ["design"],
+};
 
 const labMeta: Record<LabKey, { title: string; subtitle: string; icon: typeof Calculator; colour: string }> = {
   maths: { title: "Mathematics Lab", subtitle: "Explore numbers, equations, graphs, shapes and probability.", icon: Calculator, colour: "violet" },
@@ -232,7 +247,7 @@ export default function SubjectLabs({ subjects, studentId }: { subjects: Subject
           <div className="subject-labs-back"><button type="button" className="secondary-button" onClick={() => setSelected(null)}><ArrowLeft size={15}/> All available labs</button><span>{labMeta[activeLab.key].title}</span></div>
           <AssignedLabPracticals
             studentId={studentId ?? null}
-            areas={activeLab.key === "maths" ? ["maths"] : activeLab.key === "science" ? activeLab.scienceAreas.filter((area): area is "physics" | "chemistry" | "biology" => area !== "environment") : []}
+            areas={activeLab.key === "science" ? activeLab.scienceAreas : assignmentAreas[activeLab.key]}
           />
           <LabLearningHub
             studentId={studentId ?? null}
