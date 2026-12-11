@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Plus, Pencil, Trash2, Search, Target, CalendarDays } from "lucide-react";
+import { BookOpen, Plus, Pencil, Trash2, Search, Target, CalendarDays, Clock3, FlaskConical, ClipboardCheck, LibraryBig, ArrowUpRight, SlidersHorizontal } from "lucide-react";
 import { plannerDb, type Subject, type AcademicPeriod } from "../data/db";
 import type { StudentProfile } from "./StudentOnboarding";
 import { supabase } from "../lib/supabase";
@@ -40,14 +40,14 @@ function catalogFor(level:string,curriculum:string):string[] {
 }
 type Draft = typeof blank;
 
-export default function SubjectManager({ onOpenPlanner, onSubjectsChanged, profile }: { onOpenPlanner:(name:string)=>void; onSubjectsChanged?:()=>void; profile:StudentProfile }) {
+export default function SubjectManager({ onOpenPlanner, onSubjectsChanged, onOpenLabs, onOpenAssessments, onOpenMaterials, profile }: { onOpenPlanner:(name:string)=>void; onSubjectsChanged?:()=>void; onOpenLabs?:()=>void; onOpenAssessments?:()=>void; onOpenMaterials?:()=>void; profile:StudentProfile }) {
  const [subjects,setSubjects]=useState<Subject[]>([]);
  const [periods,setPeriods]=useState<AcademicPeriod[]>([]);
  const [draft,setDraft]=useState<Draft>(blank);
  const [customName,setCustomName]=useState("");
  const [editing,setEditing]=useState<number|null>(null);
  const [open,setOpen]=useState(false);
- const [query,setQuery]=useState("");
+ const [query,setQuery]=useState("");\n const [categoryFilter,setCategoryFilter]=useState("All");\n const [selectedSubjectId,setSelectedSubjectId]=useState<number|null>(null);
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
  async function load(){try{const [s,p]=await Promise.all([plannerDb.subjects.toArray(),plannerDb.academicPeriods.toArray()]);setSubjects(s.sort((a,b)=>a.name.localeCompare(b.name)));setPeriods(p.sort((a,b)=>a.startDate.localeCompare(b.startDate)));setError("");}catch{setError("Could not load subjects from local storage.");}}
