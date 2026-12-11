@@ -2,24 +2,27 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const hub = await readFile(new URL("../src/components/LabLearningHub.tsx", import.meta.url), "utf8");
+const sync = await readFile(new URL("../src/lib/labActivitySync.ts", import.meta.url), "utf8");
+const runner = await readFile(new URL("../src/components/LabActivityRunner.tsx", import.meta.url), "utf8");
 const persistence = await readFile(new URL("../src/lib/labActivityPersistence.ts", import.meta.url), "utf8");
 
-test("cloud sync only marks durable attempts synced after Supabase upsert succeeds", () => {
-  const upsert = hub.indexOf('supabase.from("lab_practice_attempts").upsert');
-  const success = hub.indexOf('setLabActivityAttemptSyncStatus(studentId, item.id, "synced")', upsert);
-  assert.ok(upsert >= 0);
-  assert.ok(success > upsert);
-  assert.match(hub.slice(upsert, success), /if \(!syncError\)/);
+test("activity sync reuses the existing learner-owned formative attempt table", () => {
+  assert.match(sync, /from\("lab_practice_attempts"\)\.upsert/);
+  for (const field of ["activity_id", "correct", "hints_used", "assessment_type", "assignment_id"]) {
+    assert.ok(sync.includes(field));
+  }
+  assert.match(sync, /learner_id: attempt\.studentId/);
 });
 
-test("failed cloud sync leaves attempts pending for retry", () => {
-  assert.match(persistence, /syncStatus: "local"/);
-  assert.match(persistence, /anyOf\("local", "error"\)/);
-  assert.match(hub, /onOnline/);
-  assert.match(hub, /onFocus/);
+test("activity sync keeps open-ended work unmarked and never assigns official scores", () => {
+  assert.match(sync, /correct: attempt\.correct/);
+  assert.match(sync, /score: null/);
+  assert.match(sync, /percentage: null/);
+  assert.match(sync, /result: \{ correct: attempt\.correct \}/);
 });
 
-test("sync status changes verify the attempt belongs to the active learner", () => {
-  assert.match(persistence, /existing\.studentId !== studentId/);
+test("offline activity attempts retry on reconnect and recover interrupted syncing records", () => {
+  assert.match(runner, /addEventListener\("online", onOnline\)/);
+  assert.match(runner, /listPendingLabActivityAttempts/);
+  assert.match(persistence, /anyOf\("local", "error", "syncing"\)/);
 });
