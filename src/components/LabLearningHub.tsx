@@ -6,6 +6,7 @@ import {
   Play, Plus, RotateCcw, Search, Sparkles, Target, Timer, Trophy, X,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { saveLabActivityAttempt, listLabActivityAttempts } from "../lib/labActivityPersistence";
 import "./LabLearningHub.css";
 
 type MaterialType =
@@ -250,6 +251,24 @@ export default function LabLearningHub({
     const localAttempts = readLocal<LabAttempt[]>(storageKey + ":attempts", []);
     setMaterials(localMaterials);
     setAttempts(localAttempts);
+    // IndexedDB is the durable offline copy; localStorage remains a lightweight
+    // compatibility cache for older app versions and immediate rendering.
+    void listLabActivityAttempts(studentId).then(records => {
+      if (!alive || !records.length) return;
+      const restored = records
+        .map(record => record.answer as LabAttempt)
+        .filter((item): item is LabAttempt => Boolean(item && item.id && item.learner_id === studentId));
+      if (!restored.length) return;
+      setAttempts(current => {
+        const merged = new Map(current.map(item => [item.id, item]));
+        for (const item of restored) if (!merged.has(item.id)) merged.set(item.id, { ...item, syncStatus: "local" });
+        const result = [...merged.values()].sort((a, b) => b.created_at.localeCompare(a.created_at));
+        saveLocal(storageKey + ":attempts", result);
+        return result;
+      });
+    }).catch(() => {
+      // Dexie may not be ready during an auth transition; cloud/local cache load continues.
+    });
     const load = async () => {
       if (!supabase) { setLoading(false); return; }
       try {
@@ -346,6 +365,24 @@ export default function LabLearningHub({
       saveLocal(storageKey + ":attempts", next);
       return next;
     });
+    // Persist to the learner's isolated IndexedDB immediately, including while
+    // offline. This copy is independent of official assessment records.
+    if (studentId) {
+      void saveLabActivityAttempt({
+        id: item.id,
+        activityId: item.material_id || item.id,
+        studentId,
+        answer: item,
+        correct: null,
+        hintsUsed: 0,
+        createdAt: item.created_at,
+        status: item.status === "submitted" ? "submitted" : "in_progress",
+        syncStatus: "local",
+        assessmentType: "personal_practice",
+      }).catch(() => {
+        // Keep the existing localStorage fallback; cloud sync is still attempted.
+      });
+    }
     const client = supabase;
     if (!client || !studentId || !navigator.onLine) return;
     const sync = async () => {
