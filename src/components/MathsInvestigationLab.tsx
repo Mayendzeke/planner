@@ -171,6 +171,7 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
   const vectorCross = vectorAX * vectorBY - vectorAY * vectorBX;
   const determinantA = matrixA[0][0] * matrixA[1][1] - matrixA[0][1] * matrixA[1][0];
   const determinantB = matrixB[0][0] * matrixB[1][1] - matrixB[0][1] * matrixB[1][0];
+  const matricesEqual = matrixA.every((row, r) => row.every((value, col) => value === matrixB[r][col]));
   const matrixProduct = [
     [matrixA[0][0] * matrixB[0][0] + matrixA[0][1] * matrixB[1][0], matrixA[0][0] * matrixB[0][1] + matrixA[0][1] * matrixB[1][1]],
     [matrixA[1][0] * matrixB[0][0] + matrixA[1][1] * matrixB[1][0], matrixA[1][0] * matrixB[0][1] + matrixA[1][1] * matrixB[1][1]],
@@ -384,7 +385,7 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
           <div className="maths-investigation-result"><span>{vectorOperation === "dot" ? "Dot product A · B" : "Result vector"}</span><strong>{vectorOperation === "dot" ? vectorResult[0] : "(" + vectorResult[0] + ", " + vectorResult[1] + ")"}</strong><small>{vectorOperation === "dot" ? "A · B = ax × bx + ay × by" : vectorOperation === "add" ? "Add corresponding components." : "Subtract corresponding components."}</small></div>
         </> : <>
           <h3>Matrix calculations</h3>
-          <div className="maths-stat-grid"><div><span>det(A)</span><strong>{determinantA}</strong></div><div><span>det(B)</span><strong>{determinantB}</strong></div></div>
+          <div className="maths-stat-grid"><div><span>det(A)</span><strong>{determinantA}</strong></div><div><span>det(B)</span><strong>{determinantB}</strong></div><div><span>A = B?</span><strong>{matricesEqual ? "Yes" : "No"}</strong></div></div>
           <div className="maths-matrix-result"><span>Matrix product A × B</span>{matrixProduct.map((row,index)=><strong key={index}>[ {row.join("   ")} ]</strong>)}</div>
           <p className="maths-investigation-help">For a 2 × 2 matrix, det(A) = ad − bc. Matrix multiplication uses row-by-column products; it is not generally commutative.</p>
         </>}
