@@ -921,3 +921,101 @@
   .reading-library .reading-preview-notice { align-items:flex-start; flex-direction:column; gap:.25rem; }
   .reading-library.reading-theme-night .reading-page .reading-prose { font-size:1.08em; line-height:1.9; }
 }
+
+
+/* Quiet Corner catalogue: enforce accessible foregrounds on the app's dark theme.
+   The catalogue has no reader-theme class, so scope these rules to the global theme. */
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) {
+  --reading-text: #F2F5FC;
+  --reading-muted: #D0D9E8;
+  --reading-border: rgba(190, 205, 230, .22);
+  --reading-surface: #17243A;
+  --reading-surface-raised: #1D2D47;
+  --reading-card: #1A2941;
+  color: #F2F5FC;
+}
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-library-heading,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-library-heading h1,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-dashboard-heading h2,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-shelf-heading h2,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-continue-heading h2,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-genre-shelf-heading > div > strong,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-dashboard-grid article > strong,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-history-copy strong,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-bookmark-copy strong,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-continue-copy > strong,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-book-card > strong {
+  color: #F7F9FF !important;
+}
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-library-heading p,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-dashboard-heading p,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-shelf-heading p,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-continue-heading p,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-dashboard-grid article > small,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-dashboard-grid article > span,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-history-copy span,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-history-time,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-bookmark-copy span,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-continue-copy > small,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-continue-meta,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-continue-count,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-genre-shelf-heading > small,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-book-card > p,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-book-tag,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-book-author,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-empty {
+  color: #D0D9E8 !important;
+}
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-progress-dashboard,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-continue-section,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-genre-shelf,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-history-shelf,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-bookmarks-shelf,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-dashboard-grid article,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-history-item,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-bookmark-card,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-continue-card,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-book-card {
+  color: #F2F5FC;
+  border-color: rgba(190, 205, 230, .22);
+  background: linear-gradient(155deg, #1D2D47, #152238);
+}
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-library-controls,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-library-controls label,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-library-controls select,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-library-controls > button,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-genre-chips button {
+  color: #F2F5FC;
+  border-color: rgba(190, 205, 230, .28);
+  background: #1D2D47;
+}
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-library-controls input {
+  color: #F7F9FF;
+}
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-library-controls input::placeholder {
+  color: #C3CEE0;
+  opacity: 1;
+}
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-library-controls select option {
+  color: #F2F5FC;
+  background: #17243A;
+}
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-book-card footer,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-book-card footer span:last-child {
+  color: #C4B9FF;
+}
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-empty {
+  border-color: rgba(196, 185, 255, .42);
+  background: #17243A;
+}
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-notice,
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-offline {
+  color: #F2F5FC;
+  border-color: rgba(196, 185, 255, .32);
+  background: #263653;
+}
+:root[data-theme="dark"] .reading-library:not(:has(.reading-page)) .reading-book-detail {
+  color: #F2F5FC;
+  background: #17243A;
+  border-color: rgba(190, 205, 230, .28);
+}
