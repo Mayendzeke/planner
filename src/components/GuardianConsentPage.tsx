@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, GraduationCap, ShieldCheck, Users } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./TermsAndConditions";
@@ -17,7 +17,8 @@ const RELATIONSHIPS = [
 ];
 
 export default function GuardianConsentPage() {
-  const token = useMemo(() => new URLSearchParams(window.location.search).get("guardian_consent") ?? "", []);
+  const [token, setToken] = useState("");
+  const tokenRef = useRef<string | null>(null);
   const [invite, setInvite] = useState<InviteData | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitted, setSubmitted] = useState(false);
@@ -34,10 +35,30 @@ export default function GuardianConsentPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (tokenRef.current !== null) {
+      setToken(tokenRef.current);
+      return;
+    }
+    const currentUrl = new URL(window.location.href);
+    const capturedToken = currentUrl.searchParams.get("guardian_consent") ?? "";
+    tokenRef.current = capturedToken;
+    if (capturedToken) {
+      currentUrl.searchParams.delete("guardian_consent");
+      const cleanUrl = currentUrl.pathname + currentUrl.search + currentUrl.hash;
+      window.history.replaceState(window.history.state, "", cleanUrl);
+    } else {
+      setError("This guardian invitation link is incomplete or StudySpace is unavailable.");
+      setLoading(false);
+    }
+    setToken(capturedToken);
+  }, []);
+
+  useEffect(() => {
     let alive = true;
     async function loadInvite() {
-      if (!token || !supabase) {
-        setError("This guardian invitation link is incomplete or StudySpace is unavailable.");
+      if (!token) return;
+      if (!supabase) {
+        setError("StudySpace is unavailable. Please try again later.");
         setLoading(false);
         return;
       }
