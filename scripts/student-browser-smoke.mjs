@@ -394,6 +394,13 @@ async function main() {
       }
     }
 
+    // Clear the first-run privacy panel before testing navigation hit targets.
+    const privacyReject = page.getByRole("button", { name: "Reject non-essential", exact: true });
+    if (await privacyReject.isVisible().catch(() => false)) {
+      await privacyReject.click();
+      await page.waitForTimeout(150);
+    }
+
     // Revisit every primary destination at a narrow Android-sized viewport.
     await page.setViewportSize({ width: 390, height: 844 });
     for (const destination of destinations) {

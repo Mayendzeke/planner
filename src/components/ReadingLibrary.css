@@ -31,3 +31,140 @@
 @media(max-width:560px){.reading-glossary,.reading-comprehension{padding:1rem}.reading-question-actions{align-items:flex-start;flex-direction:column}}
 
 .reading-question-options label:focus-within,.reading-answer-field input:focus-visible,.reading-question-actions button:focus-visible{outline:3px solid var(--accent,#5D45C8);outline-offset:2px}
+
+
+/* Dedicated book-reading canvas: independent of the app theme.
+   Students keep their chosen app theme; the book itself uses a calm,
+   warm paper surface with high-contrast ink in both themes. */
+.reading-library:has(.reading-page) {
+  --reader-paper: #F4F0EC;
+  --reader-ink: #0A1931;
+  --reader-muted: #34445D;
+  --reader-line: rgba(10,25,49,.16);
+}
+.reading-page {
+  color: var(--reader-ink, #0A1931);
+  background: var(--reader-paper, #F4F0EC);
+  border: 1px solid rgba(10,25,49,.12);
+  border-radius: 22px;
+  box-shadow: 0 18px 48px rgba(10,25,49,.12), inset 0 1px 0 rgba(255,255,255,.7);
+  padding: clamp(1.5rem, 4vw, 3.25rem) clamp(1.15rem, 5vw, 4.25rem);
+  max-width: 860px;
+  min-width: 0;
+  color-scheme: light;
+}
+.reading-page h1,
+.reading-page h2,
+.reading-page h3,
+.reading-page strong,
+.reading-page dt,
+.reading-page .reading-learning-heading h2,
+.reading-page .reading-question-card h3 {
+  color: var(--reader-ink, #0A1931);
+}
+.reading-page .reading-chapter-kicker,
+.reading-page .reading-learning-heading > span,
+.reading-page .reading-glossary > div > span,
+.reading-page .reading-glossary dt,
+.reading-page .reading-question-meta > span {
+  color: #5D45C8;
+}
+.reading-page .reading-prose {
+  color: var(--reader-ink, #0A1931);
+  font-family: 'DM Sans', Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.92;
+  letter-spacing: .005em;
+  max-width: 66ch;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.reading-page .reading-prose p {
+  margin: 0 0 1.45em;
+  white-space: pre-wrap;
+}
+.reading-page .reading-glossary,
+.reading-page .reading-comprehension {
+  background: #EAE4DE;
+  border-color: var(--reader-line, rgba(10,25,49,.16));
+  box-shadow: 0 8px 24px rgba(10,25,49,.06);
+}
+.reading-page .reading-glossary dl > div,
+.reading-page .reading-question-card {
+  background: #F9F7F4;
+  border-color: var(--reader-line, rgba(10,25,49,.16));
+}
+.reading-page .reading-glossary dd,
+.reading-page .reading-glossary small,
+.reading-page .reading-learning-heading p,
+.reading-page .reading-question-meta small,
+.reading-page .reading-answer-feedback p {
+  color: var(--reader-muted, #34445D);
+}
+.reading-page .reading-question-options label,
+.reading-page .reading-answer-field input {
+  background: #FFFFFF;
+  color: var(--reader-ink, #0A1931);
+  border-color: var(--reader-line, rgba(10,25,49,.16));
+}
+.reading-page .reading-question-options label.selected {
+  background: #EEE9FF;
+  border-color: #5D45C8;
+}
+.reading-page .reading-answer-feedback {
+  background: #EEE9FF;
+  color: var(--reader-ink, #0A1931);
+}
+.reading-page .reading-secondary,
+.reading-page .reading-pager button {
+  background: #FFFFFF;
+  color: var(--reader-ink, #0A1931);
+  border-color: var(--reader-line, rgba(10,25,49,.2));
+  min-height: 42px;
+}
+.reading-page .reading-pager {
+  color: var(--reader-muted, #34445D);
+  border-color: var(--reader-line, rgba(10,25,49,.2));
+}
+.reading-page :focus-visible {
+  outline: 3px solid #5D45C8;
+  outline-offset: 3px;
+}
+.reading-chapter-list {
+  align-self: start;
+  position: sticky;
+  top: 1rem;
+}
+.reading-chapter-list > button {
+  min-height: 42px;
+  line-height: 1.4;
+}
+.reading-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: color-mix(in srgb, var(--bg, #080e1c) 92%, transparent);
+  backdrop-filter: blur(16px);
+}
+@media (max-width: 760px) {
+  .reading-book-layout { gap: .85rem; }
+  .reading-chapter-list { position: static; max-height: 220px; }
+  .reading-page {
+    border-radius: 16px;
+    padding: 1.35rem 1.1rem;
+    margin-inline: 0;
+  }
+  .reading-page .reading-prose {
+    font-size: 1.075rem;
+    line-height: 1.85;
+    max-width: 100%;
+  }
+}
+@media (max-width: 420px) {
+  .reading-page .reading-prose { font-size: 1.025rem; }
+  .reading-page .reading-actions { align-items: stretch; }
+  .reading-page .reading-actions button { justify-content: center; flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-page *, .reading-chapter-list * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

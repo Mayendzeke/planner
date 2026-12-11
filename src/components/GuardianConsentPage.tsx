@@ -102,7 +102,7 @@ export default function GuardianConsentPage() {
       <div className="eyebrow">CONSENT SUBMITTED</div>
       <h1>Thank you. Your response has been recorded.</h1>
       <p>Your consent submission for <strong>{invite?.name}</strong> ({invite?.studentId}) has been sent to StudySpace.</p>
-      <div className="student-access-notice"><ShieldCheck size={18}/><p>The learner’s account remains locked until a StudySpace administrator reviews the guardian submission and approves activation. A 48-hour learning trial starts only after that approval.</p></div>
+      <div className="student-access-notice"><ShieldCheck size={18}/><p>The learner’s account remains locked until a StudySpace administrator reviews the guardian submission and approves activation. The 7-day (168-hour) learning trial starts only after that approval.</p></div>
       <p className="guardian-consent-small">You do not need to create a StudySpace account or provide an email address. Keep your phone available in case StudySpace needs to confirm the submission.</p>
     </section>
   </main>;
