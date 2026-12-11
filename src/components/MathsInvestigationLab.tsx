@@ -1,6 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BarChart3, CircleDot, Sigma, Shapes } from "lucide-react";
 import LabGraphSheet, { type LabGraphConfig } from "./LabGraphSheet";
+import { listLabActivityAttempts, listPendingLabActivityAttempts, saveLabActivityAttempt, setLabActivityAttemptSyncStatus } from "../lib/labActivityPersistence";
+import { syncLabPracticeRecord } from "../lib/labActivitySync";
 import "./MathsInvestigationLab.css";
 
 type Tool = "function" | "constructions" | "statistics" | "probability";
@@ -101,7 +103,7 @@ function median(values: number[]) {
   return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
 }
 
-export default function MathsInvestigationLab() {
+export default function MathsInvestigationLab({ studentId }: { studentId: string | null }) {
   const [tool, setTool] = useState<Tool>("function");
   const [functionInput, setFunctionInput] = useState("y = x^2 - 4x + 3");
   const [construction, setConstruction] = useState<"perpendicular" | "angle">("perpendicular");
@@ -110,6 +112,8 @@ export default function MathsInvestigationLab() {
   const [angle, setAngle] = useState(70);
   const [datasetInput, setDatasetInput] = useState("4, 7, 7, 9, 10, 12, 15, 16");
   const [event, setEvent] = useState("even");
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("Investigations are personal practice, not official marks.");
 
   const parsed = parseFunctionExpression(functionInput);
   const yAtZero = parsed?.(0) ?? null;
@@ -181,6 +185,78 @@ export default function MathsInvestigationLab() {
     { id: "probability" as const, label: "Probability", description: "Explore a fair six-sided die", icon: CircleDot },
   ];
 
+  function currentSnapshot(): Record<string, unknown> {
+    if (tool === "function") return { expression: functionInput, valid: Boolean(parsed), samples: parsed ? [-1, 0, 1, 2].map(x => ({ x, y: parsed(x) })) : [] };
+    if (tool === "constructions") return { construction, segmentLength, compassRadius, angle };
+    if (tool === "statistics") return { datasetInput, sortedValues: values, statistics: stats };
+    return { event, sampleSpace: dieOutcomes, favourableOutcomes: favourable };
+  }
+
+  async function saveAttempt() {
+    if (!studentId) { setSaveMessage("Sign in to save this investigation."); return; }
+    const id = crypto.randomUUID();
+    const createdAt = new Date().toISOString();
+    const activityId = "maths-investigation-" + tool;
+    const snapshot = currentSnapshot();
+    const answer = { kind: "maths-investigation", tool, snapshot };
+    setSaving(true);
+    try {
+      await saveLabActivityAttempt({
+        id, activityId, studentId, answer, correct: null, hintsUsed: 0,
+        createdAt, status: "submitted", syncStatus: "local", assessmentType: "personal_practice",
+      });
+      if (navigator.onLine) {
+        await setLabActivityAttemptSyncStatus(studentId, id, "syncing", answer);
+        const synced = await syncLabPracticeRecord({
+          id, studentId, activityId, subjectName: "Mathematics",
+          topic: tools.find(item => item.id === tool)?.label ?? "Mathematical investigation",
+          materialSnapshot: { kind: "maths-investigation", tool, version: 1 },
+          responses: { snapshot }, correct: null, hintsUsed: 0,
+          assessmentType: "personal_practice", status: "submitted", createdAt,
+        });
+        await setLabActivityAttemptSyncStatus(studentId, id, synced ? "synced" : "error", answer);
+        setSaveMessage(synced ? "Investigation saved and synced. It does not affect official marks." : "Saved on this device. Cloud sync will retry when you reconnect.");
+      } else {
+        setSaveMessage("Saved on this device. It will sync when you reconnect.");
+      }
+    } catch {
+      setSaveMessage("The save did not complete. Keep this page open and try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!studentId) return;
+    const syncPending = async () => {
+      if (!navigator.onLine) return;
+      try {
+        const pending = await listPendingLabActivityAttempts(studentId);
+        for (const record of pending) {
+          const saved = record.answer as { kind?: string; tool?: Tool; snapshot?: Record<string, unknown> };
+          if (saved?.kind !== "maths-investigation" || !saved.tool || !saved.snapshot) continue;
+          await setLabActivityAttemptSyncStatus(studentId, record.id, "syncing", record.answer);
+          const synced = await syncLabPracticeRecord({
+            id: record.id, studentId, activityId: record.activityId,
+            subjectName: "Mathematics",
+            topic: tools.find(item => item.id === saved.tool)?.label ?? "Mathematical investigation",
+            materialSnapshot: { kind: "maths-investigation", tool: saved.tool, version: 1 },
+            responses: { snapshot: saved.snapshot }, correct: null, hintsUsed: 0,
+            assessmentType: "personal_practice", status: "submitted", createdAt: record.createdAt,
+          });
+          await setLabActivityAttemptSyncStatus(studentId, record.id, synced ? "synced" : "error", record.answer);
+        }
+      } catch {
+        // Offline attempts remain in IndexedDB for a later reconnect.
+      }
+    };
+    const onOnline = () => { void syncPending(); };
+    void syncPending();
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [studentId]);
+
+
   return <section className="maths-investigation-lab">
     <header className="maths-investigation-heading"><span className="eyebrow">MATHEMATICAL INVESTIGATIONS</span><h2>Explore, construct and analyse</h2><p>Use the tools to test mathematical ideas. Function plotting currently supports typed arithmetic expressions, powers and selected mathematical functions without executing arbitrary code.</p></header>
     <nav className="maths-investigation-tabs" aria-label="Mathematics investigations">
@@ -236,6 +312,7 @@ export default function MathsInvestigationLab() {
       <section className="maths-investigation-panel"><h3>Fair six-sided die</h3><p>Choose an event and inspect the favourable outcomes in the sample space.</p><label>Event<select value={event} onChange={event=>setEvent(event.target.value)}><option value="even">Roll an even number</option><option value="prime">Roll a prime number</option><option value="greater">Roll greater than 4</option><option value="atmost">Roll 3 or less</option></select></label><div className="maths-die-outcomes">{dieOutcomes.map(value=><span key={value} className={favourable.includes(value)?"favourable":""}>{value}</span>)}</div></section>
       <section className="maths-investigation-panel maths-probability-result"><span className="eyebrow">THEORETICAL PROBABILITY</span><strong>{favourable.length}/6</strong><div className="maths-probability-bar"><i style={{width:(favourable.length/6*100)+"%"}}/></div><p>P({eventLabel}) = favourable outcomes ÷ total equally likely outcomes.</p><div className="maths-investigation-result"><span>Probability</span><strong>{favourable.length/6} = {(favourable.length/6*100).toFixed(1)}%</strong><small>Favourable outcomes: {favourable.join(", ")}</small></div></section>
     </div>}
+    <div className="maths-investigation-save"><button type="button" onClick={() => void saveAttempt()} disabled={!studentId || saving}>{saving ? "Saving…" : "Save this investigation"}</button><span role="status">{saveMessage}</span></div>
     <footer className="maths-investigation-footer">These are general mathematical exploration tools. Confirm topic coverage and notation against the learner’s registered syllabus before using them for formal exam preparation.</footer>
   </section>;
 }
