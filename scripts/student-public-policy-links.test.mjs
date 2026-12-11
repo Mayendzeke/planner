@@ -26,6 +26,11 @@ test("consent preferences are available before sign-in and on guardian and terms
   assert.match(app, /if \(accessStatusError\)[^\n]*CookieConsentBanner/);
 });
 
+test("mobile navigation exposes explicit open and close accessible names", () => {
+  assert.match(app, /aria-label=\{mobileMenu \? "Close menu" : "Open menu"\}/);
+  assert.match(app, /aria-label="Close menu panel"/);
+});
+
 test("privacy request controls provide safe email and WhatsApp handoff without collecting credentials", () => {
   assert.match(security, /mailto:ayandaagustozwane@gmail\.com/);
   assert.match(security, /wa\.me\/26879940955/);
