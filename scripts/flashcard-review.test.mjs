@@ -19,3 +19,11 @@ test("review intervals are deterministic and progressively spaced",()=>{
  assert.match(source,/rating === "good"[\s\S]*?priorInterval \* 2/);
  assert.match(source,/rating === "easy"[\s\S]*?priorInterval \* 2\.5/);
 });
+
+test("Learning Hub persists reviews by learner and material, and exposes due cards in revision schedule",()=>{
+ const hub=readFileSync("src/components/LabLearningHub.tsx","utf8");
+ const css=readFileSync("src/components/LabLearningHub.css","utf8");
+ for(const term of ["flashcard-reviews","setFlashcardReviews","scheduleFlashcardReview","Study due cards","Flashcards due now","flashcardReviewDecks","onRateCard","This schedule is saved on this device"]) assert.ok(hub.includes(term),`Missing flashcard workflow: ${term}`);
+ assert.ok(css.includes(".lab-hub-flash-rating"),"Recall rating controls need styles");
+ assert.ok(css.includes(".lab-hub-flash-due-list"),"Due deck list needs styles");
+});
