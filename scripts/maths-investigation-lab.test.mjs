@@ -54,3 +54,10 @@ test("Additional Mathematics investigations include vector and matrix operations
   assert.match(maths, /const matrixProduct =/);
   assert.match(maths, /const matricesEqual = matrixA\.every/);
 });
+
+test("vectors and matrices are gated by registered Additional Maths or linear-algebra modules", () => {
+  assert.match(maths, /registeredSubjects\.some/);
+  assert.match(maths, /assignedModules\.some/);
+  assert.match(maths, /saved\.tool === "linear-algebra" && hasLinearAlgebraAccess/);
+  assert.match(maths, /if \(!allowLogarithms && \(token === "ln" \|\| token === "log10"\)\) return null/);
+});
