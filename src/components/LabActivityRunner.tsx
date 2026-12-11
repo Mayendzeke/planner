@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Lightbulb, RotateCcw, Send, MessageCircle, UserRound } from "lucide-react";
 import type { LabActivity, LabAttempt } from "../types/labLearning";
 import { getLabHintState, revealNextLabHint } from "../lib/labActivity";
-import { saveLabActivityAttempt } from "../lib/labActivityPersistence";
+import { listPendingLabActivityAttempts, saveLabActivityAttempt, setLabActivityAttemptSyncStatus } from "../lib/labActivityPersistence";
+import { syncLabActivityAttempt } from "../lib/labActivitySync";
 import "./LabActivityRunner.css";
 
 type AssessmentType = "personal_practice" | "assigned_practical";
@@ -46,6 +47,28 @@ export default function LabActivityRunner({
 
   const hintState = getLabHintState(activity.hints, hintsUsed);
 
+  useEffect(() => {
+    const syncPending = async () => {
+      if (!navigator.onLine) return;
+      try {
+        const pending = await listPendingLabActivityAttempts(studentId);
+        for (const record of pending) {
+          const snapshot = record.answer as { attempt?: LabAttempt; activity?: LabActivity };
+          if (!snapshot?.attempt || !snapshot.activity || snapshot.attempt.studentId !== studentId) continue;
+          await setLabActivityAttemptSyncStatus(studentId, record.id, "syncing", record.answer);
+          const synced = await syncLabActivityAttempt(snapshot.activity, snapshot.attempt);
+          await setLabActivityAttemptSyncStatus(studentId, record.id, synced ? "synced" : "error", record.answer);
+        }
+      } catch {
+        // Pending records remain local and are retried on the next online event.
+      }
+    };
+    const onOnline = () => { void syncPending(); };
+    void syncPending();
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [studentId]);
+
   async function persist(nextAnswer: string, nextHints: number, status: LabAttempt["status"], result: boolean | null) {
     const attempt: LabAttempt = {
       id: attemptId,
@@ -65,7 +88,7 @@ export default function LabActivityRunner({
       id: attempt.id,
       activityId: attempt.activityId,
       studentId,
-      answer: attempt,
+      answer: { attempt, activity },
       correct: attempt.correct,
       hintsUsed: attempt.hintsUsed,
       createdAt: attempt.createdAt,
@@ -77,6 +100,11 @@ export default function LabActivityRunner({
     saveQueueRef.current = queued;
     try {
       await queued;
+      if (navigator.onLine) {
+        await setLabActivityAttemptSyncStatus(studentId, attempt.id, "syncing", { attempt, activity }).catch(() => undefined);
+        const synced = await syncLabActivityAttempt(activity, attempt);
+        await setLabActivityAttemptSyncStatus(studentId, attempt.id, synced ? "synced" : "error", { attempt, activity }).catch(() => undefined);
+      }
     } catch {
       setFeedback("This attempt could not be saved to offline storage. Keep this page open and try again.");
     } finally {
