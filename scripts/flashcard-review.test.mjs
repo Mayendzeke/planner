@@ -36,3 +36,16 @@ test("weak-topic insights link learners to matching revision material or a focus
  assert.ok(hub.includes("startAttempt(quiz)"),"Existing topic quiz should launch directly");
  assert.ok(css.includes(".lab-hub-topic-action:focus-visible"),"Recommendation actions need visible keyboard focus");
 });
+
+test("Lab Library filters by topic and resets the topic filter when the subject changes",()=>{
+ const hub=readFileSync("src/components/LabLearningHub.tsx","utf8");
+ for(const term of ["const [filterTopic, setFilterTopic]","Filter by topic","setFilterTopic(\"all\")","matchesTopic","topicOptions"]) assert.ok(hub.includes(term),`Missing topic filter behavior: ${term}`);
+ assert.match(hub,/setFilterSubject\(event\.target\.value\);setFilterTopic\("all"\)/);
+});
+test("Lab Library groups materials under subject and topic headings",()=>{
+ const hub=readFileSync("src/components/LabLearningHub.tsx","utf8");
+ const css=readFileSync("src/components/LabLearningHub.css","utf8");
+ for(const term of ["const libraryGroups","lab-hub-library-subject","lab-hub-library-topic","group.topics.map","topic.items.map"]) assert.ok(hub.includes(term),`Missing subject/topic grouping: ${term}`);
+ for(const term of [".lab-hub-library-groups",".lab-hub-library-subject",".lab-hub-library-topic-head"]) assert.ok(css.includes(term),`Missing grouped-library styling: ${term}`);
+ assert.ok(hub.includes("setFilterTopic(\"all\");setFilterType(\"all\")"),"Clear filters should reset topic selection too");
+});
