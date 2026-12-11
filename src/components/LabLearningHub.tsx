@@ -215,6 +215,9 @@ export default function LabLearningHub({
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
+  const [filterSubject, setFilterSubject] = useState("all");
+  const [favouritesOnly, setFavouritesOnly] = useState(false);
+  const [sortOrder, setSortOrder] = useState<"newest" | "oldest" | "title">("newest");
   const [selectedMaterial, setSelectedMaterial] = useState<LabMaterial | null>(null);
   const [activeAttempt, setActiveAttempt] = useState<LabAttempt | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -651,15 +654,24 @@ export default function LabLearningHub({
     window.setTimeout(() => URL.revokeObjectURL(url), 1200);
   };
 
+  const librarySubjects = useMemo(() => [...new Set(materials.map(item => item.subject_name.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b)), [materials]);
   const filteredMaterials = useMemo(() => materials.filter(item => {
     const matchesSearch = !search || [item.title,item.subject_name,item.topic].some(value => norm(value).includes(norm(search)));
     const matchesType = filterType === "all" || item.material_type === filterType;
-    return matchesSearch && matchesType;
-  }), [materials, search, filterType]);
+    const matchesSubject = filterSubject === "all" || norm(item.subject_name) === norm(filterSubject);
+    const matchesFavourite = !favouritesOnly || item.is_favourite;
+    return matchesSearch && matchesType && matchesSubject && matchesFavourite;
+  }).sort((a,b)=>sortOrder === "title" ? a.title.localeCompare(b.title) : sortOrder === "oldest" ? a.created_at.localeCompare(b.created_at) : b.created_at.localeCompare(a.created_at)), [materials, search, filterType, filterSubject, favouritesOnly, sortOrder]);
   const submittedAttempts = attempts.filter(item => item.status === "submitted");
-  const average = submittedAttempts.length ? Math.round(submittedAttempts.reduce((sum,item) => sum + Number(item.percentage || 0),0) / submittedAttempts.length) : 0;
-  const best = submittedAttempts.length ? Math.max(...submittedAttempts.map(item => Number(item.percentage || 0))) : 0;
-  const reviewQueue = useMemo(() => buildReviewQueue(submittedAttempts), [attempts]);
+  const scoredAttempts = submittedAttempts.filter(item => Number.isFinite(Number(item.percentage)) && item.percentage !== null && Number(item.max_score) > 0);
+  const average = scoredAttempts.length ? Math.round(scoredAttempts.reduce((sum,item) => sum + Number(item.percentage),0) / scoredAttempts.length) : 0;
+  const best = scoredAttempts.length ? Math.max(...scoredAttempts.map(item => Number(item.percentage))) : 0;
+  const subjectProgress = useMemo(() => librarySubjects.map(subject => {
+    const subjectAttempts = scoredAttempts.filter(item => norm(item.subject_name) === norm(subject));
+    const subjectMaterials = materials.filter(item => norm(item.subject_name) === norm(subject));
+    return { subject, materials: subjectMaterials.length, attempts: subjectAttempts.length, average: subjectAttempts.length ? Math.round(subjectAttempts.reduce((sum,item)=>sum+Number(item.percentage),0)/subjectAttempts.length) : null, best: subjectAttempts.length ? Math.max(...subjectAttempts.map(item=>Number(item.percentage))) : null };
+  }).sort((a,b)=>a.subject.localeCompare(b.subject)), [librarySubjects, scoredAttempts, materials]);
+  const reviewQueue = useMemo(() => buildReviewQueue(scoredAttempts), [attempts]);
 
   const tabItems = [
     { value:"home", label:"Overview", icon:Sparkles },
@@ -738,7 +750,14 @@ export default function LabLearningHub({
         onDelete={()=>void deleteMaterial(selectedMaterial)}
       /> : <>
         <div className="lab-hub-section-head"><div><span className="lab-hub-kicker">YOUR PERSONAL STUDY COLLECTION</span><h3>My Lab Library</h3><p>Materials you create here are private to your account.</p></div><button type="button" className="lab-hub-primary small" onClick={()=>setTab("create")}><Plus size={15}/> Create</button></div>
-        <div className="lab-hub-library-tools"><label className="lab-hub-search"><Search size={16}/><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search topic or material"/></label><label className="lab-hub-filter"><Filter size={15}/><select value={filterType} onChange={event=>setFilterType(event.target.value)}><option value="all">All types</option>{materialTypes.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label></div>
+        <div className="lab-hub-library-tools">
+          <label className="lab-hub-search"><Search size={16}/><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search subjects, topics or materials"/></label>
+          <label className="lab-hub-filter"><Filter size={15}/><select aria-label="Filter by subject" value={filterSubject} onChange={event=>setFilterSubject(event.target.value)}><option value="all">All subjects</option>{librarySubjects.map(subject=><option key={subject} value={subject}>{subject}</option>)}</select></label>
+          <label className="lab-hub-filter"><BookOpen size={15}/><select aria-label="Filter by material type" value={filterType} onChange={event=>setFilterType(event.target.value)}><option value="all">All material types</option>{materialTypes.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+          <label className="lab-hub-filter"><Clock3 size={15}/><select aria-label="Sort materials" value={sortOrder} onChange={event=>setSortOrder(event.target.value as "newest"|"oldest"|"title")}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option></select></label>
+          <button type="button" className={"lab-hub-favourites-filter"+(favouritesOnly?" is-active":"")} aria-pressed={favouritesOnly} onClick={()=>setFavouritesOnly(value=>!value)}><Heart size={15} fill={favouritesOnly?"currentColor":"none"}/>{favouritesOnly?"Showing favourites":"Favourites only"}</button>
+          {(filterSubject!=="all"||filterType!=="all"||favouritesOnly||search||sortOrder!=="newest")&&<button type="button" className="lab-hub-clear-filters" onClick={()=>{setSearch("");setFilterSubject("all");setFilterType("all");setFavouritesOnly(false);setSortOrder("newest");}}>Clear filters</button>}
+        </div>
         {filteredMaterials.length ? <div className="lab-hub-material-grid">{filteredMaterials.map(item=><MaterialCard key={item.id} item={item} onOpen={()=>{setSelectedMaterial(item);setFlashcardIndex(0);setFlashcardFlipped(false);}} onPractice={()=>void startAttempt(item)} onTimed={()=>void startAttempt(item,"timed")} onExam={()=>void startAttempt(item,"exam")} onFavourite={()=>void toggleFavourite(item)}/>)}</div> : <EmptyState icon={<Library size={22}/>} title="Your library is waiting" text="Create your first revision pack, flashcard set, worked example collection or practice quiz." action="Create material" onClick={()=>setTab("create")}/>}
       </>}
     </section>}
@@ -791,6 +810,7 @@ export default function LabLearningHub({
       {submittedAttempts.length ? <>
         <div className="lab-hub-progress-panel"><h4>Recent score history</h4><div className="lab-hub-score-bars">{[...submittedAttempts].reverse().slice(-10).map((item,index)=><div key={item.id} title={item.topic + ": " + item.percentage + "%"}><span style={{height:Math.max(5,Number(item.percentage||0))+"%"}}/><small>{index+1}</small></div>)}</div></div>
         <div className="lab-hub-progress-panel"><h4>Topics to revisit</h4><div className="lab-hub-weak-list">{buildWeakTopics(submittedAttempts).map(topic=><article key={topic.topic}><div><strong>{topic.topic}</strong><small>{topic.subject} · {topic.attempts} attempts · latest {topic.latest}%</small></div><span className={topic.latest>=70?"is-strong":"is-weak"}>{topic.latest}%</span></article>)}</div></div>
+        <div className="lab-hub-progress-panel"><h4>Progress by subject</h4><div className="lab-hub-subject-progress">{subjectProgress.map(item=><article key={item.subject}><div><strong>{item.subject}</strong><small>{item.materials} saved materials · {item.attempts} scored attempts</small></div><div className="lab-hub-subject-scores">{item.average===null?<span>Not practised yet</span>:<><b>{item.average}% average</b><small>Best {item.best}%</small></>}</div></article>)}</div></div>
       </> : <EmptyState icon={<Trophy size={22}/>} title="Your progress starts with one attempt" text="Complete a practice set to see your average, personal best and topics that deserve another look." action="Start practising" onClick={()=>setTab("practice")}/>}
     </section>}
   </section>;
