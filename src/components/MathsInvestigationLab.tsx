@@ -105,7 +105,7 @@ function median(values: number[]) {
 }
 
 export default function MathsInvestigationLab({ studentId, registeredSubjects = [], assignedModules = [] }: { studentId: string | null; registeredSubjects?: string[]; assignedModules?: string[] }) {
-  const isAdditionalMaths519 = registeredSubjects.some(subject => /additional\\s+math(?:s|ematics).*519|additional\\s+math(?:s|ematics)/i.test(subject));
+  const isAdditionalMaths519 = registeredSubjects.some(subject => /additional\s+math(?:s|ematics).*519|additional\s+math(?:s|ematics)/i.test(subject));
   const hasLinearAlgebraAccess = isAdditionalMaths519 || assignedModules.some(module => /vector|matrix|linear algebra/i.test(module));
   const [tool, setTool] = useState<Tool>("function");
   const [functionInput, setFunctionInput] = useState("y = x^2 - 4x + 3");
