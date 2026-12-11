@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const [styles, reading, games, gamification] = await Promise.all([
+  readFile(new URL("../src/styles.css", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/ReadingLibrary.css", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/StudentGamesPage.css", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/StudentGamificationPage.css", import.meta.url), "utf8"),
+]);
+
+function luminance(hex) {
+  const values = hex.match(/[a-f0-9]{2}/gi).map(value => parseInt(value, 16) / 255)
+    .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
+}
+function contrast(foreground, background) {
+  const a = luminance(foreground), b = luminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+test("Reading Room library surfaces bind foregrounds and surfaces to app light/dark tokens", () => {
+  assert.match(styles, /:root\[data-theme="light"\]/);
+  assert.match(styles, /--text:#edf3ff/);
+  assert.match(styles, /--text:#0A1931/);
+  for (const token of ["--reading-surface:var(--panel)", "--reading-text:var(--text)", "--reading-muted:var(--muted)", "--reading-border:var(--border)"]) {
+    assert.ok(reading.includes(token), `Missing theme token: ${token}`);
+  }
+  assert.match(reading, /\.reading-library \.reading-book-detail[^}]*background:var\(--panel-strong\)/);
+  assert.match(reading, /\.reading-library \.reading-dashboard-grid article[^}]*background:var\(--reading-card\)/);
+});
+
+test("Paper, Sepia and Night reader palettes set explicit foregrounds for content and controls", () => {
+  assert.match(reading, /\.reading-library \.reading-page\{[^}]*--reader-paper:#F4F0EC;[^}]*--reader-ink:#0A1931/);
+  assert.match(reading, /\.reading-library\.reading-theme-sepia \.reading-page\{[^}]*--reader-paper:#F1E5CE;[^}]*--reader-ink:#493B2B/);
+  assert.match(reading, /\.reading-library\.reading-theme-night \.reading-page\{[^}]*--reader-paper:#111B2D;[^}]*--reader-ink:#F0F4FC/);
+  assert.match(reading, /reading-theme-night \.reading-page \.reading-question-options label/);
+  assert.match(reading, /reading-theme-sepia \.reading-page \.reading-secondary/);
+  assert.ok(contrast("0A1931", "F4F0EC") >= 4.5);
+  assert.ok(contrast("493B2B", "F1E5CE") >= 4.5);
+  assert.ok(contrast("F0F4FC", "111B2D") >= 7);
+  assert.ok(contrast("C0CBDE", "111B2D") >= 7);
+});
+
+test("new Games surfaces use semantic app foreground and background tokens", () => {
+  assert.match(games, /\.ss-games-shell\{color:var\(--text\)/);
+  assert.match(games, /\.ss-game-options button[^}]*color:var\(--text\)/);
+  assert.match(games, /\.ss-game-mapping select[^}]*background:var\(--bg2\)/);
+});
+
+test("Levels, badges and leaderboard keep labels readable in both app themes", () => {
+  assert.match(gamification, /\.gamification-page\{color:var\(--text\)\}/);
+  assert.match(gamification, /\.gamification-badge h3[^}]*color:var\(--text\)/);
+  assert.match(gamification, /\.gamification-empty\{color:var\(--muted\);opacity:1\}/);
+  assert.match(gamification, /\.gamification-leaderboard-row\{min-width:0\}/);
+});
