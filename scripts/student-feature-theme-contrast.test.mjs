@@ -61,3 +61,19 @@ test("Levels, badges and leaderboard keep labels readable in both app themes", (
   assert.match(gamification, /\.gamification-empty\{color:var\(--muted\);opacity:1\}/);
   assert.match(gamification, /\.gamification-leaderboard-row\{min-width:0\}/);
 });
+
+
+test("readable draft manuscripts open as clearly labelled previews without being published", () => {
+  assert.match(readerComponent, /const isReadableBook=\(book:Book\)=>book\.studyspace_book_chapters\.length>0&&book\.studyspace_book_chapters\.every\(chapter=>Boolean\(chapter\.body\?\.trim\(\)\)\)/);
+  assert.match(readerComponent, /disabled=\{!isReadableBook\(book\)\}/);
+  assert.match(readerComponent, /detailBook!\.status==='draft'\?'Read preview'/);
+  assert.match(readerComponent, /Preview edition/);
+  assert.match(readerComponent, /status==='draft'&&<div className="reading-preview-notice"/);
+});
+
+test("Night reader body copy uses high-contrast ink rather than muted secondary text", () => {
+  assert.match(reading, /reading-theme-night \.reading-page \.reading-prose\{\s*color:#F0F4FC !important/);
+  assert.match(reading, /reading-theme-night \.reading-page \.reading-prose p \{ color:#F0F4FC !important/);
+  assert.ok(contrast("F0F4FC", "111B2D") >= 7);
+  assert.ok(contrast("D5DEED", "1D2D47") >= 7);
+});
