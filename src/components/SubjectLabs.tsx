@@ -67,6 +67,7 @@ const labMeta: Record<LabKey, { title: string; subtitle: string; icon: typeof Ca
 };
 
 const aliases: Record<LabKey, RegExp> = {
+  general: /$^/,
   humanities: /\b(history|historical studies|religious education|religious studies|religion|literature|world literature|english literature|siswati literature)\b/i,
   maths: /\b(math|maths|mathematics|additional maths|additional mathematics|further mathematics|pure mathematics|applied mathematics|statistics|numeracy|calculus|algebra)\b/i,
   science: /\b(science|combined science|integrated science|general science|physical science|environmental science|biology|biological sciences|life sciences|chemistry|chemical science|physics|physical sciences)\b/i,
@@ -116,6 +117,7 @@ function classifySubject(value: string): { keys: LabKey[]; scienceAreas: Science
 function classifyAssignedModule(value: string): { keys: LabKey[]; scienceAreas: ScienceArea[] } {
   const candidates = moduleCandidates(value);
   const strictAliases: Record<LabKey, RegExp> = {
+    general: /$^/,
     humanities: /^(history|historical studies|religious education|religious studies|religion|literature|world literature|english literature|siswati literature)$/,
     maths: /^(mathematics|maths|additional mathematics|additional maths|further mathematics|pure mathematics|applied mathematics|statistics|calculus|algebra|probability|geometry|trigonometry|linear algebra)$/,
     science: /^(science|general science|combined science|integrated science|physical science|environmental science|biology|biological sciences|life sciences|cell biology|cell structure|photosynthesis|chemistry|chemical science|acids and bases|chemical bonding|stoichiometry|physics|physical sciences|forces and motion|electric circuits|anatomy|physiology|ecology|ecosystems|biodiversity|conservation|climate change|pollution|sustainability|genetics|mechanics|optics)$/,
