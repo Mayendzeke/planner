@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { BarChart3, CircleDot, FunctionSquare, Shapes } from "lucide-react";
+import { BarChart3, CircleDot, Sigma, Shapes } from "lucide-react";
 import LabGraphSheet, { type LabGraphConfig } from "./LabGraphSheet";
 import "./MathsInvestigationLab.css";
 
@@ -15,7 +15,7 @@ function parseQuadraticFunction(input: string): { a: number; b: number; c: numbe
     if (term.includes("x")) {
       const squared = term.endsWith("x^2");
       const coefficientText = term.slice(0, squared ? -3 : -1);
-      if (coefficientText && !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(coefficientText)) return null;
+      if (coefficientText && !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)?$/.test(coefficientText)) return null;
       const coefficient = coefficientText === "" || coefficientText === "+" ? 1 : coefficientText === "-" ? -1 : Number(coefficientText);
       if (!Number.isFinite(coefficient)) return null;
       if (squared) a += coefficient;
@@ -89,11 +89,11 @@ export default function MathsInvestigationLab() {
   );
   const eventLabel = event === "even" ? "an even number" : event === "prime" ? "a prime number" : event === "greater" ? "a number greater than 4" : "a number no greater than 3";
 
-  const scale = 30;
+  const scale = 15;
   const segmentPx = segmentLength * scale;
   const radiusPx = Math.max(compassRadius, segmentLength / 2 + 0.5) * scale;
   const midpointX = 180;
-  const baseY = 140;
+  const baseY = 115;
   const leftX = midpointX - segmentPx / 2;
   const rightX = midpointX + segmentPx / 2;
   const intersectionY = Math.sqrt(Math.max(0, radiusPx * radiusPx - (segmentPx / 2) ** 2));
@@ -110,7 +110,7 @@ export default function MathsInvestigationLab() {
   const intersection = { x: vertex.x + 2 * markRadius * Math.cos(angle * Math.PI / 360) * Math.cos(bisectorAngle), y: vertex.y + 2 * markRadius * Math.cos(angle * Math.PI / 360) * Math.sin(bisectorAngle) };
 
   const tools = [
-    { id: "function" as const, label: "Function plotter", description: "Type and graph a function", icon: FunctionSquare },
+    { id: "function" as const, label: "Function plotter", description: "Type and graph a function", icon: Sigma },
     { id: "constructions" as const, label: "Geometry constructions", description: "Explore compass-and-straightedge methods", icon: Shapes },
     { id: "statistics" as const, label: "Statistics", description: "Analyse a real data set", icon: BarChart3 },
     { id: "probability" as const, label: "Probability", description: "Explore a fair six-sided die", icon: CircleDot },
