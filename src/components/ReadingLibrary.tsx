@@ -31,7 +31,7 @@ export default function ReadingLibrary(){
   if(!userId){setNotice('Sign in to open your reading library.');setLoading(false);return}
   setOwner(userId)
   const local=readLocalProgress(userId)
-  const {data,error}=await client.from('studyspace_books').select('id,slug,title,status,catalog_visible,author,language,genre,education_level,audience_levels,audience_grades,age_min,age_max,reading_length,synopsis,learning_outcomes,estimated_read_minutes,studyspace_book_chapters(id,book_id,chapter_number,title,body,word_count,glossary,studyspace_book_chapter_questions(id,question_type,prompt,options,language,skill,difficulty,sort_order))').eq('catalog_visible',true).order('title')
+  const {data,error}=await client.from('studyspace_books').select('id,slug,title,status,catalog_visible,author,language,genre,education_level,audience_levels,audience_grades,age_min,age_max,reading_length,synopsis,learning_outcomes,estimated_read_minutes,studyspace_book_chapters(id,book_id,chapter_number,title,body,word_count,glossary,studyspace_book_chapter_questions(id,question_type,prompt,options,language,skill,difficulty,sort_order))').or('status.eq.published,catalog_visible.eq.true').order('title')
   let nextBooks:Book[]=[]
   if(!error&&data){
    nextBooks=(data as unknown as Book[]).map(book=>({...book,studyspace_book_chapters:[...(book.studyspace_book_chapters||[])].sort((a,b)=>a.chapter_number-b.chapter_number)}))
