@@ -34,5 +34,5 @@ test("Maths Lab probability uses a defined six-outcome sample space", () => {
 });
 
 test("Mathematical investigations are integrated into the existing Mathematics Lab", () => {
-  assert.match(subjectLabs, /<MathsInvestigationLab\/>/);
+  assert.match(subjectLabs, /<MathsInvestigationLab studentId=/);
 });
