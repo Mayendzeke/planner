@@ -9,7 +9,7 @@ const styles = readFileSync(new URL("../src/components/ReadingLibrary.css", impo
 test("learner catalogue loads explicitly visible books without publishing their manuscripts", () => {
   assert.match(reader, /status:'draft'\|'published'/);
   assert.match(reader, /catalog_visible:boolean/);
-  assert.match(reader, /\.eq\('catalog_visible',true\)/);
+  assert.match(reader, /\.or\('status\.eq\.published,catalog_visible\.eq\.true'\)/);
   assert.match(migration, /add column if not exists catalog_visible boolean not null default false/);
   assert.match(migration, /create policy studyspace_books_learner_read_catalog/);
 });
