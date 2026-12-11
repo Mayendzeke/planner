@@ -89,7 +89,6 @@ type Page = "Overview" | "Today's Session" | "Labs" | "MIΛ" | "Learning Studio"
 type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 type TaskForm = { title: string; subjectId: string; dueAt: string; minutes: string; priority: PlannerTask["priority"]; kind: PlannerTask["kind"]; notes: string };
 const blankTask: TaskForm = { title: "", subjectId: "", dueAt: "", minutes: "30", priority: "Medium", kind: "Study", notes: "" };
-const colors = ["#7c9cff", "#6bd7bd", "#c4a4ff", "#f2bd70", "#f28ca6", "#77c8ed"];
 const pages: { name: Page; icon: typeof LayoutDashboard }[] = [
   { name: "Overview", icon: LayoutDashboard },
   { name: "Today's Session", icon: Sparkles },
@@ -248,11 +247,8 @@ export default function App() {
   const [plannerMode, setPlannerMode] = useState<"list" | "week">("week");
   const [weekOffset, setWeekOffset] = useState(0);
   const [taskOpen, setTaskOpen] = useState(false);
-  const [subjectOpen, setSubjectOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<number | null>(null);
   const [taskForm, setTaskForm] = useState<TaskForm>(blankTask);
-  const [subjectName, setSubjectName] = useState("");
-  const [subjectColor, setSubjectColor] = useState(colors[0]);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
@@ -1251,12 +1247,6 @@ export default function App() {
     if (!window.confirm("Delete this task permanently from this device?")) return;
     await plannerDb.tasks.delete(id); await refresh();
   }
-  async function addSubject(e: React.FormEvent) {
-    e.preventDefault(); const name = subjectName.trim();
-    if (!name || subjects.some(s => s.name.toLocaleLowerCase() === name.toLocaleLowerCase())) return;
-    try { await plannerDb.subjects.add({ id:Date.now(), name, color:subjectColor, createdAt:new Date().toISOString() }); setSubjectName(""); setSubjectOpen(false); await refresh(); }
-    catch { setError("The subject could not be saved."); }
-  }
   async function logSession(subjectId: number | null, minutes: number) {
     try { await plannerDb.sessions.add({ id:Date.now(), subjectId, date:new Date().toISOString(), minutes, notes:"" }); await refresh(); }
     catch { setError("The study session could not be saved."); }
@@ -1692,7 +1682,6 @@ export default function App() {
       </section>
     </div>}
     {taskOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setTaskOpen(false);}}><section className="task-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="task-modal-title"><div className="modal-heading"><div><span className="eyebrow">YOUR NEXT STEP</span><h2 id="task-modal-title">{editingTask===null?"Add a study task":"Edit study task"}</h2></div><button className="icon-button" aria-label="Close form" onClick={()=>setTaskOpen(false)}><X size={19}/></button></div><form onSubmit={e=>void saveTask(e)}><label className="field-label">Task title<input autoFocus required maxLength={160} value={taskForm.title} onChange={e=>setTaskForm({...taskForm,title:e.target.value})} placeholder="e.g. Revise chapter 3"/></label><div className="form-grid"><label className="field-label">Subject<select value={taskForm.subjectId} onChange={e=>setTaskForm({...taskForm,subjectId:e.target.value})}><option value="">No subject</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><label className="field-label">Task type<select value={taskForm.kind} onChange={e=>setTaskForm({...taskForm,kind:e.target.value as PlannerTask["kind"]})}>{["Study","Assignment","Exam","Reading","Other"].map(v=><option key={v}>{v}</option>)}</select></label><label className="field-label">Deadline<input type="datetime-local" value={taskForm.dueAt} onChange={e=>setTaskForm({...taskForm,dueAt:e.target.value})}/></label><label className="field-label">Estimated minutes<input type="number" min="5" max="1440" step="5" value={taskForm.minutes} onChange={e=>setTaskForm({...taskForm,minutes:e.target.value})}/></label><label className="field-label">Priority<select value={taskForm.priority} onChange={e=>setTaskForm({...taskForm,priority:e.target.value as PlannerTask["priority"]})}>{["High","Medium","Low"].map(v=><option key={v}>{v}</option>)}</select></label></div><label className="field-label">Notes (optional)<textarea rows={3} maxLength={1500} value={taskForm.notes} onChange={e=>setTaskForm({...taskForm,notes:e.target.value})} placeholder="Add instructions or details"/></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setTaskOpen(false)}>Cancel</button><button type="submit" className="primary-button"><Check size={16}/>{editingTask===null?"Save task":"Save changes"}</button></div></form><p className="privacy-hint"><span className="status-dot"/> Saved on this device and synchronised to your Studyspace account when online.</p></section></div>}
-    {subjectOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setSubjectOpen(false);}}><section className="task-modal glass-panel subject-modal" role="dialog" aria-modal="true" aria-labelledby="subject-modal-title"><div className="modal-heading"><div><span className="eyebrow">BUILD YOUR WORKSPACE</span><h2 id="subject-modal-title">Add a subject</h2></div><button className="icon-button" aria-label="Close form" onClick={()=>setSubjectOpen(false)}><X size={19}/></button></div><form onSubmit={e=>void addSubject(e)}><label className="field-label">Subject name<input autoFocus required maxLength={80} value={subjectName} onChange={e=>setSubjectName(e.target.value)} placeholder="e.g. Biology"/></label><div className="field-label">Choose a colour<div className="color-options">{colors.map(c=><button type="button" key={c} aria-label={"Choose "+c} aria-pressed={subjectColor===c} className={subjectColor===c?"color-choice active-color":"color-choice"} style={{background:c}} onClick={()=>setSubjectColor(c)}/>)}</div></div><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setSubjectOpen(false)}>Cancel</button><button type="submit" className="primary-button"><Plus size={16}/> Add subject</button></div></form></section></div>}
     {dailyLoginRewardOpen && !expiredAccess && <div className="daily-login-reward-backdrop" role="status" aria-live="polite" aria-label={"Daily login reward: plus " + dailyLoginRewardPoints + " XP"}>
       <section className="daily-login-reward-card">
         <div className="daily-login-reward-burst"><span>+{dailyLoginRewardPoints}</span><small>XP</small></div>
