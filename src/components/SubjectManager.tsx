@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Plus, Pencil, Trash2, Search, Target, CalendarDays, Clock3, FlaskConical, ClipboardCheck, LibraryBig, ArrowUpRight, SlidersHorizontal } from "lucide-react";
+import { BookOpen, Plus, Pencil, Trash2, Search, Target, CalendarDays, Clock3, FlaskConical, ClipboardCheck, ArrowUpRight, SlidersHorizontal } from "lucide-react";
 import { plannerDb, type Subject, type AcademicPeriod } from "../data/db";
 import type { StudentProfile } from "./StudentOnboarding";
 import { supabase } from "../lib/supabase";
