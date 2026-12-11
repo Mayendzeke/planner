@@ -20,6 +20,7 @@ test("Accounting workspace computes ledger balances and financial statements fro
   assert.match(accounting, /const profit = revenue - expenses/);
   assert.match(accounting, /const closingEquity = capital - drawings \+ profit/);
   assert.match(accounting, /const adjustedBank = bankStatementBalance \+ depositsInTransit - unpresentedCheques \+ bankErrorAdjustment/);
+  assert.match(accounting, /const bankReconciliationStarted = entries\.length > 0/);
 });
 
 test("Accounting practice persists per learner and syncs only as formative Lab practice", () => {
