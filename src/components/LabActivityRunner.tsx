@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Lightbulb, RotateCcw, Send, MessageCircle, UserRound } from "lucide-react";
+import { CheckCircle2, Lightbulb, RotateCcw, MessageCircle, UserRound } from "lucide-react";
 import type { LabActivity, LabAttempt } from "../types/labLearning";
 import { getLabHintState, revealNextLabHint } from "../lib/labActivity";
 import { listPendingLabActivityAttempts, saveLabActivityAttempt, setLabActivityAttemptSyncStatus } from "../lib/labActivityPersistence";
@@ -182,7 +182,6 @@ export default function LabActivityRunner({
             if (submitted) return;
             const next = event.target.value;
             setAnswer(next);
-            void persist(next, hintsUsed, "in_progress", null);
           }}
           rows={4}
           disabled={submitted}
