@@ -10,7 +10,7 @@ type FunctionEvaluator = (x: number) => number | null;
 function parseFunctionExpression(input: string): FunctionEvaluator | null {
   const expression = input.toLowerCase().replace(/\s+/g, "").replace(/^y=/, "");
   if (!expression || expression.length > 60) return null;
-  const tokens = expression.match(/(?:\d+(?:\.\d*)?|\.\d+)|(?:sin|cos|tan|sqrt|abs|log|pi|e|x)|[()+\-*/^]/g);
+  const tokens = expression.match(/(?:\d+(?:\.\d*)?|\.\d+)|(?:sin|cos|tan|sqrt|abs|log10|ln|pi|e|x)|[()+\-*/^]/g);
   if (!tokens || tokens.join("") !== expression) return null;
   let cursor = 0;
   const safe = (calculate: (x: number) => number): FunctionEvaluator => x => {
@@ -74,7 +74,7 @@ function parseFunctionExpression(input: string): FunctionEvaluator | null {
     }
     const functions: Record<string, (value: number) => number> = {
       sin: Math.sin, cos: Math.cos, tan: Math.tan,
-      sqrt: Math.sqrt, abs: Math.abs, log: Math.log,
+      sqrt: Math.sqrt, abs: Math.abs, ln: Math.log, log10: Math.log10,
     };
     if (functions[token]) {
       if (tokens[cursor++] !== "(") return null;
@@ -182,13 +182,13 @@ export default function MathsInvestigationLab() {
   ];
 
   return <section className="maths-investigation-lab">
-    <header className="maths-investigation-heading"><span className="eyebrow">MATHEMATICAL INVESTIGATIONS</span><h2>Explore, construct and analyse</h2><p>Use the tools to test mathematical ideas. Function plotting currently supports typed quadratic, linear and constant expressions without executing arbitrary code.</p></header>
+    <header className="maths-investigation-heading"><span className="eyebrow">MATHEMATICAL INVESTIGATIONS</span><h2>Explore, construct and analyse</h2><p>Use the tools to test mathematical ideas. Function plotting currently supports typed arithmetic expressions, powers and selected mathematical functions without executing arbitrary code.</p></header>
     <nav className="maths-investigation-tabs" aria-label="Mathematics investigations">
       {tools.map(item => { const Icon = item.icon; return <button type="button" key={item.id} className={tool === item.id ? "active" : ""} onClick={() => setTool(item.id)}><Icon size={17}/><span><strong>{item.label}</strong><small>{item.description}</small></span></button>; })}
     </nav>
 
     {tool === "function" && <div className="maths-investigation-grid">
-      <section className="maths-investigation-panel"><h3>Type a function</h3><label>Function<input value={functionInput} onChange={event => setFunctionInput(event.target.value)} placeholder="e.g. y = 2x^2 - 3x + 1" maxLength={60}/></label><p className="maths-investigation-help">Use explicit multiplication: <code>y = 2*x^2 - 3*x + 1</code>, <code>y = sin(x)</code>, <code>y = sqrt(x)</code> or <code>y = 5</code>. Supported operators are +, −, ×, ÷ and powers; supported functions include sin, cos, tan, sqrt, abs and log.</p>
+      <section className="maths-investigation-panel"><h3>Type a function</h3><label>Function<input value={functionInput} onChange={event => setFunctionInput(event.target.value)} placeholder="e.g. y = 2x^2 - 3x + 1" maxLength={60}/></label><p className="maths-investigation-help">Use explicit multiplication: <code>y = 2*x^2 - 3*x + 1</code>, <code>y = sin(x)</code>, <code>y = sqrt(x)</code> or <code>y = 5</code>. Supported operators are +, −, ×, ÷ and powers; supported functions include sin, cos, tan, sqrt, abs, ln and log10.</p>
         {!parsed && <p className="maths-investigation-warning" role="alert">I can’t read that expression. Check the operators, brackets and supported function names.</p>}
         {parsed && <div className="maths-investigation-result"><span>Expression accepted</span><strong>y(0) = {parsed(0) === null ? "undefined here" : parsed(0)?.toFixed(3)}</strong><small>Other sample values: y(1) = {parsed(1) === null ? "undefined" : parsed(1)?.toFixed(3)} · y(2) = {parsed(2) === null ? "undefined" : parsed(2)?.toFixed(3)}</small></div>}
       </section>
