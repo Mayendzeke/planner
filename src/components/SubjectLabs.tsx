@@ -14,6 +14,7 @@ import LabGraphSheet, { type LabGraphConfig } from "./LabGraphSheet";
 import AccountingLedgerLab from "./AccountingLedgerLab";
 import MathsInvestigationLab from "./MathsInvestigationLab";
 import AdditionalMaths519Lab from "./AdditionalMaths519Lab";
+import ScienceInvestigationLab from "./ScienceInvestigationLab";
 import "./SubjectLabs.css";
 
 type LabKey = "maths" | "science" | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
@@ -264,6 +265,7 @@ export default function SubjectLabs({ subjects, studentId }: { subjects: Subject
             {activeLab.key === "maths" && <><MathsLab/><MathsInvestigationLab studentId={studentId ?? null} registeredSubjects={activeLab.subjects} assignedModules={activeLab.modules}/><MathEquationStudio studentId={studentId ?? null} subjectName={activeLab.subjects[0] ?? activeLab.modules[0] ?? "Mathematics"}/></>}
             {activeLab.key === "maths" && studentId && activeLab.subjects.some(name => /\b519\b/.test(name) && /additional\s+maths|additional\s+mathematics/i.test(name)) && <AdditionalMaths519Lab studentId={studentId}/>}
             {activeLab.key === "science" && <ScienceLab areas={activeLab.scienceAreas.length ? activeLab.scienceAreas : ["physics", "chemistry", "biology"]}/>}
+            {activeLab.key === "science" && studentId && <ScienceInvestigationLab studentId={studentId} areas={activeLab.scienceAreas.length ? activeLab.scienceAreas : ["physics", "chemistry", "biology"]}/> }
             {activeLab.key === "geography" && <GeographyLab/>}
             {activeLab.key === "business" && <BusinessLab/>}
             {activeLab.key === "accounting" && <AccountingLab studentId={studentId ?? null}/>}
