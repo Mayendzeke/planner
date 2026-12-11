@@ -24,5 +24,5 @@ test("Mathematics Lab integrates graphing, constructions, statistics and probabi
   for (const tool of ["Function plotter", "Geometry constructions", "Statistics", "Probability"]) {
     assert.ok(investigation.includes('label: "' + tool + '"'));
   }
-  assert.match(subjectLabs, /<MathsInvestigationLab\/>/);
+  assert.match(subjectLabs, /<MathsInvestigationLab studentId=/);
 });
