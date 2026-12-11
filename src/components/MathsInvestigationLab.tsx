@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { BarChart3, CheckCircle2, Sigma, Shapes } from "lucide-react";
 import LabGraphSheet, { type LabGraphConfig } from "./LabGraphSheet";
-import { listPendingLabActivityAttempts, saveLabActivityAttempt, setLabActivityAttemptSyncStatus } from "../lib/labActivityPersistence";
+import { listLabActivityAttempts, listPendingLabActivityAttempts, saveLabActivityAttempt, setLabActivityAttemptSyncStatus } from "../lib/labActivityPersistence";
 import { syncLabPracticeRecord } from "../lib/labActivitySync";
 import "./MathsInvestigationLab.css";
 
@@ -225,6 +225,34 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
       setSaving(false);
     }
   }
+
+  useEffect(() => {
+    if (!studentId) return;
+    let active = true;
+    void listLabActivityAttempts(studentId).then(records => {
+      const latest = records.find(record => {
+        const saved = record.answer as { kind?: string; tool?: Tool };
+        return saved?.kind === "maths-investigation" && Boolean(saved.tool);
+      });
+      if (!active || !latest) return;
+      const saved = latest.answer as { tool: Tool; snapshot: Record<string, unknown> };
+      const snapshot = saved.snapshot ?? {};
+      setTool(saved.tool);
+      if (saved.tool === "function" && typeof snapshot.expression === "string") setFunctionInput(snapshot.expression);
+      if (saved.tool === "constructions") {
+        if (snapshot.construction === "perpendicular" || snapshot.construction === "angle") setConstruction(snapshot.construction);
+        if (typeof snapshot.segmentLength === "number") setSegmentLength(snapshot.segmentLength);
+        if (typeof snapshot.compassRadius === "number") setCompassRadius(snapshot.compassRadius);
+        if (typeof snapshot.angle === "number") setAngle(snapshot.angle);
+      }
+      if (saved.tool === "statistics" && typeof snapshot.datasetInput === "string") setDatasetInput(snapshot.datasetInput);
+      if (saved.tool === "probability" && typeof snapshot.event === "string") setEvent(snapshot.event);
+      setSaveMessage("Your latest saved Maths investigation has been restored.");
+    }).catch(() => {
+      if (active) setSaveMessage("Saved Maths investigations remain available when local storage is accessible.");
+    });
+    return () => { active = false; };
+  }, [studentId]);
 
   useEffect(() => {
     if (!studentId) return;
