@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ClipboardList, Landmark, RotateCcw, Save, Scale, Wallet } from "lucide-react";
+import { ClipboardList, Landmark, RotateCcw, Scale, Wallet } from "lucide-react";
 import {
   listLabActivityAttempts, listPendingLabActivityAttempts, saveLabActivityAttempt,
   setLabActivityAttemptSyncStatus,
@@ -83,8 +83,8 @@ export default function AccountingLedgerLab({ studentId }: { studentId: string |
   const trialRows = useMemo(() => accounts.map(account => {
     const row = totals.get(account.name) ?? { debit: 0, credit: 0 };
     const net = row.debit - row.credit;
-    const debitBalance = account.normal === "debit" ? Math.max(0, net) : Math.max(0, -net);
-    const creditBalance = account.normal === "credit" ? Math.max(0, -net) : Math.max(0, net);
+    const debitBalance = Math.max(0, net);
+    const creditBalance = Math.max(0, -net);
     return { ...account, debitBalance, creditBalance };
   }).filter(row => row.debitBalance > 0.0001 || row.creditBalance > 0.0001), [totals]);
 
@@ -113,6 +113,14 @@ export default function AccountingLedgerLab({ studentId }: { studentId: string |
   useEffect(() => {
     if (!studentId) { setLoaded(true); return; }
     let active = true;
+    setLoaded(false);
+    setEntries([]);
+    setBankStatementBalance(0);
+    setDepositsInTransit(0);
+    setUnpresentedCheques(0);
+    setBankErrorAdjustment(0);
+    setAttemptId(crypto.randomUUID());
+    setCreatedAt(new Date().toISOString());
     void listLabActivityAttempts(studentId, ACTIVITY_ID).then(records => {
       const record = records.find(item => item.answer && typeof item.answer === "object" && (item.answer as { kind?: string }).kind === "accounting-ledger");
       if (!active || !record) return;
@@ -186,7 +194,7 @@ export default function AccountingLedgerLab({ studentId }: { studentId: string |
             subjectName: "Accounting", topic: "Double-entry ledger practice",
             materialSnapshot: { kind: "accounting-ledger", accounts: accounts.map(({ code, name, type, normal }) => ({ code, name, type, normal })) },
             responses: { workspace: answer.snapshot }, correct: null, hintsUsed: 0,
-            assessmentType: "personal_practice", status: record.status, createdAt: record.createdAt,
+            assessmentType: "personal_practice", status: record.status === "submitted" ? "submitted" : "in_progress", createdAt: record.createdAt,
           });
           await setLabActivityAttemptSyncStatus(studentId, record.id, synced ? "synced" : "error", record.answer);
         }
