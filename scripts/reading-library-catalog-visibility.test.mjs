@@ -14,13 +14,14 @@ test("learner catalogue loads explicitly visible books without publishing their 
   assert.match(migration, /create policy studyspace_books_learner_read_catalog/);
 });
 
-test("readable draft catalogue entries open as previews while incomplete manuscripts remain unavailable", () => {
-  assert.match(reader, /const isReadableBook=\(book:Book\)=>book\.studyspace_book_chapters\.length>0&&book\.studyspace_book_chapters\.every\(chapter=>Boolean\(chapter\.body\?\.trim\(\)\)\)/);
+test("readable draft catalogue entries open when at least one chapter is ready and later chapters can be coming soon", () => {
+  assert.match(reader, /const isReadableBook=\(book:Book\)=>book\.studyspace_book_chapters\.some\(chapter=>Boolean\(chapter\.body\?\.trim\(\)\)\)/);
   assert.match(reader, /className="reading-card-open" onClick=\{\(\)=>setSelectedBook\(book\)\}/);
   assert.match(reader, /disabled=\{!isReadableBook\(detailBook!\)\}/);
   assert.match(reader, /!isReadableBook\(detailBook!\)\?'Chapters unavailable'/);
   assert.match(reader, /detailBook!\.status==='draft'\?'Read preview'/);
   assert.match(reader, /Preview edition/);
+  assert.match(reader, /The next chapter is coming soon/);
   assert.match(reader, /Coming soon/);
 });
 
@@ -34,4 +35,15 @@ test("every catalogue card opens book details even when its manuscript is not ye
   assert.match(reader, /className="reading-card-open" onClick=\{\(\)=>setSelectedBook\(book\)\}/);
   assert.doesNotMatch(reader, /className="reading-card-open" disabled=/);
   assert.match(reader, /disabled=\{!isReadableBook\(detailBook!\)\}/);
+});
+
+test("four editorial covers use live book slugs, GitHub Pages base paths and accessible 2:3 images", () => {
+  for (const slug of ["nala-and-the-wind-map", "the-lantern-ledger", "the-river-remembers", "tiko-and-the-rain-drum"]) {
+    assert.ok(reader.includes("'" + slug + "':`" + "${import.meta.env.BASE_URL}covers/" + slug + ".svg`"), "Missing cover mapping for " + slug);
+  }
+  assert.ok(reader.includes('className="reading-cover-image"'));
+  assert.ok(reader.includes('className="reading-detail-cover-image"'));
+  assert.ok(reader.includes("alt={book.title}"));
+  assert.ok(reader.includes("alt={detailBook!.title}"));
+  assert.match(styles, /reading-cover-image[\s\S]*?aspect-ratio: 2 \/ 3/);
 });

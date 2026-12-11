@@ -64,7 +64,8 @@ test("Levels, badges and leaderboard keep labels readable in both app themes", (
 
 
 test("readable draft manuscripts open as clearly labelled previews without being published", () => {
-  assert.match(readerComponent, /const isReadableBook=\(book:Book\)=>book\.studyspace_book_chapters\.length>0&&book\.studyspace_book_chapters\.every\(chapter=>Boolean\(chapter\.body\?\.trim\(\)\)\)/);
+  assert.match(readerComponent, /const isReadableBook=\(book:Book\)=>book\.studyspace_book_chapters\.some\(chapter=>Boolean\(chapter\.body\?\.trim\(\)\)\)/);
+  assert.match(readerComponent, /The next chapter is coming soon/);
   assert.match(readerComponent, /className="reading-card-open" onClick=\{\(\)=>setSelectedBook\(book\)\}/);
   assert.match(readerComponent, /detailBook!\.status==='draft'\?'Read preview'/);
   assert.match(readerComponent, /Preview edition/);
