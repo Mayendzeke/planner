@@ -47,7 +47,9 @@ export default function SubjectManager({ onOpenPlanner, onSubjectsChanged, onOpe
  const [customName,setCustomName]=useState("");
  const [editing,setEditing]=useState<number|null>(null);
  const [open,setOpen]=useState(false);
- const [query,setQuery]=useState("");\n const [categoryFilter,setCategoryFilter]=useState("All");\n const [selectedSubjectId,setSelectedSubjectId]=useState<number|null>(null);
+ const [query,setQuery]=useState("");
+ const [categoryFilter,setCategoryFilter]=useState("All");
+ const [selectedSubjectId,setSelectedSubjectId]=useState<number|null>(null);
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
  async function load(){try{const [s,p]=await Promise.all([plannerDb.subjects.toArray(),plannerDb.academicPeriods.toArray()]);setSubjects(s.sort((a,b)=>a.name.localeCompare(b.name)));setPeriods(p.sort((a,b)=>a.startDate.localeCompare(b.startDate)));setError("");}catch{setError("Could not load subjects from local storage.");}}
