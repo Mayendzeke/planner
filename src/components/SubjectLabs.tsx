@@ -50,7 +50,7 @@ const labMeta: Record<LabKey, { title: string; subtitle: string; icon: typeof Ca
 };
 
 const aliases: Record<LabKey, RegExp> = {
-  maths: /\b(math|maths|mathematics|additional mathematics|further mathematics|pure mathematics|applied mathematics|statistics|numeracy|calculus|algebra)\b/i,
+  maths: /\b(math|maths|mathematics|additional maths|additional mathematics|further mathematics|pure mathematics|applied mathematics|statistics|numeracy|calculus|algebra)\b/i,
   science: /\b(science|combined science|integrated science|general science|physical science|environmental science|biology|biological sciences|life sciences|chemistry|chemical science|physics|physical sciences)\b/i,
   geography: /\b(geography|physical geography|human geography|geology|geomorphology|climatology|cartography|geospatial|gis)\b/i,
   business: /\b(business|business studies|business management|business administration|commerce|economics|marketing|entrepreneurship|enterprise|management studies)\b/i,
