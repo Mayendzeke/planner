@@ -206,3 +206,20 @@
 .lab-hub-subject-scores b{font-size:10px;color:var(--mint)}
 @media(max-width:1050px){.lab-hub-library-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-hub-library-tools .lab-hub-search{grid-column:1/-1}}
 @media(max-width:620px){.lab-hub-library-tools{grid-template-columns:1fr}.lab-hub-library-tools .lab-hub-search{grid-column:auto}.lab-hub-library-tools .lab-hub-filter select{max-width:none}.lab-hub-favourites-filter,.lab-hub-clear-filters{width:100%}.lab-hub-subject-progress>article{align-items:flex-start}}
+
+
+.lab-hub-flash-session-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+.lab-hub-flash-session-head>span{font-size:8px;font-weight:850;letter-spacing:.7px;color:var(--mint)}
+.lab-hub-flash-session-head>small{flex:1;min-width:150px;font-size:8px;color:var(--muted)}
+.lab-hub-flash-session-head>button,.lab-hub-flash-complete>button{min-height:30px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel-strong);color:var(--text);font-size:9px;font-weight:750}
+.lab-hub-flash-rating{display:grid;gap:8px;padding:12px;border:1px solid color-mix(in srgb,var(--mint) 35%,var(--border));border-radius:11px;background:color-mix(in srgb,var(--mint) 5%,var(--panel))}
+.lab-hub-flash-rating>span{font-size:9px;font-weight:750}
+.lab-hub-flash-rating>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.lab-hub-flash-rating button{display:grid;gap:4px;justify-items:center;min-height:44px;padding:8px 5px;border:1px solid var(--border);border-radius:8px;background:var(--panel-strong);color:var(--text);font-size:10px;font-weight:800}
+.lab-hub-flash-rating button:hover{border-color:var(--mint)}
+.lab-hub-flash-rating button small{font-size:8px;color:var(--muted);font-weight:500}
+.lab-hub-flash-complete{display:grid;justify-items:center;gap:8px;padding:24px 15px;border:1px solid color-mix(in srgb,var(--mint) 35%,var(--border));border-radius:13px;background:color-mix(in srgb,var(--mint) 7%,var(--panel));text-align:center}
+.lab-hub-flash-complete>svg{color:var(--mint)}
+.lab-hub-flash-complete strong{font:800 14px Manrope,sans-serif}
+.lab-hub-flash-complete span{max-width:420px;color:var(--muted);font-size:9px;line-height:1.55}
+@media(max-width:520px){.lab-hub-flash-rating>div{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-hub-flash-session-head{align-items:flex-start}.lab-hub-flash-session-head>button{width:100%}}
