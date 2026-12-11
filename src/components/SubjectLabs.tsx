@@ -248,7 +248,7 @@ export default function SubjectLabs({ subjects, studentId }: { subjects: Subject
             {activeLab.key === "science" && <ScienceLab areas={activeLab.scienceAreas.length ? activeLab.scienceAreas : ["physics", "chemistry", "biology"]}/>}
             {activeLab.key === "geography" && <GeographyLab/>}
             {activeLab.key === "business" && <BusinessLab/>}
-            {activeLab.key === "accounting" && <AccountingLab studentId={studentId ?? null}/ >}
+            {activeLab.key === "accounting" && <AccountingLab studentId={studentId ?? null}/>}
             {activeLab.key === "computing" && <ComputingLab/>}
             {activeLab.key === "agriculture" && <AgricultureLab/>}
             {activeLab.key === "engineering" && <EngineeringLab/>}
