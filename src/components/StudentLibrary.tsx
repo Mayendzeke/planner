@@ -89,6 +89,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
   useEffect(() => { setSearchTerm(initialSearchTerm); }, [initialSearchTerm]);
   const [filterSubject, setFilterSubject] = useState("All");
+  const [filterTopic, setFilterTopic] = useState("All");
   const [filterType, setFilterType] = useState("All");
   const [filterSource, setFilterSource] = useState("All");
   const [viewing, setViewing] = useState<StudentResource | null>(null);
@@ -423,16 +424,25 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     ...teacherFiles.map(item => item.subject_name || "General"),
   ])).filter(Boolean).sort((a,b)=>a.localeCompare(b));
 
-  const matchesFilters = (name: string, subject: string, category: string) => {
+  const topicsForFilter = Array.from(new Set([
+    ...teacherFiles.map(item => item.topic || ""),
+    ...files.map(item => item.topic || ""),
+    ...studyPacks.map(item => item.topic || ""),
+  ])).map(value => value.trim()).filter(Boolean).sort((a,b)=>a.localeCompare(b));
+  const matchesFilters = (name: string, subject: string, category: string, topicValue = "") => {
     const search = searchTerm.trim().toLocaleLowerCase();
-    const matchesSearch = !search || [name, subject, category].some(value => value.toLocaleLowerCase().includes(search));
-    return matchesSearch && (filterSubject === "All" || subject === filterSubject) && (filterType === "All" || fileType(name) === filterType);
+    const matchesSearch = !search || [name, subject, category, topicValue].some(value => value.toLocaleLowerCase().includes(search));
+    return matchesSearch && (filterSubject === "All" || subject === filterSubject)
+      && (filterTopic === "All" || topicValue.trim() === filterTopic)
+      && (filterType === "All" || fileType(name) === filterType);
   };
   const visibleTeacherFiles = filterSource === "Personal" ? [] : teacherFiles.filter(item =>
-    matchesFilters(item.title, item.subject_name || "General", item.resource_type || "Other"));
-  const visibleStudyPacks=studyPacks.filter(pack=>filterSource==="All"||(filterSource==="Personal"&&pack.source_type==="uploaded_resource")||(filterSource==="Teacher"&&pack.source_type==="teacher_resource"));
+    matchesFilters(item.title, item.subject_name || "General", item.resource_type || "Other", item.topic || ""));
+  const visibleStudyPacks = studyPacks.filter(pack =>
+    (filterSource === "All" || (filterSource === "Personal" && pack.source_type === "uploaded_resource") || (filterSource === "Teacher" && pack.source_type === "teacher_resource"))
+    && matchesFilters(pack.content?.title || pack.subject_name + " study pack", pack.subject_name || "General", "Study pack", pack.topic || ""));
   const visiblePersonalFiles = filterSource === "Teacher" ? [] : files.filter(item =>
-    matchesFilters(item.name, subjectName(item, subjects), item.resourceType || "Study notes"));
+    matchesFilters(item.name, subjectName(item, subjects), item.resourceType || "Study notes", item.topic || ""));
 
   function downloadResource(resource: StudentResource) { downloadFile(resource); }
 
@@ -520,6 +530,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
           <label className="library-search"><Search size={15}/><input value={searchTerm} onChange={event=>setSearchTerm(event.target.value)} placeholder="Search materials…"/></label>
           <select aria-label="Filter by source" value={filterSource} onChange={event=>setFilterSource(event.target.value)}><option>All</option><option>Teacher</option><option>Personal</option></select>
           <select aria-label="Filter by subject" value={filterSubject} onChange={event=>setFilterSubject(event.target.value)}><option>All</option>{subjectsForFilter.map(subject=><option key={subject}>{subject}</option>)}</select>
+          <select aria-label="Filter by topic or chapter" value={filterTopic} onChange={event=>setFilterTopic(event.target.value)}><option>All topics</option>{topicsForFilter.map(value=><option key={value} value={value}>{value}</option>)}</select>
           <select aria-label="Filter by file format" value={filterType} onChange={event=>setFilterType(event.target.value)}><option>All</option>{["PDF","PPTX","PPT","DOCX","DOC","XLSX","XLS","CSV","JPG","JPEG","PNG","WEBP","TXT","RTF"].map(type=><option key={type}>{type}</option>)}</select>
         </div>
       </section>
