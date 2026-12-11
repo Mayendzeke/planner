@@ -24,3 +24,16 @@ test("Lab attempt storage never writes practice into official marks", () => {
   assert.match(hub, /assessmentType: "personal_practice"/);
   assert.match(hub, /Only your personal Lab practice is included here/);
 });
+
+test("offline restoration merges durable IndexedDB snapshots before cloud state replaces the view", () => {
+  assert.match(hub, /const durableAttempts = await listLabActivityAttempts\(studentId\)/);
+  assert.match(hub, /record\.syncStatus !== "synced"/);
+  assert.match(hub, /record\.syncStatus === "synced" \? "synced" : "local"/);
+});
+
+test("a cloud acknowledgement waits for IndexedDB persistence and protects newer edits", () => {
+  assert.match(hub, /await saveLabActivityAttempt\(/);
+  assert.match(hub, /await setLabActivityAttemptSyncStatus\(studentId, item\.id, "synced", item\)/);
+  assert.match(persistence, /expectedAnswer !== undefined/);
+  assert.match(persistence, /JSON\.stringify\(existing\.answer\) !== JSON\.stringify\(expectedAnswer\)/);
+});
