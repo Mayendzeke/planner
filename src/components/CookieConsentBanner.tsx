@@ -47,6 +47,7 @@ export default function CookieConsentBanner() {
       <div>
         <strong>Your privacy choices</strong>
         <p>Essential storage supports sign-in, security and app functionality. Optional analytics and marketing providers are not currently enabled in this app. Saving a preference records your choice; it does not activate a third-party provider.</p>
+        <a className="cookie-consent-policy-link" href="https://mayendzeke.github.io/studyspace-website/#contact" target="_blank" rel="noreferrer">Privacy questions? Contact Study Space. The full privacy and local-storage notice is being prepared.</a>
       </div>
     </div>
     {manage && <div className="cookie-preference-panel">

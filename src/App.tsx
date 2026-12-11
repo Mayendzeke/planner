@@ -1436,13 +1436,13 @@ export default function App() {
     setAccessRetry(value => value + 1);
   }
 
-  if (new URLSearchParams(window.location.search).has("studyspace_terms")) return <TermsReviewPage />;
-  if (new URLSearchParams(window.location.search).has("guardian_consent")) return <GuardianConsentPage />;
+  if (new URLSearchParams(window.location.search).has("studyspace_terms")) return <><TermsReviewPage /><CookieConsentBanner /></>;
+  if (new URLSearchParams(window.location.search).has("guardian_consent")) return <><GuardianConsentPage /><CookieConsentBanner /></>;
   if (!splashElapsed) return <SplashScreen theme={theme} displayName={profile?.preferredName || cloudUserName} />;
   if (authInitializationError) return <StartupStatus theme={theme} busy={false} message="Your secure sign-in could not be checked." detail={authInitializationError} actionLabel="Refresh and retry" onAction={() => window.location.reload()} />;
-  if (!supabase) return <StudentAccess installAvailable={Boolean(installPrompt)} onInstall={() => void installStudyspace()} />;
+  if (!supabase) return <><StudentAccess installAvailable={Boolean(installPrompt)} onInstall={() => void installStudyspace()} /><CookieConsentBanner /></>;
   if (!cloudAuthReady) return <StartupStatus theme={theme} message="Checking your secure sign-in…" />;
-  if (!cloudAuthenticated) return <StudentAccess installAvailable={Boolean(installPrompt)} onInstall={() => void installStudyspace()} />;
+  if (!cloudAuthenticated) return <><StudentAccess installAvailable={Boolean(installPrompt)} onInstall={() => void installStudyspace()} /><CookieConsentBanner /></>;
   if (accessLoading) return <StartupStatus theme={theme} message="Verifying your Study Space account…" detail="Your learning space will open as soon as your access is confirmed." />;
   if (adminAccountDetected) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div>
     <div className="eyebrow"><ShieldCheck size={14}/> ADMINISTRATOR ACCOUNT DETECTED</div>
@@ -1458,10 +1458,10 @@ export default function App() {
     <StudentAccountSecurity required expectedUserId={cloudUserId ?? undefined} onPasswordChanged={() => setMustChangePassword(false)}/>
     <button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button>
   </section></main>;
-  if (googleRegistrationRequired) return <GoogleRegistrationPage onComplete={() => { setGoogleRegistrationRequired(false); setAccessRetry(value => value + 1); }} onSignOut={() => void signOutStudent()}/>;
-  if (accessStatusError) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div><h1>Unable to verify access</h1><p>{accessStatusError}</p><button className="primary-button" onClick={() => setAccessRetry(value => value + 1)}>Retry access check</button><button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button></section></main>;
+  if (googleRegistrationRequired) return <><GoogleRegistrationPage onComplete={() => { setGoogleRegistrationRequired(false); setAccessRetry(value => value + 1); }} onSignOut={() => void signOutStudent()}/><CookieConsentBanner /></>;
+  if (accessStatusError) return <><main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div><h1>Unable to verify access</h1><p>{accessStatusError}</p><button className="primary-button" onClick={() => setAccessRetry(value => value + 1)}>Retry access check</button><button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button></section></main><CookieConsentBanner /></>;
   if (termsAccepted === null) return <StartupStatus theme={theme} message="Preparing your account…" detail="Checking your learner permissions and account agreement." />;
-  if (termsAccepted === false) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div>
+  if (termsAccepted === false) return <><main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div>
     <div className="eyebrow"><ShieldCheck size={14}/> STUDYSPACE AGREEMENT</div>
     <h1>Before you enter your study space</h1>
     <p>Please review the Terms &amp; Conditions and Privacy Notice. Learners under 18 must have a parent or legal guardian complete this acceptance step.</p>
@@ -1476,7 +1476,7 @@ export default function App() {
     {error && <p className="alert error-alert" role="alert">{error}</p>}
     <button className="primary-button terms-accept-button" disabled={!termsConsentChecked || termsAcceptedByName.trim().length < 2} onClick={() => void acceptCurrentTerms()}>Accept and continue</button>
     <button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button>
-  </section></main>;
+  </section></main><CookieConsentBanner /></>;
   if (profileOwnerId !== cloudUserId) return <StartupStatus theme={theme} message="Restoring your learning profile…" detail="Your saved profile is being synchronised securely." />;
   if (profileRestoreError) return <StartupStatus theme={theme} busy={false} message="Your learning profile could not be restored." detail={profileRestoreError} actionLabel="Try again" onAction={() => setAccessRetry(value => value + 1)} />;
   if (!profile && expiredAccess) return <main className="onboarding-shell">
@@ -1503,7 +1503,7 @@ export default function App() {
     <DailyXpRewardToast learnerId={cloudUserId} enabled={Boolean(profileProgressReady && !expiredAccess && termsAccepted === true && !profileSetupPromptOpen)} />
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
     <aside id="student-navigation-drawer" role={mobileMenu ? "dialog" : undefined} aria-modal={mobileMenu ? true : undefined} aria-label="Student navigation" tabIndex={-1} className={"sidebar glass-panel " + (mobileMenu ? "sidebar-open" : "")}>
-      <div className="brand"><button type="button" className="brand-home-link" onClick={() => { navigateToPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">studyspace<span className="brand-dot">.</span></span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className="desktop-sidebar-toggle" aria-label="Collapse sidebar" aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title="Collapse sidebar" onClick={() => setSidebarCollapsed(true)}><X size={17}/></button><button type="button" className="icon-button mobile-close" aria-label="Back to workspace" title="Close menu panel" onClick={() => setMobileMenu(false)}><X size={18}/></button></div>
+      <div className="brand"><button type="button" className="brand-home-link" onClick={() => { navigateToPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">studyspace<span className="brand-dot">.</span></span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className="desktop-sidebar-toggle" aria-label="Collapse sidebar" aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title="Collapse sidebar" onClick={() => setSidebarCollapsed(true)}><X size={17}/></button><button type="button" className="icon-button mobile-close" aria-label="Close menu panel" title="Close menu panel" onClick={() => setMobileMenu(false)}><X size={18}/></button></div>
       <div className="nav-label">STUDY</div>
       <div className="sidebar-nav-slot">
         <nav className="main-nav" aria-label="Main navigation">
@@ -1665,7 +1665,7 @@ export default function App() {
       ].map(item => <button type="button" key={item.label} className={"mobile-bottom-nav-item" + (item.active ? " active" : "")} aria-current={item.active ? "page" : undefined} onClick={() => navigateToPage(item.page)}>
         <item.icon size={19}/><span>{item.label}</span>
       </button>)}
-      <button type="button" className={"mobile-bottom-nav-item" + (mobileMenu ? " active" : "")} aria-label={mobileMenu ? "Close menu" : "More"} title={mobileMenu ? "Close navigation menu" : "More"} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(value => !value)}>
+      <button type="button" className={"mobile-bottom-nav-item" + (mobileMenu ? " active" : "")} aria-label={mobileMenu ? "Close menu" : "Open menu"} title={mobileMenu ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(value => !value)}>
         {mobileMenu ? <X size={19}/> : <ArrowRight size={19}/>}<span>More</span>
       </button>
     </nav>}

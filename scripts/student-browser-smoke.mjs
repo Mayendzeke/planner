@@ -245,6 +245,30 @@ async function main() {
     await page.locator(".app-shell").waitFor({ state: "visible", timeout: 45_000 });
     assert.equal(await page.locator(".page-content").getAttribute("data-page"), "Overview", "The authenticated learner should land on Overview.");
 
+    // Consent choices must be visible, editable and persistent across reloads.
+    const consentBanner = page.locator(".cookie-consent");
+    await consentBanner.waitFor({ state: "visible", timeout: 10_000 });
+    await consentBanner.getByRole("button", { name: "Manage preferences", exact: true }).click();
+    const consentOptions = page.locator(".cookie-preference-panel input[type=checkbox]");
+    await consentOptions.nth(1).check();
+    await consentBanner.getByRole("button", { name: "Save choices", exact: true }).click();
+    await page.locator(".cookie-settings-reopen").waitFor({ state: "visible" });
+    const savedConsent = await page.evaluate(() => JSON.parse(localStorage.getItem("studyspace-student-storage-preferences-v1") || "null"));
+    assert.equal(savedConsent?.necessary, true, "Essential storage must remain enabled.");
+    assert.equal(savedConsent?.analytics, true, "The selected analytics preference must persist.");
+    assert.equal(savedConsent?.marketing, false, "Unselected marketing preference must remain disabled.");
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator(".app-shell").waitFor({ state: "visible", timeout: 45_000 });
+    const privacyChoices = page.getByRole("button", { name: "Privacy choices", exact: true });
+    await privacyChoices.waitFor({ state: "visible" });
+    await privacyChoices.click();
+    await page.locator(".cookie-preference-panel").waitFor({ state: "visible" });
+    const restoredConsent = page.locator(".cookie-preference-panel input[type=checkbox]");
+    assert.equal(await restoredConsent.nth(1).isChecked(), true, "Analytics preference must be restored after reload.");
+    assert.equal(await restoredConsent.nth(2).isChecked(), false, "Marketing preference must remain rejected after reload.");
+    await page.locator(".cookie-consent").getByRole("button", { name: "Save choices", exact: true }).click();
+
     const sidebar = page.locator("#student-navigation-drawer");
     const readShellGeometry = () => page.evaluate(() => {
       const rect = (selector) => {
@@ -287,7 +311,7 @@ async function main() {
     // Verify the mobile drawer overlays the workspace and returns fully off-canvas.
     await page.setViewportSize({ width: 390, height: 844 });
     const mainWidthBeforeDrawer = await page.locator(".main-area").evaluate((element) => element.getBoundingClientRect().width);
-    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("button", { name: "Open menu", exact: true }).click();
     await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
     await delay(400);
     const openedDrawer = await sidebar.boundingBox();
@@ -296,7 +320,7 @@ async function main() {
     assert.ok(await sidebar.getByRole("button", { name: "Overview", exact: true }).isVisible(), "Mobile drawer should expose working destinations.");
     assert.equal(await page.locator(".mobile-scrim").isVisible(), true, "Mobile drawer must show its dismissible backdrop.");
     assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "Opening the drawer must lock background scrolling.");
-    await page.getByRole("button", { name: "Back to workspace", exact: true }).click();
+    await page.getByRole("button", { name: "Close menu panel", exact: true }).click();
     await page.waitForFunction(() => {
       const drawer = document.querySelector("#student-navigation-drawer");
       return Boolean(drawer && drawer.getBoundingClientRect().right < 0);
@@ -305,15 +329,15 @@ async function main() {
     assert.ok(Math.abs(mainWidthAfterDrawer - mainWidthBeforeDrawer) < 1, "Closing the mobile drawer must not resize or zoom the page.");
     assert.equal(await page.evaluate(() => document.body.style.overflow), "", "Closing the drawer must restore background scrolling.");
 
-    // Escape closes the modal drawer and returns keyboard focus to its More trigger.
-    await page.getByRole("button", { name: "More", exact: true }).click();
+    // Escape closes the modal drawer and returns keyboard focus to its Open menu trigger.
+    await page.getByRole("button", { name: "Open menu", exact: true }).click();
     await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
     assert.equal(
-      await page.getByRole("button", { name: "More", exact: true }).evaluate((element) => element === document.activeElement),
+      await page.getByRole("button", { name: "Open menu", exact: true }).evaluate((element) => element === document.activeElement),
       true,
-      "Closing the mobile drawer with Escape should restore focus to the More trigger.",
+      "Closing the mobile drawer with Escape should restore focus to the Open menu trigger.",
     );
     await page.setViewportSize({ width: 1280, height: 900 });
 
@@ -404,7 +428,7 @@ async function main() {
     // Revisit every primary destination at a narrow Android-sized viewport.
     await page.setViewportSize({ width: 390, height: 844 });
     for (const destination of destinations) {
-      await page.getByRole("button", { name: "More", exact: true }).click();
+      await page.getByRole("button", { name: "Open menu", exact: true }).click();
       await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
       await delay(350);
       await sidebar.getByRole("button", { name: destination, exact: true }).click();
@@ -456,7 +480,7 @@ async function main() {
       for (const width of [320, 375, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
         for (const destination of ["Games", "My Level & Badges"]) {
-          const moreButton = page.getByRole("button", { name: "More", exact: true });
+          const moreButton = page.getByRole("button", { name: "Open menu", exact: true });
           if (await moreButton.isVisible()) {
             await moreButton.click();
             await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
@@ -537,10 +561,10 @@ async function main() {
     assert.equal(await quickNav.isVisible(), true, "Mobile quick navigation should be visible.");
     await quickNav.getByRole("button", { name: "Learn", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Learning Studio");
-    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("button", { name: "Open menu", exact: true }).click();
     assert.ok(
       await sidebar.evaluate((element) => element.classList.contains("sidebar-open")),
-      "The mobile More control should open the navigation drawer.",
+      "The mobile Open menu control should open the navigation drawer.",
     );
     await sidebar.getByRole("button", { name: "Study Materials & Resources", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Study Materials & Resources");

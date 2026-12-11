@@ -4447,3 +4447,24 @@ textarea:focus-visible {
 .library-subject-topic-heading span:last-child{margin-left:auto;font-variant-numeric:tabular-nums}
 .library-subject-topic-group .library-file{padding:10px 0}
 @media(max-width:620px){.library-subject-topic-group{padding:10px;margin:8px 0}.library-subject-topic-heading{align-items:flex-start;gap:5px 8px}.library-subject-topic-heading span:last-child{margin-left:0;width:100%}}
+
+
+/* Verified privacy contact and account-request controls */
+.cookie-consent-policy-link{display:inline-block;margin-top:7px;color:var(--mint);font-size:11px;font-weight:700;line-height:1.5;text-underline-offset:3px}
+.cookie-consent-policy-link:focus-visible,.terms-policy-links a:focus-visible,.subscription-note a:focus-visible{outline:3px solid #a9a1f2;outline-offset:3px}
+.terms-policy-links{margin:12px 0;color:var(--muted);font-size:10px;line-height:1.6}
+.terms-policy-links a,.subscription-note a{color:var(--mint);font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.privacy-request-panel{display:grid;gap:12px;margin-top:18px;padding:17px;border:1px solid color-mix(in srgb,var(--danger) 22%,var(--border));border-radius:16px;background:color-mix(in srgb,var(--panel-strong) 88%,transparent)}
+.privacy-request-panel h3{margin:0 0 5px;font-size:14px;font-weight:800;color:var(--text)}
+.privacy-request-panel p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.privacy-request-panel>label{display:grid;gap:6px;font-size:11px;font-weight:700;color:var(--text)}
+.privacy-request-panel select{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);font:inherit}
+.privacy-request-actions{display:flex;flex-wrap:wrap;gap:9px}
+.privacy-request-actions a{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+.privacy-request-panel>small{color:var(--muted);font-size:10px;line-height:1.55}
+.privacy-request-panel a:focus-visible,.privacy-request-panel select:focus-visible{outline:3px solid #a9a1f2;outline-offset:3px}
+@media(max-width:560px){.privacy-request-actions{display:grid}.privacy-request-actions a{width:100%;min-height:42px}}
+:root[data-theme="light"] .cookie-consent-policy-link,:root[data-theme="light"] .terms-policy-links a,:root[data-theme="light"] .subscription-note a{color:#23795f}
+
+.privacy-request-contact{margin:0;color:var(--muted);font-size:11px;line-height:1.5}.privacy-request-contact a{color:var(--mint);font-weight:750;text-underline-offset:3px}
+:root[data-theme="light"] .privacy-request-contact a{color:#23795f}

@@ -156,6 +156,7 @@ export default function TermsAndConditions({
       </section>)}
       <p className="terms-version-note">StudySpace Terms &amp; Conditions · {TERMS_VERSION}</p>
     </div>}
+    <p className="terms-policy-links">For privacy, local-storage or payment questions, <a href="https://mayendzeke.github.io/studyspace-website/#contact" target="_blank" rel="noreferrer">contact Study Space</a>. The full public notices are being prepared and will be published after the relevant details have been verified and reviewed.</p>
     {!readOnly && !adultLearnerOnly && <label className="terms-role-label">Who is accepting these terms?
       <select value={acceptanceRole} onChange={event => onAcceptanceRoleChange(event.target.value as TermsAcceptanceRole)}>
         <option value="adult_learner">I am the learner and I am 18 or older</option>
