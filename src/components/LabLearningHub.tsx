@@ -833,7 +833,25 @@ export default function LabLearningHub({
       <div className="lab-hub-progress-metrics"><article><span>Attempts completed</span><strong>{submittedAttempts.length}</strong></article><article><span>Average score</span><strong>{scoredAttempts.length ? average+"%" : "—"}</strong></article><article><span>Personal best</span><strong>{scoredAttempts.length ? best+"%" : "—"}</strong></article><article><span>Materials created</span><strong>{materials.length}</strong></article></div>
       {scoredAttempts.length ? <>
         <div className="lab-hub-progress-panel"><h4>Recent score history</h4><div className="lab-hub-score-bars">{[...scoredAttempts].reverse().slice(-10).map((item,index)=><div key={item.id} title={item.topic + ": " + item.percentage + "%"}><span style={{height:Math.max(5,Number(item.percentage||0))+"%"}}/><small>{index+1}</small></div>)}</div></div>
-        <div className="lab-hub-progress-panel"><h4>Topics to revisit</h4><div className="lab-hub-weak-list">{buildWeakTopics(scoredAttempts).map(topic=><article key={topic.topic}><div><strong>{topic.topic}</strong><small>{topic.subject} · {topic.attempts} attempts · latest {topic.latest}%</small></div><span className={topic.latest>=70?"is-strong":"is-weak"}>{topic.latest}%</span></article>)}</div></div>
+        <div className="lab-hub-progress-panel"><h4>Topics to revisit</h4><div className="lab-hub-weak-list">{buildWeakTopics(scoredAttempts).map(topic=>{
+          const topicMaterials=materials.filter(item=>norm(item.subject_name)===norm(topic.subject)&&norm(item.topic)===norm(topic.topic));
+          const revision=topicMaterials.find(item=>["revision_notes","study_guide","worked_examples","flashcards"].includes(item.material_type));
+          const quiz=topicMaterials.find(item=>(item.content.questions?.length??0)>0);
+          return <article key={norm(topic.subject)+":"+norm(topic.topic)}>
+            <div className="lab-hub-weak-copy"><strong>{topic.topic}</strong><small>{topic.subject} · {topic.attempts} attempts · latest {topic.latest}%</small></div>
+            <div className="lab-hub-topic-actions">
+              <button type="button" className="lab-hub-topic-action" onClick={()=>{
+                if(revision){setSelectedMaterial(revision);setFlashcardIndex(0);setFlashcardFlipped(false);setTab("library");}
+                else {setForm(current=>({...current,subjectName:topic.subject,topic:topic.topic,materialType:topic.latest<60?"revision_notes":"study_guide",difficulty:topic.latest<60?"foundation":"mixed"}));setTab("create");setMessage("Build targeted revision material for "+topic.topic+".");}
+              }}>{revision?"Study material":"Create revision"}</button>
+              <button type="button" className="lab-hub-topic-action is-practice" onClick={()=>{
+                if(quiz) void startAttempt(quiz);
+                else {setForm(current=>({...current,subjectName:topic.subject,topic:topic.topic,materialType:"practice_quiz",difficulty:topic.latest<60?"foundation":"mixed"}));setTab("create");setMessage("Create a targeted practice quiz for "+topic.topic+".");}
+              }}>{quiz?"Practise":"Create quiz"}</button>
+              <span className={topic.latest>=70?"is-strong":"is-weak"}>{topic.latest}%</span>
+            </div>
+          </article>;
+        })}</div></div>
         <div className="lab-hub-progress-panel"><h4>Progress by subject</h4><div className="lab-hub-subject-progress">{subjectProgress.map(item=><article key={item.subject}><div><strong>{item.subject}</strong><small>{item.materials} saved materials · {item.attempts} scored attempts</small></div><div className="lab-hub-subject-scores">{item.average===null?<span>Not practised yet</span>:<><b>{item.average}% average</b><small>Best {item.best}%</small></>}</div></article>)}</div></div>
       </> : <EmptyState icon={<Trophy size={22}/>} title="Your progress starts with one attempt" text="Complete a practice set to see your average, personal best and topics that deserve another look." action="Start practising" onClick={()=>setTab("practice")}/>}
     </section>}
