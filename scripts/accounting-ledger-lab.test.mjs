@@ -19,6 +19,7 @@ test("Accounting workspace computes ledger balances and financial statements fro
   assert.match(accounting, /const net = row\.debit - row\.credit/);
   assert.match(accounting, /const profit = revenue - expenses/);
   assert.match(accounting, /const closingEquity = capital - drawings \+ profit/);
+  assert.match(accounting, /account\.name === "Suspense account"/);
   assert.match(accounting, /const adjustedBank = bankStatementBalance \+ depositsInTransit - unpresentedCheques \+ bankErrorAdjustment/);
   assert.match(accounting, /const bankReconciliationStarted = entries\.length > 0/);
 });
