@@ -38,12 +38,15 @@ export async function setLabActivityAttemptSyncStatus(
   studentId: string,
   attemptId: string,
   syncStatus: LabActivityAttemptRecord["syncStatus"],
+  expectedAnswer?: unknown,
 ): Promise<void> {
   const table = tableFor(studentId);
   const existing = await table.get(attemptId);
   if (!existing || existing.studentId !== studentId) {
     throw new Error("The Lab attempt does not belong to the active learner.");
   }
+  // Do not acknowledge an older network snapshot if a newer offline edit was saved.
+  if (expectedAnswer !== undefined && JSON.stringify(existing.answer) !== JSON.stringify(expectedAnswer)) return;
   await table.update(attemptId, { syncStatus });
 }
 
