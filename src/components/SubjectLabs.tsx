@@ -20,6 +20,7 @@ import ChemistryPracticalLab from "./ChemistryPracticalLab";
 import PhysicsPracticalLab from "./PhysicsPracticalLab";
 import EnvironmentalPracticalLab from "./EnvironmentalPracticalLab";
 import GeographyPracticalLab from "./GeographyPracticalLab";
+import AgriculturePracticalLab from "./AgriculturePracticalLab";
 import "./SubjectLabs.css";
 
 type LabKey = "maths" | "science" | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
@@ -279,7 +280,7 @@ export default function SubjectLabs({ subjects, studentId }: { subjects: Subject
             {activeLab.key === "business" && <BusinessLab/>}
             {activeLab.key === "accounting" && <AccountingLab studentId={studentId ?? null}/>}
             {activeLab.key === "computing" && <ComputingLab/>}
-            {activeLab.key === "agriculture" && <AgricultureLab/>}
+            {activeLab.key === "agriculture" && <><AgricultureLab/>{studentId && <AgriculturePracticalLab studentId={studentId}/>}</> }
             {activeLab.key === "engineering" && <EngineeringLab/>}
             {activeLab.key === "languages" && <LanguageLab/>}
             {activeLab.key === "hospitality" && <HospitalityLab/>}
