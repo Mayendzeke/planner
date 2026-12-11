@@ -16,6 +16,7 @@ import MathsInvestigationLab from "./MathsInvestigationLab";
 import AdditionalMaths519Lab from "./AdditionalMaths519Lab";
 import ScienceInvestigationLab from "./ScienceInvestigationLab";
 import BiologyPracticalLab from "./BiologyPracticalLab";
+import ChemistryPracticalLab from "./ChemistryPracticalLab";
 import "./SubjectLabs.css";
 
 type LabKey = "maths" | "science" | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
@@ -267,6 +268,7 @@ export default function SubjectLabs({ subjects, studentId }: { subjects: Subject
             {activeLab.key === "maths" && studentId && activeLab.subjects.some(name => /\b519\b/.test(name) && /additional\s+maths|additional\s+mathematics/i.test(name)) && <AdditionalMaths519Lab studentId={studentId}/>}
             {activeLab.key === "science" && <ScienceLab areas={activeLab.scienceAreas.length ? activeLab.scienceAreas : ["physics", "chemistry", "biology"]}/>}
             {activeLab.key === "science" && studentId && <ScienceInvestigationLab studentId={studentId} areas={activeLab.scienceAreas.length ? activeLab.scienceAreas : ["physics", "chemistry", "biology"]}/> }
+            {activeLab.key === "science" && studentId && activeLab.scienceAreas.includes("chemistry") && <ChemistryPracticalLab studentId={studentId}/> }
             {activeLab.key === "science" && studentId && activeLab.scienceAreas.includes("biology") && <BiologyPracticalLab studentId={studentId}/> }
             {activeLab.key === "geography" && <GeographyLab/>}
             {activeLab.key === "business" && <BusinessLab/>}
