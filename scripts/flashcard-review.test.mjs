@@ -17,7 +17,7 @@ test("review intervals are deterministic and progressively spaced",()=>{
  assert.match(source,/rating === "again"[\s\S]*?\? 1/);
  assert.match(source,/rating === "hard"[\s\S]*?priorInterval \* 1\.2/);
  assert.match(source,/rating === "good"[\s\S]*?priorInterval \* 2/);
- assert.match(source,/rating === "easy"[\s\S]*?priorInterval \* 2\.5/);
+ assert.match(source,/Math.max\(5, Math.round\(priorInterval \* 2\.5\)\)/);
 });
 
 test("Learning Hub persists reviews by learner and material, and exposes due cards in revision schedule",()=>{
