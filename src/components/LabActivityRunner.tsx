@@ -1,0 +1,181 @@
+import { useState } from "react";
+import { CheckCircle2, Lightbulb, RotateCcw, Send, MessageCircle, UserRound } from "lucide-react";
+import type { LabActivity, LabAttempt } from "../types/labLearning";
+import { getLabHintState, revealNextLabHint } from "../lib/labActivity";
+import { saveLabActivityAttempt } from "../lib/labActivityPersistence";
+import "./LabActivityRunner.css";
+
+type AssessmentType = "personal_practice" | "assigned_practical";
+
+type Props = {
+  activity: LabActivity;
+  studentId: string;
+  assessmentType?: AssessmentType;
+  assignmentId?: string;
+  onAskMia?: (activity: LabActivity, answer: string) => void;
+  onAskTutor?: (activity: LabActivity, answer: string) => void;
+  onComplete?: (attempt: LabAttempt) => void;
+};
+
+function normalise(value: unknown) {
+  return String(value ?? "").normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+}
+
+function checkAnswer(activity: LabActivity, answer: string): boolean | null {
+  if (activity.expectedAnswer === undefined) return null;
+  const accepted = [
+    ...(Array.isArray(activity.expectedAnswer) ? activity.expectedAnswer : [activity.expectedAnswer]),
+    ...(activity.acceptedAnswers ?? []),
+  ].map(normalise).filter(Boolean);
+  return accepted.includes(normalise(answer));
+}
+
+export default function LabActivityRunner({
+  activity, studentId, assessmentType = "personal_practice", assignmentId,
+  onAskMia, onAskTutor, onComplete,
+}: Props) {
+  const [attemptId, setAttemptId] = useState(() => crypto.randomUUID());
+  const [createdAt, setCreatedAt] = useState(() => new Date().toISOString());
+  const [answer, setAnswer] = useState("");
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+  const [correct, setCorrect] = useState<boolean | null>(null);
+  const [feedback, setFeedback] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const hintState = getLabHintState(activity.hints, hintsUsed);
+
+  async function persist(nextAnswer: string, nextHints: number, status: LabAttempt["status"], result: boolean | null) {
+    const attempt: LabAttempt = {
+      id: attemptId,
+      activityId: activity.id,
+      studentId,
+      answer: nextAnswer,
+      correct: result,
+      hintsUsed: nextHints,
+      createdAt,
+      status,
+      syncStatus: "local",
+      assessmentType,
+      ...(assignmentId ? { assignmentId } : {}),
+    };
+    setSaving(true);
+    try {
+      await saveLabActivityAttempt({
+        id: attempt.id,
+        activityId: attempt.activityId,
+        studentId,
+        answer: attempt,
+        correct: attempt.correct,
+        hintsUsed: attempt.hintsUsed,
+        createdAt: attempt.createdAt,
+        status: attempt.status,
+        syncStatus: "local",
+        assessmentType,
+        ...(assignmentId ? { assignmentId } : {}),
+      });
+    } catch {
+      setFeedback("This attempt could not be saved to offline storage. Keep this page open and try again.");
+    } finally {
+      setSaving(false);
+    }
+    return attempt;
+  }
+
+  async function revealHint() {
+    if (submitted || !hintState.canRevealNext) return;
+    const next = revealNextLabHint(activity.hints, hintsUsed);
+    setHintsUsed(next.revealedCount);
+    await persist(answer, next.revealedCount, "in_progress", null);
+  }
+
+  async function submit() {
+    if (!answer.trim() || submitted) return;
+    const result = checkAnswer(activity, answer);
+    setCorrect(result);
+    setSubmitted(true);
+    setFeedback(result === true
+      ? "Correct. " + (activity.explanation || "You have met the objective.")
+      : result === false
+        ? "Not quite. Review the explanation and try another attempt."
+        : "Your response has been saved for tutor review. This open-ended activity is not auto-marked.");
+    const attempt = await persist(answer, hintsUsed, "submitted", result);
+    onComplete?.(attempt);
+  }
+
+  function retake() {
+    setAttemptId(crypto.randomUUID());
+    setCreatedAt(new Date().toISOString());
+    setAnswer("");
+    setHintsUsed(0);
+    setSubmitted(false);
+    setCorrect(null);
+    setFeedback("");
+  }
+
+  return (
+    <section className="lab-activity-runner" aria-labelledby="lab-activity-title">
+      <header className="lab-activity-heading">
+        <span className="lab-activity-level">{activity.level.toUpperCase()} · {activity.subject}</span>
+        <h3 id="lab-activity-title">{activity.title}</h3>
+        <p>{activity.objective}</p>
+      </header>
+
+      <div className="lab-activity-instructions">
+        <strong>Instructions</strong>
+        <p>{activity.instructions}</p>
+        <h4>{activity.prompt}</h4>
+      </div>
+
+      {activity.safetyNotes?.length ? (
+        <aside className="lab-activity-safety" aria-label="Safety notes">
+          <strong>Safety first</strong>
+          <ul>{activity.safetyNotes.map((note, index) => <li key={index}>{note}</li>)}</ul>
+        </aside>
+      ) : null}
+
+      <label className="lab-activity-answer">
+        <span>Your response</span>
+        <textarea
+          value={answer}
+          onChange={event => {
+            if (submitted) return;
+            const next = event.target.value;
+            setAnswer(next);
+            void persist(next, hintsUsed, "in_progress", null);
+          }}
+          rows={4}
+          disabled={submitted}
+          placeholder="Work through the task and enter your response…"
+        />
+      </label>
+
+      <div className="lab-activity-hints">
+        <div className="lab-activity-hints-title"><Lightbulb size={17}/><strong>Hints</strong><span>{hintState.revealedCount}/{hintState.total} revealed</span></div>
+        {hintState.revealedCount > 0 ? (
+          <ol>{activity.hints.slice(0, hintState.revealedCount).map((hint, index) => <li key={index}>{hint}</li>)}</ol>
+        ) : <p>Try the activity first. Reveal one hint at a time if you get stuck.</p>}
+        <button type="button" onClick={() => void revealHint()} disabled={!hintState.canRevealNext || submitted}>
+          <Lightbulb size={15}/> {hintState.canRevealNext ? "Reveal next hint" : "No more hints"}
+        </button>
+      </div>
+
+      {feedback ? <p className={correct === true ? "lab-activity-feedback is-correct" : correct === false ? "lab-activity-feedback is-incorrect" : "lab-activity-feedback"} role="status">{feedback}</p> : null}
+
+      <footer className="lab-activity-actions">
+        {!submitted ? (
+          <button type="button" className="lab-activity-primary" onClick={() => void submit()} disabled={!answer.trim() || saving}>
+            <CheckCircle2 size={16}/> Check and save
+          </button>
+        ) : (
+          <button type="button" className="lab-activity-primary" onClick={retake}>
+            <RotateCcw size={16}/> Try again
+          </button>
+        )}
+        {onAskMia ? <button type="button" onClick={() => onAskMia(activity, answer)} disabled={!answer.trim()}><MessageCircle size={16}/> Ask MIΛ</button> : null}
+        {onAskTutor ? <button type="button" onClick={() => onAskTutor(activity, answer)} disabled={!answer.trim()}><UserRound size={16}/> Ask my tutor</button> : null}
+        <span aria-live="polite">{saving ? "Saving…" : "Saved offline-first"}</span>
+      </footer>
+    </section>
+  );
+}
