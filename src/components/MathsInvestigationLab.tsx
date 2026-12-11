@@ -380,7 +380,7 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
       <section className="maths-investigation-panel">
         {linearMode === "vectors" ? <>
           <h3>Vector results</h3>
-          <div className="maths-stat-grid"><div><span>|A| magnitude</span><strong>{vectorMagnitudeA.toFixed(3)}</strong></div><div><span>|B| magnitude</span><strong>{vectorMagnitudeB.toFixed(3)}</strong></div><div><span>Cross-product z component</span><strong>{vectorCross}</strong></div><div><span>Parallel?</span><strong>{vectorCross === 0 ? "Yes" : "No"}</strong></div></div>
+          <div className="maths-stat-grid"><div><span>|A| magnitude</span><strong>{vectorMagnitudeA.toFixed(3)}</strong></div><div><span>|B| magnitude</span><strong>{vectorMagnitudeB.toFixed(3)}</strong></div><div><span>Cross-product z component</span><strong>{vectorCross}</strong></div><div><span>Parallel?</span><strong>{Math.abs(vectorCross) < 1e-9 ? "Yes" : "No"}</strong></div></div>
           <div className="maths-investigation-result"><span>{vectorOperation === "dot" ? "Dot product A · B" : "Result vector"}</span><strong>{vectorOperation === "dot" ? vectorResult[0] : "(" + vectorResult[0] + ", " + vectorResult[1] + ")"}</strong><small>{vectorOperation === "dot" ? "A · B = ax × bx + ay × by" : vectorOperation === "add" ? "Add corresponding components." : "Subtract corresponding components."}</small></div>
         </> : <>
           <h3>Matrix calculations</h3>
