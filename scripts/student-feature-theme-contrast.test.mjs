@@ -79,11 +79,11 @@ test("Night reader body copy uses high-contrast ink rather than muted secondary 
 });
 
 test("Quiet Corner catalogue overrides inherited muted ink on the dark app theme", () => {
-  assert.match(reading, /:root\\[data-theme="dark"\\] \\.reading-library:not\\(:has\\(\\.reading-page\\)\\)/);
+  assert.match(reading, /:root\[data-theme="dark"\] \.reading-library:not\(:has\(\.reading-page\)\)/);
   assert.match(reading, /--reading-text: #F2F5FC/);
   assert.match(reading, /--reading-muted: #D0D9E8/);
-  assert.match(reading, /reading-library:not\\(:has\\(\\.reading-page\\)\\) \\.reading-book-card > p,[\\s\\S]*?color: #D0D9E8 !important/);
-  assert.match(reading, /reading-library:not\\(:has\\(\\.reading-page\\)\\) \\.reading-library-controls input::placeholder[\\s\\S]*?color: #C3CEE0/);
+  assert.match(reading, /reading-library:not\(:has\(\.reading-page\)\) \.reading-book-card > p,[\s\S]*?color: #D0D9E8 !important/);
+  assert.match(reading, /reading-library:not\(:has\(\.reading-page\)\) \.reading-library-controls input::placeholder[\s\S]*?color: #C3CEE0/);
   assert.ok(contrast("F2F5FC", "17243A") >= 7);
   assert.ok(contrast("D0D9E8", "17243A") >= 7);
 });
