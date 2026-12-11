@@ -7,6 +7,7 @@ const terms = readFileSync("src/components/TermsAndConditions.tsx", "utf8");
 const subscription = readFileSync("src/components/StudentSubscription.tsx", "utf8");
 const security = readFileSync("src/components/StudentAccountSecurity.tsx", "utf8");
 const app = readFileSync("src/App.tsx", "utf8");
+const browserSmoke = readFileSync("scripts/student-browser-smoke.mjs", "utf8");
 const contact = "https://mayendzeke.github.io/studyspace-website/#contact";
 const unpublishedPolicyPath = /studyspace-website\/(?:privacy|terms|cookies|refunds|business)\.html/;
 
@@ -24,6 +25,12 @@ test("consent preferences are available before sign-in and on guardian and terms
   assert.match(app, /if \(!cloudAuthenticated\)[^\n]*CookieConsentBanner/);
   assert.match(app, /if \(termsAccepted === false\) return <>[\s\S]*?<CookieConsentBanner \/><\/>;/);
   assert.match(app, /if \(accessStatusError\)[^\n]*CookieConsentBanner/);
+});
+
+test("browser smoke verifies consent choices persist after a reload", () => {
+  assert.match(browserSmoke, /studyspace-student-storage-preferences-v1/);
+  assert.match(browserSmoke, /Analytics preference must be restored after reload/);
+  assert.match(browserSmoke, /Marketing preference must remain rejected after reload/);
 });
 
 test("mobile navigation exposes explicit open and close accessible names", () => {
