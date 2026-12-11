@@ -47,7 +47,7 @@ export default function CookieConsentBanner() {
   return <aside className="cookie-consent" aria-label="Cookie and storage choices">
     <div className="cookie-consent-copy">
       <span className="cookie-consent-icon"><ShieldCheck size={19}/></span>
-      <div><strong>Your privacy choices</strong><p>Study Space uses essential storage for sign-in, security and app functionality. Optional analytics and marketing storage are off unless you choose to allow them. This choice is separate from any parent or guardian approval.</p><a href="https://mayendzeke.github.io/studyspace-website/cookies.html" target="_blank" rel="noreferrer">Read the Cookie &amp; Local Storage Policy</a></div>
+      <div><strong>Your privacy choices</strong><p>Study Space uses essential storage for sign-in, security and app functionality. Optional analytics and marketing storage are off unless you choose to allow them. This choice is separate from any parent or guardian approval. The full privacy and local-storage notice is being prepared for publication.</p><a href="https://mayendzeke.github.io/studyspace-website/#contact" target="_blank" rel="noreferrer">Contact Study Space about privacy</a></div>
     </div>
     {manage && <div className="cookie-preference-panel">
       <label><input type="checkbox" checked readOnly disabled/> <span><b>Essential</b><small>Required for authentication, security and core app features.</small></span></label>
