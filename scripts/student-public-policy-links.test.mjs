@@ -22,7 +22,7 @@ test("consent preferences are available before sign-in and on guardian and terms
   assert.match(app, /guardian_consent[^\n]*CookieConsentBanner/);
   assert.match(app, /if \(!supabase\)[^\n]*CookieConsentBanner/);
   assert.match(app, /if \(!cloudAuthenticated\)[^\n]*CookieConsentBanner/);
-  assert.match(app, /if \(termsAccepted === false\)[^\n]*CookieConsentBanner/);
+  assert.match(app, /if \(termsAccepted === false\) return <>[\s\S]*?<CookieConsentBanner \/><\/>;/);
   assert.match(app, /if \(accessStatusError\)[^\n]*CookieConsentBanner/);
 });
 
