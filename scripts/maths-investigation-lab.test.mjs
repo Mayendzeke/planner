@@ -46,3 +46,10 @@ test("Maths investigations save learner-owned practice and retry cloud sync", ()
   assert.match(maths, /assessmentType: "personal_practice"/);
   assert.match(maths, /correct: null/);
 });
+
+test("Additional Mathematics investigations include vector and matrix operations", () => {
+  assert.match(maths, /vectorOperation/);
+  assert.match(maths, /vectorAX \* vectorBX \+ vectorAY \* vectorBY/);
+  assert.match(maths, /const determinantA = matrixA\[0\]\[0\] \* matrixA\[1\]\[1\] - matrixA\[0\]\[1\] \* matrixA\[1\]\[0\]/);
+  assert.match(maths, /const matrixProduct =/);
+});
