@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, GraduationCap, ShieldCheck, Users } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./TermsAndConditions";
@@ -17,7 +17,23 @@ const RELATIONSHIPS = [
 ];
 
 export default function GuardianConsentPage() {
-  const token = useMemo(() => new URLSearchParams(window.location.search).get("guardian_consent") ?? "", []);
+  const [token, setToken] = useState("");
+  const tokenCaptured = useRef(false);
+
+  // Capture the one-time bearer token and scrub it before the browser paints the page.
+  // The ref prevents React StrictMode repeated layout-effect passes from erasing it.
+  useLayoutEffect(() => {
+    if (tokenCaptured.current) return;
+    tokenCaptured.current = true;
+    const url = new URL(window.location.href);
+    const inviteToken = url.searchParams.get("guardian_consent") ?? "";
+    if (url.searchParams.has("guardian_consent")) {
+      url.searchParams.delete("guardian_consent");
+      const cleanUrl = url.pathname + url.search + url.hash;
+      window.history.replaceState(window.history.state, document.title, cleanUrl);
+    }
+    setToken(inviteToken);
+  }, []);
   const [invite, setInvite] = useState<InviteData | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitted, setSubmitted] = useState(false);
