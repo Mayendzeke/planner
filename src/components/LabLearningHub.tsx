@@ -734,7 +734,7 @@ export default function LabLearningHub({
         <article><span><Flame size={17}/></span><strong>{best}%</strong><small>personal best</small></article>
         <article><span><Library size={17}/></span><strong>{materials.filter(item=>item.is_favourite).length}</strong><small>favourites</small></article>
       </div>
-      {materials.length > 0 && <section className="lab-hub-section"><div className="lab-hub-section-head"><div><span className="lab-hub-kicker">PICK UP WHERE YOU LEFT OFF</span><h3>Recently saved</h3></div><button type="button" className="lab-hub-text-button" onClick={() => setTab("library")}>View library <ChevronRight size={15}/></button></div><div className="lab-hub-material-grid">{materials.slice(0,3).map(item => <MaterialCard key={item.id} item={item} onOpen={() => { setSelectedMaterial(item); setFlashcardIndex(0); setFlashcardFlipped(false); setTab("library"); }} onPractice={() => void startAttempt(item)} onTimed={() => void startAttempt(item,"timed")} onExam={() => void startAttempt(item,"exam")} />)}</div></section>}
+      {materials.length > 0 && <section className="lab-hub-section"><div className="lab-hub-section-head"><div><span className="lab-hub-kicker">PICK UP WHERE YOU LEFT OFF</span><h3>Recently saved</h3></div><button type="button" className="lab-hub-text-button" onClick={() => setTab("library")}>View library <ChevronRight size={15}/></button></div><div className="lab-hub-material-grid">{materials.slice(0,3).map(item => <MaterialCard key={item.id} item={item} onOpen={() => { setSelectedMaterial(item); setFlashcardIndex(0); setFlashcardFlipped(false); setFlashcardDueOnly(false); setTab("library"); }} onPractice={() => void startAttempt(item)} onTimed={() => void startAttempt(item,"timed")} onExam={() => void startAttempt(item,"exam")} />)}</div></section>}
       {attempts.length > 0 && <section className="lab-hub-section"><div className="lab-hub-section-head"><div><span className="lab-hub-kicker">KEEP IMPROVING</span><h3>Continue your practice</h3></div><button type="button" className="lab-hub-text-button" onClick={() => setTab("practice")}>Practice history <ChevronRight size={15}/></button></div><div className="lab-hub-history-list">{attempts.slice(0,3).map(item => <AttemptRow key={item.id} attempt={item} onReview={() => { setActiveAttempt(item); setQuestionIndex(0); setStartedAt(item.status === "in_progress" ? (Date.parse(item.created_at) || Date.now()) : null); setTab("practice"); }} />)}</div></section>}
     </>}
 
@@ -764,7 +764,7 @@ export default function LabLearningHub({
         onRateCard={(index, rating) => rateFlashcard(selectedMaterial.id, index, rating)}
         setFlashcardIndex={setFlashcardIndex}
         setFlashcardFlipped={setFlashcardFlipped}
-        onBack={()=>setSelectedMaterial(null)}
+        onBack={()=>{setSelectedMaterial(null);setFlashcardDueOnly(false);}}
         onPractice={()=>void startAttempt(selectedMaterial)}
         onTimed={()=>void startAttempt(selectedMaterial,"timed")}
         onExam={()=>void startAttempt(selectedMaterial,"exam")}
