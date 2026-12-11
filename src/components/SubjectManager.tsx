@@ -77,7 +77,7 @@ export default function SubjectManager({ onOpenPlanner, onSubjectsChanged, onOpe
  const selected=subjects.find(s=>s.id===selectedSubjectId);
  const weeklyTotal=subjects.reduce((sum,s)=>sum+(s.weeklyMinutesTarget??60),0);
  const averageTarget=subjects.length?Math.round(subjects.reduce((sum,s)=>sum+(s.targetMark??75),0)/subjects.length):0;
- const difficultyLabel=(value:string)=>({very_low:"Very light",low:"Light",moderate:"Moderate",high:"Hard",very_high:"Very hard"}[value]||"Moderate");
+ const difficultyLabel=(value:string)=>({very_low:"Very light",low:"Light",moderate:"Moderate",high:"Hard",very_high:"Very hard"} as Record<string,string>)[value]||"Moderate";
  return <section className="subject-manager">
  <header className="subject-manager-hero"><div><span className="eyebrow">YOUR LEARNING WORKSPACE</span><h2>My subjects</h2><p>Everything you need to organise, practise and make progress in each subject.</p></div><button className="primary-button" onClick={()=>edit()}><Plus size={16}/> Add subject</button></header>
  <div className="subject-overview-stats"><article><span>Enrolled subjects</span><strong>{subjects.length}</strong><small>In your learning plan</small></article><article><span>Weekly study target</span><strong>{Math.floor(weeklyTotal/60)}h {weeklyTotal%60}m</strong><small>Across all subjects</small></article><article><span>Average target mark</span><strong>{averageTarget}%</strong><small>Your personal targets</small></article></div>
