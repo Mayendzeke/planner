@@ -30,3 +30,9 @@ test("every activity must declare a learning objective and learner-facing prompt
   assert.match(validation, /A learning objective is required/);
   assert.match(validation, /A learner-facing prompt is required/);
 });
+
+test("submitted activity attempts store the real submission timestamp", async () => {
+  const sync = await readFile(new URL("../src/lib/labActivitySync.ts", import.meta.url), "utf8");
+  assert.match(runner, /submittedAt: new Date\(\)\.toISOString\(\)/);
+  assert.match(sync, /submitted_at: submitted \? \(record\.submittedAt \?\? record\.createdAt\) : null/);
+});
