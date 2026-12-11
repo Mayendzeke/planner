@@ -9,7 +9,7 @@ type Tool = "function" | "constructions" | "statistics" | "probability" | "linea
 
 type FunctionEvaluator = (x: number) => number | null;
 
-function parseFunctionExpression(input: string): FunctionEvaluator | null {
+function parseFunctionExpression(input: string, allowLogarithms = true): FunctionEvaluator | null {
   const expression = input.toLowerCase().replace(/\s+/g, "").replace(/^y=/, "");
   if (!expression || expression.length > 60) return null;
   const tokens = expression.match(/(?:\d+(?:\.\d*)?|\.\d+)|(?:sin|cos|tan|sqrt|abs|log10|ln|pi|e|x)|[()+\-*/^]/g);
@@ -79,6 +79,7 @@ function parseFunctionExpression(input: string): FunctionEvaluator | null {
       sqrt: Math.sqrt, abs: Math.abs, ln: Math.log, log10: Math.log10,
     };
     if (functions[token]) {
+      if (!allowLogarithms && (token === "ln" || token === "log10")) return null;
       if (tokens[cursor++] !== "(") return null;
       const argument = parseExpression();
       if (!argument || tokens[cursor] !== ")") return null;
@@ -103,7 +104,9 @@ function median(values: number[]) {
   return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
 }
 
-export default function MathsInvestigationLab({ studentId }: { studentId: string | null }) {
+export default function MathsInvestigationLab({ studentId, registeredSubjects = [], assignedModules = [] }: { studentId: string | null; registeredSubjects?: string[]; assignedModules?: string[] }) {
+  const isAdditionalMaths519 = registeredSubjects.some(subject => /additional\\s+math(?:s|ematics).*519|additional\\s+math(?:s|ematics)/i.test(subject));
+  const hasLinearAlgebraAccess = isAdditionalMaths519 || assignedModules.some(module => /vector|matrix|linear algebra/i.test(module));
   const [tool, setTool] = useState<Tool>("function");
   const [functionInput, setFunctionInput] = useState("y = x^2 - 4x + 3");
   const [construction, setConstruction] = useState<"perpendicular" | "angle">("perpendicular");
@@ -121,9 +124,12 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
   const [matrixA, setMatrixA] = useState<number[][]>([[1, 2], [3, 4]]);
   const [matrixB, setMatrixB] = useState<number[][]>([[2, 0], [1, 3]]);
   const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (!hasLinearAlgebraAccess && tool === "linear-algebra") setTool("function");
+  }, [hasLinearAlgebraAccess, tool]);
   const [saveMessage, setSaveMessage] = useState("Investigations are personal practice, not official marks.");
 
-  const parsed = parseFunctionExpression(functionInput);
+  const parsed = parseFunctionExpression(functionInput, !isAdditionalMaths519);
   const yAtZero = parsed?.(0) ?? null;
   const graph: LabGraphConfig | undefined = parsed ? {
     title: "Graph of " + functionInput,
@@ -202,7 +208,7 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
     { id: "constructions" as const, label: "Geometry constructions", description: "Explore compass-and-straightedge methods", icon: Shapes },
     { id: "statistics" as const, label: "Statistics", description: "Analyse a real data set", icon: BarChart3 },
     { id: "probability" as const, label: "Probability", description: "Explore a fair six-sided die", icon: CheckCircle2 },
-    { id: "linear-algebra" as const, label: "Vectors & matrices", description: "Calculate vector and matrix operations", icon: Sigma },
+    ...(hasLinearAlgebraAccess ? [{ id: "linear-algebra" as const, label: "Vectors & matrices", description: "Calculate vector and matrix operations", icon: Sigma }] : []),
   ];
 
   function currentSnapshot(): Record<string, unknown> {
@@ -268,7 +274,7 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
       }
       if (saved.tool === "statistics" && typeof snapshot.datasetInput === "string") setDatasetInput(snapshot.datasetInput);
       if (saved.tool === "probability" && typeof snapshot.event === "string") setEvent(snapshot.event);
-      if (saved.tool === "linear-algebra") {
+      if (saved.tool === "linear-algebra" && hasLinearAlgebraAccess) {
         if (snapshot.linearMode === "vectors" || snapshot.linearMode === "matrices") setLinearMode(snapshot.linearMode);
         if (typeof snapshot.vectorAX === "number") setVectorAX(snapshot.vectorAX);
         if (typeof snapshot.vectorAY === "number") setVectorAY(snapshot.vectorAY);
@@ -283,7 +289,7 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
       if (active) setSaveMessage("Saved Maths investigations remain available when local storage is accessible.");
     });
     return () => { active = false; };
-  }, [studentId]);
+  }, [studentId, hasLinearAlgebraAccess]);
 
   useEffect(() => {
     if (!studentId) return;
@@ -323,7 +329,7 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
     </nav>
 
     {tool === "function" && <div className="maths-investigation-grid">
-      <section className="maths-investigation-panel"><h3>Type a function</h3><label>Function<input value={functionInput} onChange={event => setFunctionInput(event.target.value)} placeholder="e.g. y = 2x^2 - 3x + 1" maxLength={60}/></label><p className="maths-investigation-help">Use explicit multiplication: <code>y = 2*x^2 - 3*x + 1</code>, <code>y = sin(x)</code>, <code>y = sqrt(x)</code> or <code>y = 5</code>. Supported operators are +, −, ×, ÷ and powers; supported functions include sin, cos, tan, sqrt, abs, ln and log10.</p>
+      <section className="maths-investigation-panel"><h3>Type a function</h3><label>Function<input value={functionInput} onChange={event => setFunctionInput(event.target.value)} placeholder="e.g. y = 2x^2 - 3x + 1" maxLength={60}/></label><p className="maths-investigation-help">Use explicit multiplication: <code>y = 2*x^2 - 3*x + 1</code>, <code>y = sin(x)</code>, <code>y = sqrt(x)</code> or <code>y = 5</code>. Supported operators are +, −, ×, ÷ and powers; supported functions include sin, cos, tan, sqrt and abs{isAdditionalMaths519 ? "." : ", ln and log10."}</p>
         {!parsed && <p className="maths-investigation-warning" role="alert">I can’t read that expression. Check the operators, brackets and supported function names.</p>}
         {parsed && <div className="maths-investigation-result"><span>Expression accepted</span><strong>y(0) = {parsed(0) === null ? "undefined here" : parsed(0)?.toFixed(3)}</strong><small>Other sample values: y(1) = {parsed(1) === null ? "undefined" : parsed(1)?.toFixed(3)} · y(2) = {parsed(2) === null ? "undefined" : parsed(2)?.toFixed(3)}</small></div>}
       </section>
@@ -367,7 +373,7 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
       </div><p className="maths-investigation-help">Quartiles use the median-of-halves method. For an odd-sized data set, the overall median is excluded from both halves.</p></> : <p className="maths-investigation-empty">Enter a valid data set to calculate its statistics.</p>}</section>
     </div>}
 
-    {tool === "linear-algebra" && <div className="maths-investigation-grid">
+    {tool === "linear-algebra" && hasLinearAlgebraAccess && <div className="maths-investigation-grid">
       <section className="maths-investigation-panel"><h3>Vectors and matrices</h3><div className="maths-linear-mode"><button type="button" className={linearMode === "vectors" ? "active" : ""} onClick={() => setLinearMode("vectors")}>Vectors</button><button type="button" className={linearMode === "matrices" ? "active" : ""} onClick={() => setLinearMode("matrices")}>2 × 2 matrices</button></div>
         {linearMode === "vectors" ? <>
           <h4>Vector A = ({vectorAX}, {vectorAY})</h4><div className="maths-vector-inputs"><label>A x<input type="number" value={vectorAX} onChange={event=>setVectorAX(Number(event.target.value)||0)}/></label><label>A y<input type="number" value={vectorAY} onChange={event=>setVectorAY(Number(event.target.value)||0)}/></label></div>
