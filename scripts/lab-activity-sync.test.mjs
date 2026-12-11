@@ -11,7 +11,7 @@ test("activity sync reuses the existing learner-owned formative attempt table", 
   for (const field of ["activity_id", "correct", "hints_used", "assessment_type", "assignment_id"]) {
     assert.ok(sync.includes(field));
   }
-  assert.match(sync, /learner_id: attempt\.studentId/);
+  assert.match(sync, /learner_id: record\.studentId/);
 });
 
 test("activity sync keeps open-ended work unmarked and never assigns official scores", () => {
