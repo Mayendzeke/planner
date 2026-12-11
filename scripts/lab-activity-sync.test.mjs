@@ -18,7 +18,7 @@ test("activity sync keeps open-ended work unmarked and never assigns official sc
   assert.match(sync, /correct: attempt\.correct/);
   assert.match(sync, /score: null/);
   assert.match(sync, /percentage: null/);
-  assert.match(sync, /result: \{ correct: attempt\.correct \}/);
+  assert.match(sync, /result: \{ correct: record\.correct \}/);
 });
 
 test("offline activity attempts retry on reconnect and recover interrupted syncing records", () => {
