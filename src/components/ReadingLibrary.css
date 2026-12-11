@@ -629,7 +629,7 @@
 .reading-continue-copy>small{font-size:9px;line-height:1.4;color:var(--reading-muted,#777)}
 .reading-continue-track{width:100%;height:5px;margin-top:3px;overflow:hidden;border-radius:99px;background:rgba(130,140,170,.18)}
 .reading-continue-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6bd7bd,#927df5);transition:width .25s ease}
-.reading-continue-copy button{display:inline-flex;align-items:center;gap:4px;margin-top:auto;padding:6px 0 1px;border:0;background:transparent;color:var(--reading-accent,#7058d8);font:750 10px inherit;cursor:pointer}
+.reading-continue-copy button{display:inline-flex;align-items:center;gap:4px;margin-top:auto;padding:6px 0 1px;border:0;background:transparent;color:var(--reading-accent,#7058d8);font-family:inherit;font-size:10px;font-weight:750;cursor:pointer}
 .reading-continue-copy button:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
 @media(max-width:520px){.reading-continue-section{padding:13px}.reading-continue-heading{align-items:flex-start;flex-direction:column}.reading-continue-card{grid-template-columns:64px minmax(0,1fr)}.reading-continue-art{min-height:116px}}
 @media(prefers-reduced-motion:reduce){.reading-continue-track span{transition:none}}
