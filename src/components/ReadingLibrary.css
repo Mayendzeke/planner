@@ -603,3 +603,8 @@
  .reading-library-controls>button {flex:1 1 100%}
  .reading-theme-night .reading-page {box-shadow:0 12px 32px rgba(0,0,0,.2)}
 }
+
+.reading-book-card { cursor:pointer; text-align:left; }
+.reading-book-card[aria-disabled="true"] { cursor:not-allowed; opacity:.7; }
+.reading-card-save { font-family:"DM Sans",sans-serif; line-height:1.2; }
+.reading-card-save:hover { background:rgba(10,25,49,.78); }
