@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, CircleDot, Sigma, Shapes } from "lucide-react";
+import { BarChart3, CheckCircle2, Sigma, Shapes } from "lucide-react";
 import LabGraphSheet, { type LabGraphConfig } from "./LabGraphSheet";
-import { listLabActivityAttempts, listPendingLabActivityAttempts, saveLabActivityAttempt, setLabActivityAttemptSyncStatus } from "../lib/labActivityPersistence";
+import { listPendingLabActivityAttempts, saveLabActivityAttempt, setLabActivityAttemptSyncStatus } from "../lib/labActivityPersistence";
 import { syncLabPracticeRecord } from "../lib/labActivitySync";
 import "./MathsInvestigationLab.css";
 
@@ -182,7 +182,7 @@ export default function MathsInvestigationLab({ studentId }: { studentId: string
     { id: "function" as const, label: "Function plotter", description: "Type and graph a function", icon: Sigma },
     { id: "constructions" as const, label: "Geometry constructions", description: "Explore compass-and-straightedge methods", icon: Shapes },
     { id: "statistics" as const, label: "Statistics", description: "Analyse a real data set", icon: BarChart3 },
-    { id: "probability" as const, label: "Probability", description: "Explore a fair six-sided die", icon: CircleDot },
+    { id: "probability" as const, label: "Probability", description: "Explore a fair six-sided die", icon: CheckCircle2 },
   ];
 
   function currentSnapshot(): Record<string, unknown> {
