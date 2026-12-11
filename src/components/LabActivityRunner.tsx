@@ -78,6 +78,7 @@ export default function LabActivityRunner({
       correct: result,
       hintsUsed: nextHints,
       createdAt,
+      ...(status === "submitted" ? { submittedAt: new Date().toISOString() } : {}),
       status,
       syncStatus: "local",
       assessmentType,
