@@ -15,6 +15,7 @@ export type LabPracticeSyncRecord = {
   assignmentId?: string;
   status: "in_progress" | "submitted" | "abandoned";
   createdAt: string;
+  submittedAt?: string;
 };
 
 export async function syncLabPracticeRecord(record: LabPracticeSyncRecord): Promise<boolean> {
@@ -39,7 +40,7 @@ export async function syncLabPracticeRecord(record: LabPracticeSyncRecord): Prom
     retake_mode: "original",
     retake_of: null,
     created_at: record.createdAt,
-    submitted_at: submitted ? record.createdAt : null,
+    submitted_at: submitted ? (record.submittedAt ?? record.createdAt) : null,
     activity_id: record.activityId,
     correct: record.correct,
     hints_used: record.hintsUsed,
@@ -82,5 +83,6 @@ export async function syncLabActivityAttempt(activity: LabActivity, attempt: Lab
     assignmentId: attempt.assignmentId,
     status: attempt.status,
     createdAt: attempt.createdAt,
+    submittedAt: attempt.submittedAt,
   });
 }
