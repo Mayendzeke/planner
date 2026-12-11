@@ -11,6 +11,7 @@ import MathEquationStudio from "./MathEquationStudio";
 import AssignedLabPracticals from "./AssignedLabPracticals";
 import LabLearningHub from "./LabLearningHub";
 import LabGraphSheet, { type LabGraphConfig } from "./LabGraphSheet";
+import AccountingLedgerLab from "./AccountingLedgerLab";
 import "./SubjectLabs.css";
 
 type LabKey = "maths" | "science" | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
@@ -247,7 +248,7 @@ export default function SubjectLabs({ subjects, studentId }: { subjects: Subject
             {activeLab.key === "science" && <ScienceLab areas={activeLab.scienceAreas.length ? activeLab.scienceAreas : ["physics", "chemistry", "biology"]}/>}
             {activeLab.key === "geography" && <GeographyLab/>}
             {activeLab.key === "business" && <BusinessLab/>}
-            {activeLab.key === "accounting" && <AccountingLab/>}
+            {activeLab.key === "accounting" && <AccountingLab studentId={studentId ?? null}/ >}
             {activeLab.key === "computing" && <ComputingLab/>}
             {activeLab.key === "agriculture" && <AgricultureLab/>}
             {activeLab.key === "engineering" && <EngineeringLab/>}
@@ -488,30 +489,8 @@ function BusinessLab() {
     {tab === "marketing" && <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>The 4 Ps of marketing</h3><p>Select a marketing decision to explore its planning questions.</p><ToolTabs value={marketingMix} onChange={setMarketingMix} options={["Product","Price","Place","Promotion"].map(value=>({value,label:value}))}/><div className="subject-lab-explainer"><strong>{marketingMix}</strong><p>{marketingMix==="Product"?"What customer need does the product solve? Consider quality, features, design and packaging.":marketingMix==="Price"?"How does the price compare with costs, customer value and competitors?":marketingMix==="Place"?"Where and how will customers find, buy and receive the product?":"Which message and channel will reach the intended customer at the right time?"}</p></div></section><aside className="subject-lab-panel subject-lab-results"><Result label="Marketing framework" value="4 Ps"/><Result label="Planning prompt" value={marketingMix}/></aside></div>}
   </section>;
 }
-function AccountingLab() {
-  type JournalEntry = { id: number; description: string; debitAccount: string; creditAccount: string; debit: number; credit: number };
-  const [entries, setEntries] = useState<JournalEntry[]>([]);
-  const [description, setDescription] = useState("Owner invests cash");
-  const [amount, setAmount] = useState(1000);
-  const [kind, setKind] = useState("capital");
-  const templates: Record<string, { debit: string; credit: string }> = {
-    capital: { debit: "Cash / Bank", credit: "Capital" },
-    sales: { debit: "Cash / Bank", credit: "Sales revenue" },
-    purchase: { debit: "Purchases / Inventory", credit: "Cash / Bank" },
-    expense: { debit: "Expense", credit: "Cash / Bank" },
-    debtor: { debit: "Accounts receivable", credit: "Sales revenue" },
-  };
-  const add = () => {
-    if (amount <= 0 || !Number.isFinite(amount)) return;
-    const pair = templates[kind];
-    setEntries(current => [...current, { id: current.length + 1, description: description.trim() || pair.debit + " / " + pair.credit, debitAccount: pair.debit, creditAccount: pair.credit, debit: amount, credit: amount }]);
-  };
-  const debitTotal = entries.reduce((sum, item) => sum + item.debit, 0);
-  const creditTotal = entries.reduce((sum, item) => sum + item.credit, 0);
-  return <section className="subject-lab-workspace"><LabHeading eyebrow="DOUBLE-ENTRY PRACTICE" title="Accounting Lab" description="Build balanced journal entries, inspect debit and credit totals, and practise the logic behind a trial balance."/>
-    <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>Journal entry builder</h3><label className="subject-lab-input">Transaction type<select value={kind} onChange={event=>setKind(event.target.value)}><option value="capital">Owner capital introduced</option><option value="sales">Cash sale</option><option value="purchase">Inventory purchased for cash</option><option value="expense">Expense paid in cash</option><option value="debtor">Credit sale</option></select></label><label className="subject-lab-input">Narration<input value={description} onChange={event=>setDescription(event.target.value)} maxLength={100}/></label><label className="subject-lab-input">Amount (E)<input type="number" min="1" max="10000000" value={amount} onChange={event=>setAmount(Number(event.target.value))}/></label><button type="button" className="primary-button" onClick={add}>Add balanced entry</button><p className="subject-lab-note">Each example posts equal debit and credit values. Choose the transaction type first, then review the account pair in the ledger.</p><p><strong>{templates[kind].debit}</strong> Dr · <strong>{templates[kind].credit}</strong> Cr</p></section><aside className="subject-lab-panel subject-lab-results"><Result label="Total debits" value={"E"+debitTotal.toLocaleString()}/><Result label="Total credits" value={"E"+creditTotal.toLocaleString()}/><Result label="Trial balance" value={debitTotal===creditTotal?"Balanced":"Difference: E"+Math.abs(debitTotal-creditTotal).toFixed(2)}/><button type="button" className="secondary-button" onClick={()=>setEntries([])} disabled={!entries.length}>Clear practice entries</button></aside></div>
-    <section className="subject-lab-panel subject-lab-table-panel"><h3>General journal</h3>{entries.length?<div className="subject-lab-table-wrap"><table><thead><tr><th>Transaction</th><th>Debit account</th><th>Debit (E)</th><th>Credit account</th><th>Credit (E)</th></tr></thead><tbody>{entries.map(entry=><tr key={entry.id}><td>{entry.description}</td><td>{entry.debitAccount}</td><td>{entry.debit.toLocaleString()}</td><td>{entry.creditAccount}</td><td>{entry.credit.toLocaleString()}</td></tr>)}</tbody></table></div>:<p className="subject-lab-note">Add a transaction to begin your practice journal.</p>}</section>
-  </section>;
+function AccountingLab({ studentId }: { studentId: string | null }) {
+  return <AccountingLedgerLab studentId={studentId}/>;
 }
 function ComputingLab() {
   const [tab, setTab] = useState<"binary" | "logic" | "sort">("binary");
