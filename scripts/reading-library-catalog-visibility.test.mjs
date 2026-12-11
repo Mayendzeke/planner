@@ -14,9 +14,11 @@ test("learner catalogue loads explicitly visible books without publishing their 
   assert.match(migration, /create policy studyspace_books_learner_read_catalog/);
 });
 
-test("draft catalogue entries are visible but cannot be opened as readable books", () => {
-  assert.match(reader, /disabled=\{book\.status!=='published'\}/);
-  assert.match(reader, /book\.status==='published'\?/);
+test("readable draft catalogue entries open as previews while incomplete manuscripts remain unavailable", () => {
+  assert.match(reader, /const isReadableBook=\(book:Book\)=>book\.studyspace_book_chapters\.length>0&&book\.studyspace_book_chapters\.every\(chapter=>Boolean\(chapter\.body\?\.trim\(\)\)\)/);
+  assert.match(reader, /disabled=\{!isReadableBook\(book\)\}/);
+  assert.match(reader, /detailBook!\.status==='draft'\?'Read preview'/);
+  assert.match(reader, /Preview edition/);
   assert.match(reader, /Coming soon/);
 });
 

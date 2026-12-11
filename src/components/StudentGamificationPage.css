@@ -53,3 +53,14 @@
 .gamification-card-heading>svg{color:var(--brand-primary,#8b7be8)}
 @media(hover:none){.gamification-badge:hover{transform:none;box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.gamification-badge{transition:none!important}.gamification-badge:hover{transform:none}}
+
+/* Levels, earned badges and leaderboard: explicit foreground/surface pairing. */
+.gamification-page{color:var(--text)}.gamification-page .glass-panel{color:var(--text);border-color:var(--border)}
+.gamification-card-heading h2,.gamification-level-main h3,.gamification-level-main p,.gamification-badge h3,.gamification-badge p,.gamification-privacy-copy,.gamification-visibility-toggle,.gamification-leaderboard-row b,.gamification-leaderboard-row>span,.gamification-rank{color:var(--text)}
+.gamification-progress-caption,.gamification-stats span,.gamification-badge small,.gamification-leaderboard-row small,.gamification-empty{color:var(--muted);opacity:1}
+.gamification-level-number,.gamification-badge,.gamification-leaderboard-row{border-color:var(--border);background:color-mix(in srgb,var(--panel-strong) 88%,var(--bg))}
+.gamification-progress-track{background:color-mix(in srgb,var(--muted) 24%,transparent)}
+.gamification-privacy-copy svg,.gamification-card-heading>svg{color:var(--brand-primary)}.gamification-visibility-toggle input{accent-color:var(--brand-primary)}
+.gamification-leaderboard-row{min-width:0}.gamification-leaderboard-row>span{overflow-wrap:anywhere}
+.gamification-page button:focus-visible,.gamification-page input:focus-visible{outline:3px solid var(--brand-primary);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.gamification-page *{transition-duration:.01ms!important;animation-duration:.01ms!important}}

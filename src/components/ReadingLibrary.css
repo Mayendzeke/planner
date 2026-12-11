@@ -806,3 +806,118 @@
 .reading-card-open:disabled{cursor:default}
 .reading-card-open:focus-visible{outline:3px solid var(--quiet-purple,#5D45C8);outline-offset:4px;border-radius:10px}
 .reading-card-open:disabled:focus-visible{outline:none}
+
+/* Study Space Reading Room — complete theme-aware visual system. */
+.reading-library{--reading-surface:var(--panel);--reading-surface-raised:var(--panel-strong);--reading-card:color-mix(in srgb,var(--panel-strong) 88%,var(--bg));--reading-text:var(--text);--reading-muted:var(--muted);--reading-border:var(--border);--reading-accent:var(--brand-primary);color:var(--reading-text)}
+.reading-library:not(:has(.reading-page)){background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--brand-primary) 15%,transparent),transparent 34rem),linear-gradient(145deg,color-mix(in srgb,var(--panel) 82%,var(--bg)),var(--bg))}
+.reading-library .reading-library-heading,.reading-library .reading-progress-dashboard,.reading-library .reading-continue-section,.reading-library .reading-genre-shelf,.reading-library .reading-history-shelf,.reading-library .reading-bookmarks-shelf{color:var(--reading-text);border-color:var(--reading-border);background:linear-gradient(145deg,color-mix(in srgb,var(--panel-strong) 94%,var(--bg)),color-mix(in srgb,var(--brand-primary) 8%,var(--panel)));box-shadow:var(--raised-small)}
+.reading-library .reading-library-heading h1,.reading-library .reading-library-heading h2,.reading-library .reading-dashboard-heading h2,.reading-library .reading-shelf-heading h2,.reading-library .reading-continue-heading h2,.reading-library .reading-genre-shelf-heading>div>strong{color:var(--reading-text)}
+.reading-library .reading-library-heading p,.reading-library .reading-dashboard-heading p,.reading-library .reading-shelf-heading p,.reading-library .reading-continue-heading p,.reading-library .reading-dashboard-grid article>small,.reading-library .reading-dashboard-grid article>span,.reading-library .reading-history-copy span,.reading-library .reading-history-time,.reading-library .reading-bookmark-copy span,.reading-library .reading-continue-copy>small,.reading-library .reading-continue-meta,.reading-library .reading-continue-heading>div>span,.reading-library .reading-continue-count,.reading-library .reading-genre-shelf-heading>small{color:var(--reading-muted)}
+.reading-library .reading-dashboard-heading,.reading-library .reading-shelf-heading>div>span,.reading-library .reading-genre-shelf-heading>div>span{color:var(--reading-accent)}
+.reading-library .reading-dashboard-grid article,.reading-library .reading-history-item,.reading-library .reading-bookmark-card,.reading-library .reading-continue-card{color:var(--reading-text);border-color:var(--reading-border);background:var(--reading-card)}
+.reading-library .reading-dashboard-grid article>strong,.reading-library .reading-history-copy strong,.reading-library .reading-bookmark-copy strong,.reading-library .reading-continue-copy>strong{color:var(--reading-text)}
+.reading-library .reading-bookmark-card>button,.reading-library .reading-history-item>button,.reading-library .reading-continue-copy button{color:var(--reading-accent);border-color:color-mix(in srgb,var(--reading-accent) 38%,var(--reading-border));background:color-mix(in srgb,var(--reading-accent) 10%,var(--reading-card))}
+.reading-library .reading-library-controls,.reading-library .reading-library-controls label,.reading-library .reading-library-controls select,.reading-library .reading-library-controls>button,.reading-library .reading-genre-chips button{color:var(--reading-text);border-color:var(--reading-border);background:var(--reading-surface-raised)}
+.reading-library .reading-library-controls input{color:var(--reading-text)}.reading-library .reading-library-controls input::placeholder{color:var(--reading-muted);opacity:1}
+.reading-library .reading-library-controls select option{color:var(--text);background:var(--panel-strong)}
+.reading-library .reading-library-controls>button.reading-filter-active,.reading-library .reading-genre-chips button.active{color:#fff;background:var(--reading-accent);border-color:var(--reading-accent)}
+.reading-library .reading-genre-chips button span{background:color-mix(in srgb,var(--reading-muted) 18%,transparent);color:var(--reading-text)}
+.reading-library .reading-book-card{color:var(--reading-text);border-color:var(--reading-border);background:linear-gradient(160deg,var(--reading-card),color-mix(in srgb,var(--panel) 90%,var(--bg)));box-shadow:var(--raised-small)}
+.reading-library .reading-book-card>strong{color:var(--reading-text)}.reading-library .reading-book-card>p,.reading-library .reading-book-tag,.reading-library .reading-book-author{color:var(--reading-muted)}.reading-library .reading-book-card footer{color:var(--reading-accent)}.reading-library .reading-card-save{color:#fff!important}
+.reading-library .reading-empty{color:var(--reading-muted)}.reading-library .reading-empty strong{color:var(--reading-text)}
+.reading-library .reading-offline,.reading-library .reading-notice{color:var(--reading-text);border:1px solid var(--reading-border);background:color-mix(in srgb,var(--reading-accent) 12%,var(--reading-card))}
+.reading-library .reading-detail-backdrop{background:rgba(3,8,18,.72)}
+.reading-library .reading-book-detail{color:var(--reading-text);border-color:var(--reading-border);background:var(--panel-strong);box-shadow:0 28px 90px rgba(0,0,0,.38)}
+.reading-library .reading-detail-content>h2,.reading-library .reading-detail-facts strong,.reading-library .reading-detail-outcomes h3,.reading-library .reading-detail-chapters h3,.reading-library .reading-detail-chapters>div>strong{color:var(--reading-text)}
+.reading-library .reading-detail-eyebrow,.reading-library .reading-detail-chapters>div>span{color:var(--reading-accent)}
+.reading-library .reading-detail-author,.reading-library .reading-detail-synopsis,.reading-library .reading-detail-outcomes ul,.reading-library .reading-detail-chapters>p,.reading-library .reading-detail-chapters>div>small{color:var(--reading-muted)}
+.reading-library .reading-detail-facts>div{background:var(--reading-card);border-color:var(--reading-border)}.reading-library .reading-detail-facts small{color:var(--reading-muted)}.reading-library .reading-detail-chapters>div{border-color:var(--reading-border)}
+.reading-library .reading-detail-close{background:var(--reading-card);color:var(--reading-text);border-color:var(--reading-border)}.reading-library .reading-detail-save{background:var(--reading-card);color:var(--reading-accent)}
+.reading-library .reading-topbar{color:var(--reading-text);border-color:var(--reading-border);background:color-mix(in srgb,var(--bg) 94%,transparent)}.reading-library .reading-topbar>div:nth-child(2) span{color:var(--reading-muted)}
+.reading-library .reading-back,.reading-library .reading-type-controls button,.reading-library .reading-preferences,.reading-library .reading-preferences select,.reading-library .reading-preferences>button,.reading-library .reading-theme-switch{color:var(--reading-text);border-color:var(--reading-border);background:var(--reading-surface-raised)}
+.reading-library .reading-preferences label{color:var(--reading-muted)}.reading-library .reading-theme-switch button{color:var(--reading-text)}.reading-library .reading-theme-switch button.active{background:var(--reading-accent);color:#fff}
+.reading-library .reading-chapter-list{color:var(--reading-text);border-color:var(--reading-border);background:var(--reading-surface-raised)}
+.reading-library .reading-book-cover{color:#fff}.reading-library .reading-book-cover strong{color:#fff}.reading-library .reading-book-cover span,.reading-library .reading-chapter-heading span,.reading-library .reading-chapter-items>button>span{color:var(--reading-muted)}
+.reading-library .reading-chapter-items>button{color:var(--reading-text)}.reading-library .reading-chapter-items>button.selected{color:var(--reading-accent);background:color-mix(in srgb,var(--reading-accent) 14%,var(--reading-card))}
+.reading-library .reading-mobile-chapters-toggle{color:var(--reading-text);border-color:var(--reading-border);background:var(--reading-card)}.reading-library .reading-mobile-chapters-toggle small{color:var(--reading-muted)}.reading-library .reading-chapter-items{border-color:var(--reading-border);background:var(--reading-card)}
+.reading-library .reading-page{--reader-paper:#F4F0EC;--reader-ink:#0A1931;--reader-muted:#34445D;--reader-line:rgba(10,25,49,.16);color:var(--reader-ink);background:var(--reader-paper);border-color:var(--reader-line);color-scheme:light}
+.reading-library .reading-page h1,.reading-library .reading-page h2,.reading-library .reading-page h3,.reading-library .reading-page strong,.reading-library .reading-page dt,.reading-library .reading-page .reading-question-card h3{color:var(--reader-ink)}
+.reading-library .reading-page .reading-prose{color:var(--reader-ink);font-family:Georgia,"Times New Roman",serif;line-height:1.85;max-width:66ch}.reading-library .reading-page.reading-font-sans .reading-prose{font-family:var(--font-body),Arial,sans-serif}
+.reading-library .reading-page .reading-progress-label,.reading-library .reading-page .reading-glossary dd,.reading-library .reading-page .reading-glossary small,.reading-library .reading-page .reading-learning-heading p,.reading-library .reading-page .reading-question-meta small,.reading-library .reading-page .reading-answer-feedback p{color:var(--reader-muted)}
+.reading-library .reading-page .reading-glossary,.reading-library .reading-page .reading-comprehension{background:#EAE4DE;border-color:var(--reader-line)}
+.reading-library .reading-page .reading-glossary dl>div,.reading-library .reading-page .reading-question-card{background:#F9F7F4;border-color:var(--reader-line)}
+.reading-library .reading-page .reading-question-options label,.reading-library .reading-page .reading-answer-field input{background:#fff;color:var(--reader-ink);border-color:var(--reader-line)}
+.reading-library .reading-page .reading-question-options label.selected,.reading-library .reading-page .reading-answer-feedback{background:#EEE9FF;color:var(--reader-ink)}
+.reading-library .reading-page .reading-secondary,.reading-library .reading-page .reading-pager button{background:#fff;color:var(--reader-ink);border-color:var(--reader-line)}.reading-library .reading-page .reading-pager{color:var(--reader-muted);border-color:var(--reader-line)}
+.reading-library.reading-theme-sepia .reading-page{--reader-paper:#F1E5CE;--reader-ink:#493B2B;--reader-muted:#66543E;--reader-line:rgba(73,59,43,.2);background:var(--reader-paper);color:var(--reader-ink)}
+.reading-library.reading-theme-sepia .reading-page .reading-glossary,.reading-library.reading-theme-sepia .reading-page .reading-comprehension{background:#E7D8BD;border-color:var(--reader-line)}
+.reading-library.reading-theme-sepia .reading-page .reading-glossary dl>div,.reading-library.reading-theme-sepia .reading-page .reading-question-card{background:#F8EEDC;border-color:var(--reader-line)}
+.reading-library.reading-theme-sepia .reading-page .reading-question-options label,.reading-library.reading-theme-sepia .reading-page .reading-answer-field input,.reading-library.reading-theme-sepia .reading-page .reading-secondary,.reading-library.reading-theme-sepia .reading-page .reading-pager button{background:#FBF3E6;color:var(--reader-ink);border-color:var(--reader-line)}
+.reading-library.reading-theme-night .reading-page{--reader-paper:#111B2D;--reader-ink:#F0F4FC;--reader-muted:#C0CBDE;--reader-line:#40516D;background:var(--reader-paper);color:var(--reader-ink);color-scheme:dark}
+.reading-library.reading-theme-night .reading-page h1,.reading-library.reading-theme-night .reading-page h2,.reading-library.reading-theme-night .reading-page h3,.reading-library.reading-theme-night .reading-page strong,.reading-library.reading-theme-night .reading-page dt,.reading-library.reading-theme-night .reading-page .reading-question-card h3{color:var(--reader-ink)}
+.reading-library.reading-theme-night .reading-page .reading-prose,.reading-library.reading-theme-night .reading-page .reading-glossary dd,.reading-library.reading-theme-night .reading-page .reading-glossary small,.reading-library.reading-theme-night .reading-page .reading-learning-heading p,.reading-library.reading-theme-night .reading-page .reading-question-meta small,.reading-library.reading-theme-night .reading-page .reading-answer-feedback p,.reading-library.reading-theme-night .reading-page .reading-progress-label{color:var(--reader-muted)}
+.reading-library.reading-theme-night .reading-page .reading-glossary,.reading-library.reading-theme-night .reading-page .reading-comprehension,.reading-library.reading-theme-night .reading-page .reading-glossary dl>div,.reading-library.reading-theme-night .reading-page .reading-question-card{background:#1B2940;border-color:var(--reader-line)}
+.reading-library.reading-theme-night .reading-page .reading-question-options label,.reading-library.reading-theme-night .reading-page .reading-answer-field input,.reading-library.reading-theme-night .reading-page .reading-secondary,.reading-library.reading-theme-night .reading-page .reading-pager button{background:#253653;color:var(--reader-ink);border-color:var(--reader-line)}
+.reading-library.reading-theme-night .reading-page .reading-question-options label.selected,.reading-library.reading-theme-night .reading-page .reading-answer-feedback{background:#302B50;color:var(--reader-ink)}
+.reading-library .reading-page :focus-visible,.reading-library :focus-visible{outline:3px solid var(--reading-accent);outline-offset:3px}
+.reading-library .reading-answer-correct{color:#18734F}.reading-library .reading-answer-incorrect{color:#B4233A}
+@media(max-width:760px){.reading-library:not(:has(.reading-page)){padding:.3rem}.reading-library .reading-library-heading{padding:1.25rem;border-radius:19px}.reading-library .reading-dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.reading-library .reading-preferences{gap:.55rem}.reading-library .reading-theme-switch{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.reading-library *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+
+/* Reader preview and high-contrast night reading refinements */
+.reading-library .reading-preview-notice,
+.reading-library .reading-preview-disclaimer {
+  display:flex; align-items:center; gap:.65rem; flex-wrap:wrap;
+  padding:.8rem 1rem; border:1px solid var(--reading-border);
+  border-radius:13px; color:var(--reading-text);
+  background:color-mix(in srgb,var(--reading-accent) 11%,var(--reading-card));
+  font-size:.82rem; line-height:1.55;
+}
+.reading-library .reading-preview-notice strong { color:var(--reading-accent); letter-spacing:.04em; text-transform:uppercase; font-size:.7rem; }
+.reading-library .reading-preview-disclaimer { margin:1rem 0; font-size:.78rem; }
+.reading-library .reading-book-card:not(.reading-book-card-coming-soon) .reading-card-open { cursor:pointer; }
+.reading-library .reading-book-card:not(.reading-book-card-coming-soon):hover { transform:translateY(-4px); box-shadow:0 20px 46px rgba(10,25,49,.16); }
+.reading-library .reading-book-card-coming-soon { opacity:.72; }
+.reading-library .reading-book-card footer span:last-child { font-weight:800; }
+.reading-library .reading-page .reading-prose { color:var(--reader-ink); }
+.reading-library.reading-theme-night .reading-page .reading-prose {
+  color:#F0F4FC !important;
+  font-size:1.12em;
+  line-height:1.95;
+  letter-spacing:.005em;
+  text-shadow:0 0 0 transparent;
+}
+.reading-library.reading-theme-night .reading-page .reading-prose p { color:#F0F4FC !important; }
+.reading-library.reading-theme-night .reading-page .reading-chapter-kicker,
+.reading-library.reading-theme-night .reading-page .reading-progress-label { color:#C0CBDE; }
+.reading-library.reading-theme-night .reading-page .reading-glossary dd,
+.reading-library.reading-theme-night .reading-page .reading-glossary small,
+.reading-library.reading-theme-night .reading-page .reading-learning-heading p,
+.reading-library.reading-theme-night .reading-page .reading-question-meta small,
+.reading-library.reading-theme-night .reading-page .reading-answer-feedback p { color:#D5DEED; }
+.reading-library.reading-theme-night .reading-page .reading-glossary dt,
+.reading-library.reading-theme-night .reading-page .reading-question-card h3,
+.reading-library.reading-theme-night .reading-page .reading-answer-feedback strong { color:#FFFFFF; }
+.reading-library.reading-theme-night .reading-page .reading-glossary,
+.reading-library.reading-theme-night .reading-page .reading-comprehension { background:#17243A; }
+.reading-library.reading-theme-night .reading-page .reading-glossary dl>div,
+.reading-library.reading-theme-night .reading-page .reading-question-card { background:#1D2D47; }
+.reading-library.reading-theme-night .reading-page .reading-question-options label,
+.reading-library.reading-theme-night .reading-page .reading-answer-field input,
+.reading-library.reading-theme-night .reading-page .reading-secondary,
+.reading-library.reading-theme-night .reading-page .reading-pager button {
+  background:#293B59; color:#F4F7FC; border-color:#607493;
+}
+.reading-library.reading-theme-night .reading-page .reading-question-options label span { color:#F4F7FC; }
+.reading-library.reading-theme-night .reading-page .reading-question-options label.selected,
+.reading-library.reading-theme-night .reading-page .reading-answer-feedback {
+  background:#39345E; color:#FFFFFF; border-color:#9183D8;
+}
+.reading-library.reading-theme-night .reading-page .reading-answer-correct { color:#76D6AE; }
+.reading-library.reading-theme-night .reading-page .reading-answer-incorrect { color:#FF9AAB; }
+.reading-library.reading-theme-night .reading-preview-notice { color:#F0F4FC; }
+@media (max-width:760px) {
+  .reading-library .reading-preview-notice { align-items:flex-start; flex-direction:column; gap:.25rem; }
+  .reading-library.reading-theme-night .reading-page .reading-prose { font-size:1.08em; line-height:1.9; }
+}
