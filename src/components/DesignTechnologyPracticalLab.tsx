@@ -52,7 +52,6 @@ export default function DesignTechnologyPracticalLab({ studentId }: { studentId:
   const [syncState, setSyncState] = useState("Saved work stays on this device until it can sync.");
 
   const selectedMaterial = materials.find(item => item.name === material) ?? materials[0];
-  const ratio = driver > 0 ? driven / driver : 0;
   const volume = width * height * depth;
 
   useEffect(() => {
