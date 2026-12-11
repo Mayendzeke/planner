@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const component=readFileSync("src/components/ArtDesignPracticalStudio.tsx","utf8");
+const css=readFileSync("src/components/ArtDesignPracticalStudio.css","utf8");
+const integration=readFileSync("src/components/SubjectLabs.tsx","utf8");
+for(const feature of ["Digital sketchboard","Colour theory","Complementary","Analogous","Triadic","Visual analysis","Portfolio development","saveLabActivityAttempt","listPendingLabActivityAttempts","syncLabPracticeRecord","personal_practice","properly credited reference material"])assert.ok(component.includes(feature),"Missing Art & Design feature: "+feature);
+assert.ok(css.includes("@media(max-width:720px)"),"Responsive layout missing");
+assert.ok(css.includes("prefers-reduced-motion"),"Reduced-motion support missing");
+assert.ok(integration.includes("ArtDesignPracticalStudio"),"Art & Design studio not integrated");
+assert.ok(integration.includes('activeLab.key === "design" && studentId'),"Studio must be learner-gated");
+console.log("Art & Design practical studio contract checks passed.");
