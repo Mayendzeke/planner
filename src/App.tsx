@@ -1459,9 +1459,9 @@ export default function App() {
     <button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button>
   </section></main>;
   if (googleRegistrationRequired) return <><GoogleRegistrationPage onComplete={() => { setGoogleRegistrationRequired(false); setAccessRetry(value => value + 1); }} onSignOut={() => void signOutStudent()}/><CookieConsentBanner /></>;
-  if (accessStatusError) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div><h1>Unable to verify access</h1><p>{accessStatusError}</p><button className="primary-button" onClick={() => setAccessRetry(value => value + 1)}>Retry access check</button><button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button></section></main>;
+  if (accessStatusError) return <><main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div><h1>Unable to verify access</h1><p>{accessStatusError}</p><button className="primary-button" onClick={() => setAccessRetry(value => value + 1)}>Retry access check</button><button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button></section></main><CookieConsentBanner /></>;
   if (termsAccepted === null) return <StartupStatus theme={theme} message="Preparing your account…" detail="Checking your learner permissions and account agreement." />;
-  if (termsAccepted === false) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div>
+  if (termsAccepted === false) return <><main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div>
     <div className="eyebrow"><ShieldCheck size={14}/> STUDYSPACE AGREEMENT</div>
     <h1>Before you enter your study space</h1>
     <p>Please review the Terms &amp; Conditions and Privacy Notice. Learners under 18 must have a parent or legal guardian complete this acceptance step.</p>
@@ -1476,7 +1476,7 @@ export default function App() {
     {error && <p className="alert error-alert" role="alert">{error}</p>}
     <button className="primary-button terms-accept-button" disabled={!termsConsentChecked || termsAcceptedByName.trim().length < 2} onClick={() => void acceptCurrentTerms()}>Accept and continue</button>
     <button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button>
-  </section></main>;
+  </section></main><CookieConsentBanner /></>;
   if (profileOwnerId !== cloudUserId) return <StartupStatus theme={theme} message="Restoring your learning profile…" detail="Your saved profile is being synchronised securely." />;
   if (profileRestoreError) return <StartupStatus theme={theme} busy={false} message="Your learning profile could not be restored." detail={profileRestoreError} actionLabel="Try again" onAction={() => setAccessRetry(value => value + 1)} />;
   if (!profile && expiredAccess) return <main className="onboarding-shell">
