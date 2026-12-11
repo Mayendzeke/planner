@@ -28,13 +28,14 @@ import LanguagePracticalStudio from "./LanguagePracticalStudio";
 import HumanitiesStudyGuide from "./HumanitiesStudyGuide";
 import "./SubjectLabs.css";
 
-type LabKey = "humanities" | "maths" | "science" | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
+type LabKey = "general" | "humanities" | "maths" | "science" | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
 type ScienceArea = "physics" | "chemistry" | "biology" | "environment";
 type LabArea = "maths" | ScienceArea | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
 type LabAccess = { key: LabKey; subjects: string[]; modules: string[]; scienceAreas: ScienceArea[] };
 type AssignedLabSource = { subjectName: string; topics: string[] };
 
 const assignmentAreas: Record<LabKey, LabArea[]> = {
+  general: [],
   humanities: [],
   maths: ["maths"],
   science: ["physics", "chemistry", "biology", "environment"],
@@ -50,6 +51,7 @@ const assignmentAreas: Record<LabKey, LabArea[]> = {
 };
 
 const labMeta: Record<LabKey, { title: string; subtitle: string; icon: typeof Calculator; colour: string }> = {
+  general: { title: "Subject Learning Hub", subtitle: "Organise teacher-approved notes, revision, practice questions and study plans for this subject.", icon: BookOpen, colour: "blue" },
   humanities: { title: "Humanities Learning Hub", subtitle: "Study History, Religious Education and Literature through evidence, interpretation and structured writing.", icon: BookOpen, colour: "teal" },
   maths: { title: "Mathematics Lab", subtitle: "Explore numbers, equations, graphs, shapes and probability.", icon: Calculator, colour: "violet" },
   science: { title: "Science Lab", subtitle: "Explore physics, chemistry, biology and environmental science through safe simulations.", icon: Atom, colour: "blue" },
@@ -226,11 +228,12 @@ function buildLabAccess(subjects: Subject[], assignedSources: AssignedLabSource[
   };
   for (const subject of subjects) {
     const match = classifySubject(subject.name);
-    for (const key of match.keys) add(key, subject.name, false, match.scienceAreas);
+    if (match.keys.length) for (const key of match.keys) add(key, subject.name, false, match.scienceAreas);
+    else if (subject.name.trim()) add("general", subject.name.trim(), false);
   }
   for (const source of assignedSources) {
     const parent = classifyAssignedModule(source.subjectName);
-    if (!parent.keys.length) continue;
+    if (!parent.keys.length) { if (source.subjectName.trim()) add("general", source.subjectName.trim(), true); continue; }
     const topicMatches = source.topics.map(topic => ({ topic, match: classifyAssignedModule(topic) }))
       .filter(item => item.match.keys.some(key => parent.keys.includes(key)));
     const topicScienceAreas = [...new Set(topicMatches
@@ -291,6 +294,7 @@ export default function SubjectLabs({ subjects, studentId }: { subjects: Subject
             {activeLab.key === "computing" && <ComputingLab/>}
             {activeLab.key === "agriculture" && <><AgricultureLab/>{studentId && <AgriculturePracticalLab studentId={studentId}/>}</> }
             {activeLab.key === "engineering" && <><EngineeringLab/>{studentId && <DesignTechnologyPracticalLab studentId={studentId}/>}</>}
+            {activeLab.key === "general" && <section className="subject-lab-workspace"><LabHeading eyebrow="SUBJECT REVISION WORKSPACE" title="Your subject, your study space" description="Use the shared Learning Hub above to create revision notes, flashcards, quizzes, worked examples, glossaries, concept maps, study plans and question banks from your own notes and teacher-approved material. No unverified syllabus topics or automatic marks are added here."/><div className="subject-lab-panel"><h3>Study workflow</h3><ol><li>Choose one topic from your class notes or teacher's instructions.</li><li>Add your approved material to the Learning Hub.</li><li>Create a revision resource or question set.</li><li>Practise, review explanations and retake where useful.</li><li>Ask your teacher to clarify any content that is not covered by your source material.</li></ol><p className="subject-lab-note">This general workspace supports subjects without a dedicated practical lab. It does not claim syllabus alignment or generate subject facts without source material.</p></div></section>}
             {activeLab.key === "humanities" && <HumanitiesStudyGuide subjects={[...activeLab.subjects, ...activeLab.modules]}/>}
             {activeLab.key === "languages" && <><LanguageLab/>{studentId && <LanguagePracticalStudio studentId={studentId} subjects={[...activeLab.subjects, ...activeLab.modules]}/>}</>}
             {activeLab.key === "hospitality" && <><HospitalityLab/>{studentId && <HospitalityTourismPracticalLab studentId={studentId}/>}</>}
