@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const component = readFileSync("src/components/DesignTechnologyPracticalLab.tsx", "utf8");
+const styles = readFileSync("src/components/DesignTechnologyPracticalLab.css", "utf8");
+const integration = readFileSync("src/components/SubjectLabs.tsx", "utf8");
+for (const term of ["Orthographic and isometric planning", "first-angle", "third-angle", "Material selection", "Mortise and tenon", "Gear ratio investigation", "Design folio planner", "saveLabActivityAttempt", "syncLabPracticeRecord", "personal_practice", "Workshop work requires teacher supervision"]) assert.ok(component.includes(term), "Missing D&T feature: " + term);
+assert.ok(styles.includes("@media(max-width:720px)"), "Responsive layout missing");
+assert.ok(styles.includes("prefers-reduced-motion"), "Reduced-motion support missing");
+assert.ok(integration.includes("DesignTechnologyPracticalLab"), "D&T practical workspace is not integrated");
+assert.ok(integration.includes('activeLab.key === "engineering" && studentId'), "D&T workspace must be learner-gated");
+console.log("Design & Technology practical workspace contract checks passed.");
