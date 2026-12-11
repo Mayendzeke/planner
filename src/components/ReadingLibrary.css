@@ -168,3 +168,6 @@
 @media (prefers-reduced-motion: reduce) {
   .reading-page *, .reading-chapter-list * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+.reading-book-card:disabled{cursor:default;opacity:.92}
+.reading-book-card:disabled:hover{transform:none;box-shadow:none;border-color:var(--border,rgba(100,116,139,.18))}
+.reading-book-card-coming-soon footer span:last-child{display:inline-flex;align-items:center;padding:.22rem .5rem;border-radius:999px;background:rgba(93,69,200,.1);color:var(--accent,#5D45C8)}
