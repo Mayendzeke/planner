@@ -1019,3 +1019,33 @@
   background: #17243A;
   border-color: rgba(190, 205, 230, .28);
 }
+
+
+/* Editorial book jackets: preserve the true 2:3 cover ratio in both views. */
+.reading-library .reading-cover-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(10, 25, 49, .18);
+}
+.reading-library .reading-detail-cover-image {
+  position: sticky;
+  top: 0;
+  display: block;
+  align-self: start;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+@media (max-width: 680px) {
+  .reading-library .reading-detail-cover-image {
+    position: relative;
+    max-height: min(58vh, 520px);
+    object-fit: contain;
+    background: #17243A;
+  }
+}
