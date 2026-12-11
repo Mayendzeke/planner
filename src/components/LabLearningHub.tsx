@@ -6,6 +6,7 @@ import {
   Play, Plus, RotateCcw, Search, Sparkles, Target, Timer, Trophy, X,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { flashcardReviewKey, getDueFlashcardIndexes, scheduleFlashcardReview, type FlashcardRating, type FlashcardReviewMap } from "../lib/flashcardReview";
 import { saveLabActivityAttempt, listLabActivityAttempts, setLabActivityAttemptSyncStatus } from "../lib/labActivityPersistence";
 import "./LabLearningHub.css";
 
@@ -240,6 +241,22 @@ export default function LabLearningHub({
     sourceNotes: "",
   });
   const storageKey = studentId ? localKey(studentId) : "studyspace:labs:ecosystem:guest";
+  const [flashcardReviews, setFlashcardReviews] = useState<FlashcardReviewMap>(() => readLocal<FlashcardReviewMap>(storageKey + ":flashcard-reviews", {}));
+  const [flashcardDueOnly, setFlashcardDueOnly] = useState(false);
+
+  useEffect(() => {
+    setFlashcardReviews(readLocal<FlashcardReviewMap>(storageKey + ":flashcard-reviews", {}));
+    setFlashcardDueOnly(false);
+  }, [storageKey]);
+
+  const rateFlashcard = useCallback((materialId: string, cardIndex: number, rating: FlashcardRating) => {
+    setFlashcardReviews(current => {
+      const key = flashcardReviewKey(materialId, cardIndex);
+      const next = { ...current, [key]: scheduleFlashcardReview(current[key], rating) };
+      saveLocal(storageKey + ":flashcard-reviews", next);
+      return next;
+    });
+  }, [storageKey]);
 
   useEffect(() => {
     if (availableSubjects.length && !availableSubjects.includes(form.subjectName)) {
@@ -739,6 +756,10 @@ export default function LabLearningHub({
         item={selectedMaterial}
         flashcardIndex={flashcardIndex}
         flashcardFlipped={flashcardFlipped}
+        flashcardReviews={flashcardReviews}
+        dueOnly={flashcardDueOnly}
+        setDueOnly={setFlashcardDueOnly}
+        onRateCard={(index, rating) => rateFlashcard(selectedMaterial.id, index, rating)}
         setFlashcardIndex={setFlashcardIndex}
         setFlashcardFlipped={setFlashcardFlipped}
         onBack={()=>setSelectedMaterial(null)}
@@ -864,12 +885,19 @@ function MaterialCard({ item, onOpen, onPractice, onTimed, onExam, onFavourite }
   </article>;
 }
 
-function MaterialDetail({ item, flashcardIndex, flashcardFlipped, setFlashcardIndex, setFlashcardFlipped, onBack, onPractice, onTimed, onExam, onFavourite, onDownload, onDelete }: {
-  item:LabMaterial; flashcardIndex:number; flashcardFlipped:boolean; setFlashcardIndex:(value:number)=>void; setFlashcardFlipped:(value:boolean)=>void;
+function MaterialDetail({ item, flashcardIndex, flashcardFlipped, flashcardReviews, dueOnly, setDueOnly, onRateCard, setFlashcardIndex, setFlashcardFlipped, onBack, onPractice, onTimed, onExam, onFavourite, onDownload, onDelete }: {
+  item:LabMaterial; flashcardIndex:number; flashcardFlipped:boolean; flashcardReviews:FlashcardReviewMap; dueOnly:boolean; setDueOnly:(value:boolean)=>void; onRateCard:(index:number,rating:FlashcardRating)=>void; setFlashcardIndex:(value:number)=>void; setFlashcardFlipped:(value:boolean)=>void;
   onBack:()=>void; onPractice:()=>void; onTimed:()=>void; onExam:()=>void; onFavourite:()=>void; onDownload:()=>void; onDelete:()=>void;
 }) {
   const content = item.content ?? emptyContent(item.title);
   const cards = content.flashcards ?? [];
+  const dueIndexes = getDueFlashcardIndexes(item.id, cards.length, flashcardReviews);
+  const duePosition = dueOnly ? dueIndexes.indexOf(flashcardIndex) : flashcardIndex;
+  const visibleCardIndex = dueOnly ? (dueIndexes[duePosition >= 0 ? duePosition : 0] ?? flashcardIndex) : flashcardIndex;
+  const currentCard = cards[visibleCardIndex];
+  const reviewRecord = flashcardReviews[flashcardReviewKey(item.id, visibleCardIndex)];
+  const nextDueIndex = dueOnly ? dueIndexes[duePosition + 1] : visibleCardIndex + 1;
+  const previousDueIndex = dueOnly ? dueIndexes[duePosition - 1] : visibleCardIndex - 1;
   return <div className="lab-hub-detail">
     <button type="button" className="lab-hub-back" onClick={onBack}><ArrowLeft size={15}/> Back to My Library</button>
     <div className="lab-hub-detail-heading"><span>{displayType(item.material_type)} · {item.subject_name}</span><h3>{item.title}</h3><p>{item.topic} · {item.difficulty} difficulty</p><p>{content.summary || item.summary}</p></div>
@@ -877,7 +905,7 @@ function MaterialDetail({ item, flashcardIndex, flashcardFlipped, setFlashcardIn
     {(content.sections??[]).map((section,index)=><article className="lab-hub-content-section" key={index}><h4>{section.heading}</h4><p>{section.body}</p>{!!section.bullets?.length&&<ul>{section.bullets.map((bullet,i)=><li key={i}>{bullet}</li>)}</ul>}</article>)}
     {!!content.keyTerms?.length&&<section className="lab-hub-content-section"><h4>Key terms</h4><div className="lab-hub-keyterms">{content.keyTerms.map((term,index)=><article key={index}><strong>{term.term}</strong><span>{term.definition}</span></article>)}</div></section>}
     {!!content.workedExamples?.length&&<section className="lab-hub-content-section"><h4>Worked examples</h4>{content.workedExamples.map((example,index)=><article className="lab-hub-example" key={index}><strong>{example.question}</strong><ol>{example.steps.map((step,i)=><li key={i}>{step}</li>)}</ol><p><b>Answer:</b> {example.answer}</p>{example.commonMistake&&<small>Watch out: {example.commonMistake}</small>}</article>)}</section>}
-    {!!cards.length&&<section className="lab-hub-content-section"><h4>Active recall flashcards</h4><div className={"lab-hub-flashcard "+(flashcardFlipped?"is-flipped":"")} role="button" tabIndex={0} onClick={()=>setFlashcardFlipped(!flashcardFlipped)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setFlashcardFlipped(!flashcardFlipped);}}}><span>{flashcardFlipped?"ANSWER":"QUESTION"}</span><strong>{flashcardFlipped?cards[flashcardIndex]?.back:cards[flashcardIndex]?.front}</strong><small>{cards[flashcardIndex]?.visualCue || "Tap to flip and recall"}</small></div><div className="lab-hub-flash-controls"><button type="button" onClick={()=>{setFlashcardIndex(Math.max(0,flashcardIndex-1));setFlashcardFlipped(false);}} disabled={flashcardIndex===0}><ChevronLeft size={15}/> Previous</button><span>{flashcardIndex+1} / {cards.length}</span><button type="button" onClick={()=>{setFlashcardIndex(Math.min(cards.length-1,flashcardIndex+1));setFlashcardFlipped(false);}} disabled={flashcardIndex===cards.length-1}>Next <ChevronRight size={15}/></button></div></section>}
+    {!!cards.length&&<section className="lab-hub-content-section"><h4>Active recall flashcards</h4><div className="lab-hub-flash-session-head"><span>{dueOnly?"DUE-CARD SESSION":"FULL DECK"}</span><small>{dueIndexes.length} card{dueIndexes.length===1?"":"s"} due now · reviewed cards return when scheduled</small><button type="button" onClick={()=>{setDueOnly(!dueOnly);setFlashcardIndex(dueOnly?0:(dueIndexes[0]??0));setFlashcardFlipped(false);}}>{dueOnly?"Study full deck":"Study due cards"}</button></div>{dueOnly&&dueIndexes.length===0?<div className="lab-hub-flash-complete"><CheckCircle2 size={20}/><strong>You are up to date</strong><span>No flashcards are due in this deck. Come back when the next review is scheduled.</span><button type="button" onClick={()=>setDueOnly(false)}>Return to full deck</button></div>:<><div className={"lab-hub-flashcard "+(flashcardFlipped?"is-flipped":"")} role="button" tabIndex={0} onClick={()=>setFlashcardFlipped(!flashcardFlipped)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setFlashcardFlipped(!flashcardFlipped);}}}><span>{flashcardFlipped?"ANSWER":"QUESTION"}</span><strong>{flashcardFlipped?currentCard?.back:currentCard?.front}</strong><small>{currentCard?.visualCue || "Try to recall the answer before flipping."}</small></div><div className="lab-hub-flash-controls"><button type="button" onClick={()=>{setFlashcardIndex(Math.max(0,previousDueIndex));setFlashcardFlipped(false);}} disabled={previousDueIndex===undefined||previousDueIndex<0}><ChevronLeft size={15}/> Previous</button><span>{dueOnly?Math.max(0,duePosition)+1:visibleCardIndex+1} / {dueOnly?dueIndexes.length:cards.length}</span><button type="button" onClick={()=>{setFlashcardIndex(Math.min(cards.length-1,nextDueIndex??cards.length-1));setFlashcardFlipped(false);}} disabled={nextDueIndex===undefined||nextDueIndex>=cards.length}>Next <ChevronRight size={15}/></button></div>{flashcardFlipped&&<div className="lab-hub-flash-rating"><span>How well did you recall it?</span><div><button type="button" onClick={()=>{onRateCard(visibleCardIndex,"again");setFlashcardFlipped(false);}}>Again<small>1 day</small></button><button type="button" onClick={()=>{onRateCard(visibleCardIndex,"hard");setFlashcardFlipped(false);}}>Hard<small>Short gap</small></button><button type="button" onClick={()=>{onRateCard(visibleCardIndex,"good");setFlashcardFlipped(false);}}>Good<small>Longer gap</small></button><button type="button" onClick={()=>{onRateCard(visibleCardIndex,"easy");setFlashcardFlipped(false);}}>Easy<small>Longest gap</small></button></div></div>}{reviewRecord&&<p className="lab-hub-detail-foot">Last reviewed {new Date(reviewRecord.reviewedAt).toLocaleDateString()} · Next due {new Date(reviewRecord.dueAt).toLocaleDateString()} · {reviewRecord.intervalDays} day interval. This schedule is saved on this device.</p>}</>}</section>}
     {!!content.studyPlan?.length&&<section className="lab-hub-content-section"><h4>Suggested study sequence</h4>{content.studyPlan.map((step,index)=><article className="lab-hub-plan-step" key={index}><span>{index+1}</span><div><strong>{step.step}</strong><p>{step.activity}</p></div><small>{step.minutes} min</small></article>)}</section>}
     {!!content.questions?.length&&<p className="lab-hub-detail-foot">{content.questions.length} questions · Start a practice attempt whenever you're ready.</p>}
   </div>;
