@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Lightbulb, RotateCcw, Send, MessageCircle, UserRound } from "lucide-react";
 import type { LabActivity, LabAttempt } from "../types/labLearning";
 import { getLabHintState, revealNextLabHint } from "../lib/labActivity";
@@ -42,6 +42,7 @@ export default function LabActivityRunner({
   const [correct, setCorrect] = useState<boolean | null>(null);
   const [feedback, setFeedback] = useState("");
   const [saving, setSaving] = useState(false);
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
 
   const hintState = getLabHintState(activity.hints, hintsUsed);
 
@@ -60,20 +61,22 @@ export default function LabActivityRunner({
       ...(assignmentId ? { assignmentId } : {}),
     };
     setSaving(true);
+    const queued = saveQueueRef.current.catch(() => undefined).then(() => saveLabActivityAttempt({
+      id: attempt.id,
+      activityId: attempt.activityId,
+      studentId,
+      answer: attempt,
+      correct: attempt.correct,
+      hintsUsed: attempt.hintsUsed,
+      createdAt: attempt.createdAt,
+      status: attempt.status,
+      syncStatus: "local",
+      assessmentType,
+      ...(assignmentId ? { assignmentId } : {}),
+    }));
+    saveQueueRef.current = queued;
     try {
-      await saveLabActivityAttempt({
-        id: attempt.id,
-        activityId: attempt.activityId,
-        studentId,
-        answer: attempt,
-        correct: attempt.correct,
-        hintsUsed: attempt.hintsUsed,
-        createdAt: attempt.createdAt,
-        status: attempt.status,
-        syncStatus: "local",
-        assessmentType,
-        ...(assignmentId ? { assignmentId } : {}),
-      });
+      await queued;
     } catch {
       setFeedback("This attempt could not be saved to offline storage. Keep this page open and try again.");
     } finally {
@@ -86,8 +89,17 @@ export default function LabActivityRunner({
     if (submitted || !hintState.canRevealNext) return;
     const next = revealNextLabHint(activity.hints, hintsUsed);
     setHintsUsed(next.revealedCount);
-    await persist(answer, next.revealedCount, "in_progress", null);
   }
+
+  // Debounced autosave prevents a database write for every keystroke while
+  // still retaining work promptly during a practical or practice session.
+  useEffect(() => {
+    if (submitted || (!answer.trim() && hintsUsed === 0)) return;
+    const timer = window.setTimeout(() => {
+      void persist(answer, hintsUsed, "in_progress", null);
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [answer, hintsUsed, submitted, attemptId, createdAt, studentId, activity.id, assessmentType, assignmentId]);
 
   async function submit() {
     if (!answer.trim() || submitted) return;
