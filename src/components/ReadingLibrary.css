@@ -753,3 +753,21 @@
  .reading-chapter-items>button{min-height:46px;padding:10px}
 }
 @media(prefers-reduced-motion:reduce){.reading-mobile-chapters-chevron{transition:none}}
+
+
+/* Personal reading history */
+.reading-history-shelf{margin:1.4rem 0 1.8rem;padding:1.2rem;border:1px solid rgba(10,25,49,.1);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(244,240,236,.72));box-shadow:0 12px 32px rgba(10,25,49,.045)}
+.reading-history-shelf .reading-shelf-heading{margin-bottom:.8rem}
+.reading-history-shelf .reading-shelf-heading>div>span{color:#5D45C8;font-size:.65rem;font-weight:800;letter-spacing:.13em}
+.reading-history-shelf .reading-shelf-heading h2{margin:.25rem 0;font-size:1.15rem;color:#0A1931}
+.reading-history-shelf .reading-shelf-heading p{margin:0;color:#64748b;font-size:.82rem}
+.reading-history-list{display:grid;gap:7px}
+.reading-history-item{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px;border:1px solid rgba(10,25,49,.07);border-radius:13px;background:rgba(255,255,255,.64)}
+.reading-history-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:rgba(146,125,245,.13);color:#5D45C8}
+.reading-history-copy{display:grid;gap:3px;min-width:0}
+.reading-history-copy strong{overflow:hidden;color:#0A1931;font-size:.84rem;text-overflow:ellipsis;white-space:nowrap}
+.reading-history-copy span{overflow:hidden;color:#718096;font-size:.72rem;text-overflow:ellipsis;white-space:nowrap}
+.reading-history-time{color:#64748b;font-size:.72rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reading-history-item>button{min-height:36px;padding:0 12px;border:1px solid rgba(93,69,200,.2);border-radius:9px;background:rgba(146,125,245,.09);color:#4C36B3;font-size:.75rem;font-weight:750;cursor:pointer}
+.reading-history-item>button:focus-visible{outline:3px solid #927DF5;outline-offset:2px}
+@media(max-width:600px){.reading-history-shelf{padding:.9rem;border-radius:16px}.reading-history-item{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:8px}.reading-history-icon{width:32px;height:32px}.reading-history-time{font-size:.66rem}.reading-history-item>button{grid-column:2/4;justify-self:start;min-height:32px}.reading-history-copy strong{font-size:.78rem}}
