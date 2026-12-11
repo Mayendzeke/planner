@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const component=readFileSync("src/components/LanguagePracticalStudio.tsx","utf8").toLowerCase();
+const css=readFileSync("src/components/LanguagePracticalStudio.css","utf8");
+const integration=readFileSync("src/components/SubjectLabs.tsx","utf8");
+for(const feature of ["reading comprehension","summary writing","composition writing","grammar editing","listening","speechsynthesis","microphone recording","speaking reflection","savelabactivityattempt","listpendinglabactivityattempts","synclabpracticerecord","personal_practice","not automatically graded","english demonstrations"])assert.ok(component.includes(feature),"Missing language feature: "+feature);
+assert.ok(css.includes("@media(max-width:720px)"),"Responsive layout missing");
+assert.ok(css.includes("prefers-reduced-motion"),"Reduced-motion support missing");
+assert.ok(integration.includes("LanguagePracticalStudio"),"Language studio is not integrated");
+assert.ok(integration.includes('activeLab.key === "languages" && studentId'),"Language studio must be learner-gated");
+assert.ok(integration.includes('labTitle={labMeta[activeLab.key].title}'),"Shared Learning Hub integration must remain");
+console.log("Language practical studio contract checks passed.");
