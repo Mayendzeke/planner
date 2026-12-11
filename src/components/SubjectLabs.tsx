@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft, Atom, BriefcaseBusiness, Calculator, CheckCircle2,
+  ArrowLeft, Atom, BookOpen, BriefcaseBusiness, Calculator, CheckCircle2,
   ChevronRight, CircleHelp, Code2, Cog, Globe, Languages,
   Microscope, Palette, Sprout, TrendingUp, Utensils, Zap,
 } from "lucide-react";
@@ -25,15 +25,17 @@ import DesignTechnologyPracticalLab from "./DesignTechnologyPracticalLab";
 import HospitalityTourismPracticalLab from "./HospitalityTourismPracticalLab";
 import ArtDesignPracticalStudio from "./ArtDesignPracticalStudio";
 import LanguagePracticalStudio from "./LanguagePracticalStudio";
+import HumanitiesStudyGuide from "./HumanitiesStudyGuide";
 import "./SubjectLabs.css";
 
-type LabKey = "maths" | "science" | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
+type LabKey = "humanities" | "maths" | "science" | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
 type ScienceArea = "physics" | "chemistry" | "biology" | "environment";
 type LabArea = "maths" | ScienceArea | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
 type LabAccess = { key: LabKey; subjects: string[]; modules: string[]; scienceAreas: ScienceArea[] };
 type AssignedLabSource = { subjectName: string; topics: string[] };
 
 const assignmentAreas: Record<LabKey, LabArea[]> = {
+  humanities: [],
   maths: ["maths"],
   science: ["physics", "chemistry", "biology", "environment"],
   geography: ["geography"],
@@ -48,6 +50,7 @@ const assignmentAreas: Record<LabKey, LabArea[]> = {
 };
 
 const labMeta: Record<LabKey, { title: string; subtitle: string; icon: typeof Calculator; colour: string }> = {
+  humanities: { title: "Humanities Learning Hub", subtitle: "Study History, Religious Education and Literature through evidence, interpretation and structured writing.", icon: BookOpen, colour: "teal" },
   maths: { title: "Mathematics Lab", subtitle: "Explore numbers, equations, graphs, shapes and probability.", icon: Calculator, colour: "violet" },
   science: { title: "Science Lab", subtitle: "Explore physics, chemistry, biology and environmental science through safe simulations.", icon: Atom, colour: "blue" },
   geography: { title: "Geography Lab", subtitle: "Work with climate, map scale, coordinates and population data.", icon: Globe, colour: "teal" },
@@ -110,6 +113,7 @@ function classifySubject(value: string): { keys: LabKey[]; scienceAreas: Science
 function classifyAssignedModule(value: string): { keys: LabKey[]; scienceAreas: ScienceArea[] } {
   const candidates = moduleCandidates(value);
   const strictAliases: Record<LabKey, RegExp> = {
+    humanities: /^(history|historical studies|religious education|religious studies|religion|literature|world literature|english literature|siswati literature)$/,
     maths: /^(mathematics|maths|additional mathematics|additional maths|further mathematics|pure mathematics|applied mathematics|statistics|calculus|algebra|probability|geometry|trigonometry|linear algebra)$/,
     science: /^(science|general science|combined science|integrated science|physical science|environmental science|biology|biological sciences|life sciences|cell biology|cell structure|photosynthesis|chemistry|chemical science|acids and bases|chemical bonding|stoichiometry|physics|physical sciences|forces and motion|electric circuits|anatomy|physiology|ecology|ecosystems|biodiversity|conservation|climate change|pollution|sustainability|genetics|mechanics|optics)$/,
     geography: /^(geography|physical geography|human geography|geology|geomorphology|climatology|cartography|gis|geospatial studies)$/,
@@ -118,7 +122,7 @@ function classifyAssignedModule(value: string): { keys: LabKey[]; scienceAreas: 
     computing: /^(ict|computer science|computing|information technology|software development|software engineering|programming|coding|cybersecurity|data science|computer studies|digital technology)$/,
     agriculture: /^(agriculture|agricultural science|agronomy|crop science|animal production|animal husbandry|horticulture|soil science|agricultural technology)$/,
     engineering: /^(engineering|design and technology|design technology|mechanical engineering|civil engineering|electrical engineering|electronics|technical drawing|construction technology)$/,
-    languages: /^(english|siswati|french|portuguese|spanish|mandarin|chinese|arabic|german|language|linguistics|literature|communication skills)$/,
+    languages: /^(english|siswati|french|portuguese|spanish|mandarin|chinese|arabic|german|language|linguistics|communication skills)$/,
     hospitality: /^(hospitality|tourism|hotel management|food and nutrition|food studies|culinary arts|catering|restaurant management|travel and tourism)$/,
     design: /^(art and design|art|visual arts|graphic design|fashion design|creative arts|fine art|media studies|photography)$/,
   };
@@ -286,6 +290,7 @@ export default function SubjectLabs({ subjects, studentId }: { subjects: Subject
             {activeLab.key === "computing" && <ComputingLab/>}
             {activeLab.key === "agriculture" && <><AgricultureLab/>{studentId && <AgriculturePracticalLab studentId={studentId}/>}</> }
             {activeLab.key === "engineering" && <><EngineeringLab/>{studentId && <DesignTechnologyPracticalLab studentId={studentId}/>}</>}
+            {activeLab.key === "humanities" && <HumanitiesStudyGuide subjects={[...activeLab.subjects, ...activeLab.modules]}/>}
             {activeLab.key === "languages" && <><LanguageLab/>{studentId && <LanguagePracticalStudio studentId={studentId} subjects={[...activeLab.subjects, ...activeLab.modules]}/>}</>}
             {activeLab.key === "hospitality" && <><HospitalityLab/>{studentId && <HospitalityTourismPracticalLab studentId={studentId}/>}</>}
             {activeLab.key === "design" && <><DesignLab/>{studentId && <ArtDesignPracticalStudio studentId={studentId}/>}</>}
