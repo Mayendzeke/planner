@@ -25,9 +25,6 @@ export default function HospitalityTourismPracticalLab({ studentId }: { studentI
   const [nights,setNights]=useState(2);
   const [selectedScenario,setSelectedScenario]=useState(scenarios[0].id);
   const [response,setResponse]=useState("");
-  const [arrival,setArrival]=useState("15:00");
-  const [departure,setDeparture]=useState("10:00");
-  const [guests,setGuests]=useState(2);
   const [saving,setSaving]=useState(false);
   const [feedback,setFeedback]=useState("");
   const [syncMessage,setSyncMessage]=useState("Your practical work is saved privately on this device and can sync when online.");
