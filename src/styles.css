@@ -4465,3 +4465,6 @@ textarea:focus-visible {
 .privacy-request-panel a:focus-visible,.privacy-request-panel select:focus-visible{outline:3px solid #a9a1f2;outline-offset:3px}
 @media(max-width:560px){.privacy-request-actions{display:grid}.privacy-request-actions a{width:100%;min-height:42px}}
 :root[data-theme="light"] .cookie-consent-policy-link,:root[data-theme="light"] .terms-policy-links a,:root[data-theme="light"] .subscription-note a{color:#23795f}
+
+.privacy-request-contact{margin:0;color:var(--muted);font-size:11px;line-height:1.5}.privacy-request-contact a{color:var(--mint);font-weight:750;text-underline-offset:3px}
+:root[data-theme="light"] .privacy-request-contact a{color:#23795f}
