@@ -188,3 +188,21 @@
 .lab-review-status.is-due{border-color:color-mix(in srgb,var(--warning) 45%,var(--border));background:color-mix(in srgb,var(--warning) 9%,var(--panel));color:var(--warning)}
 .lab-review-card .lab-hub-primary{flex:none}
 @media(max-width:620px){.lab-review-card{align-items:stretch;flex-direction:column}.lab-review-card .lab-hub-primary{width:100%}}
+
+
+.lab-hub-library-tools{grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(145px,1fr)) auto;align-items:stretch}
+.lab-hub-library-tools .lab-hub-filter{min-width:0}
+.lab-hub-library-tools .lab-hub-filter select{max-width:none;flex:1}
+.lab-hub-favourites-filter,.lab-hub-clear-filters{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 11px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--muted);font-size:9px;font-weight:750;white-space:nowrap}
+.lab-hub-favourites-filter.is-active{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 12%,var(--panel));color:var(--mint)}
+.lab-hub-clear-filters{background:transparent}
+.lab-hub-subject-progress{display:grid}
+.lab-hub-subject-progress>article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.lab-hub-subject-progress>article:last-child{border-bottom:0}
+.lab-hub-subject-progress>article>div:first-child{display:grid;gap:4px;min-width:0}
+.lab-hub-subject-progress strong{font-size:10px;overflow-wrap:anywhere}
+.lab-hub-subject-progress small,.lab-hub-subject-scores span{font-size:8px;color:var(--muted)}
+.lab-hub-subject-scores{display:grid;gap:4px;text-align:right;flex:0 0 auto}
+.lab-hub-subject-scores b{font-size:10px;color:var(--mint)}
+@media(max-width:1050px){.lab-hub-library-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-hub-library-tools .lab-hub-search{grid-column:1/-1}}
+@media(max-width:620px){.lab-hub-library-tools{grid-template-columns:1fr}.lab-hub-library-tools .lab-hub-search{grid-column:auto}.lab-hub-library-tools .lab-hub-filter select{max-width:none}.lab-hub-favourites-filter,.lab-hub-clear-filters{width:100%}.lab-hub-subject-progress>article{align-items:flex-start}}
