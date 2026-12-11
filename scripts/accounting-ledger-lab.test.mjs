@@ -11,6 +11,8 @@ test("Accounting Lab exposes journal, ledgers, trial balance, correction, bank a
     assert.ok(accounting.includes('label: "' + label + '"'));
   }
   assert.match(subjectLabs, /AccountingLedgerLab studentId=/);
+  assert.ok(accounting.includes("Correction narration"));
+  assert.ok(accounting.includes("Post correcting entry"));
 });
 
 test("Accounting workspace computes ledger balances and financial statements from posted double entries", () => {
