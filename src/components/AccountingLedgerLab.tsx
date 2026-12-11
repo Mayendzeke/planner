@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ClipboardList, Landmark, RotateCcw, Scale, Wallet } from "lucide-react";
+import { BookOpen, ClipboardList, Landmark, RotateCcw, Scale, Wallet } from "lucide-react";
 import {
   listLabActivityAttempts, listPendingLabActivityAttempts, saveLabActivityAttempt,
   setLabActivityAttemptSyncStatus,
@@ -241,7 +241,7 @@ export default function AccountingLedgerLab({ studentId }: { studentId: string |
 
   const tabs: { id: Tab; label: string; icon: typeof ClipboardList }[] = [
     { id: "journal", label: "Journal", icon: ClipboardList },
-    { id: "ledger", label: "Ledgers", icon: BookOpenIcon },
+    { id: "ledger", label: "Ledgers", icon: BookOpen },
     { id: "trial", label: "Trial balance", icon: Scale },
     { id: "corrections", label: "Error correction", icon: RotateCcw },
     { id: "bank", label: "Bank reconciliation", icon: Landmark },
@@ -331,6 +331,3 @@ export default function AccountingLedgerLab({ studentId }: { studentId: string |
   );
 }
 
-function BookOpenIcon(props: { size?: number }) {
-  return <ClipboardList size={props.size ?? 15}/>;
-}
