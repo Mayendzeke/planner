@@ -44,7 +44,16 @@ test('empty Reading Room explains the full-length quality standard', () => {
 });
 
 
-test('default reader font scale starts at a comfortable reading size', () => {
+test('reader typography and page-width preferences persist safely on this device', () => {
   const reader = readFileSync('src/components/ReadingLibrary.tsx', 'utf8');
-  assert.match(reader, /fontScale,setFontScale\]=useState\(1\.1\)/);
+  assert.match(reader, /fontScale,setFontScale\]=useState\(\(\)=>\{try\{/);
+  assert.match(reader, /Math\.max\(\.85,Math\.min\(1\.4,value\)\)/);
+  assert.match(reader, /studyspace-reader-font-scale/);
+  assert.match(reader, /studyspace-reader-spacing/);
+  assert.match(reader, /studyspace-reader-wide-page/);
+  assert.match(reader, /value==='standard'\|\|value==='wide'\|\|value==='relaxed'/);
+  assert.match(reader, /\[fontScale\]\)/);
+  assert.match(reader, /\[lineSpacing\]\)/);
+  assert.match(reader, /\[widePage\]\)/);
+  assert.match(reader, /return 1\.1/);
 });
