@@ -18,6 +18,7 @@ import ScienceInvestigationLab from "./ScienceInvestigationLab";
 import BiologyPracticalLab from "./BiologyPracticalLab";
 import ChemistryPracticalLab from "./ChemistryPracticalLab";
 import PhysicsPracticalLab from "./PhysicsPracticalLab";
+import EnvironmentalPracticalLab from "./EnvironmentalPracticalLab";
 import "./SubjectLabs.css";
 
 type LabKey = "maths" | "science" | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
@@ -272,6 +273,7 @@ export default function SubjectLabs({ subjects, studentId }: { subjects: Subject
             {activeLab.key === "science" && studentId && activeLab.scienceAreas.includes("chemistry") && <ChemistryPracticalLab studentId={studentId}/> }
             {activeLab.key === "science" && studentId && activeLab.scienceAreas.includes("physics") && <PhysicsPracticalLab studentId={studentId}/> }
             {activeLab.key === "science" && studentId && activeLab.scienceAreas.includes("biology") && <BiologyPracticalLab studentId={studentId}/> }
+            {activeLab.key === "science" && studentId && activeLab.scienceAreas.includes("environment") && <EnvironmentalPracticalLab studentId={studentId}/> }
             {activeLab.key === "geography" && <GeographyLab/>}
             {activeLab.key === "business" && <BusinessLab/>}
             {activeLab.key === "accounting" && <AccountingLab studentId={studentId ?? null}/>}
