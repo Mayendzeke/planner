@@ -103,9 +103,9 @@ export default function AccountingLedgerLab({ studentId }: { studentId: string |
   const expenses = accounts.filter(account => account.type === "expense")
     .reduce((sum, account) => sum + Math.max(0, (totals.get(account.name)?.debit ?? 0) - (totals.get(account.name)?.credit ?? 0)), 0);
   const profit = revenue - expenses;
-  const assets = accounts.filter(account => account.type === "asset")
+  const assets = accounts.filter(account => account.type === "asset" || account.name === "Suspense account")
     .reduce((sum, account) => sum + Math.max(0, (totals.get(account.name)?.debit ?? 0) - (totals.get(account.name)?.credit ?? 0)), 0);
-  const liabilities = accounts.filter(account => account.type === "liability")
+  const liabilities = accounts.filter(account => account.type === "liability" || account.name === "Suspense account")
     .reduce((sum, account) => sum + Math.max(0, (totals.get(account.name)?.credit ?? 0) - (totals.get(account.name)?.debit ?? 0)), 0);
   const capital = Math.max(0, (totals.get("Capital")?.credit ?? 0) - (totals.get("Capital")?.debit ?? 0));
   const drawings = Math.max(0, (totals.get("Drawings")?.debit ?? 0) - (totals.get("Drawings")?.credit ?? 0));
