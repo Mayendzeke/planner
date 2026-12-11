@@ -256,8 +256,9 @@ export default function LabLearningHub({
     void listLabActivityAttempts(studentId).then(records => {
       if (!alive || !records.length) return;
       const restored = records
-        .map(record => record.answer as LabAttempt)
-        .filter((item): item is LabAttempt => Boolean(item && item.id && item.learner_id === studentId));
+        .map(record => ({ record, item: record.answer as LabAttempt }))
+        .filter(({ item }) => Boolean(item && item.id && item.learner_id === studentId))
+        .map(({ record, item }) => ({ ...item, syncStatus: record.syncStatus === "synced" ? "synced" as const : "local" as const }));
       if (!restored.length) return;
       setAttempts(current => {
         const merged = new Map(current.map(item => [item.id, item]));
