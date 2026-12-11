@@ -7,5 +7,5 @@ for (const term of ["Orthographic and isometric planning", "first-angle", "third
 assert.ok(styles.includes("@media(max-width:720px)"), "Responsive layout missing");
 assert.ok(styles.includes("prefers-reduced-motion"), "Reduced-motion support missing");
 assert.ok(integration.includes("DesignTechnologyPracticalLab"), "D&T practical workspace is not integrated");
-assert.ok(integration.includes('activeLab.key === "engineering" && studentId'), "D&T workspace must be learner-gated");
+assert.ok(integration.includes('activeLab.key === "engineering"') && integration.includes("studentId && <DesignTechnologyPracticalLab"), "D&T workspace must be learner-gated");
 console.log("Design & Technology practical workspace contract checks passed.");
