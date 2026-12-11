@@ -28,7 +28,7 @@ export default function PhysicsPracticalLab({ studentId }: { studentId: string }
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
   const active = activities.find(item => item.id === practical)!;
-  const result = useMemo(() => {
+  const result = useMemo<{ label: string; value: number | null; unit: string; working: string; extra?: { label: string; value: number; unit: string } }>(() => {
     switch (practical) {
       case "ohms-law": return { label: "Resistance", value: current > 0 ? voltage / current : null, unit: "Ω", working: "R = V ÷ I" };
       case "circuits": return { label: "Series equivalent resistance", value: r1 + r2, unit: "Ω", working: "R(series) = R₁ + R₂" , extra: { label: "Parallel equivalent resistance", value: 1 / (1 / r1 + 1 / r2), unit: "Ω" } };
