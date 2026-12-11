@@ -245,6 +245,30 @@ async function main() {
     await page.locator(".app-shell").waitFor({ state: "visible", timeout: 45_000 });
     assert.equal(await page.locator(".page-content").getAttribute("data-page"), "Overview", "The authenticated learner should land on Overview.");
 
+    // Consent choices must be visible, editable and persistent across reloads.
+    const consentBanner = page.locator(".cookie-consent");
+    await consentBanner.waitFor({ state: "visible", timeout: 10_000 });
+    await consentBanner.getByRole("button", { name: "Manage preferences", exact: true }).click();
+    const consentOptions = page.locator(".cookie-preference-panel input[type=checkbox]");
+    await consentOptions.nth(1).check();
+    await consentBanner.getByRole("button", { name: "Save choices", exact: true }).click();
+    await page.locator(".cookie-settings-reopen").waitFor({ state: "visible" });
+    const savedConsent = await page.evaluate(() => JSON.parse(localStorage.getItem("studyspace-student-storage-preferences-v1") || "null"));
+    assert.equal(savedConsent?.necessary, true, "Essential storage must remain enabled.");
+    assert.equal(savedConsent?.analytics, true, "The selected analytics preference must persist.");
+    assert.equal(savedConsent?.marketing, false, "Unselected marketing preference must remain disabled.");
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator(".app-shell").waitFor({ state: "visible", timeout: 45_000 });
+    const privacyChoices = page.getByRole("button", { name: "Privacy choices", exact: true });
+    await privacyChoices.waitFor({ state: "visible" });
+    await privacyChoices.click();
+    await page.locator(".cookie-preference-panel").waitFor({ state: "visible" });
+    const restoredConsent = page.locator(".cookie-preference-panel input[type=checkbox]");
+    assert.equal(await restoredConsent.nth(1).isChecked(), true, "Analytics preference must be restored after reload.");
+    assert.equal(await restoredConsent.nth(2).isChecked(), false, "Marketing preference must remain rejected after reload.");
+    await page.locator(".cookie-consent").getByRole("button", { name: "Save choices", exact: true }).click();
+
     const sidebar = page.locator("#student-navigation-drawer");
     const readShellGeometry = () => page.evaluate(() => {
       const rect = (selector) => {
