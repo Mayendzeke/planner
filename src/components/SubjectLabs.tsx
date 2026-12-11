@@ -65,6 +65,7 @@ const labMeta: Record<LabKey, { title: string; subtitle: string; icon: typeof Ca
 };
 
 const aliases: Record<LabKey, RegExp> = {
+  humanities: /\b(history|historical studies|religious education|religious studies|religion|literature|world literature|english literature|siswati literature)\b/i,
   maths: /\b(math|maths|mathematics|additional maths|additional mathematics|further mathematics|pure mathematics|applied mathematics|statistics|numeracy|calculus|algebra)\b/i,
   science: /\b(science|combined science|integrated science|general science|physical science|environmental science|biology|biological sciences|life sciences|chemistry|chemical science|physics|physical sciences)\b/i,
   geography: /\b(geography|physical geography|human geography|geology|geomorphology|climatology|cartography|geospatial|gis)\b/i,
@@ -73,7 +74,7 @@ const aliases: Record<LabKey, RegExp> = {
   computing: /\b(ict|computer science|computing|information technology|software development|software engineering|programming|coding|cybersecurity|data science|computer studies|digital technology)\b/i,
   agriculture: /\b(agriculture|agricultural science|agronomy|crop science|animal production|animal husbandry|horticulture|soil science|agricultural technology)\b/i,
   engineering: /\b(engineering|design and technology|design technology|mechanical engineering|civil engineering|electrical engineering|electronics|technical drawing|construction technology)\b/i,
-  languages: /\b(english|siswati|siSwati|french|portuguese|spanish|mandarin|chinese|arabic|german|language|linguistics|literature|communication skills)\b/i,
+  languages: /\b(english|siswati|siSwati|french|portuguese|spanish|mandarin|chinese|arabic|german|language|linguistics|communication skills)\b/i,
   hospitality: /\b(hospitality|tourism|hotel management|food and nutrition|food studies|culinary|catering|restaurant management|travel and tourism)\b/i,
   design: /\b(art and design|art|visual arts|graphic design|fashion design|creative arts|fine art|media studies|photography)\b/i,
 };
@@ -105,7 +106,7 @@ function classifySubject(value: string): { keys: LabKey[]; scienceAreas: Science
   // is not enough (for example, Computer Science or Agricultural Science).
   const hasExperimentalScience = areas.length > 0 || isGeneralScience;
   for (const key of Object.keys(aliases) as LabKey[]) {
-    if (aliases[key].test(value) && !(key === "science" && !hasExperimentalScience)) keys.push(key);
+    if (aliases[key].test(value) && !(key === "science" && !hasExperimentalScience) && !(key === "languages" && aliases.humanities.test(value))) keys.push(key);
   }
   if (keys.includes("science") && isGeneralScience) areas.push("physics", "chemistry", "biology", "environment");
   return { keys: [...new Set(keys)], scienceAreas: [...new Set(areas)] };
