@@ -23,7 +23,7 @@ export default function ChemistryPracticalLab({ studentId }: { studentId: string
   const [temperature, setTemperature] = useState(30);
   const [concentration, setConcentration] = useState(1.0);
   const [surfaceArea, setSurfaceArea] = useState(2);
-  const [selectedTitres, setSelectedTitres] = useState<number[]>([0, 1, 2, 3]);
+  const [selectedTitres, setSelectedTitres] = useState<number[]>([0, 1, 3]);
   const [explanation, setExplanation] = useState("");
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
@@ -31,7 +31,10 @@ export default function ChemistryPracticalLab({ studentId }: { studentId: string
 
   const dilution = stockConcentration * stockVolume / finalVolume;
   const relativeRate = useMemo(() => (concentration * surfaceArea * Math.pow(2, (temperature - 20) / 10)), [concentration, surfaceArea, temperature]);
-  const meanTitre = selectedTitres.length ? selectedTitres.reduce((sum, index) => sum + titreReadings[index], 0) / selectedTitres.length : null;
+  const selectedValues = selectedTitres.map(index => titreReadings[index]);
+  const titreSpread = selectedValues.length ? Math.max(...selectedValues) - Math.min(...selectedValues) : Infinity;
+  const concordant = selectedValues.length >= 2 && titreSpread <= 0.20;
+  const meanTitre = concordant ? selectedValues.reduce((sum, value) => sum + value, 0) / selectedValues.length : null;
   const indicator = ph < 3 ? "Strongly acidic" : ph < 7 ? "Acidic" : ph === 7 ? "Neutral" : ph <= 11 ? "Alkaline" : "Strongly alkaline";
   const indicatorColour = ph < 4 ? "Red / orange (illustrative)" : ph < 7 ? "Yellow (illustrative)" : ph === 7 ? "Green (illustrative)" : ph < 11 ? "Blue (illustrative)" : "Purple (illustrative)";
 
@@ -122,7 +125,7 @@ export default function ChemistryPracticalLab({ studentId }: { studentId: string
         <h4>{active.title}</h4><p><strong>Objective:</strong> {active.objective}</p><p>{active.prompt}</p>
         {practical === "dilution" && <div className="chemistry-practical-controls">
           <label>Stock concentration: {stockConcentration.toFixed(1)} mol/L<input type="range" min=".1" max="5" step=".1" value={stockConcentration} onChange={event => setStockConcentration(Number(event.target.value))}/></label>
-          <label>Stock volume: {stockVolume} mL<input type="range" min="5" max="100" step="5" value={stockVolume} onChange={event => setStockVolume(Number(event.target.value))}/></label>
+          <label>Stock volume: {stockVolume} mL<input type="range" min="5" max="100" step="5" value={stockVolume} onChange={event => { const next = Number(event.target.value); setStockVolume(next); setFinalVolume(current => Math.max(current, next)); }}/></label>
           <label>Final volume: {finalVolume} mL<input type="range" min={Math.max(10, stockVolume)} max="500" step="5" value={Math.max(finalVolume, stockVolume)} onChange={event => setFinalVolume(Number(event.target.value))}/></label>
           <output>Final concentration: <strong>{dilution.toFixed(3)} mol/L</strong><small>C₁V₁ = C₂V₂</small></output>
         </div>}
@@ -139,7 +142,7 @@ export default function ChemistryPracticalLab({ studentId }: { studentId: string
         {practical === "titration" && <div className="chemistry-practical-titration">
           <p>Practice readings (mL). Select the concordant values you would include in a mean. For this exercise, use a maximum spread of 0.20 mL.</p>
           <div className="chemistry-practical-titre-list">{titreReadings.map((value, index) => <label key={index}><input type="checkbox" checked={selectedTitres.includes(index)} onChange={event => setSelectedTitres(current => event.target.checked ? [...current, index].sort() : current.filter(item => item !== index))}/><span>Trial {index + 1}</span><strong>{value.toFixed(2)} mL</strong></label>)}</div>
-          <output>Selected mean titre: <strong>{meanTitre === null ? "Select at least one reading" : meanTitre.toFixed(2) + " mL"}</strong></output>
+          <output>{meanTitre === null ? <strong>{selectedValues.length < 2 ? "Select at least two readings" : "Selected readings are not concordant (spread must be ≤ 0.20 mL)"}</strong> : <>Selected mean titre: <strong>{meanTitre.toFixed(2)} mL</strong></>}</output>
         </div>}
         <aside className="chemistry-practical-limitation">{active.limitation}</aside>
         <label className="chemistry-practical-response"><span>Your calculation or explanation</span><textarea rows={4} value={explanation} onChange={event => setExplanation(event.target.value)} placeholder="Show your working, state the relationship and explain your result."/></label>
