@@ -22,6 +22,21 @@ type TeacherResource = {
   id: string; title: string; description: string; subject_name: string; topic?: string;
   resource_type?: string; storage_path: string; mime_type: string; file_size: number; created_at: string; updated_at?: string; metadata?: Record<string, any>;
 };
+type SubjectTopicGroup<T> = { subject: string; topic: string; items: T[] };
+function groupBySubjectAndTopic<T>(items: T[], getSubject: (item: T) => string, getTopic: (item: T) => string | undefined): SubjectTopicGroup<T>[] {
+  const groups = new Map<string, SubjectTopicGroup<T>>();
+  for (const item of items) {
+    const subject = getSubject(item).trim() || "General";
+    const topic = getTopic(item)?.trim() || "General materials";
+    const key = subject.toLocaleLowerCase() + "\\u0000" + topic.toLocaleLowerCase();
+    const existing = groups.get(key);
+    if (existing) existing.items.push(item);
+    else groups.set(key, { subject, topic, items: [item] });
+  }
+  return Array.from(groups.values()).sort((a, b) =>
+    a.subject.localeCompare(b.subject) || a.topic.localeCompare(b.topic));
+}
+
 type PreviewState = StudyMaterialPreview | { kind: "loading" } | { kind: "pdf" } | { kind: "image" } | { kind: "powerpoint" } | { kind: "word" };
 type StorageStatus = { used_bytes: number; quota_bytes: number; reserved_bytes: number; available_bytes: number; used_percent: number };
 const resourceTypes: ResourceType[] = ["Study notes", "Revision notes", "Worksheet", "Past paper", "Reference", "Other"];
@@ -444,6 +459,9 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     && matchesFilters(pack.content?.title || pack.subject_name + " study pack", pack.subject_name || "General", "Study pack", pack.topic || ""));
   const visiblePersonalFiles = filterSource === "Teacher" ? [] : files.filter(item =>
     matchesFilters(item.name, subjectName(item, subjects), item.resourceType || "Study notes", item.topic || ""));
+  const teacherGroups = groupBySubjectAndTopic(visibleTeacherFiles, item => item.subject_name || "General", item => item.topic);
+  const studyPackGroups = groupBySubjectAndTopic(visibleStudyPacks, item => item.subject_name || "General", item => item.topic);
+  const personalGroups = groupBySubjectAndTopic(visiblePersonalFiles, item => subjectName(item, subjects), item => item.topic);
 
   function downloadResource(resource: StudentResource) { downloadFile(resource); }
 
@@ -538,7 +556,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
 
       {(filterSource==="All"||filterSource==="Teacher")&&<section className="glass-panel library-list">
         <div className="library-section-heading"><div><h3>From your teacher</h3><p>{visibleTeacherFiles.length} assigned resource(s) shown · opens only for your account</p></div><BookOpen size={19}/></div>
-        {teacherLoading?<div className="library-empty"><strong>Loading assigned materials…</strong></div>:visibleTeacherFiles.length?<div className="library-files">{visibleTeacherFiles.map(file=><article className="library-file" key={file.id}>
+        {teacherLoading?<div className="library-empty"><strong>Loading assigned materials…</strong></div>:visibleTeacherFiles.length?<div className="library-files">{teacherGroups.map(group=><div className="library-subject-topic-group" key={group.subject+"-"+group.topic}><div className="library-subject-topic-heading"><strong>{group.subject}</strong><span>{group.topic}</span><span>{group.items.length} material(s)</span></div>{group.items.map(file=><article className="library-file" key={file.id}>
           <span className="library-file-icon"><FileText size={18}/></span>
           <div className="library-file-copy"><strong>{file.title}</strong><span>{file.subject_name||"General"} · {formatCategory(file.resource_type)} · {fileType(file.title)} · {formatSize(Number(file.file_size))}</span>{file.topic&&<span>Topic · {file.topic}</span>}{file.description&&<span>{file.description}</span>}</div>
           <div className="library-file-actions">
@@ -546,21 +564,21 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
             {canStudyWithMia(file.title, Number(file.file_size))&&<button type="button" className="icon-button" aria-label={"Study "+file.title+" with MIΛ"} title="Study with MIΛ · summarise, explain and practise" disabled={teacherBusyId===file.id} onClick={()=>void studyTeacherFileWithMia(file)}><Brain size={15}/></button>}
             <button type="button" className="icon-button" aria-label={"Preview "+file.title} title="Preview material" disabled={teacherBusyId===file.id} onClick={()=>void viewTeacherFile(file)}><Eye size={15}/></button>
           </div>
-        </article>)}</div>:<div className="library-empty"><div><BookOpen size={23}/></div><strong>No teacher materials match</strong><p>When your teacher assigns materials, they will appear here. Try changing the filters if you expected to see a file.</p></div>}
+        </article>)}</div>)}</div>:<div className="library-empty"><div><BookOpen size={23}/></div><strong>No teacher materials match</strong><p>When your teacher assigns materials, they will appear here. Try changing the filters if you expected to see a file.</p></div>}
       </section>}
 
       {(filterSource==="All"||filterSource==="Personal"||filterSource==="Teacher")&&<section className="glass-panel library-list study-packs-list">
         <div className="library-section-heading"><div><h3>Study packs prepared from your files</h3><p>Generated privately from your uploaded or teacher-assigned school materials.</p></div><Brain size={19}/></div>
-        {studyPacksLoading?<div className="library-empty"><strong>Loading your study packs…</strong></div>:visibleStudyPacks.length?<div className="library-files">{visibleStudyPacks.map(pack=><article className="library-file study-pack-row" key={pack.id}>
+        {studyPacksLoading?<div className="library-empty"><strong>Loading your study packs…</strong></div>:visibleStudyPacks.length?<div className="library-files">{studyPackGroups.map(group=><div className="library-subject-topic-group" key={group.subject+"-"+group.topic}><div className="library-subject-topic-heading"><strong>{group.subject}</strong><span>{group.topic}</span><span>{group.items.length} material(s)</span></div>{group.items.map(pack=><article className="library-file study-pack-row" key={pack.id}>
           <span className="library-file-icon"><BookOpen size={18}/></span>
           <div className="library-file-copy"><strong>{pack.content?.title||pack.subject_name+" study pack"}</strong><span>{pack.subject_name} · {pack.file_name||"School material"}{pack.topic?" · "+pack.topic:""}</span><span>{pack.status==="ready"?"Summary, concepts, flashcards and practice questions are ready.":pack.status==="generating"?"Study Space is preparing this pack.":pack.status==="needs_ocr"?"This file appears scanned; readable text is needed.":pack.status==="failed"?"The pack could not be prepared yet; it will retry on a later sync.":"This file format cannot be converted into a study pack yet."}</span></div>
           <div className="library-file-actions">{pack.status==="ready"?<button type="button" className="secondary-button" onClick={()=>setSelectedStudyPack(pack)}>Open pack</button>:<span className={"library-study-status status-"+pack.status}>{pack.status==="generating"?"Preparing":pack.status==="needs_ocr"?"Needs readable text":pack.status==="failed"?"Retry pending":"Unsupported"}</span>}</div>
-        </article>)}</div>:<div className="library-empty"><div><Brain size={23}/></div><strong>Your first study pack will appear here</strong><p>Upload your school notes or open an assigned school resource. If a subject has no readable material, Study Space requests a curriculum-based guide for Monitor approval; once approved, the guide appears here automatically.</p></div>}
+        </article>)}</div>)}</div>:<div className="library-empty"><div><Brain size={23}/></div><strong>Your first study pack will appear here</strong><p>Upload your school notes or open an assigned school resource. If a subject has no readable material, Study Space requests a curriculum-based guide for Monitor approval; once approved, the guide appears here automatically.</p></div>}
       </section>}
 
       {(filterSource==="All"||filterSource==="Personal")&&<section className="glass-panel library-list">
         <div className="library-section-heading"><div><h3>My personal materials</h3><p>{visiblePersonalFiles.length} of {files.length} personal file(s) shown · available offline after sync</p></div><FileText size={19}/></div>
-        {visiblePersonalFiles.length?<div className="library-files">{visiblePersonalFiles.map(file=><article className="library-file" key={file.id}>
+        {visiblePersonalFiles.length?<div className="library-files">{personalGroups.map(group=><div className="library-subject-topic-group" key={group.subject+"-"+group.topic}><div className="library-subject-topic-heading"><strong>{group.subject}</strong><span>{group.topic}</span><span>{group.items.length} material(s)</span></div>{group.items.map(file=><article className="library-file" key={file.id}>
           <span className="library-file-icon">{[".jpg",".jpeg",".png",".webp"].includes(extensionOf(file.name))?<ImageIcon size={18}/>:[".pptx",".ppt"].includes(extensionOf(file.name))?<Presentation size={18}/>:extensionOf(file.name)===".xlsx"||extensionOf(file.name)===".xls"?<FileSpreadsheet size={18}/>:<FileText size={18}/>}</span>
           <div className="library-file-copy"><strong>{file.name}</strong><span>{subjectName(file,subjects)} · {file.resourceType||"Study notes"} · {fileType(file.name)} · {formatSize(file.size)}</span>{file.topic&&<span>{file.topic}</span>}</div>
           <div className="library-file-actions">
@@ -569,7 +587,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
             <button type="button" className="icon-button" aria-label={"Preview "+file.name} title="Preview material" onClick={()=>setViewing(file)}><Eye size={15}/></button>
             <button type="button" className="icon-button" aria-label={"Remove "+file.name} title="Remove from personal library" onClick={()=>void removeFile(file)}><Trash2 size={15}/></button>
           </div>
-        </article>)}</div>:<div className="library-empty"><div><FolderOpen size={23}/></div><strong>Your personal library is ready</strong><p>Save notes, presentations, worksheets, images and spreadsheets here. Choose files above to begin building your own study collection.</p></div>}
+        </article>)}</div>)}</div>:<div className="library-empty"><div><FolderOpen size={23}/></div><strong>Your personal library is ready</strong><p>Save notes, presentations, worksheets, images and spreadsheets here. Choose files above to begin building your own study collection.</p></div>}
       </section>}
 
       {selectedStudyPack&&<div className="modal-backdrop study-pack-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setSelectedStudyPack(null);}}>
