@@ -1049,3 +1049,23 @@
     background: #17243A;
   }
 }
+
+
+/* Use the generated editorial jacket as the only cover layer.
+   The legacy card pseudo-elements created a second decorative cover behind it. */
+.reading-book-card:has(.reading-cover-image)::before,
+.reading-book-card:has(.reading-cover-image)::after {
+  content: none !important;
+  display: none !important;
+}
+.reading-book-card:has(.reading-cover-image) .reading-card-open {
+  gap: .65rem;
+}
+.reading-book-card .reading-cover-image {
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+}
