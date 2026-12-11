@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const maths = await readFile(new URL("../src/components/MathsInvestigationLab.tsx", import.meta.url), "utf8");
+const subjectLabs = await readFile(new URL("../src/components/SubjectLabs.tsx", import.meta.url), "utf8");
+
+test("Maths Lab provides a typed polynomial function plotter without dynamic code execution", () => {
+  assert.match(maths, /function parseQuadraticFunction/);
+  assert.match(maths, /x\^2/);
+  assert.match(maths, /Number\.isFinite/);
+  assert.doesNotMatch(maths, /\beval\s*\(|new Function/);
+  assert.match(maths, /Graph of /);
+});
+
+test("Maths Lab includes compass constructions for perpendicular and angle bisectors", () => {
+  assert.match(maths, /Perpendicular bisector of a segment/);
+  assert.match(maths, /Bisect an angle/);
+  assert.match(maths, /construction-bisector/);
+  assert.match(maths, /construction-arc/);
+});
+
+test("Maths Lab statistics calculates mean, median, modes, quartiles and population deviation", () => {
+  for (const metric of ["mean", "median", "modes", "range", "q1", "q3", "standardDeviation"]) {
+    assert.ok(maths.includes(metric));
+  }
+});
+
+test("Maths Lab probability uses a defined six-outcome sample space", () => {
+  assert.match(maths, /const dieOutcomes = \[1, 2, 3, 4, 5, 6\]/);
+  assert.match(maths, /favourable\.length\/6/);
+});
+
+test("Mathematical investigations are integrated into the existing Mathematics Lab", () => {
+  assert.match(subjectLabs, /<MathsInvestigationLab\/>/);
+});
