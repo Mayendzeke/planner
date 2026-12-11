@@ -1634,7 +1634,7 @@ export default function App() {
         {page==="Learning Studio"&&profile&&<LearningStudio subjects={subjects} learnerLevel={profile.level} grade={profile.grade} curriculum={profile.curriculum} onAskMia={startMiaWithPrompt} onOpenAssessments={()=>navigateToPage("Study & Exams")} onOpenMaterials={()=>navigateToPage("Study Materials & Resources")}/>}
          {page==="Languages"&&<LanguageLearningHub onStartPractice={startMiaWithPrompt} educationLevel={profile?.level||""} grade={profile?.grade||""} curriculum={profile?.curriculum||""} subjects={profile?.subjects||[]} onOpenProfile={()=>navigateToPage("My profile")}/>}
         {page==="Labs"&&<SubjectLabs subjects={subjects} studentId={cloudUserId}/>}
-        {page==="Subjects"&&<SubjectManager profile={profile} onSubjectsChanged={()=>void refresh()} onOpenPlanner={name=>{navigateToPage("Planner");setSearch(name);}}/>}
+        {page==="Subjects"&&<SubjectManager profile={profile} onSubjectsChanged={()=>void refresh()} onOpenPlanner={name=>{navigateToPage("Planner");setSearch(name);}} onOpenLabs={()=>navigateToPage("Labs")} onOpenAssessments={()=>navigateToPage("Study & Exams")} onOpenMaterials={()=>navigateToPage("Study Materials & Resources")}/>}
         {page==="Study & Exams"&&<StudyExamsErrorBoundary><StudyExamsPage subjects={subjects} curriculum={profile?.curriculum || ""} educationLevel={profile?.level || ""}/></StudyExamsErrorBoundary>}
         {page==="Testimonials"&&<StudentFeedback currentPage="Testimonials" initialCategory="Testimonial" lockCategory/>}
         {page==="Help & feedback"&&<StudentFeedback currentPage={page}/> }
