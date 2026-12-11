@@ -38,6 +38,7 @@ export interface LabAttempt {
   correct: boolean | null;
   hintsUsed: number;
   createdAt: string;
+  submittedAt?: string;
   status: LabAttemptStatus;
   syncStatus: LabSyncStatus;
   /** Always formative; never map this field to an official mark. */
