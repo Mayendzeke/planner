@@ -7,5 +7,5 @@ for(const feature of ["Menu cost and selling price","Food-cost percentage","Room
 assert.ok(css.includes("@media(max-width:720px)"),"Mobile layout missing");
 assert.ok(css.includes("prefers-reduced-motion"),"Reduced-motion support missing");
 assert.ok(integration.includes("HospitalityTourismPracticalLab"),"Hospitality practical not integrated");
-assert.ok(integration.includes('activeLab.key === "hospitality" && studentId'),"Hospitality practical must require learner context");
+assert.ok(integration.includes('activeLab.key === "hospitality"') && integration.includes("studentId && <HospitalityTourismPracticalLab"),"Hospitality practical must require learner context");
 console.log("Hospitality & Tourism practical workspace contract checks passed.");
