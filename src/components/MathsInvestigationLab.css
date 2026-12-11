@@ -3,7 +3,7 @@
 .maths-investigation-heading h2{margin:.3rem 0;font-size:1.3rem}
 .maths-investigation-heading p{margin:0;color:var(--muted,#91a1bd);line-height:1.6}
 .maths-investigation-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
-.maths-investigation-tabs button{display:flex;align-items:flex-start;gap:.55rem;min-width:0;text-align:left;padding:.7rem;border:1px solid var(--border-subtle,rgba(32,52,82,.16));border-radius:14px;background:var(--panel,rgba(18,29,49,.78));color:var(--text,#edf3ff);cursor:pointer}
+.maths-investigation-tabs button{display:flex;align-items:flex-start;gap:.55rem;min-width:0;text-align:left;padding:.7rem;border:1px solid var(--border,rgba(32,52,82,.16));border-radius:14px;background:var(--panel,rgba(18,29,49,.78));color:var(--text,#edf3ff);cursor:pointer}
 .maths-investigation-tabs button.active{border-color:var(--accent,#6554c0);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
 .maths-investigation-tabs span{display:grid;gap:.2rem}
 .maths-investigation-tabs strong{font-size:.82rem}
