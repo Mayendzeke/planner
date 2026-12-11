@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, ClipboardList, Landmark, RotateCcw, Scale, Wallet } from "lucide-react";
+import { BookOpen, Calculator, ClipboardList, RotateCcw, Wallet } from "lucide-react";
 import {
   listLabActivityAttempts, listPendingLabActivityAttempts, saveLabActivityAttempt,
   setLabActivityAttemptSyncStatus,
@@ -44,14 +44,11 @@ const accounts: Account[] = [
 const today = () => new Date().toISOString().slice(0, 10);
 const money = (value: number) => "E" + Math.abs(value).toLocaleString("en-SZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const accountByName = (name: string) => accounts.find(account => account.name === name);
-const openingSnapshot = (): WorkspaceSnapshot => ({
-  entries: [], bankStatementBalance: 0, depositsInTransit: 0, unpresentedCheques: 0, bankErrorAdjustment: 0,
-});
 
 export default function AccountingLedgerLab({ studentId }: { studentId: string | null }) {
   const [tab, setTab] = useState<Tab>("journal");
   const [loaded, setLoaded] = useState(!studentId);
-  const [attemptId, setAttemptId] = useState(() => crypto.randomUUID());
+  const [attemptId, setAttemptId] = useState<string>(() => crypto.randomUUID());
   const [createdAt, setCreatedAt] = useState(() => new Date().toISOString());
   const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [date, setDate] = useState(today());
@@ -242,9 +239,9 @@ export default function AccountingLedgerLab({ studentId }: { studentId: string |
   const tabs: { id: Tab; label: string; icon: typeof ClipboardList }[] = [
     { id: "journal", label: "Journal", icon: ClipboardList },
     { id: "ledger", label: "Ledgers", icon: BookOpen },
-    { id: "trial", label: "Trial balance", icon: Scale },
+    { id: "trial", label: "Trial balance", icon: Calculator },
     { id: "corrections", label: "Error correction", icon: RotateCcw },
-    { id: "bank", label: "Bank reconciliation", icon: Landmark },
+    { id: "bank", label: "Bank reconciliation", icon: Wallet },
     { id: "statements", label: "Statements", icon: Wallet },
   ];
 
