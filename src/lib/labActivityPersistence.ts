@@ -30,7 +30,7 @@ export async function listLabActivityAttempts(studentId: string, activityId?: st
 }
 
 export async function listPendingLabActivityAttempts(studentId: string): Promise<LabActivityAttemptRecord[]> {
-  const rows = await tableFor(studentId).where("syncStatus").anyOf("local", "error").toArray();
+  const rows = await tableFor(studentId).where("syncStatus").anyOf("local", "error", "syncing").toArray();
   return rows.filter(row => row.studentId === studentId).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
