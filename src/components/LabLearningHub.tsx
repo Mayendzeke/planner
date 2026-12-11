@@ -654,7 +654,7 @@ export default function LabLearningHub({
     window.setTimeout(() => URL.revokeObjectURL(url), 1200);
   };
 
-  const librarySubjects = useMemo(() => [...new Set(materials.map(item => item.subject_name.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b)), [materials]);
+  const librarySubjects = useMemo(() => [...new Set([...availableSubjects, ...materials.map(item => item.subject_name.trim()), ...attempts.map(item => item.subject_name.trim())].filter(Boolean))].sort((a,b)=>a.localeCompare(b)), [availableSubjects, materials, attempts]);
   const filteredMaterials = useMemo(() => materials.filter(item => {
     const matchesSearch = !search || [item.title,item.subject_name,item.topic].some(value => norm(value).includes(norm(search)));
     const matchesType = filterType === "all" || item.material_type === filterType;
