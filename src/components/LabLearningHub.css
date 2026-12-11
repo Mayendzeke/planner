@@ -173,6 +173,7 @@
 .lab-hub-weak-list article>span{font-size:10px;font-weight:800}.lab-hub-weak-list .is-strong{color:var(--mint)}.lab-hub-weak-list .is-weak{color:var(--warning)}
 .lab-hub-weak-list .lab-hub-weak-copy{display:grid;gap:4px;flex:1}
 .lab-hub-topic-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.lab-hub-weak-list article>.lab-hub-topic-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .lab-hub-topic-actions>span{font-size:10px;font-weight:800;min-width:34px;text-align:right}
 .lab-hub-topic-action{min-height:29px;padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel-strong);color:var(--text);font-size:8px;font-weight:800;cursor:pointer}
 .lab-hub-topic-action.is-practice{border-color:color-mix(in srgb,var(--blue) 35%,var(--border));color:var(--blue)}
