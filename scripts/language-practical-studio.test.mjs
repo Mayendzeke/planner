@@ -7,6 +7,6 @@ for(const feature of ["reading comprehension","summary writing","composition wri
 assert.ok(css.includes("@media(max-width:720px)"),"Responsive layout missing");
 assert.ok(css.includes("prefers-reduced-motion"),"Reduced-motion support missing");
 assert.ok(integration.includes("LanguagePracticalStudio"),"Language studio is not integrated");
-assert.ok(integration.includes('activeLab.key === "languages" && studentId'),"Language studio must be learner-gated");
+assert.ok(integration.includes('activeLab.key === "languages"') && integration.includes("studentId && <LanguagePracticalStudio"),"Language studio must be learner-gated");
 assert.ok(integration.includes('labTitle={labMeta[activeLab.key].title}'),"Shared Learning Hub integration must remain");
 console.log("Language practical studio contract checks passed.");
