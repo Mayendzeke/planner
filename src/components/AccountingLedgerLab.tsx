@@ -97,6 +97,7 @@ export default function AccountingLedgerLab({ studentId }: { studentId: string |
   const bankLedger = (totals.get("Cash / Bank")?.debit ?? 0) - (totals.get("Cash / Bank")?.credit ?? 0);
   const adjustedBank = bankStatementBalance + depositsInTransit - unpresentedCheques + bankErrorAdjustment;
   const bankDifference = adjustedBank - bankLedger;
+  const bankReconciliationStarted = entries.length > 0 || bankStatementBalance !== 0 || depositsInTransit !== 0 || unpresentedCheques !== 0 || bankErrorAdjustment !== 0;
   const revenue = accounts.filter(account => account.type === "income")
     .reduce((sum, account) => sum + Math.max(0, (totals.get(account.name)?.credit ?? 0) - (totals.get(account.name)?.debit ?? 0)), 0);
   const expenses = accounts.filter(account => account.type === "expense")
@@ -318,7 +319,7 @@ export default function AccountingLedgerLab({ studentId }: { studentId: string |
         <label>Unpresented cheques (E)<input type="number" step="0.01" value={unpresentedCheques} onChange={event=>setUnpresentedCheques(Number(event.target.value)||0)}/></label>
         <label>Bank error adjustment (E)<input type="number" step="0.01" value={bankErrorAdjustment} onChange={event=>setBankErrorAdjustment(Number(event.target.value)||0)}/></label>
       </div><p className="accounting-note">Enter bank error adjustment as a signed amount: positive increases the corrected statement balance; negative decreases it.</p></section>
-      <aside className="accounting-panel accounting-summary"><div><span>Adjusted bank balance</span><strong>{money(adjustedBank)}</strong></div><div><span>Cash / Bank ledger</span><strong>{money(bankLedger)}</strong></div><div><span>Difference</span><strong>{money(bankDifference)}</strong></div><p className={Math.abs(bankDifference)<0.005?"accounting-status-good":"accounting-status-warn"}>{Math.abs(bankDifference)<0.005?"Reconciled":"Not yet reconciled"}</p></aside></div>}
+      <aside className="accounting-panel accounting-summary"><div><span>Adjusted bank balance</span><strong>{money(adjustedBank)}</strong></div><div><span>Cash / Bank ledger</span><strong>{money(bankLedger)}</strong></div><div><span>Difference</span><strong>{money(bankDifference)}</strong></div><p className={Math.abs(bankDifference)<0.005?"accounting-status-good":"accounting-status-warn"}>{!bankReconciliationStarted ? "Enter statement figures to begin" : Math.abs(bankDifference)<0.005?"Reconciled":"Not yet reconciled"}</p></aside></div>}
 
       {tab === "statements" && <div className="accounting-statements">
         <section className="accounting-panel"><h3>Income statement</h3><div className="accounting-statement-row"><span>Revenue</span><strong>{money(revenue)}</strong></div><div className="accounting-statement-row"><span>Expenses</span><strong>({money(expenses)})</strong></div><div className="accounting-statement-row total"><span>{profit >= 0 ? "Net profit" : "Net loss"}</span><strong>{money(profit)}</strong></div></section>
