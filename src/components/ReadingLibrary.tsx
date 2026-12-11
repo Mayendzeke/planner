@@ -69,7 +69,7 @@ export default function ReadingLibrary(){
   setNotice(error?'Progress is saved on this device and will sync later.':'Reading progress synced.')
  }
  function toggleFavourite(bookId:string){setFavourites(current=>{const next=current.includes(bookId)?current.filter(id=>id!==bookId):[...current,bookId];if(owner){try{localStorage.setItem('studyspace:reading-favourites:'+owner,JSON.stringify(next))}catch{}}return next})}
- function openBook(book:Book){setActive(book);const saved=progressByBook[book.id]||emptyProgress();setChapterNumber(Math.max(1,Math.min(book.studyspace_book_chapters.length||1,saved.bookmark_chapter||saved.last_chapter||1)));setNotice('')}
+ function openBook(book:Book){setMobileChaptersOpen(false);setActive(book);const saved=progressByBook[book.id]||emptyProgress();setChapterNumber(Math.max(1,Math.min(book.studyspace_book_chapters.length||1,saved.bookmark_chapter||saved.last_chapter||1)));setNotice('')}
  function chooseChapter(number:number){const safe=Math.max(1,Math.min(chapters.length,number));setChapterNumber(safe);setMobileChaptersOpen(false);void saveProgress({...progress,last_chapter:safe})}
  function toggleComplete(){if(!currentChapter)return;const done=new Set(progress.completed_chapters);if(done.has(currentChapter.chapter_number))done.delete(currentChapter.chapter_number);else done.add(currentChapter.chapter_number);void saveProgress({...progress,completed_chapters:[...done],last_chapter:currentChapter.chapter_number})}
  function toggleBookmark(){if(!currentChapter)return;void saveProgress({...progress,bookmark_chapter:progress.bookmark_chapter===currentChapter.chapter_number?null:currentChapter.chapter_number,last_chapter:currentChapter.chapter_number})}
