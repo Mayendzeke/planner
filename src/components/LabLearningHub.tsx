@@ -217,6 +217,7 @@ export default function LabLearningHub({
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [filterSubject, setFilterSubject] = useState("all");
+  const [filterTopic, setFilterTopic] = useState("all");
   const [favouritesOnly, setFavouritesOnly] = useState(false);
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest" | "title">("newest");
   const [selectedMaterial, setSelectedMaterial] = useState<LabMaterial | null>(null);
@@ -672,13 +673,32 @@ export default function LabLearningHub({
   };
 
   const librarySubjects = useMemo(() => [...new Set([...availableSubjects, ...materials.map(item => item.subject_name.trim()), ...attempts.map(item => item.subject_name.trim())].filter(Boolean))].sort((a,b)=>a.localeCompare(b)), [availableSubjects, materials, attempts]);
+  const topicOptions = useMemo(() => [...new Set(materials
+    .filter(item => filterSubject === "all" || norm(item.subject_name) === norm(filterSubject))
+    .map(item => item.topic.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b)), [materials, filterSubject]);
   const filteredMaterials = useMemo(() => materials.filter(item => {
     const matchesSearch = !search || [item.title,item.subject_name,item.topic].some(value => norm(value).includes(norm(search)));
     const matchesType = filterType === "all" || item.material_type === filterType;
     const matchesSubject = filterSubject === "all" || norm(item.subject_name) === norm(filterSubject);
+    const matchesTopic = filterTopic === "all" || norm(item.topic) === norm(filterTopic);
     const matchesFavourite = !favouritesOnly || item.is_favourite;
-    return matchesSearch && matchesType && matchesSubject && matchesFavourite;
-  }).sort((a,b)=>sortOrder === "title" ? a.title.localeCompare(b.title) : sortOrder === "oldest" ? a.created_at.localeCompare(b.created_at) : b.created_at.localeCompare(a.created_at)), [materials, search, filterType, filterSubject, favouritesOnly, sortOrder]);
+    return matchesSearch && matchesType && matchesSubject && matchesTopic && matchesFavourite;
+  }).sort((a,b)=>sortOrder === "title" ? a.title.localeCompare(b.title) : sortOrder === "oldest" ? a.created_at.localeCompare(b.created_at) : b.created_at.localeCompare(a.created_at)), [materials, search, filterType, filterSubject, filterTopic, favouritesOnly, sortOrder]);
+  const libraryGroups = useMemo(() => {
+    const grouped = new Map<string, Map<string, LabMaterial[]>>();
+    for (const item of filteredMaterials) {
+      const subject = item.subject_name.trim() || "Other subjects";
+      const topic = item.topic.trim() || "General";
+      if (!grouped.has(subject)) grouped.set(subject, new Map());
+      const topics = grouped.get(subject)!;
+      if (!topics.has(topic)) topics.set(topic, []);
+      topics.get(topic)!.push(item);
+    }
+    return [...grouped.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([subject,topics])=>({
+      subject,
+      topics:[...topics.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([topic,items])=>({topic,items}))
+    }));
+  }, [filteredMaterials]);
   const submittedAttempts = attempts.filter(item => item.status === "submitted");
   const scoredAttempts = submittedAttempts.filter(item => Number.isFinite(Number(item.percentage)) && item.percentage !== null && Number(item.max_score) > 0);
   const average = scoredAttempts.length ? Math.round(scoredAttempts.reduce((sum,item) => sum + Number(item.percentage),0) / scoredAttempts.length) : 0;
@@ -775,13 +795,20 @@ export default function LabLearningHub({
         <div className="lab-hub-section-head"><div><span className="lab-hub-kicker">YOUR PERSONAL STUDY COLLECTION</span><h3>My Lab Library</h3><p>Materials you create here are private to your account.</p></div><button type="button" className="lab-hub-primary small" onClick={()=>setTab("create")}><Plus size={15}/> Create</button></div>
         <div className="lab-hub-library-tools">
           <label className="lab-hub-search"><Search size={16}/><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search subjects, topics or materials"/></label>
-          <label className="lab-hub-filter"><Filter size={15}/><select aria-label="Filter by subject" value={filterSubject} onChange={event=>setFilterSubject(event.target.value)}><option value="all">All subjects</option>{librarySubjects.map(subject=><option key={subject} value={subject}>{subject}</option>)}</select></label>
+          <label className="lab-hub-filter"><Filter size={15}/><select aria-label="Filter by subject" value={filterSubject} onChange={event=>{setFilterSubject(event.target.value);setFilterTopic("all");}}><option value="all">All subjects</option>{librarySubjects.map(subject=><option key={subject} value={subject}>{subject}</option>)}</select></label>
+          <label className="lab-hub-filter"><BookOpen size={15}/><select aria-label="Filter by topic" value={filterTopic} onChange={event=>setFilterTopic(event.target.value)}><option value="all">All topics</option>{topicOptions.map(topic=><option key={topic} value={topic}>{topic}</option>)}</select></label>
           <label className="lab-hub-filter"><BookOpen size={15}/><select aria-label="Filter by material type" value={filterType} onChange={event=>setFilterType(event.target.value)}><option value="all">All material types</option>{materialTypes.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
           <label className="lab-hub-filter"><Clock3 size={15}/><select aria-label="Sort materials" value={sortOrder} onChange={event=>setSortOrder(event.target.value as "newest"|"oldest"|"title")}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option></select></label>
           <button type="button" className={"lab-hub-favourites-filter"+(favouritesOnly?" is-active":"")} aria-pressed={favouritesOnly} onClick={()=>setFavouritesOnly(value=>!value)}><Heart size={15} fill={favouritesOnly?"currentColor":"none"}/>{favouritesOnly?"Showing favourites":"Favourites only"}</button>
-          {(filterSubject!=="all"||filterType!=="all"||favouritesOnly||search||sortOrder!=="newest")&&<button type="button" className="lab-hub-clear-filters" onClick={()=>{setSearch("");setFilterSubject("all");setFilterType("all");setFavouritesOnly(false);setSortOrder("newest");}}>Clear filters</button>}
+          {(filterSubject!=="all"||filterTopic!=="all"||filterType!=="all"||favouritesOnly||search||sortOrder!=="newest")&&<button type="button" className="lab-hub-clear-filters" onClick={()=>{setSearch("");setFilterSubject("all");setFilterTopic("all");setFilterType("all");setFavouritesOnly(false);setSortOrder("newest");}}>Clear filters</button>}
         </div>
-        {filteredMaterials.length ? <div className="lab-hub-material-grid">{filteredMaterials.map(item=><MaterialCard key={item.id} item={item} onOpen={()=>{setSelectedMaterial(item);setFlashcardIndex(0);setFlashcardFlipped(false);setFlashcardDueOnly(false);}} onPractice={()=>void startAttempt(item)} onTimed={()=>void startAttempt(item,"timed")} onExam={()=>void startAttempt(item,"exam")} onFavourite={()=>void toggleFavourite(item)}/>)}</div> : materials.length ? <EmptyState icon={<Filter size={22}/>} title="No matching materials" text="Try a different subject, topic or material type, or clear your filters." action="Clear filters" onClick={()=>{setSearch("");setFilterSubject("all");setFilterType("all");setFavouritesOnly(false);setSortOrder("newest");}}/> : <EmptyState icon={<Library size={22}/>} title="Your library is waiting" text="Create your first revision pack, flashcard set, worked example collection or practice quiz." action="Create material" onClick={()=>setTab("create")}/>}
+        {filteredMaterials.length ? <div className="lab-hub-library-groups">{libraryGroups.map(group=><section className="lab-hub-library-subject" key={group.subject}>
+          <header><div><span>SUBJECT</span><h4>{group.subject}</h4></div><small>{group.topics.reduce((sum,topic)=>sum+topic.items.length,0)} materials</small></header>
+          {group.topics.map(topic=><section className="lab-hub-library-topic" key={topic.topic}>
+            <div className="lab-hub-library-topic-head"><h5>{topic.topic}</h5><span>{topic.items.length} {topic.items.length===1?"item":"items"}</span></div>
+            <div className="lab-hub-material-grid">{topic.items.map(item=><MaterialCard key={item.id} item={item} onOpen={()=>{setSelectedMaterial(item);setFlashcardIndex(0);setFlashcardFlipped(false);setFlashcardDueOnly(false);}} onPractice={()=>void startAttempt(item)} onTimed={()=>void startAttempt(item,"timed")} onExam={()=>void startAttempt(item,"exam")} onFavourite={()=>void toggleFavourite(item)}/>)}</div>
+          </section>)}
+        </section>)}</div> : materials.length ? <EmptyState icon={<Filter size={22}/>} title="No matching materials" text="Try a different subject, topic or material type, or clear your filters." action="Clear filters" onClick={()=>{setSearch("");setFilterSubject("all");setFilterTopic("all");setFilterType("all");setFavouritesOnly(false);setSortOrder("newest");}}/> : <EmptyState icon={<Library size={22}/>} title="Your library is waiting" text="Create your first revision pack, flashcard set, worked example collection or practice quiz." action="Create material" onClick={()=>setTab("create")}/>}
       </>}
     </section>}
 
