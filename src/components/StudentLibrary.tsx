@@ -22,6 +22,21 @@ type TeacherResource = {
   id: string; title: string; description: string; subject_name: string; topic?: string;
   resource_type?: string; storage_path: string; mime_type: string; file_size: number; created_at: string; updated_at?: string; metadata?: Record<string, any>;
 };
+type SubjectTopicGroup<T> = { subject: string; topic: string; items: T[] };
+function groupBySubjectAndTopic<T>(items: T[], getSubject: (item: T) => string, getTopic: (item: T) => string | undefined): SubjectTopicGroup<T>[] {
+  const groups = new Map<string, SubjectTopicGroup<T>>();
+  for (const item of items) {
+    const subject = getSubject(item).trim() || "General";
+    const topic = getTopic(item)?.trim() || "General materials";
+    const key = subject.toLocaleLowerCase() + "\\u0000" + topic.toLocaleLowerCase();
+    const existing = groups.get(key);
+    if (existing) existing.items.push(item);
+    else groups.set(key, { subject, topic, items: [item] });
+  }
+  return Array.from(groups.values()).sort((a, b) =>
+    a.subject.localeCompare(b.subject) || a.topic.localeCompare(b.topic));
+}
+
 type PreviewState = StudyMaterialPreview | { kind: "loading" } | { kind: "pdf" } | { kind: "image" } | { kind: "powerpoint" } | { kind: "word" };
 type StorageStatus = { used_bytes: number; quota_bytes: number; reserved_bytes: number; available_bytes: number; used_percent: number };
 const resourceTypes: ResourceType[] = ["Study notes", "Revision notes", "Worksheet", "Past paper", "Reference", "Other"];
@@ -444,6 +459,9 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     && matchesFilters(pack.content?.title || pack.subject_name + " study pack", pack.subject_name || "General", "Study pack", pack.topic || ""));
   const visiblePersonalFiles = filterSource === "Teacher" ? [] : files.filter(item =>
     matchesFilters(item.name, subjectName(item, subjects), item.resourceType || "Study notes", item.topic || ""));
+  const teacherGroups = groupBySubjectAndTopic(visibleTeacherFiles, item => item.subject_name || "General", item => item.topic);
+  const studyPackGroups = groupBySubjectAndTopic(visibleStudyPacks, item => item.subject_name || "General", item => item.topic);
+  const personalGroups = groupBySubjectAndTopic(visiblePersonalFiles, item => subjectName(item, subjects), item => item.topic);
 
   function downloadResource(resource: StudentResource) { downloadFile(resource); }
 
