@@ -46,3 +46,9 @@
 .maths-investigation-lab button:focus-visible,.maths-investigation-lab input:focus-visible,.maths-investigation-lab select:focus-visible,.maths-investigation-lab textarea:focus-visible{outline:3px solid var(--focus-ring,#8b7cf6);outline-offset:2px}
 @media(max-width:760px){.maths-investigation-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.maths-investigation-grid{grid-template-columns:1fr}}
 @media(max-width:420px){.maths-investigation-tabs{grid-template-columns:1fr}.maths-investigation-tabs button{align-items:center}}
+
+.maths-investigation-save{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.8rem 1rem;border:1px solid var(--border-subtle,rgba(32,52,82,.14));border-radius:14px;background:var(--surface-card,rgba(255,255,255,.72))}
+.maths-investigation-save button{border:0;border-radius:999px;padding:.65rem .95rem;background:var(--accent,#6554c0);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.maths-investigation-save button:disabled{opacity:.55;cursor:not-allowed}
+.maths-investigation-save span{font-size:.78rem;color:var(--text-secondary,#45536a)}
+@media(max-width:600px){.maths-investigation-save{align-items:stretch}.maths-investigation-save button{width:100%}}
