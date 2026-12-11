@@ -36,3 +36,11 @@ test("Maths Lab probability uses a defined six-outcome sample space", () => {
 test("Mathematical investigations are integrated into the existing Mathematics Lab", () => {
   assert.match(subjectLabs, /<MathsInvestigationLab studentId=/);
 });
+
+test("Maths investigations save learner-owned practice and retry cloud sync", () => {
+  assert.match(maths, /saveLabActivityAttempt/);
+  assert.match(maths, /listPendingLabActivityAttempts/);
+  assert.match(maths, /syncLabPracticeRecord/);
+  assert.match(maths, /assessmentType: "personal_practice"/);
+  assert.match(maths, /correct: null/);
+});
