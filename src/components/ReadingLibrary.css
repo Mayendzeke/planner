@@ -792,3 +792,11 @@
 .reading-glossary-search{display:flex;align-items:center;gap:.55rem;margin-top:1rem;padding:.55rem .7rem;border:1px solid var(--border,rgba(10,25,49,.14));border-radius:11px;background:var(--panel,#F4F0EC);color:var(--muted,rgba(10,25,49,.7))}.reading-glossary-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text,#0A1931);font:inherit;font-size:.85rem}.reading-glossary-search span{white-space:nowrap;font-size:.7rem;font-weight:750}.reading-glossary-empty{margin:.8rem 0 0;color:var(--muted,rgba(10,25,49,.7));font-size:.85rem}
 
 .reading-glossary-tools{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-top:1rem}.reading-glossary-tools .reading-glossary-search{flex:1;margin-top:0;min-width:min(100%,230px)}.reading-glossary-practice-toggle,.reading-glossary-reveal{border:1px solid var(--accent,#5D45C8);border-radius:10px;padding:.58rem .8rem;background:transparent;color:var(--accent,#5D45C8);font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}.reading-glossary-practice-toggle[aria-pressed=true]{background:var(--accent,#5D45C8);color:white}.reading-glossary-reveal{margin-top:.55rem;padding:.42rem .65rem;font-size:.72rem}.reading-glossary dl>div:has(.reading-glossary-reveal){display:flex;flex-direction:column;align-items:flex-start;gap:.2rem}
+
+
+/* Comprehension progress summary */
+.reading-comprehension-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 16px;padding:12px;border:1px solid rgba(119,105,170,.16);border-radius:16px;background:rgba(255,255,255,.48)}
+.reading-comprehension-summary>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.reading-comprehension-summary strong{font-size:1.25rem;line-height:1.2;color:var(--reading-ink,#30284a);font-variant-numeric:tabular-nums}
+.reading-comprehension-summary span{font-size:.72rem;color:var(--reading-muted,#77718a);line-height:1.35}
+@media(max-width:560px){.reading-comprehension-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}}
