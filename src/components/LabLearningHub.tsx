@@ -262,7 +262,7 @@ export default function LabLearningHub({
       if (!restored.length) return;
       setAttempts(current => {
         const merged = new Map(current.map(item => [item.id, item]));
-        for (const item of restored) if (!merged.has(item.id)) merged.set(item.id, { ...item, syncStatus: "local" });
+        for (const item of restored) if (!merged.has(item.id)) merged.set(item.id, item);
         const result = [...merged.values()].sort((a, b) => b.created_at.localeCompare(a.created_at));
         saveLocal(storageKey + ":attempts", result);
         return result;
@@ -325,7 +325,7 @@ export default function LabLearningHub({
             // Keep the durable offline queue in step with the existing,
             // schema-compatible Supabase attempt upsert.
             await Promise.all(pendingAttempts.map(item =>
-              setLabActivityAttemptSyncStatus(studentId, item.id, "synced").catch(() => undefined)
+              setLabActivityAttemptSyncStatus(studentId, item.id, "synced", item).catch(() => undefined)
             ));
           }
         }
