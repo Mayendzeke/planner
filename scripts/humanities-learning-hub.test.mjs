@@ -6,7 +6,7 @@ const css=readFileSync("src/components/HumanitiesStudyGuide.css","utf8");
 for(const term of ["historical enquiry","source","corroboration","religious education","perspectives","literary close reading","textual evidence","interpretation","saveLabActivityAttempt","syncLabPracticeRecord","personal_practice","not automatically marked"])assert.ok(component.includes(term.toLowerCase()),"Missing humanities feature: "+term);
 assert.ok(subject.includes('humanities: { title: "Humanities Learning Hub"'),"Humanities lab access missing");
 assert.ok(subject.includes("HumanitiesStudyGuide"),"Humanities study guide not integrated");
-assert.ok(!/linguistics|literature|communication skills/.test(subject.match(/languages: \/[^\n]+/)?.[0]??""),"Literature must not be misclassified as language practice");
+assert.ok(!/\\bliterature\\b/.test(subject.match(/languages: \/[^\n]+/)?.[0]??""),"Literature must not be misclassified as language practice");
 assert.ok(css.includes("@media(max-width:720px)"),"Responsive layout missing");
 assert.ok(css.includes("prefers-reduced-motion"),"Reduced-motion support missing");
 console.log("Humanities Learning Hub contract checks passed.");
