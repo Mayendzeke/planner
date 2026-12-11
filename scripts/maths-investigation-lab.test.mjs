@@ -39,6 +39,8 @@ test("Mathematical investigations are integrated into the existing Mathematics L
 
 test("Maths investigations save learner-owned practice and retry cloud sync", () => {
   assert.match(maths, /saveLabActivityAttempt/);
+  assert.match(maths, /listLabActivityAttempts/);
+  assert.match(maths, /Your latest saved Maths investigation has been restored/);
   assert.match(maths, /listPendingLabActivityAttempts/);
   assert.match(maths, /syncLabPracticeRecord/);
   assert.match(maths, /assessmentType: "personal_practice"/);
