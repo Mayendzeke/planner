@@ -17,7 +17,9 @@ test("learner catalogue loads explicitly visible books without publishing their 
 test("readable draft catalogue entries open as previews while incomplete manuscripts remain unavailable", () => {
   assert.match(reader, /const isReadableBook=\(book:Book\)=>book\.studyspace_book_chapters\.length>0&&book\.studyspace_book_chapters\.every\(chapter=>Boolean\(chapter\.body\?\.trim\(\)\)\)/);
   assert.match(reader, /className="reading-card-open" onClick=\{\(\)=>setSelectedBook\(book\)\}/);
-  assert.match(reader, /disabled=\{!isReadableBook\(detailBook!\)\}/);\n  assert.match(reader, /!isReadableBook\(detailBook!\)\?'Chapters unavailable'/);\n  assert.match(reader, /detailBook!\.status==='draft'\?'Read preview'/);
+  assert.match(reader, /disabled=\{!isReadableBook\(detailBook!\)\}/);
+  assert.match(reader, /!isReadableBook\(detailBook!\)\?'Chapters unavailable'/);
+  assert.match(reader, /detailBook!\.status==='draft'\?'Read preview'/);
   assert.match(reader, /Preview edition/);
   assert.match(reader, /Coming soon/);
 });
