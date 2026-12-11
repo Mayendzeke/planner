@@ -6,8 +6,10 @@ const maths = await readFile(new URL("../src/components/MathsInvestigationLab.ts
 const subjectLabs = await readFile(new URL("../src/components/SubjectLabs.tsx", import.meta.url), "utf8");
 
 test("Maths Lab provides a typed polynomial function plotter without dynamic code execution", () => {
-  assert.match(maths, /function parseQuadraticFunction/);
+  assert.match(maths, /function parseFunctionExpression/);
   assert.match(maths, /x\^2/);
+  assert.match(maths, /Math\.sin/);
+  assert.match(maths, /Math\.sqrt/);
   assert.match(maths, /Number\.isFinite/);
   assert.doesNotMatch(maths, /\beval\s*\(|new Function/);
   assert.match(maths, /Graph of /);
