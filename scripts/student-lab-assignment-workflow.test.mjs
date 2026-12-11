@@ -10,8 +10,13 @@ test("Student Labs loads only practicals assigned to the signed-in learner and e
   assert.ok(practicals.includes('.eq("learner_id", studentId)'));
   assert.ok(practicals.includes('.in("lab_area", areas)'));
   assert.ok(subjectLabs.includes("<AssignedLabPracticals"));
-  assert.ok(subjectLabs.includes('activeLab.key === "maths" ? ["maths"]'));
-  assert.ok(subjectLabs.includes('area !== "environment"'));
+  assert.ok(subjectLabs.includes("assignmentAreas[activeLab.key]"));
+  assert.ok(subjectLabs.includes("activeLab.scienceAreas"));
+  for (const area of ["geography", "business", "accounting", "computing", "agriculture", "engineering", "languages", "hospitality", "design"]) {
+    assert.ok(subjectLabs.includes(area));
+    assert.ok(practicals.includes(area));
+  }
+  assert.ok(practicals.includes("environment"));
 });
 
 test("Learners submit a written reflection into the existing teacher-review notebook", () => {

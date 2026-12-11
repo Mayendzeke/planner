@@ -18,6 +18,7 @@ export default function MathsLab() {
   const [coefficient, setCoefficient] = useState(3);
   const [constant, setConstant] = useState(5);
   const [answer, setAnswer] = useState("");
+  const [afterSubtract, setAfterSubtract] = useState("");
   const [checked, setChecked] = useState(false);
   const [slope, setSlope] = useState(1);
   const [intercept, setIntercept] = useState(1);
@@ -77,11 +78,12 @@ export default function MathsLab() {
           <span className="eyebrow">EQUATION BALANCE</span><h2>Keep both sides equal</h2>
           <p>Solve the equation by undoing addition first, then multiplication. The same operation must be applied to both sides.</p>
           <div className="algebra-equation"><span>{coefficient}x + {constant}</span><b>=</b><span>{rightSide}</span></div>
-          <div className="maths-lab-control"><label htmlFor="algebra-coefficient">Coefficient of x <strong>{coefficient}</strong></label><input id="algebra-coefficient" type="range" min="1" max="8" value={coefficient} onChange={event => {setCoefficient(Number(event.target.value));setChecked(false);setAnswer("");}}/></div>
-          <div className="maths-lab-control"><label htmlFor="algebra-constant">Constant <strong>{constant}</strong></label><input id="algebra-constant" type="range" min="0" max="15" value={constant} onChange={event => {setConstant(Number(event.target.value));setChecked(false);setAnswer("");}}/></div>
+          <div className="maths-lab-control"><label htmlFor="algebra-coefficient">Coefficient of x <strong>{coefficient}</strong></label><input id="algebra-coefficient" type="range" min="1" max="8" value={coefficient} onChange={event => {setCoefficient(Number(event.target.value));setChecked(false);setAnswer("");setAfterSubtract("");}}/></div>
+          <div className="maths-lab-control"><label htmlFor="algebra-constant">Constant <strong>{constant}</strong></label><input id="algebra-constant" type="range" min="0" max="15" value={constant} onChange={event => {setConstant(Number(event.target.value));setChecked(false);setAnswer("");setAfterSubtract("");}}/></div>
+          <label className="maths-lab-answer-input" htmlFor="algebra-step-one">After subtracting {constant}, what remains on the right?<input id="algebra-step-one" type="number" value={afterSubtract} onChange={event => {setAfterSubtract(event.target.value);setChecked(false);}} placeholder="Enter the new right side"/></label>
           <label className="maths-lab-answer-input" htmlFor="algebra-answer">Your value for x<input id="algebra-answer" type="number" value={answer} onChange={event => {setAnswer(event.target.value);setChecked(false);}} placeholder="Enter your answer"/></label>
-          <button className="primary-button" type="button" disabled={answer.trim() === ""} onClick={() => setChecked(true)}>Check answer</button>
-          {checked && <p className={Number(answer) === solution ? "maths-lab-feedback correct" : "maths-lab-feedback"} role="status">{Number(answer) === solution ? "Correct. Both sides balance when x = 4." : "Not quite. Try reversing the addition before dividing by the coefficient."}</p>}
+          <button className="primary-button" type="button" disabled={afterSubtract.trim() === "" || answer.trim() === ""} onClick={() => setChecked(true)}>Check both steps</button>
+          {checked && <p className={Number(afterSubtract) === rightSide - constant && Number(answer) === solution ? "maths-lab-feedback correct" : "maths-lab-feedback"} role="status">{Number(afterSubtract) !== rightSide - constant ? "Step 1 needs attention: subtract " + constant + " from both sides." : Number(answer) !== solution ? "Step 1 is correct. Now divide " + (rightSide - constant) + " by " + coefficient + " to isolate x." : "Both steps are correct. You have kept the equation balanced and found x = 4."}</p>}
         </div>
         <aside className="maths-lab-result-card"><span className="eyebrow">WORKED STEPS</span><h3>Undo one operation at a time</h3><ol className="maths-lab-steps"><li><b>{coefficient}x + {constant} = {rightSide}</b><span>Start with the original equation.</span></li><li><b>{coefficient}x = {rightSide - constant}</b><span>Subtract {constant} from both sides.</span></li><li><b>x = {rightSide - constant} ÷ {coefficient}</b><span>Divide both sides by {coefficient}.</span></li><li><b>x = 4</b><span>The unknown is isolated.</span></li></ol><div className="maths-lab-equilibrium"><CheckCircle2 size={17}/> Both sides remain equal at every step.</div></aside>
       </article>}

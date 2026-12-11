@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const component=readFileSync("src/components/HospitalityTourismPracticalLab.tsx","utf8");
+const css=readFileSync("src/components/HospitalityTourismPracticalLab.css","utf8");
+const integration=readFileSync("src/components/SubjectLabs.tsx","utf8");
+for(const feature of ["Menu cost and selling price","Food-cost percentage","Room occupancy and revenue","RevPAR","Service recovery role-play","Responsible tour-group planning","allergen","listPendingLabActivityAttempts","saveLabActivityAttempt","syncLabPracticeRecord","personal_practice","not a live hotel"])assert.ok(component.includes(feature),"Missing hospitality feature: "+feature);
+assert.ok(css.includes("@media(max-width:720px)"),"Mobile layout missing");
+assert.ok(css.includes("prefers-reduced-motion"),"Reduced-motion support missing");
+assert.ok(integration.includes("HospitalityTourismPracticalLab"),"Hospitality practical not integrated");
+assert.ok(integration.includes('activeLab.key === "hospitality"') && integration.includes("studentId && <HospitalityTourismPracticalLab"),"Hospitality practical must require learner context");
+console.log("Hospitality & Tourism practical workspace contract checks passed.");

@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const source=readFileSync("src/components/SubjectLabs.tsx","utf8");
+assert.ok(source.includes('type LabKey = "general" | "humanities"'),"General learning hub key is missing");
+assert.ok(source.includes('general: { title: "Subject Learning Hub"'),"General hub card metadata is missing");
+assert.ok(source.includes('else if (subject.name.trim()) add("general", subject.name.trim(), false)'),"Unclassified registered subjects must receive a general learning hub");
+assert.ok(source.includes('if (!parent.keys.length) { if (source.subjectName.trim()) add("general", source.subjectName.trim(), true); continue; }'),"Unclassified teacher-assigned subjects must receive a general learning hub");
+assert.ok(source.includes('activeLab.key === "general"'),"General study workspace is not rendered");
+assert.ok(source.includes("teacher-approved material"),"General workspace must require approved source material");
+assert.ok(source.includes("does not claim syllabus alignment"),"General workspace must not invent syllabus alignment");
+assert.ok(source.includes('activeLab.key === "humanities"'),"Humanities pathway must remain available");
+console.log("Subject Learning Hub fallback contract checks passed.");

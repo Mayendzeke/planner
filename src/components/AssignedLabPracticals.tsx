@@ -3,7 +3,7 @@ import { AlertCircle, CalendarClock, CheckCircle2, ClipboardList, Send, X } from
 import { supabase } from "../lib/supabase";
 import "./AssignedLabPracticals.css";
 
-type LabArea = "maths" | "physics" | "chemistry" | "biology";
+type LabArea = "maths" | "physics" | "chemistry" | "biology" | "environment" | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
 type Assignment = {
   id: string;
   learner_id: string;
@@ -25,7 +25,14 @@ type WorkRecord = {
   score: number | null;
   feedback: string;
 };
-const labelFor = (area: LabArea) => area === "maths" ? "Mathematics" : area[0].toUpperCase() + area.slice(1);
+const areaLabels: Record<LabArea, string> = {
+  maths: "Mathematics", physics: "Physics", chemistry: "Chemistry", biology: "Biology",
+  environment: "Environmental Science", geography: "Geography", business: "Business & Economics",
+  accounting: "Accounting", computing: "ICT & Computer Science", agriculture: "Agriculture",
+  engineering: "Design & Technology", languages: "Languages", hospitality: "Hospitality & Tourism",
+  design: "Art & Design",
+};
+const labelFor = (area: LabArea) => areaLabels[area];
 const when = (value: string | null) => value ? new Date(value).toLocaleString() : "No due date";
 
 export default function AssignedLabPracticals({ studentId, areas }: { studentId?: string | null; areas: LabArea[] }) {

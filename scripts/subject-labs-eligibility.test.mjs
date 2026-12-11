@@ -40,3 +40,7 @@ test("assigned modules are scoped to the signed-in learner and released assessme
   assert.match(source, /available_at/);
   assert.match(source, /eq\("is_published", true\)/);
 });
+
+test("Additional Maths aliases are recognized as a Mathematics Lab subject", () => {
+  assert.match(source, /additional maths/);
+});

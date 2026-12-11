@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft, Atom, BriefcaseBusiness, Calculator, CheckCircle2,
+  ArrowLeft, Atom, BookOpen, BriefcaseBusiness, Calculator, CheckCircle2,
   ChevronRight, CircleHelp, Code2, Cog, Globe, Languages,
   Microscope, Palette, Sprout, TrendingUp, Utensils, Zap,
 } from "lucide-react";
@@ -11,14 +11,48 @@ import MathEquationStudio from "./MathEquationStudio";
 import AssignedLabPracticals from "./AssignedLabPracticals";
 import LabLearningHub from "./LabLearningHub";
 import LabGraphSheet, { type LabGraphConfig } from "./LabGraphSheet";
+import AccountingLedgerLab from "./AccountingLedgerLab";
+import MathsInvestigationLab from "./MathsInvestigationLab";
+import AdditionalMaths519Lab from "./AdditionalMaths519Lab";
+import ScienceInvestigationLab from "./ScienceInvestigationLab";
+import BiologyPracticalLab from "./BiologyPracticalLab";
+import ChemistryPracticalLab from "./ChemistryPracticalLab";
+import PhysicsPracticalLab from "./PhysicsPracticalLab";
+import EnvironmentalPracticalLab from "./EnvironmentalPracticalLab";
+import GeographyPracticalLab from "./GeographyPracticalLab";
+import AgriculturePracticalLab from "./AgriculturePracticalLab";
+import DesignTechnologyPracticalLab from "./DesignTechnologyPracticalLab";
+import HospitalityTourismPracticalLab from "./HospitalityTourismPracticalLab";
+import ArtDesignPracticalStudio from "./ArtDesignPracticalStudio";
+import LanguagePracticalStudio from "./LanguagePracticalStudio";
+import HumanitiesStudyGuide from "./HumanitiesStudyGuide";
 import "./SubjectLabs.css";
 
-type LabKey = "maths" | "science" | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
+type LabKey = "general" | "humanities" | "maths" | "science" | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
 type ScienceArea = "physics" | "chemistry" | "biology" | "environment";
+type LabArea = "maths" | ScienceArea | "geography" | "business" | "accounting" | "computing" | "agriculture" | "engineering" | "languages" | "hospitality" | "design";
 type LabAccess = { key: LabKey; subjects: string[]; modules: string[]; scienceAreas: ScienceArea[] };
 type AssignedLabSource = { subjectName: string; topics: string[] };
 
+const assignmentAreas: Record<LabKey, LabArea[]> = {
+  general: [],
+  humanities: [],
+  maths: ["maths"],
+  science: ["physics", "chemistry", "biology", "environment"],
+  geography: ["geography"],
+  business: ["business"],
+  accounting: ["accounting"],
+  computing: ["computing"],
+  agriculture: ["agriculture"],
+  engineering: ["engineering"],
+  languages: ["languages"],
+  hospitality: ["hospitality"],
+  design: ["design"],
+};
+
 const labMeta: Record<LabKey, { title: string; subtitle: string; icon: typeof Calculator; colour: string }> = {
+  general: { title: "Subject Learning Hub", subtitle: "Organise teacher-approved notes, revision, practice questions and study plans for this subject.", icon: BookOpen, colour: "blue" },
+  humanities: { title: "Humanities Learning Hub", subtitle: "Study History, Religious Education and Literature through evidence, interpretation and structured writing.", icon: BookOpen, colour: "teal" },
   maths: { title: "Mathematics Lab", subtitle: "Explore numbers, equations, graphs, shapes and probability.", icon: Calculator, colour: "violet" },
   science: { title: "Science Lab", subtitle: "Explore physics, chemistry, biology and environmental science through safe simulations.", icon: Atom, colour: "blue" },
   geography: { title: "Geography Lab", subtitle: "Work with climate, map scale, coordinates and population data.", icon: Globe, colour: "teal" },
@@ -33,7 +67,9 @@ const labMeta: Record<LabKey, { title: string; subtitle: string; icon: typeof Ca
 };
 
 const aliases: Record<LabKey, RegExp> = {
-  maths: /\b(math|maths|mathematics|additional mathematics|further mathematics|pure mathematics|applied mathematics|statistics|numeracy|calculus|algebra)\b/i,
+  general: /$^/,
+  humanities: /\b(history|historical studies|religious education|religious studies|religion|literature|world literature|english literature|siswati literature)\b/i,
+  maths: /\b(math|maths|mathematics|additional maths|additional mathematics|further mathematics|pure mathematics|applied mathematics|statistics|numeracy|calculus|algebra)\b/i,
   science: /\b(science|combined science|integrated science|general science|physical science|environmental science|biology|biological sciences|life sciences|chemistry|chemical science|physics|physical sciences)\b/i,
   geography: /\b(geography|physical geography|human geography|geology|geomorphology|climatology|cartography|geospatial|gis)\b/i,
   business: /\b(business|business studies|business management|business administration|commerce|economics|marketing|entrepreneurship|enterprise|management studies)\b/i,
@@ -41,7 +77,7 @@ const aliases: Record<LabKey, RegExp> = {
   computing: /\b(ict|computer science|computing|information technology|software development|software engineering|programming|coding|cybersecurity|data science|computer studies|digital technology)\b/i,
   agriculture: /\b(agriculture|agricultural science|agronomy|crop science|animal production|animal husbandry|horticulture|soil science|agricultural technology)\b/i,
   engineering: /\b(engineering|design and technology|design technology|mechanical engineering|civil engineering|electrical engineering|electronics|technical drawing|construction technology)\b/i,
-  languages: /\b(english|siswati|siSwati|french|portuguese|spanish|mandarin|chinese|arabic|german|language|linguistics|literature|communication skills)\b/i,
+  languages: /\b(english|siswati|siSwati|french|portuguese|spanish|mandarin|chinese|arabic|german|language|linguistics|communication skills)\b/i,
   hospitality: /\b(hospitality|tourism|hotel management|food and nutrition|food studies|culinary|catering|restaurant management|travel and tourism)\b/i,
   design: /\b(art and design|art|visual arts|graphic design|fashion design|creative arts|fine art|media studies|photography)\b/i,
 };
@@ -73,7 +109,7 @@ function classifySubject(value: string): { keys: LabKey[]; scienceAreas: Science
   // is not enough (for example, Computer Science or Agricultural Science).
   const hasExperimentalScience = areas.length > 0 || isGeneralScience;
   for (const key of Object.keys(aliases) as LabKey[]) {
-    if (aliases[key].test(value) && !(key === "science" && !hasExperimentalScience)) keys.push(key);
+    if (aliases[key].test(value) && !(key === "science" && !hasExperimentalScience) && !(key === "languages" && aliases.humanities.test(value))) keys.push(key);
   }
   if (keys.includes("science") && isGeneralScience) areas.push("physics", "chemistry", "biology", "environment");
   return { keys: [...new Set(keys)], scienceAreas: [...new Set(areas)] };
@@ -81,6 +117,8 @@ function classifySubject(value: string): { keys: LabKey[]; scienceAreas: Science
 function classifyAssignedModule(value: string): { keys: LabKey[]; scienceAreas: ScienceArea[] } {
   const candidates = moduleCandidates(value);
   const strictAliases: Record<LabKey, RegExp> = {
+    general: /$^/,
+    humanities: /^(history|historical studies|religious education|religious studies|religion|literature|world literature|english literature|siswati literature)$/,
     maths: /^(mathematics|maths|additional mathematics|additional maths|further mathematics|pure mathematics|applied mathematics|statistics|calculus|algebra|probability|geometry|trigonometry|linear algebra)$/,
     science: /^(science|general science|combined science|integrated science|physical science|environmental science|biology|biological sciences|life sciences|cell biology|cell structure|photosynthesis|chemistry|chemical science|acids and bases|chemical bonding|stoichiometry|physics|physical sciences|forces and motion|electric circuits|anatomy|physiology|ecology|ecosystems|biodiversity|conservation|climate change|pollution|sustainability|genetics|mechanics|optics)$/,
     geography: /^(geography|physical geography|human geography|geology|geomorphology|climatology|cartography|gis|geospatial studies)$/,
@@ -89,7 +127,7 @@ function classifyAssignedModule(value: string): { keys: LabKey[]; scienceAreas: 
     computing: /^(ict|computer science|computing|information technology|software development|software engineering|programming|coding|cybersecurity|data science|computer studies|digital technology)$/,
     agriculture: /^(agriculture|agricultural science|agronomy|crop science|animal production|animal husbandry|horticulture|soil science|agricultural technology)$/,
     engineering: /^(engineering|design and technology|design technology|mechanical engineering|civil engineering|electrical engineering|electronics|technical drawing|construction technology)$/,
-    languages: /^(english|siswati|french|portuguese|spanish|mandarin|chinese|arabic|german|language|linguistics|literature|communication skills)$/,
+    languages: /^(english|siswati|french|portuguese|spanish|mandarin|chinese|arabic|german|language|linguistics|communication skills)$/,
     hospitality: /^(hospitality|tourism|hotel management|food and nutrition|food studies|culinary arts|catering|restaurant management|travel and tourism)$/,
     design: /^(art and design|art|visual arts|graphic design|fashion design|creative arts|fine art|media studies|photography)$/,
   };
@@ -192,11 +230,12 @@ function buildLabAccess(subjects: Subject[], assignedSources: AssignedLabSource[
   };
   for (const subject of subjects) {
     const match = classifySubject(subject.name);
-    for (const key of match.keys) add(key, subject.name, false, match.scienceAreas);
+    if (match.keys.length) for (const key of match.keys) add(key, subject.name, false, match.scienceAreas);
+    else if (subject.name.trim()) add("general", subject.name.trim(), false);
   }
   for (const source of assignedSources) {
     const parent = classifyAssignedModule(source.subjectName);
-    if (!parent.keys.length) continue;
+    if (!parent.keys.length) { if (source.subjectName.trim()) add("general", source.subjectName.trim(), true); continue; }
     const topicMatches = source.topics.map(topic => ({ topic, match: classifyAssignedModule(topic) }))
       .filter(item => item.match.keys.some(key => parent.keys.includes(key)));
     const topicScienceAreas = [...new Set(topicMatches
@@ -230,7 +269,7 @@ export default function SubjectLabs({ subjects, studentId }: { subjects: Subject
           <div className="subject-labs-back"><button type="button" className="secondary-button" onClick={() => setSelected(null)}><ArrowLeft size={15}/> All available labs</button><span>{labMeta[activeLab.key].title}</span></div>
           <AssignedLabPracticals
             studentId={studentId ?? null}
-            areas={activeLab.key === "maths" ? ["maths"] : activeLab.key === "science" ? activeLab.scienceAreas.filter((area): area is "physics" | "chemistry" | "biology" => area !== "environment") : []}
+            areas={activeLab.key === "science" ? activeLab.scienceAreas : assignmentAreas[activeLab.key]}
           />
           <LabLearningHub
             studentId={studentId ?? null}
@@ -243,17 +282,25 @@ export default function SubjectLabs({ subjects, studentId }: { subjects: Subject
               <h3>Explore and experiment</h3>
               <p>Subject-specific simulations and tools are available alongside your shared learning workspace.</p>
             </header>
-            {activeLab.key === "maths" && <><MathsLab/><MathEquationStudio studentId={studentId ?? null} subjectName={activeLab.subjects[0] ?? activeLab.modules[0] ?? "Mathematics"}/></>}
+            {activeLab.key === "maths" && <><MathsLab/><MathsInvestigationLab studentId={studentId ?? null} registeredSubjects={activeLab.subjects} assignedModules={activeLab.modules}/><MathEquationStudio studentId={studentId ?? null} subjectName={activeLab.subjects[0] ?? activeLab.modules[0] ?? "Mathematics"}/></>}
+            {activeLab.key === "maths" && studentId && activeLab.subjects.some(name => /\b519\b/.test(name) && /additional\s+maths|additional\s+mathematics/i.test(name)) && <AdditionalMaths519Lab studentId={studentId}/>}
             {activeLab.key === "science" && <ScienceLab areas={activeLab.scienceAreas.length ? activeLab.scienceAreas : ["physics", "chemistry", "biology"]}/>}
-            {activeLab.key === "geography" && <GeographyLab/>}
+            {activeLab.key === "science" && studentId && <ScienceInvestigationLab studentId={studentId} areas={activeLab.scienceAreas.length ? activeLab.scienceAreas : ["physics", "chemistry", "biology"]}/> }
+            {activeLab.key === "science" && studentId && activeLab.scienceAreas.includes("chemistry") && <ChemistryPracticalLab studentId={studentId}/> }
+            {activeLab.key === "science" && studentId && activeLab.scienceAreas.includes("physics") && <PhysicsPracticalLab studentId={studentId}/> }
+            {activeLab.key === "science" && studentId && activeLab.scienceAreas.includes("biology") && <BiologyPracticalLab studentId={studentId}/> }
+            {activeLab.key === "science" && studentId && activeLab.scienceAreas.includes("environment") && <EnvironmentalPracticalLab studentId={studentId}/> }
+            {activeLab.key === "geography" && <><GeographyLab/>{studentId && <GeographyPracticalLab studentId={studentId}/>}</> }
             {activeLab.key === "business" && <BusinessLab/>}
-            {activeLab.key === "accounting" && <AccountingLab/>}
+            {activeLab.key === "accounting" && <AccountingLab studentId={studentId ?? null}/>}
             {activeLab.key === "computing" && <ComputingLab/>}
-            {activeLab.key === "agriculture" && <AgricultureLab/>}
-            {activeLab.key === "engineering" && <EngineeringLab/>}
-            {activeLab.key === "languages" && <LanguageLab/>}
-            {activeLab.key === "hospitality" && <HospitalityLab/>}
-            {activeLab.key === "design" && <DesignLab/>}
+            {activeLab.key === "agriculture" && <><AgricultureLab/>{studentId && <AgriculturePracticalLab studentId={studentId}/>}</> }
+            {activeLab.key === "engineering" && <><EngineeringLab/>{studentId && <DesignTechnologyPracticalLab studentId={studentId}/>}</>}
+            {activeLab.key === "general" && <section className="subject-lab-workspace"><LabHeading eyebrow="SUBJECT REVISION WORKSPACE" title="Your subject, your study space" description="Use the shared Learning Hub above to create revision notes, flashcards, quizzes, worked examples, glossaries, concept maps, study plans and question banks from your own notes and teacher-approved material. No unverified syllabus topics or automatic marks are added here."/><div className="subject-lab-panel"><h3>Study workflow</h3><ol><li>Choose one topic from your class notes or teacher's instructions.</li><li>Add your approved material to the Learning Hub.</li><li>Create a revision resource or question set.</li><li>Practise, review explanations and retake where useful.</li><li>Ask your teacher to clarify any content that is not covered by your source material.</li></ol><p className="subject-lab-note">This general workspace supports subjects without a dedicated practical lab. It does not claim syllabus alignment or generate subject facts without source material.</p></div></section>}
+            {activeLab.key === "humanities" && <HumanitiesStudyGuide studentId={studentId ?? undefined} subjects={[...activeLab.subjects, ...activeLab.modules]}/>}
+            {activeLab.key === "languages" && <><LanguageLab/>{studentId && <LanguagePracticalStudio studentId={studentId} subjects={[...activeLab.subjects, ...activeLab.modules]}/>}</>}
+            {activeLab.key === "hospitality" && <><HospitalityLab/>{studentId && <HospitalityTourismPracticalLab studentId={studentId}/>}</>}
+            {activeLab.key === "design" && <><DesignLab/>{studentId && <ArtDesignPracticalStudio studentId={studentId}/>}</>}
           </section>
         </>
       ) : (
@@ -337,11 +384,12 @@ function ChemistryTools() {
   const [temperature, setTemperature] = useState(25);
   const [concentration, setConcentration] = useState(2);
   const [surfaceArea, setSurfaceArea] = useState(2);
-  const rate = (temperature / 20) * concentration * surfaceArea;
+  const temperatureFactor = Math.pow(2, (temperature - 20) / 10);
+  const rate = temperatureFactor * concentration * surfaceArea;
   return <><ToolTabs value={tab} onChange={setTab} options={[{value:"ph",label:"pH & indicators"},{value:"dilution",label:"Dilution"},{value:"rate",label:"Reaction rate"}]}/>
     {tab === "ph" && <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>pH scale explorer</h3><p>Move along the scale to compare acidic, neutral and alkaline solutions. This is a model only; do not mix chemicals.</p><RangeField label="pH value" value={ph} min={0} max={14} onChange={setPh}/><div className="subject-lab-ph-scale"><span>Acidic</span><i style={{left:(ph/14*100)+"%"}}/><span>Neutral</span><span>Alkaline</span></div></section><aside className="subject-lab-panel subject-lab-results"><Result label="Classification" value={ph < 7 ? "Acidic" : ph === 7 ? "Neutral" : "Alkaline"}/><Result label="Indicator model" value={ph < 4 ? "Red / orange" : ph < 7 ? "Yellow" : ph === 7 ? "Green" : ph < 11 ? "Blue" : "Purple"}/><Result label="Distance from neutral" value={Math.abs(7 - ph) + " pH units"}/></aside></div>}
     {tab === "dilution" && <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>Solution dilution planner</h3><p>Use C₁V₁ = C₂V₂ to estimate the concentration after adding solvent.</p><RangeField label="Starting concentration" value={stockConcentration} min={0.1} max={5} step={0.1} unit=" mol/L" onChange={setStockConcentration}/><RangeField label="Starting volume" value={stockVolume} min={10} max={250} step={5} unit=" mL" onChange={setStockVolume}/><RangeField label="Final volume" value={Math.max(finalVolume, stockVolume)} min={stockVolume} max={500} step={10} unit=" mL" onChange={setFinalVolume}/></section><aside className="subject-lab-panel subject-lab-results"><Result label="Final concentration" value={(stockConcentration * stockVolume / Math.max(finalVolume, stockVolume)).toFixed(3) + " mol/L"}/><Result label="Solvent added" value={Math.max(0, Math.max(finalVolume, stockVolume) - stockVolume) + " mL"}/></aside></div>}
-    {tab === "rate" && <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>Reaction-rate variables</h3><p>Explore how temperature, concentration and exposed surface area can affect reaction rate in a simplified model.</p><RangeField label="Temperature" value={temperature} min={5} max={80} unit=" °C" onChange={setTemperature}/><RangeField label="Concentration" value={concentration} min={0.5} max={5} step={0.5} unit=" relative" onChange={setConcentration}/><RangeField label="Surface area" value={surfaceArea} min={1} max={5} unit="×" onChange={setSurfaceArea}/></section><aside className="subject-lab-panel subject-lab-results"><Result label="Relative rate index" value={rate.toFixed(2)}/><Result label="Compared with 20°C baseline" value={(rate/(concentration*surfaceArea)).toFixed(2)+"×"}/><p className="subject-lab-note">This illustrative index demonstrates trends; it is not an experimentally measured rate constant.</p></aside></div>}
+    {tab === "rate" && <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>Reaction-rate variables</h3><p>Explore how temperature, concentration and exposed surface area can affect reaction rate in a simplified model.</p><RangeField label="Temperature" value={temperature} min={5} max={80} unit=" °C" onChange={setTemperature}/><RangeField label="Concentration" value={concentration} min={0.5} max={5} step={0.5} unit=" relative" onChange={setConcentration}/><RangeField label="Surface area" value={surfaceArea} min={1} max={5} unit="×" onChange={setSurfaceArea}/></section><aside className="subject-lab-panel subject-lab-results"><Result label="Relative rate index" value={rate.toFixed(2)}/><Result label="Compared with 20°C baseline" value={temperatureFactor.toFixed(2)+"×"}/><p className="subject-lab-note">This illustrative Q10 model assumes the rate doubles for each 10°C rise. Real reactions may not follow this rule; it is not an experimentally measured rate constant.</p></aside></div>}
   </>;
 }
 function BiologyTools() {
@@ -349,13 +397,13 @@ function BiologyTools() {
   const [cell, setCell] = useState<"plant" | "animal">("plant");
   const [magnification, setMagnification] = useState(100);
   const [objective, setObjective] = useState(10);
-  const [trophic, setTrophic] = useState(1);
+  const [trophic, setTrophic] = useState(1000);
   const organelles = cell === "plant"
     ? [{name:"Cell wall",role:"Supports and protects the plant cell."},{name:"Chloroplast",role:"Contains chlorophyll and is the site of photosynthesis."},{name:"Large vacuole",role:"Stores cell sap and helps maintain turgor."},{name:"Nucleus",role:"Contains genetic material and controls cell activities."},{name:"Cell membrane",role:"Regulates movement into and out of the cell."},{name:"Cytoplasm",role:"Where many cell reactions take place."}]
     : [{name:"Nucleus",role:"Contains genetic material and controls cell activities."},{name:"Mitochondrion",role:"Releases usable energy through aerobic respiration."},{name:"Cell membrane",role:"Regulates movement into and out of the cell."},{name:"Cytoplasm",role:"Where many cell reactions take place."},{name:"Ribosomes",role:"Sites of protein synthesis."}];
   return <><ToolTabs value={tab} onChange={setTab} options={[{value:"cell",label:"Cell explorer"},{value:"microscope",label:"Microscope"},{value:"ecosystem",label:"Energy transfer"}]}/>
     {tab === "cell" && <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>Explore a cell</h3><p>Choose a cell type and inspect its structures and functions.</p><ToolTabs value={cell} onChange={setCell} options={[{value:"plant",label:"Plant cell"},{value:"animal",label:"Animal cell"}]}/><div className="subject-lab-list">{organelles.map(item=><article key={item.name}><strong>{item.name}</strong><span>{item.role}</span></article>)}</div></section><aside className="subject-lab-panel subject-lab-results"><Microscope size={28}/><strong>{cell === "plant" ? "Plant cell" : "Animal cell"}</strong><p>{cell === "plant" ? "Plant cells have a cellulose cell wall, chloroplasts in photosynthetic tissues and typically a large permanent vacuole." : "Animal cells do not have a cellulose cell wall or chloroplasts and usually have smaller temporary vacuoles."}</p></aside></div>}
-    {tab === "microscope" && <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>Magnification calculator</h3><p>Total magnification = eyepiece × objective lens.</p><RangeField label="Eyepiece" value={magnification} min={5} max={20} unit="×" onChange={setMagnification}/><RangeField label="Objective lens" value={objective} min={4} max={100} step={4} unit="×" onChange={setObjective}/></section><aside className="subject-lab-panel subject-lab-results"><Result label="Total magnification" value={(magnification*objective)+"×"}/><p>Higher magnification increases apparent size but does not automatically improve resolution.</p></aside></div>}
+    {tab === "microscope" && <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>Magnification calculator</h3><p>Total magnification = eyepiece × objective lens.</p><RangeField label="Eyepiece" value={magnification} min={5} max={20} unit="×" onChange={setMagnification}/><label className="subject-lab-input">Objective lens<select value={objective} onChange={event=>setObjective(Number(event.target.value))}><option value={4}>4× scanning</option><option value={10}>10× low power</option><option value={40}>40× high power</option><option value={100}>100× oil immersion</option></select></label></section><aside className="subject-lab-panel subject-lab-results"><Result label="Total magnification" value={(magnification*objective)+"×"}/><p>Higher magnification increases apparent size but does not automatically improve resolution.</p></aside></div>}
     {tab === "ecosystem" && <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>Energy pyramid</h3><p>Use the 10% model to estimate energy passed to the next trophic level.</p><RangeField label="Starting producer energy" value={trophic} min={100} max={10000} step={100} unit=" kJ" onChange={setTrophic}/><div className="subject-lab-pyramid"><span style={{width:"100%"}}>Producers · {trophic} kJ</span><span style={{width:"60%"}}>Primary consumers · {(trophic*.1).toFixed(0)} kJ</span><span style={{width:"35%"}}>Secondary · {(trophic*.01).toFixed(1)} kJ</span><span style={{width:"20%"}}>Tertiary · {(trophic*.001).toFixed(2)} kJ</span></div></section><aside className="subject-lab-panel subject-lab-results"><Result label="Energy reaching tertiary level" value={(trophic*.001).toFixed(2)+" kJ"}/><p>Energy is lost between trophic levels through respiration, movement, heat and waste.</p></aside></div>}
   </>;
 }
@@ -488,30 +536,8 @@ function BusinessLab() {
     {tab === "marketing" && <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>The 4 Ps of marketing</h3><p>Select a marketing decision to explore its planning questions.</p><ToolTabs value={marketingMix} onChange={setMarketingMix} options={["Product","Price","Place","Promotion"].map(value=>({value,label:value}))}/><div className="subject-lab-explainer"><strong>{marketingMix}</strong><p>{marketingMix==="Product"?"What customer need does the product solve? Consider quality, features, design and packaging.":marketingMix==="Price"?"How does the price compare with costs, customer value and competitors?":marketingMix==="Place"?"Where and how will customers find, buy and receive the product?":"Which message and channel will reach the intended customer at the right time?"}</p></div></section><aside className="subject-lab-panel subject-lab-results"><Result label="Marketing framework" value="4 Ps"/><Result label="Planning prompt" value={marketingMix}/></aside></div>}
   </section>;
 }
-function AccountingLab() {
-  type JournalEntry = { id: number; description: string; debitAccount: string; creditAccount: string; debit: number; credit: number };
-  const [entries, setEntries] = useState<JournalEntry[]>([]);
-  const [description, setDescription] = useState("Owner invests cash");
-  const [amount, setAmount] = useState(1000);
-  const [kind, setKind] = useState("capital");
-  const templates: Record<string, { debit: string; credit: string }> = {
-    capital: { debit: "Cash / Bank", credit: "Capital" },
-    sales: { debit: "Cash / Bank", credit: "Sales revenue" },
-    purchase: { debit: "Purchases / Inventory", credit: "Cash / Bank" },
-    expense: { debit: "Expense", credit: "Cash / Bank" },
-    debtor: { debit: "Accounts receivable", credit: "Sales revenue" },
-  };
-  const add = () => {
-    if (amount <= 0 || !Number.isFinite(amount)) return;
-    const pair = templates[kind];
-    setEntries(current => [...current, { id: current.length + 1, description: description.trim() || pair.debit + " / " + pair.credit, debitAccount: pair.debit, creditAccount: pair.credit, debit: amount, credit: amount }]);
-  };
-  const debitTotal = entries.reduce((sum, item) => sum + item.debit, 0);
-  const creditTotal = entries.reduce((sum, item) => sum + item.credit, 0);
-  return <section className="subject-lab-workspace"><LabHeading eyebrow="DOUBLE-ENTRY PRACTICE" title="Accounting Lab" description="Build balanced journal entries, inspect debit and credit totals, and practise the logic behind a trial balance."/>
-    <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>Journal entry builder</h3><label className="subject-lab-input">Transaction type<select value={kind} onChange={event=>setKind(event.target.value)}><option value="capital">Owner capital introduced</option><option value="sales">Cash sale</option><option value="purchase">Inventory purchased for cash</option><option value="expense">Expense paid in cash</option><option value="debtor">Credit sale</option></select></label><label className="subject-lab-input">Narration<input value={description} onChange={event=>setDescription(event.target.value)} maxLength={100}/></label><label className="subject-lab-input">Amount (E)<input type="number" min="1" max="10000000" value={amount} onChange={event=>setAmount(Number(event.target.value))}/></label><button type="button" className="primary-button" onClick={add}>Add balanced entry</button><p className="subject-lab-note">Each example posts equal debit and credit values. Choose the transaction type first, then review the account pair in the ledger.</p><p><strong>{templates[kind].debit}</strong> Dr · <strong>{templates[kind].credit}</strong> Cr</p></section><aside className="subject-lab-panel subject-lab-results"><Result label="Total debits" value={"E"+debitTotal.toLocaleString()}/><Result label="Total credits" value={"E"+creditTotal.toLocaleString()}/><Result label="Trial balance" value={debitTotal===creditTotal?"Balanced":"Difference: E"+Math.abs(debitTotal-creditTotal).toFixed(2)}/><button type="button" className="secondary-button" onClick={()=>setEntries([])} disabled={!entries.length}>Clear practice entries</button></aside></div>
-    <section className="subject-lab-panel subject-lab-table-panel"><h3>General journal</h3>{entries.length?<div className="subject-lab-table-wrap"><table><thead><tr><th>Transaction</th><th>Debit account</th><th>Debit (E)</th><th>Credit account</th><th>Credit (E)</th></tr></thead><tbody>{entries.map(entry=><tr key={entry.id}><td>{entry.description}</td><td>{entry.debitAccount}</td><td>{entry.debit.toLocaleString()}</td><td>{entry.creditAccount}</td><td>{entry.credit.toLocaleString()}</td></tr>)}</tbody></table></div>:<p className="subject-lab-note">Add a transaction to begin your practice journal.</p>}</section>
-  </section>;
+function AccountingLab({ studentId }: { studentId: string | null }) {
+  return <AccountingLedgerLab studentId={studentId}/>;
 }
 function ComputingLab() {
   const [tab, setTab] = useState<"binary" | "logic" | "sort">("binary");
@@ -569,11 +595,12 @@ function EngineeringLab() {
   const [load,setLoad]=useState(100);
   const [span,setSpan]=useState(5);
   const [material,setMaterial]=useState("timber");
-  const strength:Record<string,number>={timber:180,steel:650,concrete:420};
-  const capacity=strength[material]/span;
+  const capacityNm:Record<string,number>={timber:1800,steel:6500,concrete:4200};
+  const bendingMomentDemand = load * 9.81 * span / 4;
+  const capacity = capacityNm[material];
   return <section className="subject-lab-workspace"><LabHeading eyebrow="APPLIED DESIGN & MECHANICS" title="Engineering & Design Lab" description="Explore a simple gear train and a simplified bridge-loading model. These are classroom calculations, not certified design tools."/>
     <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>Gear ratio simulator</h3><RangeField label="Input gear teeth" value={teethA} min={10} max={80} onChange={setTeethA}/><RangeField label="Output gear teeth" value={teethB} min={10} max={100} onChange={setTeethB}/><RangeField label="Input speed" value={inputSpeed} min={10} max={500} unit=" rpm" onChange={setInputSpeed}/><div className="subject-lab-gear-diagram"><i style={{width:(30+teethA)+"px",height:(30+teethA)+"px"}}/><i style={{width:(30+teethB)+"px",height:(30+teethB)+"px"}}/></div></section><aside className="subject-lab-panel subject-lab-results"><Result label="Gear ratio" value={(teethB/teethA).toFixed(2)+":1"}/><Result label="Output speed" value={(inputSpeed*teethA/teethB).toFixed(1)+" rpm"}/><Result label="Rotation" value="Opposite direction (meshed gears)"/></aside></div>
-    <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>Bridge load model</h3><RangeField label="Span" value={span} min={2} max={20} unit=" m" onChange={setSpan}/><RangeField label="Applied load" value={load} min={10} max={1000} step={10} unit=" kg" onChange={setLoad}/><label className="subject-lab-input">Model material<select value={material} onChange={event=>setMaterial(event.target.value)}><option value="timber">Timber (teaching model)</option><option value="steel">Steel (teaching model)</option><option value="concrete">Concrete (teaching model)</option></select></label></section><aside className="subject-lab-panel subject-lab-results"><Result label="Load index" value={(load*span).toFixed(0)}/><Result label="Model capacity index" value={capacity.toFixed(1)}/><Result label="Model response" value={load*span<=strength[material]?"Within this simplified model":"Above this simplified model"}/><p className="subject-lab-note">Real structures require professional engineering calculations, safety factors and material specifications.</p></aside></div>
+    <div className="subject-lab-grid"><section className="subject-lab-panel"><h3>Bridge load model</h3><RangeField label="Span" value={span} min={2} max={20} unit=" m" onChange={setSpan}/><RangeField label="Applied load" value={load} min={10} max={1000} step={10} unit=" kg" onChange={setLoad}/><label className="subject-lab-input">Model material<select value={material} onChange={event=>setMaterial(event.target.value)}><option value="timber">Timber (teaching model)</option><option value="steel">Steel (teaching model)</option><option value="concrete">Concrete (teaching model)</option></select></label></section><aside className="subject-lab-panel subject-lab-results"><Result label="Estimated central-load bending moment" value={bendingMomentDemand.toFixed(1)+" N·m"} detail="M = F × L ÷ 4; F = mass × 9.81 m/s²"/><Result label="Illustrative model capacity" value={capacity.toLocaleString()+" N·m"}/><Result label="Model response" value={bendingMomentDemand<=capacity?"Within this teaching model":"Above this teaching model"}/><p className="subject-lab-note">Material capacities are illustrative teaching parameters, not real engineering properties. This model is not suitable for designing or approving a structure. Real structures require professional calculations, safety factors and verified material data.</p></aside></div>
   </section>;
 }
 function LanguageLab() {
