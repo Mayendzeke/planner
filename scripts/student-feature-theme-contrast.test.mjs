@@ -7,6 +7,7 @@ const [styles, reading, games, gamification, readerComponent] = await Promise.al
   readFile(new URL("../src/components/ReadingLibrary.css", import.meta.url), "utf8"),
   readFile(new URL("../src/components/StudentGamesPage.css", import.meta.url), "utf8"),
   readFile(new URL("../src/components/StudentGamificationPage.css", import.meta.url), "utf8"),
+  readFile(new URL("../src/components/ReadingLibrary.tsx", import.meta.url), "utf8"),
 ]);
 
 function luminance(hex) {
@@ -30,7 +31,13 @@ test("Reading Room library surfaces bind foregrounds and surfaces to app light/d
   assert.match(reading, /\.reading-library \.reading-dashboard-grid article[^}]*background:var\(--reading-card\)/);
 });
 
-test("reader defaults to the saved app theme unless a reader-specific preference exists", () => {\n  assert.match(readerComponent, /studyspace-reader-theme/);\n  assert.match(readerComponent, /localStorage.getItem\(\x27studyspace-theme\x27\)===\x27light\x27\?\x27paper\x27:\x27night\x27/);\n  assert.match(readerComponent, /aria-pressed=\{readerTheme===\"night\"\}/);\n});\n\ntest("Paper, Sepia and Night reader palettes set explicit foregrounds for content and controls", () => {
+test("reader defaults to the saved app theme unless a reader-specific preference exists", () => {
+  assert.match(readerComponent, /studyspace-reader-theme/);
+  assert.match(readerComponent, /localStorage.getItem\('studyspace-theme'\)==='light'\?'paper':'night'/);
+  assert.match(readerComponent, /aria-pressed=\{readerTheme===\"night\"\}/);
+});
+
+test("Paper, Sepia and Night reader palettes set explicit foregrounds for content and controls", () => {
   assert.match(reading, /\.reading-library \.reading-page\{[^}]*--reader-paper:#F4F0EC;[^}]*--reader-ink:#0A1931/);
   assert.match(reading, /\.reading-library\.reading-theme-sepia \.reading-page\{[^}]*--reader-paper:#F1E5CE;[^}]*--reader-ink:#493B2B/);
   assert.match(reading, /\.reading-library\.reading-theme-night \.reading-page\{[^}]*--reader-paper:#111B2D;[^}]*--reader-ink:#F0F4FC/);
