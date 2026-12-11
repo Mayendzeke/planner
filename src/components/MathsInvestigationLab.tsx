@@ -154,7 +154,7 @@ export default function MathsInvestigationLab() {
   );
   const eventLabel = event === "even" ? "an even number" : event === "prime" ? "a prime number" : event === "greater" ? "a number greater than 4" : "a number no greater than 3";
 
-  const scale = 15;
+  const scale = 12;
   const segmentPx = segmentLength * scale;
   const radiusPx = Math.max(compassRadius, segmentLength / 2 + 0.5) * scale;
   const midpointX = 180;
