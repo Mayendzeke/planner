@@ -52,4 +52,5 @@ test("Additional Mathematics investigations include vector and matrix operations
   assert.match(maths, /vectorAX \* vectorBX \+ vectorAY \* vectorBY/);
   assert.match(maths, /const determinantA = matrixA\[0\]\[0\] \* matrixA\[1\]\[1\] - matrixA\[0\]\[1\] \* matrixA\[1\]\[0\]/);
   assert.match(maths, /const matrixProduct =/);
+  assert.match(maths, /const matricesEqual = matrixA\.every/);
 });
