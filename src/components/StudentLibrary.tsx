@@ -564,7 +564,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
             {canStudyWithMia(file.title, Number(file.file_size))&&<button type="button" className="icon-button" aria-label={"Study "+file.title+" with MIΛ"} title="Study with MIΛ · summarise, explain and practise" disabled={teacherBusyId===file.id} onClick={()=>void studyTeacherFileWithMia(file)}><Brain size={15}/></button>}
             <button type="button" className="icon-button" aria-label={"Preview "+file.title} title="Preview material" disabled={teacherBusyId===file.id} onClick={()=>void viewTeacherFile(file)}><Eye size={15}/></button>
           </div>
-        </article>)}</div>)}</div><div className="library-empty"><div><BookOpen size={23}/></div><strong>No teacher materials match</strong><p>When your teacher assigns materials, they will appear here. Try changing the filters if you expected to see a file.</p></div>}
+        </article>)}</div>)}</div>:<div className="library-empty"><div><BookOpen size={23}/></div><strong>No teacher materials match</strong><p>When your teacher assigns materials, they will appear here. Try changing the filters if you expected to see a file.</p></div>}
       </section>}
 
       {(filterSource==="All"||filterSource==="Personal"||filterSource==="Teacher")&&<section className="glass-panel library-list study-packs-list">
@@ -573,7 +573,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
           <span className="library-file-icon"><BookOpen size={18}/></span>
           <div className="library-file-copy"><strong>{pack.content?.title||pack.subject_name+" study pack"}</strong><span>{pack.subject_name} · {pack.file_name||"School material"}{pack.topic?" · "+pack.topic:""}</span><span>{pack.status==="ready"?"Summary, concepts, flashcards and practice questions are ready.":pack.status==="generating"?"Study Space is preparing this pack.":pack.status==="needs_ocr"?"This file appears scanned; readable text is needed.":pack.status==="failed"?"The pack could not be prepared yet; it will retry on a later sync.":"This file format cannot be converted into a study pack yet."}</span></div>
           <div className="library-file-actions">{pack.status==="ready"?<button type="button" className="secondary-button" onClick={()=>setSelectedStudyPack(pack)}>Open pack</button>:<span className={"library-study-status status-"+pack.status}>{pack.status==="generating"?"Preparing":pack.status==="needs_ocr"?"Needs readable text":pack.status==="failed"?"Retry pending":"Unsupported"}</span>}</div>
-        </article>)}</div>)}</div><div className="library-empty"><div><Brain size={23}/></div><strong>Your first study pack will appear here</strong><p>Upload your school notes or open an assigned school resource. If a subject has no readable material, Study Space requests a curriculum-based guide for Monitor approval; once approved, the guide appears here automatically.</p></div>}
+        </article>)}</div>)}</div>:<div className="library-empty"><div><Brain size={23}/></div><strong>Your first study pack will appear here</strong><p>Upload your school notes or open an assigned school resource. If a subject has no readable material, Study Space requests a curriculum-based guide for Monitor approval; once approved, the guide appears here automatically.</p></div>}
       </section>}
 
       {(filterSource==="All"||filterSource==="Personal")&&<section className="glass-panel library-list">
@@ -587,7 +587,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
             <button type="button" className="icon-button" aria-label={"Preview "+file.name} title="Preview material" onClick={()=>setViewing(file)}><Eye size={15}/></button>
             <button type="button" className="icon-button" aria-label={"Remove "+file.name} title="Remove from personal library" onClick={()=>void removeFile(file)}><Trash2 size={15}/></button>
           </div>
-        </article>)}</div>)}</div><div className="library-empty"><div><FolderOpen size={23}/></div><strong>Your personal library is ready</strong><p>Save notes, presentations, worksheets, images and spreadsheets here. Choose files above to begin building your own study collection.</p></div>}
+        </article>)}</div>)}</div>:<div className="library-empty"><div><FolderOpen size={23}/></div><strong>Your personal library is ready</strong><p>Save notes, presentations, worksheets, images and spreadsheets here. Choose files above to begin building your own study collection.</p></div>}
       </section>}
 
       {selectedStudyPack&&<div className="modal-backdrop study-pack-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setSelectedStudyPack(null);}}>
