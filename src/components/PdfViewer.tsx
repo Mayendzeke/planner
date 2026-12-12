@@ -57,6 +57,7 @@ export default function PdfViewer({
   const [notice, setNotice] = useState("");
   const [saveState, setSaveState] = useState<"saved" | "saving" | "offline" | "submitted">("saving");
   const [workspaceReady, setWorkspaceReady] = useState(false);
+  const [workspaceResourceKey, setWorkspaceResourceKey] = useState("");
   const [learnerId, setLearnerId] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [pdfPositionReady, setPdfPositionReady] = useState(false);
@@ -73,6 +74,7 @@ export default function PdfViewer({
     setDocumentProxy(null);
     setPage(1);
     setWorkspaceReady(false);
+    setWorkspaceResourceKey("");
     setPdfPositionReady(false);
     restoredPdfPositionRef.current = "";
     setMarks([]);
@@ -143,7 +145,7 @@ export default function PdfViewer({
         setSubmitted(Boolean(local.submitted));
       }
       if (!supabase || !userId) {
-        if (active) { setSaveState("offline"); setWorkspaceReady(true); }
+        if (active) { setSaveState("offline"); setWorkspaceResourceKey(resourceKey); setWorkspaceReady(true); }
         return;
       }
       try {
@@ -162,6 +164,7 @@ export default function PdfViewer({
         }
         if (!active) return;
         setSaveState("saved");
+        setWorkspaceResourceKey(resourceKey);
         setWorkspaceReady(true);
         channel = supabase.channel("document-work-" + userId + "-" + resourceKey)
           .on("postgres_changes", {
@@ -181,7 +184,7 @@ export default function PdfViewer({
             setSubmitted(Boolean(next.submitted));
           }).subscribe();
       } catch {
-        if (active) { setSaveState("offline"); setWorkspaceReady(true); }
+        if (active) { setSaveState("offline"); setWorkspaceResourceKey(resourceKey); setWorkspaceReady(true); }
       }
     };
     void restore();
@@ -191,7 +194,7 @@ export default function PdfViewer({
   // Restore a separate, device-local reading position only after both the PDF and
   // the learner identity/workspace lookup are ready. This never touches annotations.
   useEffect(() => {
-    if (!documentProxy || loading || pageCount < 1 || !workspaceReady) return;
+    if (!documentProxy || loading || pageCount < 1 || !workspaceReady || workspaceResourceKey !== resourceKey) return;
     const restoreKey = (learnerId || "guest") + ":" + resourceKey + ":" + pageCount;
     if (restoredPdfPositionRef.current === restoreKey) return;
     let savedPage = 1;
@@ -205,7 +208,7 @@ export default function PdfViewer({
     restoredPdfPositionRef.current = restoreKey;
     setPage(savedPage);
     setPdfPositionReady(true);
-  }, [documentProxy, loading, pageCount, workspaceReady, learnerId, resourceKey]);
+  }, [documentProxy, loading, pageCount, workspaceReady, workspaceResourceKey, learnerId, resourceKey]);
 
   // Do not write the initial page until the restore above has completed; otherwise
   // page 1 could overwrite a learner's saved position during the first render.
