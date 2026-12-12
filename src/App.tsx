@@ -1509,10 +1509,12 @@ export default function App() {
         <nav className="main-nav" aria-label="Main navigation">
           {[
             { label: "START HERE", names: ["Overview", "Today's Session"] },
-            { label: "LEARN", names: ["Learning Studio", "MIΛ", "Subjects", "Labs", "Study & Exams", "Study Materials & Resources", "Reading Library", "Languages"] },
-            { label: "ORGANISE", names: ["Planner", "Timetable", "Academic Calendar", "Progress"] },
-            { label: "REWARDS", names: ["My Level & Badges", "Games", "Rewards & referrals"] },
-            { label: "CONNECT", names: ["Messages", "Friends", "Testimonials", "Help & feedback", "Subscription"] },
+            { label: "LEARN", names: ["Learning Studio", "MIΛ", "Subjects", "Labs", "Study Materials & Resources", "Reading Library", "Languages"] },
+            { label: "PRACTISE", names: ["Study & Exams", "Games"] },
+            { label: "PLAN", names: ["Planner", "Timetable", "Academic Calendar"] },
+            { label: "PROGRESS", names: ["Progress", "My Level & Badges", "Rewards & referrals"] },
+            { label: "CONNECT", names: ["Messages", "Friends", "Testimonials", "Help & feedback"] },
+            { label: "ACCOUNT", names: ["Subscription"] },
           ].map(group => {
             const items = pages.filter(({ name }) => group.names.includes(name) && (!expiredAccess || name === "Subscription"));
             if (!items.length) return null;
