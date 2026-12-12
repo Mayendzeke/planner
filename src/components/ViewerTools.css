@@ -1,0 +1,24 @@
+.viewer-tools{display:flex;flex-direction:column;height:100%;min-height:0;position:relative}
+.viewer-tools-bar{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;padding:.5rem .75rem;background:#0f1730;border-bottom:1px solid #ffffff1f;color:#eef0fb;flex:0 0 auto}
+.viewer-tools-group{display:inline-flex;border:1px solid #ffffff33;border-radius:999px;overflow:hidden}
+.viewer-tools-group button{min-height:40px;min-width:44px;padding:0 .85rem;border:0;background:transparent;color:inherit;cursor:pointer;font:inherit}
+.viewer-tools-group button[aria-pressed=true]{background:#6d5bd6;color:#fff}
+.viewer-tools-group button:focus-visible{outline:2px solid #b9acff;outline-offset:-2px}
+.viewer-tools-progress{margin-left:auto;font-size:.85rem;color:#b6bdd8}
+.viewer-tools-track{height:3px;background:#ffffff1a;flex:0 0 auto}
+.viewer-tools-track span{display:block;height:100%;background:linear-gradient(90deg,#7c6cf0,#5fd0c0);transition:width .15s}
+.viewer-tools-resume{position:absolute;z-index:3;left:50%;top:64px;transform:translateX(-50%);padding:.5rem .9rem;border-radius:999px;background:#1d2744;color:#eef0fb;border:1px solid #ffffff33;box-shadow:0 8px 24px #0006;font-size:.9rem;white-space:nowrap}
+.viewer-tools-resume button{margin-left:.5rem;background:none;border:0;color:#b9acff;text-decoration:underline;cursor:pointer;font:inherit}
+.viewer-tools-stage{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:1rem;background:#f4f0ec;color:#172033;-webkit-overflow-scrolling:touch}
+.viewer-tools-page{max-width:100%;min-height:100%;margin:0 auto}
+.viewer-tools-page :is(canvas,.studyspace-docx-wrapper section,img){box-shadow:0 10px 30px #0003}
+.viewer-tools-sepia .viewer-tools-stage{background:#efe2c8}
+.viewer-tools-sepia .viewer-tools-page{filter:sepia(.22) brightness(.98)}
+.viewer-tools-night .viewer-tools-stage{background:#101827;color:#e8edf7}
+.viewer-tools-night .viewer-tools-page{filter:invert(.9) hue-rotate(180deg)}
+.viewer-tools-night .viewer-tools-page :is(img,video,canvas){filter:invert(1) hue-rotate(180deg)}
+@media(max-width:700px){.viewer-tools-stage{padding:.5rem}.viewer-tools-progress{display:none}.viewer-tools-resume{white-space:normal;width:calc(100% - 24px);text-align:center;border-radius:14px}}
+@media print{.viewer-tools-bar,.viewer-tools-track,.viewer-tools-resume{display:none}.viewer-tools-page{filter:none!important}}
+/* PDF and PowerPoint keep their own internal scrolling and native zoom/navigation. */
+.viewer-tools-own .viewer-tools-stage{overflow:hidden;padding:0;background:#101827}
+.viewer-tools-own .viewer-tools-page{height:100%;max-width:none;min-height:0}
