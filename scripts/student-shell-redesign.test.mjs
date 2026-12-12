@@ -263,7 +263,7 @@ const referralSecureMigration = readFileSync(new URL("../supabase/migrations/202
 
 test("referrals are discoverable from the dashboard and the main navigation", () => {
   assert.match(app, /"Rewards & referrals"/);
-  assert.match(app, /label: "REWARDS", names: \["My Level & Badges", "Games", "Rewards & referrals"\]/);
+  assert.match(app, /label: "PROGRESS", names: \["Progress", "My Level & Badges", "Rewards & referrals"\]/);
   assert.match(app, /Invite a study partner\. Get a surprise reward\./);
   assert.match(app, /page==="Rewards & referrals"&&<StudentReferralPage\/>/);
   assert.match(app, /dashboard-referral-promo/);
