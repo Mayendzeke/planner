@@ -29,3 +29,15 @@ test("a failed cloud progress read never masquerades as an empty record or trigg
   assert.match(source, /!navigator\.onLine\|\|progressSyncBlocked/);
   assert.match(source, /Cloud sync will resume after the server progress check succeeds/);
 });
+
+
+test("reading position is stored locally per learner, book and chapter without changing cloud progress", () => {
+  assert.match(source, /readingPositionKey=\(owner:string,bookId:string,chapter:number\)=>'studyspace:reading-position:'/);
+  assert.match(source, /readingPositionKey\(owner,active\.id,chapterNumber\)/);
+  assert.match(source, /localStorage\.setItem\(key,String\(Math\.max\(0,Math\.round\(window\.scrollY\)\)\)\)/);
+  assert.match(source, /window\.scrollTo\(0,savedPosition\)/);
+  assert.match(source, /window\.addEventListener\('scroll',handleScroll,\{passive:true\}\)/);
+  assert.match(source, /window\.removeEventListener\('scroll',handleScroll\)/);
+  assert.match(source, /\[active\?\.id,chapterNumber,owner\]\)/);
+  assert.match(source, /studyspace_book_progress/);
+});
