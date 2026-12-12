@@ -78,15 +78,24 @@ export default function ReadingLibrary(){
   if(!error&&data){
    nextBooks=(data as unknown as Book[]).map(book=>({...book,studyspace_book_chapters:[...(book.studyspace_book_chapters||[])].sort((a,b)=>a.chapter_number-b.chapter_number)}))
    try{await writeCache({id:userId,books:nextBooks,saved_at:new Date().toISOString()})}catch{}
-   const {data:cloudRows}=await client.from('studyspace_book_progress').select('book_id,last_chapter,bookmark_chapter,completed_chapters,updated_at').eq('learner_id',userId)
-   const cloud:LocalProgress={}
-   for(const row of cloudRows||[])cloud[row.book_id]={last_chapter:Number(row.last_chapter)||1,bookmark_chapter:row.bookmark_chapter,completed_chapters:Array.isArray(row.completed_chapters)?row.completed_chapters:[],updated_at:row.updated_at||emptyProgress().updated_at}
-   const merged:LocalProgress={...cloud}
-   for(const [bookId,value] of Object.entries(local))if(!cloud[bookId]||Date.parse(value.updated_at)>Date.parse(cloud[bookId].updated_at))merged[bookId]=value
-   setProgressByBook(merged);try{localStorage.setItem(progressKey(userId),JSON.stringify(merged))}catch{}
-   const pending=Object.entries(merged).filter(([bookId,value])=>!cloud[bookId]||Date.parse(value.updated_at)>Date.parse(cloud[bookId].updated_at))
-   if(pending.length&&navigator.onLine)await Promise.all(pending.map(([bookId,value])=>client.from('studyspace_book_progress').upsert({learner_id:userId,book_id:bookId,last_chapter:value.last_chapter,bookmark_chapter:value.bookmark_chapter,completed_chapters:value.completed_chapters,updated_at:value.updated_at},{onConflict:'learner_id,book_id'})))
-   setOffline(false);setNotice('')
+   const {data:cloudRows,error:progressError}=await client.from('studyspace_book_progress').select('book_id,last_chapter,bookmark_chapter,completed_chapters,updated_at').eq('learner_id',userId)
+   if(progressError){
+    // Do not treat a failed progress read as an empty cloud record: that could
+    // overwrite newer server progress with stale device data during recovery.
+    setProgressByBook(local)
+    try{localStorage.setItem(progressKey(userId),JSON.stringify(local))}catch{}
+    setOffline(false)
+    setNotice('Library loaded. Your progress could not be checked with the server, so it remains safely on this device for now.')
+   }else{
+    const cloud:LocalProgress={}
+    for(const row of cloudRows||[])cloud[row.book_id]={last_chapter:Number(row.last_chapter)||1,bookmark_chapter:row.bookmark_chapter,completed_chapters:Array.isArray(row.completed_chapters)?row.completed_chapters:[],updated_at:row.updated_at||emptyProgress().updated_at}
+    const merged:LocalProgress={...cloud}
+    for(const [bookId,value] of Object.entries(local))if(!cloud[bookId]||Date.parse(value.updated_at)>Date.parse(cloud[bookId].updated_at))merged[bookId]=value
+    setProgressByBook(merged);try{localStorage.setItem(progressKey(userId),JSON.stringify(merged))}catch{}
+    const pending=Object.entries(merged).filter(([bookId,value])=>!cloud[bookId]||Date.parse(value.updated_at)>Date.parse(cloud[bookId].updated_at))
+    if(pending.length&&navigator.onLine)await Promise.all(pending.map(([bookId,value])=>client.from('studyspace_book_progress').upsert({learner_id:userId,book_id:bookId,last_chapter:value.last_chapter,bookmark_chapter:value.bookmark_chapter,completed_chapters:value.completed_chapters,updated_at:value.updated_at},{onConflict:'learner_id,book_id'})))
+    setOffline(false);setNotice('')
+   }
   }else{
    const cached=await readCache(userId).catch(()=>null);nextBooks=cached?.books||[];setProgressByBook(local);setOffline(true);setNotice(nextBooks.length?'Offline reading mode · showing the last library synced on this device.':'The library could not be reached and no offline books are saved yet.')
   }
