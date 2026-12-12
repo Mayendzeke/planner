@@ -3,6 +3,7 @@ import {
   AlertCircle, BookOpen, Brain, Download, Eye, FileSpreadsheet, FileText, FolderOpen,
   Image as ImageIcon, Maximize2, Minimize2, Plus, Presentation, Search, ShieldCheck, Trash2, Upload, X,
 } from "lucide-react";
+import ViewerTools from "./ViewerTools";
 import PdfViewer from "./PdfViewer";
 import { plannerDb, type StudentResource, type Subject } from "../data/db";
 import { supabase } from "../lib/supabase";
@@ -612,6 +613,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
             <div className="library-viewer-header-actions">{preview.kind!=="loading"&&preview.kind!=="unsupported"&&<button type="button" className="secondary-button library-fullscreen-toggle" aria-pressed={fullscreenPreview} onClick={()=>void togglePresentationFullscreen()} aria-label={fullscreenPreview?"Exit landscape full screen":"Open landscape full screen"}>{fullscreenPreview?<Minimize2 size={15}/>:<Maximize2 size={15}/>}<span>{fullscreenPreview?"Exit full screen":"Landscape · Full screen"}</span></button>}{preview.kind==="powerpoint"&&canStudyWithMia(viewing.name,viewing.file.size)&&<button type="button" className="icon-button" aria-label="Ask MIΛ about this presentation" title="Ask MIΛ about these slides" onClick={()=>onAskMia(new File([viewing.file],viewing.name,{type:viewing.file.type||"application/vnd.openxmlformats-officedocument.presentationml.presentation"}),"Please guide me through this presentation slide by slide. Explain the main idea, unpack any diagrams and images, define unfamiliar terms, connect ideas to my level and curriculum, and pause for a short question after each important section. Do not skip slide visuals.")}><Brain size={16}/></button>}<button type="button" className="icon-button" aria-label="Download original file" title="Download original file" onClick={()=>downloadResource(viewing)}><Download size={16}/></button><button type="button" className="icon-button" aria-label="Close preview" onClick={closePreview}><X size={18}/></button></div>
           </header>
           <div className="library-viewer-content">
+            <ViewerTools kind={preview.kind} resumeKey={viewing.cloudId ? String(viewing.cloudId) : "personal:"+viewing.name+":"+viewing.createdAt}>
             {preview.kind==="loading"&&<div className="library-empty"><strong>Preparing preview…</strong></div>}
             {preview.kind==="pdf"&&<PdfViewer file={viewing.file} fileName={viewing.name} resourceKey={viewing.cloudId ? viewing.cloudId : "personal:"+viewing.name+":"+viewing.createdAt}/>}
             {preview.kind==="word"&&<Suspense fallback={<div className="library-viewer-unsupported"><strong>Preparing Word document…</strong><p>Rendering page layout, tables and images.</p></div>}><DocxViewer file={viewing.file}/></Suspense>}
@@ -623,6 +625,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
             {preview.kind==="slides"&&<><div className="library-preview-note"><Presentation size={14}/><span>Slide text preview. The original presentation remains available to download; embedded graphics and exact slide layout are not shown in this preview.</span></div><div className="library-preview-slides">{preview.slides.map(slide=><article className="library-preview-slide" key={slide.number}><div className="library-preview-slide-head"><span>SLIDE {String(slide.number).padStart(2,"0")}</span><span>POWERPOINT</span></div><h4>{slide.title}</h4>{slide.body&&<p>{slide.body}</p>}</article>)}</div></>}
             
             {preview.kind==="unsupported"&&<div className="library-empty"><div><AlertCircle size={24}/></div><strong>Preview not available</strong><p>{preview.message}</p><button type="button" className="primary-button" onClick={()=>downloadResource(viewing)}><Download size={15}/> Download original file</button></div>}
+            </ViewerTools>
           </div>
           <footer className="library-viewer-footer">Private StudySpace file · Original file download remains available</footer>
         </section>
