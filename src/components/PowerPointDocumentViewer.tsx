@@ -1,5 +1,6 @@
-import { Component, useState, type ErrorInfo, type ReactNode } from "react";
+import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from "react";
 import { ReactPptxViewer } from "@extend-ai/react-pptx";
+import { supabase } from "../lib/supabase";
 import "@extend-ai/react-pptx/styles.css";
 
 type ViewerErrorBoundaryProps = { children: ReactNode; onRetry: () => void };
@@ -30,9 +31,57 @@ class ViewerErrorBoundary extends Component<ViewerErrorBoundaryProps, ViewerErro
   }
 }
 
-export default function PowerPointDocumentViewer({ file }: { file: Blob }) {
+type ReadingPosition = { storageKey: string; initialSlide: number };
+
+function readSavedSlide(storageKey: string): number {
+  try {
+    const value = Number(localStorage.getItem(storageKey));
+    return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export default function PowerPointDocumentViewer({
+  file,
+  resourceKey,
+}: {
+  file: Blob;
+  resourceKey: string;
+}) {
   const [retryKey, setRetryKey] = useState(0);
   const [hasDegradedSlides, setHasDegradedSlides] = useState(false);
+  const [readingPosition, setReadingPosition] = useState<ReadingPosition | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setReadingPosition(null);
+    const restore = async () => {
+      let learnerId = "";
+      if (supabase) {
+        try {
+          const { data } = await supabase.auth.getSession();
+          learnerId = data.session?.user.id || "";
+        } catch {
+          // A guest/offline reader still gets an isolated local position.
+        }
+      }
+      if (!active) return;
+      const storageKey = "studyspace:ppt-slide:" + (learnerId || "guest") + ":" + resourceKey;
+      setReadingPosition({ storageKey, initialSlide: readSavedSlide(storageKey) });
+    };
+    void restore();
+    return () => { active = false; };
+  }, [resourceKey]);
+
+  const saveSlide = (index: number) => {
+    if (!readingPosition || !Number.isSafeInteger(index) || index < 0) return;
+    try {
+      localStorage.setItem(readingPosition.storageKey, String(index));
+    } catch {
+      // Reading remains available when browser storage is unavailable.
+    }
+  };
 
   return (
     <div className="library-powerpoint-viewer" aria-label="PowerPoint presentation viewer">
@@ -46,18 +95,27 @@ export default function PowerPointDocumentViewer({ file }: { file: Blob }) {
         </div>
       )}
       <div className="library-powerpoint-viewer-stage">
-        <ViewerErrorBoundary key={retryKey} onRetry={() => { setHasDegradedSlides(false); setRetryKey(value => value + 1); }}>
-          <ReactPptxViewer
-            source={file}
-            mode="continuous"
-            defaultZoom="fit-page"
-            showThumbnails
-            showToolbar
-            onWarning={(warning) => {
-              if (warning.code === "degraded-rendering") setHasDegradedSlides(true);
-            }}
-          />
-        </ViewerErrorBoundary>
+        {!readingPosition ? (
+          <div className="library-viewer-unsupported" role="status">
+            <strong>Restoring your presentation…</strong>
+            <p>Preparing your last-read slide.</p>
+          </div>
+        ) : (
+          <ViewerErrorBoundary key={retryKey} onRetry={() => { setHasDegradedSlides(false); setRetryKey(value => value + 1); }}>
+            <ReactPptxViewer
+              source={file}
+              mode="continuous"
+              initialSlide={readingPosition.initialSlide}
+              defaultZoom="fit-page"
+              showThumbnails
+              showToolbar
+              onSlideChange={saveSlide}
+              onWarning={(warning) => {
+                if (warning.code === "degraded-rendering") setHasDegradedSlides(true);
+              }}
+            />
+          </ViewerErrorBoundary>
+        )}
       </div>
     </div>
   );
