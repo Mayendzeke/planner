@@ -18,3 +18,11 @@ test("reading progress is isolated by book and synchronises through the learner'
   assert.match(source, /onConflict:'learner_id,book_id'/);
   assert.match(source, /window\.addEventListener\('online'/);
 });
+
+test("a failed cloud progress read never masquerades as an empty record or triggers stale local upserts", () => {
+  assert.match(source, /data:cloudRows,error:progressError/);
+  assert.match(source, /if\(progressError\)\{/);
+  assert.match(source, /Do not treat a failed progress read as an empty cloud record/);
+  assert.match(source, /if\(pending\.length&&navigator\.onLine\)/);
+  assert.match(source, /setNotice\('Library loaded\. Your progress could not be checked with the server/);
+});
