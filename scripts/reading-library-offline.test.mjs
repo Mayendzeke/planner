@@ -41,3 +41,9 @@ test("reading position is stored locally per learner, book and chapter without c
   assert.match(source, /\[active\?\.id,chapterNumber,owner\]\)/);
   assert.match(source, /studyspace_book_progress/);
 });
+
+
+test("teacher resource downloads use the resource's configured storage bucket", () => {
+  const library = readFileSync("src/components/StudentLibrary.tsx", "utf8");
+  assert.match(library, /storage\.from\(file\.metadata\?\.storage_bucket \|\| "studyspace-resources"\)\.download\(file\.storage_path\)/);
+});
