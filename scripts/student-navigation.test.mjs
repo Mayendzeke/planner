@@ -16,7 +16,7 @@ test("MIΛ provides a persistent return path to the student dashboard", () => {
 });
 
 test("student sidebar navigation is grouped by learning task", () => {
-  for (const label of ["START HERE", "LEARN", "ORGANISE", "CONNECT"]) {
+  for (const label of ["START HERE", "LEARN", "PRACTISE", "PLAN", "PROGRESS", "CONNECT", "ACCOUNT"]) {
     assert.ok(app.includes(label), "Missing navigation group: " + label);
   }
 });
