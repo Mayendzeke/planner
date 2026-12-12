@@ -14,6 +14,7 @@ const openCache=()=>new Promise<IDBDatabase>((resolve,reject)=>{const request=in
 async function readCache(owner:string):Promise<Cached|null>{const db=await openCache();return new Promise((resolve,reject)=>{const request=db.transaction('books','readonly').objectStore('books').get(owner);request.onsuccess=()=>resolve((request.result as Cached)||null);request.onerror=()=>reject(request.error)})}
 async function writeCache(value:Cached){const db=await openCache();return new Promise<void>((resolve,reject)=>{const tx=db.transaction('books','readwrite');tx.objectStore('books').put(value);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)})}
 const progressKey=(owner:string)=>'studyspace:reading-progress:'+owner
+const readingPositionKey=(owner:string,bookId:string,chapter:number)=>'studyspace:reading-position:'+owner+':'+bookId+':'+chapter
 const genreSlug=(genre:string)=>genre.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'general'
 const bookCoverPaths:Record<string,string>={
  'nala-and-the-wind-map':`${import.meta.env.BASE_URL}covers/nala-and-the-wind-map.svg`,
@@ -104,7 +105,35 @@ export default function ReadingLibrary(){
   setBooks(nextBooks);setActive(previous=>previous?nextBooks.find(book=>book.id===previous.id)||null:null);setLoading(false)
  },[])
  useEffect(()=>{void load()},[load])
- useEffect(()=>{if(!active)return;const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;chapterHeadingRef.current?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'start'})},[active?.id,chapterNumber])
+ useEffect(()=>{
+  if(!active||!owner)return
+  const key=readingPositionKey(owner,active.id,chapterNumber)
+  let restoreFrame=0
+  let saveTimer=0
+  const persistPosition=()=>{
+   try{localStorage.setItem(key,String(Math.max(0,Math.round(window.scrollY))))}catch{}
+  }
+  const handleScroll=()=>{
+   if(saveTimer)window.clearTimeout(saveTimer)
+   saveTimer=window.setTimeout(persistPosition,300)
+  }
+  window.addEventListener('scroll',handleScroll,{passive:true})
+  restoreFrame=window.requestAnimationFrame(()=>{
+   let savedPosition=0
+   try{const value=Number(localStorage.getItem(key));if(Number.isFinite(value)&&value>0)savedPosition=value}catch{}
+   if(savedPosition>0)window.scrollTo(0,savedPosition)
+   else{
+    const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    chapterHeadingRef.current?.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'start'})
+   }
+  })
+  return ()=>{
+   window.removeEventListener('scroll',handleScroll)
+   window.cancelAnimationFrame(restoreFrame)
+   if(saveTimer)window.clearTimeout(saveTimer)
+   persistPosition()
+  }
+ },[active?.id,chapterNumber,owner])
  useEffect(()=>{if(!active||!owner)return;const bookId=active.id;const tick=()=>{if(document.visibilityState!=='visible')return;setReadingMinutesByBook(current=>{const next={...current,[bookId]:(current[bookId]||0)+1};try{localStorage.setItem('studyspace:reading-time:'+owner,JSON.stringify(next))}catch{}return next})};const timer=window.setInterval(tick,60000);return()=>window.clearInterval(timer)},[active?.id,owner])
  useEffect(()=>{const onOnline=()=>{setOffline(false);void load()},onOffline=()=>setOffline(true);window.addEventListener('online',onOnline);window.addEventListener('offline',onOffline);return()=>{window.removeEventListener('online',onOnline);window.removeEventListener('offline',onOffline)}},[load])
  async function saveProgress(next:Progress,bookId=active?.id){
