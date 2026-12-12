@@ -1,5 +1,5 @@
 import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from "react";
-import { ReactPptxViewer, type PptxViewerController } from "@extend-ai/react-pptx";
+import { ReactPptxViewer } from "@extend-ai/react-pptx";
 import { supabase } from "../lib/supabase";
 import "@extend-ai/react-pptx/styles.css";
 
