@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { RefreshCw, TrendingUp, Target, BookOpen, ShieldCheck, Clock3 } from "lucide-react";
+import { RefreshCw, TrendingUp, Target, Award, BookOpen, Sparkles, ShieldCheck, Clock3 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 type Assessment = {
