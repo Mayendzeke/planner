@@ -106,13 +106,13 @@ export default function StudentProgressPage(){
   },[assessments]);
 
   return <div className="student-cloud-progress">
-    <section className="student-progress-head"><div><span className="eyebrow"><TrendingUp size={14}/> YOUR ACADEMIC RECORD</span><h2>Progress and achievements</h2><p>Your assessment history, learning patterns and MIΛ study guidance. This page is read-only; your teacher manages official records.</p></div><button type="button" className="secondary-button" onClick={()=>void refresh()} disabled={loading}><RefreshCw size={15}/>{loading?"Refreshing…":"Refresh records"}</button></section>
+    <section className="student-progress-head"><div><span className="eyebrow"><TrendingUp size={14}/> YOUR ACADEMIC RECORD</span><h2>Academic progress</h2><p>Your assessment history, learning patterns and MIΛ study guidance. This page is read-only; your teacher manages official records.</p></div><button type="button" className="secondary-button" onClick={()=>void refresh()} disabled={loading}><RefreshCw size={15}/>{loading?"Refreshing…":"Refresh records"}</button></section>
     {error&&<p className="inline-message error-message" role="alert">{error}</p>}
     <section className="student-progress-stat-grid">
       <article><span>RECORDED TESTS</span><strong>{assessments.length}</strong><small>Published assessments submitted</small></article>
       <article><span>AVERAGE RESULT</span><strong>{mean===null?"—":mean+"%"}</strong><small>Across your recorded tests</small></article>
       <article><span>RECENT CHANGE</span><strong>{change===null?"—":(change>0?"+":"")+change+"%"}</strong><small>{change===null?"More results are needed":change>0?"Compared with your earliest shown test":change<0?"Compared with your earliest shown test":"No change across shown results"}</small></article>
-      <article><span>RECORDED STUDY</span><strong>{(studyMinutes/60).toFixed(1)}h</strong><small>Study time recorded in progress events</small></article>
+      <article><span>STUDY TIME · LATEST 40 EVENTS</span><strong>{(studyMinutes/60).toFixed(1)}h</strong><small>Based on the latest 40 recorded progress events, not a lifetime total</small></article>
     </section>
     <section className="glass-panel student-progress-record-panel">
       <div className="section-heading"><div><h3>Assessment performance</h3><p>Your latest published test results, in chronological order.</p></div><TrendingUp size={20}/></div>
