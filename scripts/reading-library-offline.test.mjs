@@ -47,3 +47,16 @@ test("teacher resource downloads use the resource's configured storage bucket", 
   const library = readFileSync("src/components/StudentLibrary.tsx", "utf8");
   assert.match(library, /storage\.from\(file\.metadata\?\.storage_bucket \|\| "studyspace-resources"\)\.download\(file\.storage_path\)/);
 });
+
+test("PDF reading position resumes locally per learner and resource after document and workspace restoration", () => {
+  const pdf = readFileSync("src/components/PdfViewer.tsx", "utf8");
+  assert.match(pdf, /studyspace:pdf-page:/);
+  assert.match(pdf, /\(learnerId \|\| "guest"\) \+ ":" \+ resourceKey/);
+  assert.match(pdf, /!documentProxy \|\| loading \|\| pageCount < 1 \|\| !workspaceReady/);
+  assert.match(pdf, /restoredPdfPositionRef\.current === restoreKey/);
+  assert.match(pdf, /Math\.max\(1, Math\.min\(pageCount, Math\.round\(parsed\)\)\)/);
+  assert.match(pdf, /if \(!pdfPositionReady \|\| !pageCount\) return/);
+  assert.match(pdf, /setPdfPositionReady\(false\)/);
+  assert.match(pdf, /annotations,form_values,submitted,updated_at/);
+  assert.doesNotMatch(pdf, /student_document_work.*current_page/s);
+});

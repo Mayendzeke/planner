@@ -57,8 +57,11 @@ export default function PdfViewer({
   const [notice, setNotice] = useState("");
   const [saveState, setSaveState] = useState<"saved" | "saving" | "offline" | "submitted">("saving");
   const [workspaceReady, setWorkspaceReady] = useState(false);
+  const [workspaceResourceKey, setWorkspaceResourceKey] = useState("");
   const [learnerId, setLearnerId] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [pdfPositionReady, setPdfPositionReady] = useState(false);
+  const restoredPdfPositionRef = useRef("");
 
   const drawingTool = tool === "pen" || tool === "highlight" || tool === "signature";
   const currentPageMarks = useMemo(() => marks.filter(mark => mark.page === page), [marks, page]);
@@ -71,6 +74,9 @@ export default function PdfViewer({
     setDocumentProxy(null);
     setPage(1);
     setWorkspaceReady(false);
+    setWorkspaceResourceKey("");
+    setPdfPositionReady(false);
+    restoredPdfPositionRef.current = "";
     setMarks([]);
     setFormValues({});
     setFormFields([]);
@@ -116,6 +122,8 @@ export default function PdfViewer({
     let channel: ReturnType<NonNullable<typeof supabase>["channel"]> | null = null;
     setLearnerId("");
     setWorkspaceReady(false);
+    setPdfPositionReady(false);
+    restoredPdfPositionRef.current = "";
     const restore = async () => {
       let userId = "";
       if (supabase) {
@@ -137,7 +145,7 @@ export default function PdfViewer({
         setSubmitted(Boolean(local.submitted));
       }
       if (!supabase || !userId) {
-        if (active) { setSaveState("offline"); setWorkspaceReady(true); }
+        if (active) { setSaveState("offline"); setWorkspaceResourceKey(resourceKey); setWorkspaceReady(true); }
         return;
       }
       try {
@@ -156,6 +164,7 @@ export default function PdfViewer({
         }
         if (!active) return;
         setSaveState("saved");
+        setWorkspaceResourceKey(resourceKey);
         setWorkspaceReady(true);
         channel = supabase.channel("document-work-" + userId + "-" + resourceKey)
           .on("postgres_changes", {
@@ -175,12 +184,45 @@ export default function PdfViewer({
             setSubmitted(Boolean(next.submitted));
           }).subscribe();
       } catch {
-        if (active) { setSaveState("offline"); setWorkspaceReady(true); }
+        if (active) { setSaveState("offline"); setWorkspaceResourceKey(resourceKey); setWorkspaceReady(true); }
       }
     };
     void restore();
     return () => { active = false; if (channel && supabase) void supabase.removeChannel(channel); };
   }, [resourceKey]);
+
+  // Restore a separate, device-local reading position only after both the PDF and
+  // the learner identity/workspace lookup are ready. This never touches annotations.
+  useEffect(() => {
+    if (!documentProxy || loading || pageCount < 1 || !workspaceReady || workspaceResourceKey !== resourceKey) return;
+    const restoreKey = (learnerId || "guest") + ":" + resourceKey + ":" + pageCount;
+    if (restoredPdfPositionRef.current === restoreKey) return;
+    let savedPage = 1;
+    try {
+      const raw = localStorage.getItem("studyspace:pdf-page:" + (learnerId || "guest") + ":" + resourceKey);
+      const parsed = raw === null ? 1 : Number(raw);
+      if (Number.isFinite(parsed)) savedPage = Math.max(1, Math.min(pageCount, Math.round(parsed)));
+    } catch {
+      // Private browsing or storage restrictions should not prevent opening the PDF.
+    }
+    restoredPdfPositionRef.current = restoreKey;
+    setPage(savedPage);
+    setPdfPositionReady(true);
+  }, [documentProxy, loading, pageCount, workspaceReady, workspaceResourceKey, learnerId, resourceKey]);
+
+  // Do not write the initial page until the restore above has completed; otherwise
+  // page 1 could overwrite a learner's saved position during the first render.
+  useEffect(() => {
+    if (!pdfPositionReady || !pageCount) return;
+    try {
+      localStorage.setItem(
+        "studyspace:pdf-page:" + (learnerId || "guest") + ":" + resourceKey,
+        String(Math.max(1, Math.min(pageCount, Math.round(page)))),
+      );
+    } catch {
+      // PDF reading remains available when local storage is unavailable.
+    }
+  }, [pdfPositionReady, page, pageCount, learnerId, resourceKey]);
 
   useEffect(() => {
     if (!documentProxy || !canvasRef.current) return;
