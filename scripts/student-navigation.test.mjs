@@ -22,7 +22,7 @@ test("student sidebar navigation is grouped by learning task", () => {
 });
 
 test("SiSwati language learning is available in the LEARN navigation group", () => {
-  assert.match(app, /names: \["Learning Studio", "MIΛ", "Subjects", "Labs", "Study & Exams", "Study Materials & Resources", "Reading Library", "Languages"\]/);
+  assert.match(app, /names: \["Learning Studio", "MIΛ", "Subjects", "Labs", "Study Materials & Resources", "Reading Library", "Languages"\]/);
   assert.match(app, /label: "Learn"[\s\S]*?"Reading Library", "Languages"\].includes\(page\)/);
   assert.match(app, /name: "Languages", icon: Languages/);
 });
@@ -42,6 +42,7 @@ test("MIΛ exit and mobile navigation controls remain accessible", () => {
 });
 
 
-test("Games and My Level & Badges are accessible in the Rewards sidebar group", () => {
-  assert.match(app, /label: "REWARDS", names: \["My Level & Badges", "Games", "Rewards & referrals"\]/);
+test("Games are in Practise and levels and referrals are in Progress", () => {
+  assert.match(app, /label: "PRACTISE", names: \["Study & Exams", "Games"\]/);
+  assert.match(app, /label: "PROGRESS", names: \["Progress", "My Level & Badges", "Rewards & referrals"\]/);
 });
