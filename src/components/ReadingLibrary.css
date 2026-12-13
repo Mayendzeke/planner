@@ -1069,3 +1069,59 @@
   object-fit: cover;
   border-radius: 12px;
 }
+
+
+/* Make the book itself an obvious, reliable one-tap reading action.
+   The illustrated cover is rendered inside the button, so card pseudo-art
+   must not create a second cover or intercept pointer/touch interaction. */
+.reading-library .reading-book-card::before,
+.reading-library .reading-book-card::after { display:none; pointer-events:none; }
+.reading-library .reading-card-open {
+  display:flex;
+  flex:1 1 auto;
+  flex-direction:column;
+  align-items:stretch;
+  gap:.62rem;
+  width:100%;
+  min-width:0;
+  min-height:100%;
+  padding:0;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:var(--reading-text, #0A1931);
+  text-align:left;
+  font:inherit;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.reading-library .reading-card-open:focus-visible {
+  outline:3px solid var(--reading-accent, #5D45C8);
+  outline-offset:5px;
+}
+.reading-library .reading-card-cta {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  align-self:flex-start;
+  min-height:38px;
+  margin-top:auto;
+  padding:.55rem .9rem;
+  border:1px solid color-mix(in srgb, var(--reading-accent, #5D45C8) 42%, transparent);
+  border-radius:999px;
+  background:color-mix(in srgb, var(--reading-accent, #5D45C8) 12%, var(--reading-card, #fff));
+  color:var(--reading-accent, #5D45C8);
+  font:750 .78rem/1.2 "DM Sans", sans-serif;
+  letter-spacing:.01em;
+}
+.reading-library .reading-card-open:hover .reading-card-cta,
+.reading-library .reading-card-open:focus-visible .reading-card-cta {
+  background:var(--reading-accent, #5D45C8);
+  border-color:var(--reading-accent, #5D45C8);
+  color:#fff;
+}
+.reading-library .reading-card-save { z-index:3; }
+@media(max-width:760px) {
+  .reading-library .reading-card-open { min-height:100%; gap:.55rem; }
+  .reading-library .reading-card-cta { min-height:42px; width:100%; font-size:.8rem; }
+}
