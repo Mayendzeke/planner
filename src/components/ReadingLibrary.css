@@ -1125,3 +1125,27 @@
   .reading-library .reading-card-open { min-height:100%; gap:.55rem; }
   .reading-library .reading-card-cta { min-height:42px; width:100%; font-size:.8rem; }
 }
+
+
+/* One consistent cover system across catalogue, reader, saved places and history. */
+.reading-library .reading-cover-art.reading-cover-image,
+.reading-library .reading-cover-art.reading-continue-cover,
+.reading-library .reading-cover-art.reading-mini-cover,
+.reading-library .reading-cover-art.reading-reader-cover {
+ display:flex; flex-direction:column; justify-content:space-between; align-items:center;
+ gap:.35rem; padding:1rem .7rem; overflow:hidden; color:#fff; text-align:center;
+ background:linear-gradient(145deg,#5D45C8 0%,#25365B 58%,#0A1931 100%);
+ border-radius:12px; box-shadow:0 10px 24px rgba(10,25,49,.18);
+}
+.reading-library .reading-cover-art .reading-cover-orbit { width:3rem; height:3rem; border:1px solid rgba(255,255,255,.65); border-radius:50%; display:grid; place-items:center; }
+.reading-library .reading-cover-art .reading-cover-symbol { font-size:2rem; line-height:1; color:#F4F0EC; }
+.reading-library .reading-cover-art .reading-cover-title { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; color:#fff; font:800 .95rem/1.15 Georgia,serif; }
+.reading-library .reading-cover-art .reading-cover-caption { color:rgba(255,255,255,.82); font-size:.55rem; font-weight:800; letter-spacing:.12em; }
+.reading-library .reading-book-cover { display:flex; flex-direction:column; align-items:center; gap:.55rem; }
+.reading-library .reading-reader-cover { width:min(100%,150px); aspect-ratio:2/3; height:auto; object-fit:cover; }
+.reading-library .reading-continue-cover { flex:0 0 108px; width:108px; height:162px; aspect-ratio:2/3; object-fit:cover; }
+.reading-library .reading-mini-cover { flex:0 0 48px; width:48px; height:72px; aspect-ratio:2/3; object-fit:cover; border-radius:6px; }
+.reading-library .reading-detail-cover-image { border-radius:12px; box-shadow:0 12px 28px rgba(10,25,49,.18); }
+.reading-library .reading-bookmark-card,
+.reading-library .reading-history-item { align-items:center; }
+@media(max-width:680px){.reading-library .reading-continue-cover{flex-basis:84px;width:84px;height:126px}.reading-library .reading-mini-cover{flex-basis:42px;width:42px;height:63px}}
