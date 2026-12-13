@@ -43,9 +43,9 @@ test("four editorial covers use live book slugs, GitHub Pages base paths and acc
   for (const slug of ["nala-and-the-wind-map", "the-lantern-ledger", "the-river-remembers", "tiko-and-the-rain-drum"]) {
     assert.ok(reader.includes("'" + slug + "':`" + "${import.meta.env.BASE_URL}covers/" + slug + ".svg`"), "Missing cover mapping for " + slug);
   }
-  assert.ok(reader.includes('className="reading-cover-image"'));
+  assert.match(reader, /function BookCover\([\s\S]*?className='reading-cover-image'/);
   assert.ok(reader.includes('className="reading-detail-cover-image"'));
-  assert.ok(reader.includes("alt={book.title}"));
-  assert.ok(reader.includes("alt={detailBook!.title}"));
+  assert.match(reader, /alt=\{book\.title\+' book cover'\}/);
+  assert.match(reader, /<BookCover book=\{detailBook!\} className="reading-detail-cover-image"\/>/);
   assert.match(styles, /reading-cover-image[\s\S]*?aspect-ratio: 2 \/ 3/);
 });
