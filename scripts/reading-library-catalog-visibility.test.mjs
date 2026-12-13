@@ -16,7 +16,8 @@ test("learner catalogue loads explicitly visible books without publishing their 
 
 test("readable draft catalogue entries open when at least one chapter is ready and later chapters can be coming soon", () => {
   assert.match(reader, /const isReadableBook=\(book:Book\)=>book\.studyspace_book_chapters\.some\(chapter=>Boolean\(chapter\.body\?\.trim\(\)\)\)/);
-  assert.match(reader, /className="reading-card-open" onClick=\{\(\)=>setSelectedBook\(book\)\}/);
+  assert.match(reader, /className="reading-card-open" onClick=\{\(\)=>\{if\(isReadableBook\(book\)\)openBook\(book\);else setSelectedBook\(book\)\}\}/);
+  assert.match(reader, /className="reading-card-cta"\>\{isReadableBook\(book\)\?"Tap to read":"View book details"\}/);
   assert.match(reader, /disabled=\{!isReadableBook\(detailBook!\)\}/);
   assert.match(reader, /!isReadableBook\(detailBook!\)\?'Chapters unavailable'/);
   assert.match(reader, /detailBook!\.status==='draft'\?'Read preview'/);
@@ -32,7 +33,8 @@ test("chapter and question policies remain separate from catalogue visibility", 
 });
 
 test("every catalogue card opens book details even when its manuscript is not yet readable", () => {
-  assert.match(reader, /className="reading-card-open" onClick=\{\(\)=>setSelectedBook\(book\)\}/);
+  assert.match(reader, /className="reading-card-open" onClick=\{\(\)=>\{if\(isReadableBook\(book\)\)openBook\(book\);else setSelectedBook\(book\)\}\}/);
+  assert.match(reader, /className="reading-card-cta"\>\{isReadableBook\(book\)\?"Tap to read":"View book details"\}/);
   assert.doesNotMatch(reader, /className="reading-card-open" disabled=/);
   assert.match(reader, /disabled=\{!isReadableBook\(detailBook!\)\}/);
 });
