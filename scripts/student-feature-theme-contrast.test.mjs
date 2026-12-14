@@ -64,7 +64,7 @@ test("Levels, badges and leaderboard keep labels readable in both app themes", (
 
 
 test("readable draft manuscripts open as clearly labelled previews without being published", () => {
-  assert.match(readerComponent, /const isReadableBook=\(book:Book\)=>\{const chapters=book\.studyspace_book_chapters\|\|\[\];return chapters\.length>=10/);
+  assert.match(readerComponent, /const MIN_CHAPTERS=10/);\n  assert.match(readerComponent, /const MIN_WORDS_PER_CHAPTER=3000/);\n  assert.match(readerComponent, /const MIN_BOOK_WORDS=30000/);\n  assert.match(readerComponent, /chapters\.length>=MIN_CHAPTERS&&chapters\.every\(chapter=>Boolean\(chapter\.body\?\.trim\(\)\)&&Number\(chapter\.word_count\)>=MIN_WORDS_PER_CHAPTER\)/);\n  assert.match(readerComponent, /chapters\.reduce\(\(total,chapter\)=>total\+Number\(chapter\.word_count\|\|0\),0\)>=MIN_BOOK_WORDS/);
   assert.match(readerComponent, /The next chapter is coming soon/);
   assert.match(readerComponent, /className="reading-card-open" onClick=\{\(\)=>\{if\(isReadableBook\(book\)\)openBook\(book\);else setSelectedBook\(book\)\}\}/);
   assert.match(readerComponent, /detailBook!\.status==='draft'\?'Read preview'/);
