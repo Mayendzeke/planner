@@ -36,7 +36,10 @@ function BookCover({book,className='reading-cover-image'}:{book:Book;className?:
  return <div className={`reading-cover-art ${className} reading-cover-${genreSlug(book.genre)}`} role="img" aria-label={book.title+' book cover'}><span className="reading-cover-orbit"/><span className="reading-cover-symbol">{symbol}</span><strong className="reading-cover-title">{book.title}</strong><span className="reading-cover-caption">STUDY SPACE · {book.language}</span></div>
 }
 
-const isReadableBook=(book:Book)=>{const chapters=book.studyspace_book_chapters||[];return chapters.length>=10&&chapters.every(chapter=>Boolean(chapter.body?.trim())&&Number(chapter.word_count)>=1000)&&chapters.reduce((total,chapter)=>total+Number(chapter.word_count||0),0)>=12500}
+const MIN_CHAPTERS=10
+const MIN_WORDS_PER_CHAPTER=3000
+const MIN_BOOK_WORDS=30000
+const isReadableBook=(book:Book)=>{const chapters=book.studyspace_book_chapters||[];return chapters.length>=MIN_CHAPTERS&&chapters.every(chapter=>Boolean(chapter.body?.trim())&&Number(chapter.word_count)>=MIN_WORDS_PER_CHAPTER)&&chapters.reduce((total,chapter)=>total+Number(chapter.word_count||0),0)>=MIN_BOOK_WORDS}
 const emptyProgress=():Progress=>({last_chapter:1,bookmark_chapter:null,completed_chapters:[],updated_at:'1970-01-01T00:00:00.000Z'})
 function readLocalProgress(owner:string):LocalProgress{try{const parsed=JSON.parse(localStorage.getItem(progressKey(owner))||'{}');if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return {};return Object.fromEntries(Object.entries(parsed).map(([id,value])=>{const item=value&&typeof value==='object'?value as Partial<Progress>:{};return [id,{last_chapter:Math.max(1,Number(item.last_chapter)||1),bookmark_chapter:item.bookmark_chapter?Math.max(1,Number(item.bookmark_chapter)):null,completed_chapters:Array.isArray(item.completed_chapters)?[...new Set(item.completed_chapters.map(Number).filter(n=>Number.isInteger(n)&&n>0))]:[],updated_at:typeof item.updated_at==='string'?item.updated_at:emptyProgress().updated_at}]}))}catch{return {}}}
 export default function ReadingLibrary(){
