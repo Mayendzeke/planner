@@ -15,7 +15,11 @@ test("learner catalogue loads explicitly visible books without publishing their 
 });
 
 test("only complete full-length manuscripts can open; incomplete manuscripts remain coming soon", () => {
-  assert.match(reader, /const isReadableBook=\(book:Book\)=>\{const chapters=book\.studyspace_book_chapters\|\|\[\];return chapters\.length>=10/);
+  assert.match(reader, /const MIN_CHAPTERS=10/);
+  assert.match(reader, /const MIN_WORDS_PER_CHAPTER=3000/);
+  assert.match(reader, /const MIN_BOOK_WORDS=30000/);
+  assert.match(reader, /chapters\.length>=MIN_CHAPTERS&&chapters\.every\(chapter=>Boolean\(chapter\.body\?\.trim\(\)\)&&Number\(chapter\.word_count\)>=MIN_WORDS_PER_CHAPTER\)/);
+  assert.match(reader, /chapters\.reduce\(\(total,chapter\)=>total\+Number\(chapter\.word_count\|\|0\),0\)>=MIN_BOOK_WORDS/);
   assert.match(reader, /className="reading-card-open" onClick=\{\(\)=>\{if\(isReadableBook\(book\)\)openBook\(book\);else setSelectedBook\(book\)\}\}/);
   assert.match(reader, /className="reading-card-cta"\>\{isReadableBook\(book\)\?"Tap to read":"View book details"\}/);
   assert.match(reader, /disabled=\{!isReadableBook\(detailBook!\)\}/);
