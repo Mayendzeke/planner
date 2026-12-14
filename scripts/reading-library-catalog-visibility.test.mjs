@@ -14,12 +14,12 @@ test("learner catalogue loads explicitly visible books without publishing their 
   assert.match(migration, /create policy studyspace_books_learner_read_catalog/);
 });
 
-test("readable draft catalogue entries open when at least one chapter is ready and later chapters can be coming soon", () => {
-  assert.match(reader, /const isReadableBook=\(book:Book\)=>book\.studyspace_book_chapters\.some\(chapter=>Boolean\(chapter\.body\?\.trim\(\)\)\)/);
+test("only complete full-length manuscripts can open; incomplete manuscripts remain coming soon", () => {
+  assert.match(reader, /const isReadableBook=\(book:Book\)=>\{const chapters=book\.studyspace_book_chapters\|\|\[\];return chapters\.length>=10/);
   assert.match(reader, /className="reading-card-open" onClick=\{\(\)=>\{if\(isReadableBook\(book\)\)openBook\(book\);else setSelectedBook\(book\)\}\}/);
   assert.match(reader, /className="reading-card-cta"\>\{isReadableBook\(book\)\?"Tap to read":"View book details"\}/);
   assert.match(reader, /disabled=\{!isReadableBook\(detailBook!\)\}/);
-  assert.match(reader, /!isReadableBook\(detailBook!\)\?'Chapters unavailable'/);
+  assert.match(reader, /!isReadableBook\(detailBook!\)\?'Coming soon'/);
   assert.match(reader, /detailBook!\.status==='draft'\?'Read preview'/);
   assert.match(reader, /Preview edition/);
   assert.match(reader, /The next chapter is coming soon/);
@@ -40,7 +40,7 @@ test("every catalogue card opens book details even when its manuscript is not ye
 });
 
 test("four editorial covers use live book slugs, GitHub Pages base paths and accessible 2:3 images", () => {
-  for (const slug of ["nala-and-the-wind-map", "the-lantern-ledger", "the-river-remembers", "tiko-and-the-rain-drum"]) {
+  for (const slug of ["nala-and-the-wind-map", "the-lantern-ledger", "the-river-remembers", "tiko-and-the-rain-drum", "the-clockmakers-last-secret", "the-girl-who-borrowed-the-stars", "the-last-team-on-the-field", "the-map-beneath-the-mountain", "the-ninth-bell"]) {
     assert.ok(reader.includes("'" + slug + "':`" + "${import.meta.env.BASE_URL}covers/" + slug + ".svg`"), "Missing cover mapping for " + slug);
   }
   assert.match(reader, /function BookCover\([\s\S]*?className='reading-cover-image'/);
