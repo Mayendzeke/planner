@@ -70,23 +70,23 @@ export default function GamesHub({ profile, ownerId }: { profile: Partial<Studen
         </button>
         <p className="gm-muted gm-offline"><CloudOff size={14} aria-hidden="true" /> All 14 practice games work offline. Verified challenges award XP only after server checking.</p>
         <p className="gm-muted">{practiceCount} practice round{practiceCount === 1 ? "" : "s"} saved on this device.</p>
-        {scoredCount(verifiedAvailability) === 0 && <p className="gm-muted">Verified challenges appear here when Monitor publishes approved question sets. Every game remains available in practice mode.</p>}
+        <p className="gm-muted">{scoredCount(verifiedAvailability)} of 12 educational games currently have approved, age-matched verified content. Verified rounds award XP only after server checking.</p>
       </div>
 
-      <h2 className="gm-section">Practice games</h2>
+      <h2 className="gm-section">Educational games</h2>
       <div className="gm-grid">
         {scored.map((g) => {
           const Icon = g.icon;
           const hasVerified = isGameFeatureEnabled("verified") && verifiedAvailability[g.key] === true && Boolean(ownerId);
           return (
             <article key={g.key} className="gm-card glass-panel">
-              <button type="button" className="gm-card-open" onClick={() => { trackGameEvent("game_opened", g.key); setActive({ key: g.key, mode: "practice" }); }} aria-label={`${g.title}. ${g.tagline}. Open offline practice.`}>
+              <button type="button" className="gm-card-open" onClick={() => { trackGameEvent(hasVerified ? "verified_game_opened" : "game_opened", g.key); setActive({ key: g.key, mode: hasVerified ? "verified" : "practice" }); }} aria-label={`${g.title}. ${g.tagline}. ${hasVerified ? "Open published verified game and earn XP." : "Open offline practice."}`}>
                 <span className={`gm-icon gm-icon-${g.key}`}><Icon size={20} aria-hidden="true" /></span>
                 <strong>{g.title}</strong>
                 <span className="gm-muted">{g.tagline}</span>
-                <span className="gm-tags">{g.subjects.map((s) => <em key={s}>{s}</em>)}<em>Practice · No XP</em></span>
+                <span className="gm-tags">{g.subjects.map((s) => <em key={s}>{s}</em>)}<em>{hasVerified ? "Published · XP enabled" : "Practice · No XP yet"}</em></span>
               </button>
-              {hasVerified && <button type="button" className="gm-verified-button" onClick={() => { trackGameEvent("verified_game_opened", g.key); setActive({ key: g.key, mode: "verified" }); }}><ShieldCheck size={14}/> Verified challenge · Earn XP</button>}
+              {hasVerified && <button type="button" className="gm-verified-button" onClick={() => { trackGameEvent("game_opened", g.key); setActive({ key: g.key, mode: "practice" }); }}><CloudOff size={14}/> Offline practice</button>}
             </article>
           );
         })}
