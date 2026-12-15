@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarCheck, CloudOff, ShieldCheck, Sparkles } from "lucide-react";
+import { CalendarCheck, CloudOff, Sparkles } from "lucide-react";
 import type { StudentProfile } from "../components/StudentOnboarding";
 import { BANDS, bandFromProfile, dailySeed } from "./engine";
 import { GAMES, gameByKey } from "./registry";
@@ -57,7 +57,7 @@ export default function GamesHub({ profile, ownerId }: { profile: Partial<Studen
   const scored = GAMES.filter((g) => g.scored);
   const party = GAMES.filter((g) => !g.scored);
   return (
-    <div className="gm-hub">
+    <div className="gm-hub" aria-label="Practice games and educational challenges">
       <div className="gm-toolbar glass-panel">
         <label className="gm-band">
           <span>Difficulty</span>
@@ -80,7 +80,7 @@ export default function GamesHub({ profile, ownerId }: { profile: Partial<Studen
           const hasVerified = isGameFeatureEnabled("verified") && verifiedAvailability[g.key] === true && Boolean(ownerId);
           return (
             <article key={g.key} className="gm-card glass-panel">
-              <button type="button" className="gm-card-open" onClick={() => { trackGameEvent(hasVerified ? "verified_game_opened" : "game_opened", g.key); setActive({ key: g.key, mode: hasVerified ? "verified" : "practice" }); }} aria-label={`${g.title}. ${g.tagline}. ${hasVerified ? "Open published verified game and earn XP." : "Open offline practice."}`}>
+              <button type="button" className="gm-card-open" onClick={() => { if (hasVerified) trackGameEvent("verified_game_opened", g.key); else trackGameEvent("game_opened", g.key); setActive({ key: g.key, mode: hasVerified ? "verified" : "practice" }); }} aria-label={`${g.title}. ${g.tagline}. ${hasVerified ? "Open published verified game and earn XP." : "Open offline practice."}`}>
                 <span className={`gm-icon gm-icon-${g.key}`}><Icon size={20} aria-hidden="true" /></span>
                 <strong>{g.title}</strong>
                 <span className="gm-muted">{g.tagline}</span>
