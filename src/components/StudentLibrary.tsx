@@ -87,7 +87,7 @@ async function detectFileExtension(file: Blob, name: string, mimeType = ""): Pro
     if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return ".jpg";
     if (ascii.startsWith("GIF87a") || ascii.startsWith("GIF89a")) return ".gif";
     if (ascii.startsWith("RIFF") && ascii.slice(8, 12) === "WEBP") return ".webp";
-    if (ascii.startsWith("PK\\u0003\\u0004")) {
+    if (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) {
       if (ascii.includes("word/document.xml")) return ".docx";
       if (ascii.includes("ppt/presentation.xml")) return ".pptx";
       if (ascii.includes("xl/workbook.xml")) return ".xlsx";
