@@ -290,7 +290,7 @@ async function main() {
     await page.waitForFunction(() => {
       const canvas = document.querySelector('.pdf-viewer canvas[aria-label="PDF page 1"]');
       return Boolean(canvas && canvas.width > 0 && canvas.height > 0);
-    }, { timeout: 20_000 });
+    }, undefined, { timeout: 20_000 });
     await page.getByRole("button", { name: "Close preview", exact: true }).click();
     await sidebar.getByRole("button", { name: "Overview", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Overview");
