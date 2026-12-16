@@ -77,7 +77,8 @@ export default defineConfig({
             handler: "StaleWhileRevalidate",
             options: {
               cacheName: "studyspace-on-demand-code",
-              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 30 }
+              // Retain enough independently loaded sections and game chunks for offline sessions.
+              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 }
             }
           },
           {
