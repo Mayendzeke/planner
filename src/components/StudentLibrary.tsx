@@ -197,6 +197,14 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     const { data, error } = await supabase.storage.from(resource.metadata?.storage_bucket || "studyspace-resources").download(resource.storage_path);
     if (error) throw error;
     if (!teacherOwnerId) throw new Error("Your student account could not be confirmed for offline storage.");
+    if (navigator.storage?.estimate) {
+      const estimate = await navigator.storage.estimate();
+      const quota = Number(estimate.quota || 0);
+      const usage = Number(estimate.usage || 0);
+      if (quota > 0 && usage + data.size > quota * 0.85) {
+        throw new Error("There is not enough safe device storage to save this material offline. Free up space and try again.");
+      }
+    }
     const cachedAt = new Date().toISOString();
     await plannerDb.teacherResources.put({
       id: "teacher:" + resource.id, resourceId: resource.id, ownerId: teacherOwnerId,
@@ -600,11 +608,11 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
         <div className="library-section-heading"><div><h3>From your teacher</h3><p>{visibleTeacherFiles.length} assigned resource(s) shown · opens only for your account</p></div><BookOpen size={19}/></div>
         {teacherLoading?<div className="library-empty"><strong>Loading assigned materials…</strong></div>:visibleTeacherFiles.length?<div className="library-files">{teacherGroups.map(group=><div className="library-subject-topic-group" key={group.subject+"-"+group.topic}><div className="library-subject-topic-heading"><strong>{group.subject}</strong><span>{group.topic}</span><span>{group.items.length} material(s)</span></div>{group.items.map(file=><article className="library-file" key={file.id}>
           <span className="library-file-icon"><FileText size={18}/></span>
-          <div className="library-file-copy"><strong>{file.title}</strong><span>{file.subject_name||"General"} · {formatCategory(file.resource_type)} · {fileType(file.title)} · {formatSize(Number(file.file_size))}</span>{file.topic&&<span>Topic · {file.topic}</span>}{file.description&&<span>{file.description}</span>}</div>
+          <div className="library-file-copy"><strong>{file.title}</strong><span>{file.subject_name||"General"} · {formatCategory(file.resource_type)} · {fileType(file.title)} · {formatSize(Number(file.file_size))}</span>{file.topic&&<span>Topic · {file.topic}</span>}{file.description&&<span>{file.description}</span>}{file.cachedAt&&<span className="library-offline-ready">Saved on this device · available offline</span>}</div>
           <div className="library-file-actions">
-            <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Download original file" disabled={subscriptionExpired||teacherBusyId===file.id} onClick={()=>void (async()=>{if(subscriptionExpired){setMessage("Your subscription has expired. Renew to download new teacher-assigned files.");setMessageIsError(true);return;}if(!supabase)return;setTeacherBusyId(file.id);try{const {data,error}=await supabase.storage.from(file.metadata?.storage_bucket || "studyspace-resources").download(file.storage_path);if(error)throw error;downloadFile({file:data,name:file.title});}catch(reason){setMessage(reason instanceof Error?reason.message:"The file could not be downloaded.");setMessageIsError(true);}finally{setTeacherBusyId("");}})()}><Download size={15}/></button>
+            <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Download original file" disabled={(!file.offlineFile&&subscriptionExpired)||teacherBusyId===file.id} onClick={()=>void (async()=>{if(subscriptionExpired&&!file.offlineFile){setMessage("Your subscription has expired. Renew to download new teacher-assigned files.");setMessageIsError(true);return;}setTeacherBusyId(file.id);try{const data=await getTeacherResourceFile(file);downloadFile({file:data,name:file.title});}catch(reason){setMessage(reason instanceof Error?reason.message:"The file could not be downloaded.");setMessageIsError(true);}finally{setTeacherBusyId("");}})()}><Download size={15}/></button>
             {canStudyWithMia(file.title, Number(file.file_size))&&<button type="button" className="icon-button" aria-label={"Study "+file.title+" with MIΛ"} title="Study with MIΛ · summarise, explain and practise" disabled={subscriptionExpired||teacherBusyId===file.id} onClick={()=>void studyTeacherFileWithMia(file)}><Brain size={15}/></button>}
-            <button type="button" className="icon-button" aria-label={"Preview "+file.title} title="Preview material" disabled={subscriptionExpired||teacherBusyId===file.id} onClick={()=>void viewTeacherFile(file)}><Eye size={15}/></button>
+            <button type="button" className="icon-button" aria-label={"Preview "+file.title} title="Preview material" disabled={(!file.offlineFile&&subscriptionExpired)||teacherBusyId===file.id} onClick={()=>void viewTeacherFile(file)}><Eye size={15}/></button>
           </div>
         </article>)}</div>)}</div>:<div className="library-empty"><div><BookOpen size={23}/></div><strong>No teacher materials match</strong><p>When your teacher assigns materials, they will appear here. Try changing the filters if you expected to see a file.</p></div>}
       </section>}
