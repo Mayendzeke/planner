@@ -77,7 +77,7 @@ test("teacher resources restore from the current learner's local cache while off
 test("first teacher-file download is cached and existing cached files remain usable after expiry", () => {
   assert.match(library, /async function getTeacherResourceFile/);
   assert.match(library, /await plannerDb\.teacherResources\.put/);
-  assert.match(library, /if \(resource\.offlineFile\) return resource\.offlineFile/);
+  assert.match(library, /if \(resource\.offlineFile && \(!navigator\.onLine \|\| subscriptionExpired\)\) return resource\.offlineFile/);
   assert.match(library, /subscriptionExpired && !resource\.offlineFile/);
   assert.match(library, /Saved on this device · available offline/);
   assert.match(library, /navigator\.storage\?\.estimate/);
