@@ -2,6 +2,29 @@ import { lazy } from "react";
 import { Ban, BookOpen, Clock, CircleHelp, FlaskConical, Footprints, Grid3x3, Layers, LifeBuoy, Shuffle, Target, Users, Volume2, Zap } from "lucide-react";
 import type { GameMeta } from "./types";
 
+// Keep the lazy game imports in one registry so Settings can deliberately
+// prepare every game chunk for offline use without opening each game first.
+const gameModuleLoaders = {
+  target24: () => import("./games/Target24"),
+  mentalMath: () => import("./games/MentalMath"),
+  sequenceRunner: () => import("./games/SequenceRunner"),
+  gridMatch: () => import("./games/GridMatch"),
+  theRescue: () => import("./games/TheRescue"),
+  wordSnap: () => import("./games/WordSnap"),
+  contextClues: () => import("./games/ContextClues"),
+  spellingBee: () => import("./games/SpellingBee"),
+  timeAnchor: () => import("./games/TimeAnchor"),
+  whoAmI: () => import("./games/WhoAmI"),
+  memoryMatch: () => import("./games/MemoryMatch"),
+  scienceSorter: () => import("./games/ScienceSorter"),
+  charades: () => import("./games/Charades"),
+  taboo: () => import("./games/Taboo"),
+};
+
+export async function prepareOfflineGameModules(): Promise<void> {
+  await Promise.all(Object.values(gameModuleLoaders).map(load => load()));
+}
+
 /**
  * Game keys and maxScore values are part of the contract with the database:
  * every scored game needs a matching row in `game_rules` (see docs/games.md).
