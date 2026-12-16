@@ -10,6 +10,8 @@ test("offline content manager reports browser quota and local content sizes", ()
   assert.match(manager, /navigator\.storage\?\.estimate/);
   assert.match(manager, /teacherBytes/);
   assert.match(manager, /personalBytes/);
+  assert.match(manager, /Personal learning files/);
+  assert.match(manager, /item\.name/);
   assert.match(manager, /usagePercent/);
 });
 
