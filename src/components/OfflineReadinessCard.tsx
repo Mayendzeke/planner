@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CloudDownload, RefreshCw, Wifi, WifiOff, CheckCircle2, AlertCircle, CircleDashed } from "lucide-react";
+import { Download, RefreshCw, Cloud, WifiOff, CheckCircle2, AlertCircle, LoaderCircle } from "lucide-react";
 
 type ModuleStatus = "pending" | "loading" | "available" | "unavailable";
 type ModuleResult = { id: string; label: string; status: ModuleStatus };
@@ -69,7 +69,7 @@ export default function OfflineReadinessCard() {
       <div><h2 id="offline-readiness-title">Offline learning availability</h2>
         <p>Prepare core learning sections on this device and check them again after restarting offline.</p>
       </div>
-      {online ? <Wifi size={20}/> : <WifiOff size={20}/>}
+      {online ? <Cloud size={20}/> : <WifiOff size={20}/>}
     </div>
     <div className="setting-row">
       <div><strong>{running ? "Checking learning sections…" : online ? "Internet connection available" : "Device is offline"}</strong>
@@ -82,14 +82,14 @@ export default function OfflineReadinessCard() {
             : "A fresh offline startup is checking whether each section can be loaded from the device cache."}</span>
       </div>
       <button type="button" className="secondary-button" onClick={() => void checkModules()} disabled={running}>
-        {running ? <RefreshCw size={15}/> : <CloudDownload size={15}/>}
+        {running ? <RefreshCw size={15}/> : <Download size={15}/>}
         {running ? "Checking…" : online ? "Prepare core sections" : "Check offline sections"}
       </button>
     </div>
     <ul className="offline-readiness-list">
       {results.map(item => <li className="offline-readiness-item" key={item.id}>
         <span>{item.label}</span>
-        <small>{item.status === "available" ? <><CheckCircle2 size={13} aria-hidden="true"/> Available</> : item.status === "unavailable" ? <><AlertCircle size={13} aria-hidden="true"/> Not cached</> : item.status === "loading" ? <><RefreshCw size={13} aria-hidden="true"/> Checking</> : <><CircleDashed size={13} aria-hidden="true"/> Not checked</>}</small>
+        <small>{item.status === "available" ? <><CheckCircle2 size={13} aria-hidden="true"/> Available</> : item.status === "unavailable" ? <><AlertCircle size={13} aria-hidden="true"/> Not cached</> : item.status === "loading" ? <><RefreshCw size={13} aria-hidden="true"/> Checking</> : <><LoaderCircle size={13} aria-hidden="true"/> Not checked</>}</small>
       </li>)}
     </ul>
     <p className="offline-readiness-note">This checks learning-section code only. Downloaded books, assigned files and assessment content have separate storage requirements. Online services, cloud sync and new downloads still require internet access. Prepare sections online, close or reload Study Space, turn off the internet, then open Settings again for a genuine offline-startup check.</p>
