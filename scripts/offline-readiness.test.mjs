@@ -49,4 +49,6 @@ test("offline readiness explains that code availability is separate from content
 test("the service worker caches on-demand JavaScript chunks for repeat and offline access", () => {
   assert.match(pwa, /cacheName: "studyspace-on-demand-code"/);
   assert.match(pwa, /handler: "StaleWhileRevalidate"/);
+  assert.match(pwa, /maxEntries: 100/);
+  assert.match(pwa, /maxAgeSeconds: 60 \* 60 \* 24 \* 30/);
 });
