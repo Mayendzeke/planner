@@ -1449,13 +1449,14 @@ export default function App() {
     }
   }
   async function signOutStudent() {
-    if (!supabase || signOutBusy) return;
+    const signedInUserId = cloudUserId;
+    if (!supabase || !signedInUserId || signOutBusy) return;
     if (!window.confirm("Sign out of this Studyspace account on this device? Your locally saved study data will remain here for your next sign-in.")) return;
     setSignOutBusy(true);
     try {
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) throw signOutError;
-      clearVerifiedOfflineAccessSnapshot(cloudUserId);
+      clearVerifiedOfflineAccessSnapshot(signedInUserId);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not sign out. Try again.");
     } finally {
