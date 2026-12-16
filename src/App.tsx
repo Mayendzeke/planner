@@ -393,6 +393,7 @@ export default function App() {
       setAccessLoading(false);
       setTermsAccepted(null);
       setExpiredAccess(false);
+      setSubscriptionExpired(false);
       setAdminAccountDetected(false);
       setAccessStatusError("");
       setGoogleRegistrationRequired(false);
@@ -547,6 +548,7 @@ export default function App() {
           setStudentNumber(cachedAccess.studentId);
           setTermsAccepted(cachedAccess.termsAccepted && cachedAccess.termsVersion === TERMS_VERSION);
           setExpiredAccess(false);
+          setSubscriptionExpired(isOfflineSnapshotExpired(cachedAccess));
           setAccessStatusError("");
           setAccessLoading(false);
           suppressCloudSyncRef.current = true;
