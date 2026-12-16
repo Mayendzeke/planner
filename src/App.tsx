@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
 import { setStudentStorageOwner, studentStorageKey } from "./lib/studentStorage";
-import { readVerifiedOfflineAccessSnapshot, saveVerifiedOfflineAccessSnapshot } from "./lib/offlineAccessSnapshot";
+import { clearVerifiedOfflineAccessSnapshot, readVerifiedOfflineAccessSnapshot, saveVerifiedOfflineAccessSnapshot } from "./lib/offlineAccessSnapshot";
 import { prepareAssessmentProgramme, prepareAssignedTeacherStudyPacks, syncStudentWorkspace } from "./lib/cloudSync";
 import { isTertiaryLevel, normalizeEducationLevel, normalizeInstitutionType } from "./lib/educationPathways";
 import { calculateProfileCompletion } from "./lib/profileCompletion.js";
@@ -442,6 +442,7 @@ export default function App() {
 
       setStudentNumber(String(data.student_id || ""));
       if (data.role === "admin") {
+        clearVerifiedOfflineAccessSnapshot(cloudUserId);
         setAdminAccountDetected(true);
         setTermsAccepted(true);
         setExpiredAccess(false);
@@ -455,6 +456,7 @@ export default function App() {
       // Auth trigger. Route it through the dedicated registration completion gate;
       // never open the learning workspace before the server grants a Student ID.
       if (data.role === "learner" && data.account_status === "pending" && !data.student_id) {
+        clearVerifiedOfflineAccessSnapshot(cloudUserId);
         setGoogleRegistrationRequired(true);
         setTermsAccepted(true);
         setExpiredAccess(false);
@@ -464,6 +466,7 @@ export default function App() {
       }
       setGoogleRegistrationRequired(false);
       if (!data.student_id) {
+        clearVerifiedOfflineAccessSnapshot(cloudUserId);
         setAccessStatusError("This Google account is not linked to a StudySpace learner profile. Sign in with your Student ID and password first, then connect Google from Settings → Account security.");
         setTermsAccepted(true);
         setExpiredAccess(true);
@@ -473,6 +476,7 @@ export default function App() {
       }
 
       if (!learnerMeetsApprovedAge(data.date_of_birth)) {
+        clearVerifiedOfflineAccessSnapshot(cloudUserId);
         setAccessStatusError("StudySpace can only be used by learners aged 9 or older. This account’s date of birth has not yet been verified. Please contact the administrator to record it using the approved age-verification method. Access is paused until eligibility is confirmed.");
         setTermsAccepted(false);
         setExpiredAccess(true);
@@ -489,6 +493,7 @@ export default function App() {
       const hasTrial = Boolean(!data.subscription_tier && Number.isFinite(trialStart) && Number.isFinite(trialExpiry) && trialStart <= now && trialExpiry > now);
       const isActiveAccount = data.account_status === "active";
       const locked = !isActiveAccount || (!hasPaidPlan && !hasTrial);
+      if (!isActiveAccount) clearVerifiedOfflineAccessSnapshot(cloudUserId);
       const acceptedCurrentTerms = Boolean(data.terms_accepted_at && data.terms_version === TERMS_VERSION);
 
       // Persist a minimal offline continuity record only after the authenticated
