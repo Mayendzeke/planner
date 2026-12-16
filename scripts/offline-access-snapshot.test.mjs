@@ -82,3 +82,9 @@ test("first teacher-file download is cached and existing cached files remain usa
   assert.match(library, /Saved on this device · available offline/);
   assert.match(library, /navigator\.storage\?\.estimate/);
 });
+
+test("explicit sign-out clears offline authentication eligibility but retains the learner's saved local study database", () => {
+  assert.match(app, /supabase\.auth\.signOut\(\);[\s\S]{0,100}clearVerifiedOfflineAccessSnapshot\(cloudUserId\)/);
+  assert.match(app, /plannerDb\.teacherResources\.clear\(\)/);
+  assert.match(app, /Your locally saved study data will remain here for your next sign-in/);
+});
