@@ -46,7 +46,36 @@ const PowerPointDocumentViewer = lazy(() => import("./PowerPointDocumentViewer")
 const DocxViewer = lazy(() => import("./DocxViewer"));
 const SpreadsheetViewer = lazy(() => import("./SpreadsheetViewer"));
 
-function extensionOf(name: string) { return name.toLowerCase().slice(name.lastIndexOf(".")); }
+const MIME_EXTENSIONS: Record<string, string> = {
+  "application/pdf": ".pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+  "application/msword": ".doc",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": ".pptx",
+  "application/vnd.ms-powerpoint": ".ppt",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
+  "application/vnd.ms-excel": ".xls",
+  "text/csv": ".csv",
+  "text/plain": ".txt",
+  "application/rtf": ".rtf",
+  "text/rtf": ".rtf",
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+};
+function extensionOf(name: string, mimeType = "") {
+  const match = name.toLowerCase().match(/\.[a-z0-9]{1,8}$/);
+  if (match) return match[0];
+  const mime = mimeType.split(";")[0].trim().toLowerCase();
+  return MIME_EXTENSIONS[mime] || "";
+}
+function teacherResourceFileName(resource: TeacherResource, blob?: Blob) {
+  const title = resource.title?.trim() || "Study material";
+  if (extensionOf(title)) return title;
+  const metadataName = String(resource.metadata?.original_file_name || resource.metadata?.file_name || resource.metadata?.filename || "").trim();
+  const pathName = resource.storage_path.split("/").filter(Boolean).pop() || "";
+  const extension = extensionOf(metadataName) || extensionOf(pathName) || extensionOf(title, resource.mime_type || blob?.type || "");
+  return extension ? title + extension : title;
+}
 function formatSize(bytes: number) {
   if (!Number.isFinite(bytes) || bytes <= 0) return "File size unavailable";
   if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + " KB";
@@ -58,7 +87,7 @@ function formatStorage(bytes: number) {
     ? (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB"
     : (bytes / (1024 * 1024)).toFixed(0) + " MB";
 }
-function fileType(name: string) { return extensionOf(name).replace(".", "").toUpperCase() || "FILE"; }
+function fileType(name: string, mimeType = "") { return (extensionOf(name, mimeType) || "").replace(".", "").toUpperCase() || "FILE"; }
 function formatCategory(value?: string) {
   if (value === "Notes") return "Study notes";
   if (value === "Revision") return "Revision notes";
@@ -81,8 +110,8 @@ function downloadFile(resource: Pick<StudentResource, "file" | "name">) {
 const MIA_ATTACHMENT_LIMIT = 4 * 1024 * 1024;
 const MIA_STUDY_PROMPT = "Please turn this material into a clear study guide for my level and curriculum. Explain the key ideas in simple language, highlight important definitions or formulas, include one worked example, then create five practice questions and let me answer them one at a time.";
 
-function canStudyWithMia(name: string, size: number) {
-  const extension = extensionOf(name);
+function canStudyWithMia(name: string, size: number, mimeType = "") {
+  const extension = extensionOf(name, mimeType);
   return size > 0 && size <= MIA_ATTACHMENT_LIMIT
     && [".pdf", ".txt", ".md", ".csv", ".json", ".xml", ".html", ".docx", ".pptx", ".xlsx", ".jpg", ".jpeg", ".png", ".webp"].includes(extension);
 }
@@ -254,7 +283,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     setPreview({ kind: "loading" });
     let active = true;
     let imageUrl = "";
-    const extension = extensionOf(viewing.name);
+    const extension = extensionOf(viewing.name, viewing.mimeType || viewing.file.type);
     const prepare = async () => {
       if (extension === ".pdf") {
         if (active) setPreview({ kind: "pdf" });
@@ -266,7 +295,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
       } else if (extension === ".docx") {
         if (active) setPreview({ kind: "word" });
       } else {
-        const result = await readStudyMaterialPreview(viewing.file, viewing.name);
+        const result = await readStudyMaterialPreview(viewing.file, viewing.name, viewing.mimeType || viewing.file.type);
         if (active) setPreview(result);
       }
     };
@@ -460,9 +489,9 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     try {
       const data = await getTeacherResourceFile(resource);
       setViewing({
-        id: Date.now(), cloudId: "teacher:" + resource.id, name: resource.title,
+        id: Date.now(), cloudId: "teacher:" + resource.id, name: teacherResourceFileName(resource, data),
         mimeType: resource.mime_type || data.type || "application/octet-stream",
-        size: Number(resource.file_size), file: data, createdAt: resource.created_at,
+        size: data.size, file: data, createdAt: resource.created_at,
         resourceType: "Other", topic: resource.topic || "",
       });
     } catch (reason) {
@@ -608,10 +637,10 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
         <div className="library-section-heading"><div><h3>From your teacher</h3><p>{visibleTeacherFiles.length} assigned resource(s) shown · opens only for your account</p></div><BookOpen size={19}/></div>
         {teacherLoading?<div className="library-empty"><strong>Loading assigned materials…</strong></div>:visibleTeacherFiles.length?<div className="library-files">{teacherGroups.map(group=><div className="library-subject-topic-group" key={group.subject+"-"+group.topic}><div className="library-subject-topic-heading"><strong>{group.subject}</strong><span>{group.topic}</span><span>{group.items.length} material(s)</span></div>{group.items.map(file=><article className="library-file" key={file.id}>
           <span className="library-file-icon"><FileText size={18}/></span>
-          <div className="library-file-copy"><strong>{file.title}</strong><span>{file.subject_name||"General"} · {formatCategory(file.resource_type)} · {fileType(file.title)} · {formatSize(Number(file.file_size))}</span>{file.topic&&<span>Topic · {file.topic}</span>}{file.description&&<span>{file.description}</span>}{file.cachedAt&&<span className="library-offline-ready">Saved on this device · available offline</span>}</div>
+          <div className="library-file-copy"><strong>{file.title}</strong><span>{file.subject_name||"General"} · {formatCategory(file.resource_type)} · {fileType(teacherResourceFileName(file, file.offlineFile), file.mime_type)} · {formatSize(Number(file.file_size) || file.offlineFile?.size || 0)}</span>{file.topic&&<span>Topic · {file.topic}</span>}{file.description&&<span>{file.description}</span>}{file.cachedAt&&<span className="library-offline-ready">Saved on this device · available offline</span>}</div>
           <div className="library-file-actions">
-            <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Save offline and download original file" disabled={(!file.offlineFile&&subscriptionExpired)||teacherBusyId===file.id} onClick={()=>void (async()=>{if(subscriptionExpired&&!file.offlineFile){setMessage("Your subscription has expired. Renew to download new teacher-assigned files.");setMessageIsError(true);return;}setTeacherBusyId(file.id);try{const data=await getTeacherResourceFile(file);downloadFile({file:data,name:file.title});}catch(reason){setMessage(reason instanceof Error?reason.message:"The file could not be downloaded.");setMessageIsError(true);}finally{setTeacherBusyId("");}})()}><Download size={15}/></button>
-            {canStudyWithMia(file.title, Number(file.file_size))&&<button type="button" className="icon-button" aria-label={"Study "+file.title+" with MIΛ"} title="Study with MIΛ · summarise, explain and practise" disabled={subscriptionExpired||teacherBusyId===file.id} onClick={()=>void studyTeacherFileWithMia(file)}><Brain size={15}/></button>}
+            <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Save offline and download original file" disabled={(!file.offlineFile&&subscriptionExpired)||teacherBusyId===file.id} onClick={()=>void (async()=>{if(subscriptionExpired&&!file.offlineFile){setMessage("Your subscription has expired. Renew to download new teacher-assigned files.");setMessageIsError(true);return;}setTeacherBusyId(file.id);try{const data=await getTeacherResourceFile(file);downloadFile({file:data,name:teacherResourceFileName(file, data)});}catch(reason){setMessage(reason instanceof Error?reason.message:"The file could not be downloaded.");setMessageIsError(true);}finally{setTeacherBusyId("");}})()}><Download size={15}/></button>
+            {canStudyWithMia(teacherResourceFileName(file, file.offlineFile), Number(file.file_size) || file.offlineFile?.size || 0, file.mime_type)&&<button type="button" className="icon-button" aria-label={"Study "+file.title+" with MIΛ"} title="Study with MIΛ · summarise, explain and practise" disabled={subscriptionExpired||teacherBusyId===file.id} onClick={()=>void studyTeacherFileWithMia(file)}><Brain size={15}/></button>}
             <button type="button" className="icon-button" aria-label={"Preview "+file.title} title="Preview material" disabled={(!file.offlineFile&&subscriptionExpired)||teacherBusyId===file.id} onClick={()=>void viewTeacherFile(file)}><Eye size={15}/></button>
           </div>
         </article>)}</div>)}</div>:<div className="library-empty"><div><BookOpen size={23}/></div><strong>No teacher materials match</strong><p>When your teacher assigns materials, they will appear here. Try changing the filters if you expected to see a file.</p></div>}
