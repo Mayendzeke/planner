@@ -31,3 +31,12 @@ test("offline content manager is available in student Settings", () => {
   assert.match(app, /import OfflineContentManager from "\.\/components\/OfflineContentManager"/);
   assert.match(app, /<OfflineContentManager\s*\/>/);
 });
+
+
+test("teacher download storage failures preserve existing local work and refresh storage reporting", () => {
+  const library = readFileSync(new URL("../src/components/StudentLibrary.tsx", import.meta.url), "utf8");
+  assert.match(library, /QuotaExceededError/);
+  assert.match(library, /existing downloads and personal study work have been left untouched/);
+  assert.match(library, /studyspace-storage-updated/);
+  assert.match(manager, /studyspace-storage-updated/);
+});
