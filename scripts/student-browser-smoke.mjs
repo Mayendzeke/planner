@@ -286,14 +286,32 @@ async function main() {
       buffer: samplePdfBytes,
     });
     await page.getByRole("button", { name: "Save 1 material(s)", exact: true }).click();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.getByRole("button", { name: "Preview qa-material.pdf", exact: true }).click();
     await page.locator(".pdf-viewer").waitFor({ state: "visible", timeout: 15_000 });
+    const viewerGeometry = await page.locator(".library-viewer-backdrop").evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
+    });
+    assert.ok(Math.abs(viewerGeometry.top) <= 1 && Math.abs(viewerGeometry.left) <= 1, "File preview must be fixed to the viewport even when the library page was scrolled.");
+    assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "Opening a file preview must lock background scrolling.");
     await page.waitForFunction(() => document.querySelector(".pdf-reader-page-controls span")?.textContent?.trim() === "/ 1", undefined, { timeout: 20_000 });
     await page.waitForFunction(() => {
       const canvas = document.querySelector('.pdf-viewer canvas[aria-label="PDF page 1"]');
-      return Boolean(canvas && canvas.width >= 500 && canvas.height >= 500);
-    }, undefined, { timeout: 20_000 });
+      if (!canvas || canvas.width < 500 || canvas.height < 500) return false;
+      const context = canvas.getContext("2d");
+      if (!context) return false;
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      let nonWhitePixels = 0;
+      for (let index = 0; index < pixels.length; index += 4 * 16) {
+        if (pixels[index] < 245 || pixels[index + 1] < 245 || pixels[index + 2] < 245) nonWhitePixels++;
+        if (nonWhitePixels > 10) return true;
+      }
+      return false;
+    }, undefined, { timeout: 25_000 });
+    assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "The preview must keep the library page from scrolling behind it.");
     await page.getByRole("button", { name: "Close preview", exact: true }).click();
+    assert.equal(await page.evaluate(() => document.body.style.overflow), "", "Closing the preview must restore background scrolling.");
 
     // Build tiny OOXML files to exercise the real Word and spreadsheet viewers.
     const docxBytes = Buffer.from(zipSync({
