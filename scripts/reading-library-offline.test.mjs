@@ -45,7 +45,9 @@ test("reading position is stored locally per learner, book and chapter without c
 
 test("teacher resource downloads use the resource's configured storage bucket", () => {
   const library = readFileSync("src/components/StudentLibrary.tsx", "utf8");
-  assert.match(library, /storage\.from\(resource\.metadata\?\.storage_bucket \|\| "studyspace-resources"\)\.download\(resource\.storage_path\)/);\n  assert.match(library, /await plannerDb\.teacherResources\.put/);\n  assert.match(library, /async function getTeacherResourceFile/);
+  assert.match(library, /storage\.from\(resource\.metadata\?\.storage_bucket \|\| "studyspace-resources"\)\.download\(resource\.storage_path\)/);
+  assert.match(library, /await plannerDb\.teacherResources\.put/);
+  assert.match(library, /async function getTeacherResourceFile/);
 });
 
 test("PDF reading position resumes locally per learner and resource after document and workspace restoration", () => {
