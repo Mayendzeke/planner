@@ -104,6 +104,13 @@ export default function OfflineContentManager() {
         <button type="button" className="icon-button" aria-label={"Remove downloaded copy of " + item.title} title="Remove downloaded copy" onClick={() => void removeTeacherCache(item)} disabled={!!removingId || !ownerId || item.ownerId !== ownerId}>{removingId === item.id ? <RefreshCw size={15}/> : <Trash2 size={15}/>}</button>
       </article>) : <p className="offline-content-empty">No teacher-assigned files are currently saved for offline use.</p>}
     </div>
+    <div className="offline-content-list">
+      <div className="offline-content-list-heading"><strong>Personal learning files</strong><span>{personalFiles.length} saved</span></div>
+      {loading ? <p className="offline-content-empty">Loading personal files…</p> : personalFiles.length ? personalFiles.map(item => <article className="offline-content-row" key={item.id}>
+        <div><strong>{item.name}</strong><span>{item.mimeType || "Personal file"} · {formatBytes(item.size || item.file?.size || 0)} · saved {new Date(item.createdAt).toLocaleDateString()}</span></div>
+        <ShieldCheck size={16} aria-label="Saved student work is protected"/>
+      </article>) : <p className="offline-content-empty">No personal learning files are saved on this device yet.</p>}
+    </div>
     <div className="offline-content-preserved"><ShieldCheck size={16}/><p><strong>Personal work is protected.</strong> Personal library files, planner records, offline attempts and saved progress are not removed by this screen. Removing a teacher download removes only its local copy; it does not delete the teacher's cloud file.</p></div>
     <p className="offline-readiness-note">The browser controls the available storage quota and may clear site data under device pressure. The storage figure covers browser-managed data, not just Study Space. Books and assessment content are not listed here unless a separate download feature has saved them on this device.</p>
   </section>;
