@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const app = readFileSync("src/App.tsx", "utf8");
 const snapshot = readFileSync("src/lib/offlineAccessSnapshot.ts", "utf8");
+const library = readFileSync("src/components/StudentLibrary.tsx", "utf8");
 
 test("offline access snapshots are versioned, learner-bound and written only after verified active eligibility", () => {
   assert.match(snapshot, /version: 1/);
@@ -49,4 +50,11 @@ test("subscription expiry is separated from account suspension so saved learning
   assert.match(app, /setSubscriptionExpired\(isOfflineSnapshotExpired\(cachedAccess\)\)/);
   assert.match(app, /function isOfflineSnapshotExpired/);
   assert.match(app, /!subscriptionExpired && termsAccepted === true/);
+});
+
+test("expired subscriptions cannot start new teacher-resource downloads or remote previews", () => {
+  assert.match(app, /subscriptionExpired=\{subscriptionExpired\}/);
+  assert.match(library, /subscriptionExpired = false/);
+  assert.match(library, /if \(subscriptionExpired\) \{ setMessage\("Your subscription has expired/);
+  assert.match(library, /disabled=\{subscriptionExpired\|\|teacherBusyId===file\.id\}/);
 });
