@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import { PDFDocument } from "pdf-lib";
 
 const previewUrl = "http://127.0.0.1:4173/planner/";
 const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://tibcoottzstnqkfpwabk.supabase.co";
@@ -270,6 +271,30 @@ async function main() {
     await page.locator(".cookie-consent").getByRole("button", { name: "Save choices", exact: true }).click();
 
     const sidebar = page.locator("#student-navigation-drawer");
+
+    // Exercise the real Student Library upload, IndexedDB save, preview and PDF.js render path.
+    await sidebar.getByRole("button", { name: "Study Materials & Resources", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Study Materials & Resources");
+    const samplePdf = await PDFDocument.create();
+    const samplePage = samplePdf.addPage([595, 842]);
+    samplePage.drawText("Study Space file preview smoke test", { x: 48, y: 780, size: 18 });
+    const samplePdfBytes = Buffer.from(await samplePdf.save());
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "qa-material.pdf",
+      mimeType: "application/pdf",
+      buffer: samplePdfBytes,
+    });
+    await page.getByRole("button", { name: "Save 1 material(s)", exact: true }).click();
+    await page.getByRole("button", { name: "Preview qa-material.pdf", exact: true }).click();
+    await page.locator(".pdf-viewer").waitFor({ state: "visible", timeout: 15_000 });
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('.pdf-viewer canvas[aria-label="PDF page 1"]');
+      return Boolean(canvas && canvas.width > 0 && canvas.height > 0);
+    }, { timeout: 20_000 });
+    await page.getByRole("button", { name: "Close preview", exact: true }).click();
+    await sidebar.getByRole("button", { name: "Overview", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Overview");
+
     const readShellGeometry = () => page.evaluate(() => {
       const rect = (selector) => {
         const element = document.querySelector(selector);
