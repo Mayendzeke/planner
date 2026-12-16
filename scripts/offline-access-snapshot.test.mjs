@@ -24,6 +24,13 @@ test("a previously verified learner can restore the cached workspace when the ac
   assert.match(app, /suppressCloudSyncRef\.current = true/);
 });
 
+test("offline startup restores a cached learner profile before attempting cloud refresh", () => {
+  assert.match(app, /if \(cached && !navigator\.onLine\)/);
+  assert.match(app, /setProfile\(cachedProfile\)/);
+  assert.match(app, /setProfileOwnerId\(cloudUserId\)/);
+  assert.match(app, /Offline mode: your saved learning profile is ready/);
+});
+
 test("offline access snapshots are refreshed only after successful server-side eligibility checks", () => {
   assert.match(app, /saveVerifiedOfflineAccessSnapshot\(/);
   assert.match(app, /ageVerified: true/);
