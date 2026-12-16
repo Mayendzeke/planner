@@ -340,7 +340,10 @@ async function syncPersonalResources(db: ReturnType<typeof getPlannerDatabaseFor
     if (remote) {
       handled.add(String(remote.id));
       if (timestamp(local.localUpdatedAt) > timestamp(remote.updated_at)) {
-        const path = remote.storage_path || userId + "/personal/" + local.cloudId + "/" + safeFileName(local.name);
+        // Upload edits to a new object path. Never overwrite the last confirmed
+        // cloud copy before the metadata row points at the replacement.
+        const previousPath = remote.storage_path || null;
+        const path = userId + "/personal/" + local.cloudId + "/" + safeFileName(local.name) + "." + crypto.randomUUID();
         await uploadPersonalCloudFile(path, local.file, local.mimeType);
 
         const { data, error } = await supabase.from("learner_personal_resources").upsert({
@@ -363,6 +366,10 @@ async function syncPersonalResources(db: ReturnType<typeof getPlannerDatabaseFor
           throw new Error("Could not save personal file details: " + error.message);
         }
         await completePersonalCloudFile(path);
+        if (previousPath && previousPath !== path) {
+          const { error: cleanupError } = await supabase.storage.from("studyspace-resources").remove([previousPath]);
+          if (cleanupError) console.warn("The updated personal file is saved, but its previous cloud copy needs cleanup:", cleanupError);
+        }
         const stamp = String(data.updated_at || data.created_at);
         await pause(() => table.update(local.id, { cloudUpdatedAt: stamp, localUpdatedAt: stamp }));
         uploaded += 1;
