@@ -151,7 +151,7 @@ export function studyMaterialText(preview:StudyMaterialPreview):string {
 }
 
 export async function readStudyMaterialPreview(file: Blob, fileName: string, mimeType = file.type): Promise<StudyMaterialPreview> {
-  const namedExtension = fileName.toLowerCase().match(/\\.[a-z0-9]{1,8}$/)?.[0] || "";
+  const namedExtension = fileName.toLowerCase().match(/\.[a-z0-9]{1,8}$/)?.[0] || "";
   const mime = mimeType.split(";")[0].trim().toLowerCase();
   const mimeExtensions: Record<string, string> = {
     "application/pdf": ".pdf",
