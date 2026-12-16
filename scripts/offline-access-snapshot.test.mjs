@@ -40,3 +40,13 @@ test("server-confirmed account ineligibility clears the prior offline continuity
   assert.match(app, /clearVerifiedOfflineAccessSnapshot\(cloudUserId\)/);
   assert.match(app, /if \(!isActiveAccount\) clearVerifiedOfflineAccessSnapshot/);
 });
+
+test("subscription expiry is separated from account suspension so saved learning remains accessible", () => {
+  assert.match(app, /const locked = !isActiveAccount/);
+  assert.match(app, /setSubscriptionExpired\(!hasPaidPlan && !hasTrial\)/);
+  assert.match(app, /Your subscription has expired\./);
+  assert.match(app, /Materials already saved on this device and your offline study work remain available/);
+  assert.match(app, /setSubscriptionExpired\(isOfflineSnapshotExpired\(cachedAccess\)\)/);
+  assert.match(app, /function isOfflineSnapshotExpired/);
+  assert.match(app, /!subscriptionExpired && termsAccepted === true/);
+});
