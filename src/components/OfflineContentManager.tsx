@@ -1,0 +1,110 @@
+import { useCallback, useEffect, useState } from "react";
+import { HardDrive, RefreshCw, ShieldCheck, Trash2, WifiOff } from "lucide-react";
+import { plannerDb, type CachedTeacherResource, type StudentResource } from "../data/db";
+import { supabase } from "../lib/supabase";
+
+type DeviceStorage = { usage?: number; quota?: number };
+
+function formatBytes(value: number) {
+  if (!Number.isFinite(value) || value <= 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  const index = Math.min(Math.floor(Math.log(value) / Math.log(1024)), units.length - 1);
+  return (value / Math.pow(1024, index)).toFixed(index === 0 ? 0 : 1) + " " + units[index];
+}
+
+export default function OfflineContentManager() {
+  const [teacherFiles, setTeacherFiles] = useState<CachedTeacherResource[]>([]);
+  const [personalFiles, setPersonalFiles] = useState<StudentResource[]>([]);
+  const [storage, setStorage] = useState<DeviceStorage | null>(null);
+  const [ownerId, setOwnerId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [removingId, setRemovingId] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setMessage("");
+    try {
+      const [personal, estimate] = await Promise.all([
+        plannerDb.resources.toArray(),
+        navigator.storage?.estimate ? navigator.storage.estimate() : Promise.resolve(null),
+      ]);
+      setPersonalFiles(personal);
+      setStorage(estimate ? { usage: estimate.usage, quota: estimate.quota } : null);
+
+      if (!supabase) {
+        setOwnerId(null);
+        setTeacherFiles([]);
+        return;
+      }
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      const currentOwner = data.session?.user?.id || null;
+      setOwnerId(currentOwner);
+      if (!currentOwner) {
+        setTeacherFiles([]);
+        return;
+      }
+      const cached = await plannerDb.teacherResources.where("ownerId").equals(currentOwner).toArray();
+      setTeacherFiles(cached.sort((a, b) => b.cachedAt.localeCompare(a.cachedAt)));
+    } catch (reason) {
+      setMessage(reason instanceof Error ? reason.message : "Device storage details could not be loaded.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  async function removeTeacherCache(item: CachedTeacherResource) {
+    if (!ownerId || item.ownerId !== ownerId || removingId) return;
+    if (!window.confirm("Remove this downloaded teacher file from this device? Your personal study work and the teacher's cloud copy will not be deleted.")) return;
+    setRemovingId(item.id);
+    setMessage("");
+    try {
+      await plannerDb.teacherResources.delete(item.id);
+      setTeacherFiles(current => current.filter(file => file.id !== item.id));
+      const estimate = navigator.storage?.estimate ? await navigator.storage.estimate() : null;
+      setStorage(estimate ? { usage: estimate.usage, quota: estimate.quota } : null);
+      setMessage("Downloaded copy removed from this device. Your saved study work was kept.");
+    } catch (reason) {
+      setMessage(reason instanceof Error ? reason.message : "The downloaded copy could not be removed.");
+    } finally {
+      setRemovingId(null);
+    }
+  }
+
+  const teacherBytes = teacherFiles.reduce((total, item) => total + (item.file?.size || item.file_size || 0), 0);
+  const personalBytes = personalFiles.reduce((total, item) => total + (item.file?.size || item.size || 0), 0);
+  const usagePercent = storage?.usage && storage?.quota ? Math.min(100, Math.round(storage.usage / storage.quota * 100)) : null;
+
+  return <section className="glass-panel settings-card offline-content-manager" aria-labelledby="offline-content-title">
+    <div className="section-heading">
+      <div><h2 id="offline-content-title">Downloaded content on this device</h2>
+        <p>Review saved learning files and manage removable teacher-resource downloads.</p>
+      </div>
+      <HardDrive size={20}/>
+    </div>
+    <div className="offline-content-summary">
+      <article><span>Browser storage used</span><strong>{storage?.usage != null ? formatBytes(storage.usage) : "Not available"}</strong>{usagePercent != null && <small>{usagePercent}% of the browser-reported quota</small>}</article>
+      <article><span>Teacher downloads</span><strong>{teacherFiles.length} files · {formatBytes(teacherBytes)}</strong><small>Removable downloaded copies</small></article>
+      <article><span>Personal study materials</span><strong>{personalFiles.length} files · {formatBytes(personalBytes)}</strong><small>Kept as saved student work</small></article>
+    </div>
+    {usagePercent != null && <div className="offline-storage-meter" role="progressbar" aria-label="Browser storage used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={usagePercent}><span style={{ width: usagePercent + "%" }}/></div>}
+    <div className="offline-content-toolbar">
+      <span>{loading ? "Checking this device…" : navigator.onLine ? "Device storage checked" : "Offline · showing locally saved files"}</span>
+      <button type="button" className="secondary-button" onClick={() => void refresh()} disabled={loading || !!removingId}><RefreshCw size={14}/> Refresh</button>
+    </div>
+    {!navigator.onLine && <p className="offline-readiness-note"><WifiOff size={14}/> You are offline. The list below comes from this device; cloud assignments cannot be refreshed until you reconnect.</p>}
+    {message && <p className="inline-message" role="status">{message}</p>}
+    <div className="offline-content-list">
+      <div className="offline-content-list-heading"><strong>Teacher-assigned downloads</strong><span>{teacherFiles.length} saved</span></div>
+      {loading ? <p className="offline-content-empty">Loading downloaded files…</p> : teacherFiles.length ? teacherFiles.map(item => <article className="offline-content-row" key={item.id}>
+        <div><strong>{item.title}</strong><span>{item.subject_name} · {formatBytes(item.file?.size || item.file_size || 0)} · saved {new Date(item.cachedAt).toLocaleDateString()}</span></div>
+        <button type="button" className="icon-button" aria-label={"Remove downloaded copy of " + item.title} title="Remove downloaded copy" onClick={() => void removeTeacherCache(item)} disabled={!!removingId || !ownerId || item.ownerId !== ownerId}>{removingId === item.id ? <RefreshCw size={15}/> : <Trash2 size={15}/>}</button>
+      </article>) : <p className="offline-content-empty">No teacher-assigned files are currently saved for offline use.</p>}
+    </div>
+    <div className="offline-content-preserved"><ShieldCheck size={16}/><p><strong>Personal work is protected.</strong> Personal library files, planner records, offline attempts and saved progress are not removed by this screen. Removing a teacher download removes only its local copy; it does not delete the teacher's cloud file.</p></div>
+    <p className="offline-readiness-note">The browser controls the available storage quota and may clear site data under device pressure. The storage figure covers browser-managed data, not just Study Space. Books and assessment content are not listed here unless a separate download feature has saved them on this device.</p>
+  </section>;
+}
