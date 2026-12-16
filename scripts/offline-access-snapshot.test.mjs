@@ -56,5 +56,29 @@ test("expired subscriptions cannot start new teacher-resource downloads or remot
   assert.match(app, /subscriptionExpired=\{subscriptionExpired\}/);
   assert.match(library, /subscriptionExpired = false/);
   assert.match(library, /if \(subscriptionExpired\) \{ setMessage\("Your subscription has expired/);
-  assert.match(library, /disabled=\{subscriptionExpired\|\|teacherBusyId===file\.id\}/);
+  assert.match(library, /disabled=\{\(!file\.offlineFile&&subscriptionExpired\)\|\|teacherBusyId===file\.id\}/);
+});
+
+test("teacher-assigned files have a learner-partitioned IndexedDB offline cache", () => {
+  const db = readFileSync("src/data/db.ts", "utf8");
+  assert.match(db, /export type CachedTeacherResource =/);
+  assert.match(db, /teacherResources!: EntityTable<CachedTeacherResource, "id">/);
+  assert.match(db, /this\.version\(12\)/);
+  assert.match(db, /teacherResources: "id, resourceId, ownerId, cachedAt"/);
+});
+
+test("teacher resources restore from the current learner's local cache while offline", () => {
+  assert.match(library, /supabase\.auth\.getSession\(\)/);
+  assert.match(library, /teacherResources\.where\("ownerId"\)\.equals\(ownerId\)\.toArray\(\)/);
+  assert.match(library, /if \(!navigator\.onLine\) return/);
+  assert.match(library, /offlineFile: row\.file/);
+});
+
+test("first teacher-file download is cached and existing cached files remain usable after expiry", () => {
+  assert.match(library, /async function getTeacherResourceFile/);
+  assert.match(library, /await plannerDb\.teacherResources\.put/);
+  assert.match(library, /if \(resource\.offlineFile\) return resource\.offlineFile/);
+  assert.match(library, /subscriptionExpired && !resource\.offlineFile/);
+  assert.match(library, /Saved on this device · available offline/);
+  assert.match(library, /navigator\.storage\?\.estimate/);
 });
