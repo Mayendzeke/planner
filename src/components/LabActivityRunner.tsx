@@ -48,11 +48,15 @@ export default function LabActivityRunner({
   const hintState = getLabHintState(activity.hints, hintsUsed);
 
   useEffect(() => {
+    let alive = true;
+    let syncing = false;
     const syncPending = async () => {
-      if (!navigator.onLine) return;
+      if (!alive || syncing || !navigator.onLine || document.visibilityState === "hidden") return;
+      syncing = true;
       try {
         const pending = await listPendingLabActivityAttempts(studentId);
         for (const record of pending) {
+          if (!alive || !navigator.onLine) break;
           const snapshot = record.answer as { attempt?: LabAttempt; activity?: LabActivity };
           if (!snapshot?.attempt || !snapshot.activity || snapshot.attempt.studentId !== studentId) continue;
           await setLabActivityAttemptSyncStatus(studentId, record.id, "syncing", record.answer);
@@ -60,13 +64,23 @@ export default function LabActivityRunner({
           await setLabActivityAttemptSyncStatus(studentId, record.id, synced ? "synced" : "error", record.answer);
         }
       } catch {
-        // Pending records remain local and are retried on the next online event.
+        // Pending records remain local and are retried on reconnect, tab return or timer.
+      } finally {
+        syncing = false;
       }
     };
     const onOnline = () => { void syncPending(); };
+    const onVisible = () => { if (document.visibilityState === "visible") void syncPending(); };
     void syncPending();
     window.addEventListener("online", onOnline);
-    return () => window.removeEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisible);
+    const retryTimer = window.setInterval(() => { void syncPending(); }, 30000);
+    return () => {
+      alive = false;
+      window.clearInterval(retryTimer);
+      window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [studentId]);
 
   async function persist(nextAnswer: string, nextHints: number, status: LabAttempt["status"], result: boolean | null) {
