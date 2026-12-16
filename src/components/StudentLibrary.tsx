@@ -86,7 +86,7 @@ function canStudyWithMia(name: string, size: number) {
     && [".pdf", ".txt", ".md", ".csv", ".json", ".xml", ".html", ".docx", ".pptx", ".xlsx", ".jpg", ".jpeg", ".png", ".webp"].includes(extension);
 }
 
-export default function StudentLibrary({ subjects = [], onAskMia, initialSearchTerm = "" }: { subjects?: Subject[]; onAskMia: (file: File, prompt: string) => void; initialSearchTerm?: string }) {
+export default function StudentLibrary({ subjects = [], onAskMia, initialSearchTerm = "", subscriptionExpired = false }: { subjects?: Subject[]; onAskMia: (file: File, prompt: string) => void; initialSearchTerm?: string; subscriptionExpired?: boolean }) {
   const [files, setFiles] = useState<StudentResource[]>([]);
   const [teacherFiles, setTeacherFiles] = useState<TeacherResource[]>([]);
   const [studyPacks, setStudyPacks] = useState<LearnerStudyPack[]>([]);
@@ -383,6 +383,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
   }
 
   async function studyTeacherFileWithMia(resource: TeacherResource) {
+    if (subscriptionExpired) { setMessage("Your subscription has expired. Renew to download or open new teacher-assigned files; materials already saved in your personal library remain available."); setMessageIsError(true); return; }
     if (!supabase || teacherBusyId) return;
     setTeacherBusyId(resource.id);
     setMessage("");
@@ -399,6 +400,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
   }
 
   async function viewTeacherFile(resource: TeacherResource) {
+    if (subscriptionExpired) { setMessage("Your subscription has expired. Renew to download or open new teacher-assigned files; materials already saved in your personal library remain available."); setMessageIsError(true); return; }
     if (!supabase || teacherBusyId) return;
     setTeacherBusyId(resource.id);
     setMessage("");
@@ -561,9 +563,9 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
           <span className="library-file-icon"><FileText size={18}/></span>
           <div className="library-file-copy"><strong>{file.title}</strong><span>{file.subject_name||"General"} · {formatCategory(file.resource_type)} · {fileType(file.title)} · {formatSize(Number(file.file_size))}</span>{file.topic&&<span>Topic · {file.topic}</span>}{file.description&&<span>{file.description}</span>}</div>
           <div className="library-file-actions">
-            <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Download original file" disabled={teacherBusyId===file.id} onClick={()=>void (async()=>{if(!supabase)return;setTeacherBusyId(file.id);try{const {data,error}=await supabase.storage.from(file.metadata?.storage_bucket || "studyspace-resources").download(file.storage_path);if(error)throw error;downloadFile({file:data,name:file.title});}catch(reason){setMessage(reason instanceof Error?reason.message:"The file could not be downloaded.");setMessageIsError(true);}finally{setTeacherBusyId("");}})()}><Download size={15}/></button>
-            {canStudyWithMia(file.title, Number(file.file_size))&&<button type="button" className="icon-button" aria-label={"Study "+file.title+" with MIΛ"} title="Study with MIΛ · summarise, explain and practise" disabled={teacherBusyId===file.id} onClick={()=>void studyTeacherFileWithMia(file)}><Brain size={15}/></button>}
-            <button type="button" className="icon-button" aria-label={"Preview "+file.title} title="Preview material" disabled={teacherBusyId===file.id} onClick={()=>void viewTeacherFile(file)}><Eye size={15}/></button>
+            <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Download original file" disabled={subscriptionExpired||teacherBusyId===file.id} onClick={()=>void (async()=>{if(subscriptionExpired){setMessage("Your subscription has expired. Renew to download new teacher-assigned files.");setMessageIsError(true);return;}if(!supabase)return;setTeacherBusyId(file.id);try{const {data,error}=await supabase.storage.from(file.metadata?.storage_bucket || "studyspace-resources").download(file.storage_path);if(error)throw error;downloadFile({file:data,name:file.title});}catch(reason){setMessage(reason instanceof Error?reason.message:"The file could not be downloaded.");setMessageIsError(true);}finally{setTeacherBusyId("");}})()}><Download size={15}/></button>
+            {canStudyWithMia(file.title, Number(file.file_size))&&<button type="button" className="icon-button" aria-label={"Study "+file.title+" with MIΛ"} title="Study with MIΛ · summarise, explain and practise" disabled={subscriptionExpired||teacherBusyId===file.id} onClick={()=>void studyTeacherFileWithMia(file)}><Brain size={15}/></button>}
+            <button type="button" className="icon-button" aria-label={"Preview "+file.title} title="Preview material" disabled={subscriptionExpired||teacherBusyId===file.id} onClick={()=>void viewTeacherFile(file)}><Eye size={15}/></button>
           </div>
         </article>)}</div>)}</div>:<div className="library-empty"><div><BookOpen size={23}/></div><strong>No teacher materials match</strong><p>When your teacher assigns materials, they will appear here. Try changing the filters if you expected to see a file.</p></div>}
       </section>}
