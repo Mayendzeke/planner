@@ -22,6 +22,7 @@ type LearnerStudyPack = {
 type TeacherResource = {
   id: string; title: string; description: string; subject_name: string; topic?: string;
   resource_type?: string; storage_path: string; mime_type: string; file_size: number; created_at: string; updated_at?: string; metadata?: Record<string, any>;
+  offlineFile?: Blob; cachedAt?: string;
 };
 type SubjectTopicGroup<T> = { subject: string; topic: string; items: T[] };
 function groupBySubjectAndTopic<T>(items: T[], getSubject: (item: T) => string, getTopic: (item: T) => string | undefined): SubjectTopicGroup<T>[] {
@@ -89,6 +90,7 @@ function canStudyWithMia(name: string, size: number) {
 export default function StudentLibrary({ subjects = [], onAskMia, initialSearchTerm = "", subscriptionExpired = false }: { subjects?: Subject[]; onAskMia: (file: File, prompt: string) => void; initialSearchTerm?: string; subscriptionExpired?: boolean }) {
   const [files, setFiles] = useState<StudentResource[]>([]);
   const [teacherFiles, setTeacherFiles] = useState<TeacherResource[]>([]);
+  const [teacherOwnerId, setTeacherOwnerId] = useState("");
   const [studyPacks, setStudyPacks] = useState<LearnerStudyPack[]>([]);
   const [studyPacksLoading, setStudyPacksLoading] = useState(true);
   const [selectedStudyPack, setSelectedStudyPack] = useState<LearnerStudyPack | null>(null);
@@ -144,27 +146,71 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
 
   async function refreshTeacherFiles() {
     if (!supabase) { setTeacherLoading(false); return; }
+    let cachedRows: Awaited<ReturnType<typeof plannerDb.teacherResources.toArray>> = [];
     try {
-      const { data: authState, error: authError } = await supabase.auth.getUser();
-      if (authError || !authState.user) throw new Error("Sign in again to load your assigned resources.");
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      const ownerId = sessionData.session?.user?.id;
+      if (sessionError || !ownerId) throw new Error("Sign in again to load your assigned resources.");
+      setTeacherOwnerId(ownerId);
+      cachedRows = await plannerDb.teacherResources.where("ownerId").equals(ownerId).toArray();
+      const cachedByResource = new Map(cachedRows.map(row => [row.resourceId, row]));
+      setTeacherFiles(cachedRows.map(row => ({
+        id: row.resourceId, title: row.title, description: row.description, subject_name: row.subject_name,
+        topic: row.topic, resource_type: row.resource_type, storage_path: row.storage_path,
+        mime_type: row.mime_type, file_size: row.file_size, created_at: row.created_at,
+        updated_at: row.updated_at, metadata: row.metadata, offlineFile: row.file, cachedAt: row.cachedAt,
+      })));
+      if (!navigator.onLine) return;
       const { data: assignments, error: assignmentError } = await supabase
-        .from("resource_assignments").select("resource_id").eq("learner_id", authState.user.id);
+        .from("resource_assignments").select("resource_id").eq("learner_id", ownerId);
       if (assignmentError) throw assignmentError;
       const ids = (assignments ?? []).map(row => row.resource_id).filter(Boolean);
-      if (!ids.length) { setTeacherFiles([]); return; }
+      if (!ids.length) {
+        await plannerDb.teacherResources.where("ownerId").equals(ownerId).delete();
+        setTeacherFiles([]);
+        return;
+      }
       const { data, error } = await supabase.from("learning_resources")
         .select("id,title,description,subject_name,topic,resource_type,storage_path,mime_type,file_size,created_at,updated_at,metadata")
         .in("id", ids).order("created_at", { ascending: false });
       if (error) throw error;
-      setTeacherFiles((data ?? []) as TeacherResource[]);
+      const assignedIds = new Set((data ?? []).map(row => String(row.id)));
+      const staleCache = cachedRows.filter(row => !assignedIds.has(row.resourceId));
+      if (staleCache.length) await plannerDb.teacherResources.bulkDelete(staleCache.map(row => row.id));
+      setTeacherFiles((data ?? []).map(row => {
+        const cached = cachedByResource.get(String(row.id));
+        return { ...(row as TeacherResource), offlineFile: cached?.file, cachedAt: cached?.cachedAt };
+      }));
       void prepareAssignedTeacherStudyPacks();
     } catch (reason) {
-      setMessage(reason instanceof Error ? reason.message : "Teacher resources could not be loaded.");
-      setMessageIsError(true);
+      if (!cachedRows.length) {
+        setMessage(reason instanceof Error ? reason.message : "Teacher resources could not be loaded.");
+        setMessageIsError(true);
+      }
     } finally { setTeacherLoading(false); }
   }
 
-  async function refreshStudyPacks() {
+  async function getTeacherResourceFile(resource: TeacherResource): Promise<Blob> {
+    if (resource.offlineFile) return resource.offlineFile;
+    if (subscriptionExpired) throw new Error("Your subscription has expired. Renew to download new teacher-assigned materials.");
+    if (!navigator.onLine || !supabase) throw new Error("This material has not been saved for offline use yet. Connect to the internet to download it.");
+    const { data, error } = await supabase.storage.from(resource.metadata?.storage_bucket || "studyspace-resources").download(resource.storage_path);
+    if (error) throw error;
+    if (!teacherOwnerId) throw new Error("Your student account could not be confirmed for offline storage.");
+    const cachedAt = new Date().toISOString();
+    await plannerDb.teacherResources.put({
+      id: "teacher:" + resource.id, resourceId: resource.id, ownerId: teacherOwnerId,
+      title: resource.title, description: resource.description || "", subject_name: resource.subject_name || "General",
+      topic: resource.topic, resource_type: resource.resource_type, storage_path: resource.storage_path,
+      mime_type: resource.mime_type || data.type || "application/octet-stream", file_size: Number(resource.file_size) || data.size,
+      created_at: resource.created_at, updated_at: resource.updated_at, metadata: resource.metadata,
+      file: data, cachedAt,
+    });
+    setTeacherFiles(current => current.map(item => item.id === resource.id ? { ...item, offlineFile: data, cachedAt } : item));
+    return data;
+  }
+
+    async function refreshStudyPacks() {
     if (!supabase) { setStudyPacksLoading(false); return; }
     try {
       const { data: authState, error: authError } = await supabase.auth.getUser();
@@ -384,13 +430,12 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
 
   async function studyTeacherFileWithMia(resource: TeacherResource) {
     if (subscriptionExpired) { setMessage("Your subscription has expired. Renew to download or open new teacher-assigned files; materials already saved in your personal library remain available."); setMessageIsError(true); return; }
-    if (!supabase || teacherBusyId) return;
+    if (!supabase || !navigator.onLine || teacherBusyId) { setMessage("MIΛ needs an internet connection to work with this material."); setMessageIsError(true); return; }
     setTeacherBusyId(resource.id);
     setMessage("");
     setMessageIsError(false);
     try {
-      const { data, error } = await supabase.storage.from(resource.metadata?.storage_bucket || "studyspace-resources").download(resource.storage_path);
-      if (error) throw error;
+      const data = await getTeacherResourceFile(resource);
       const file = new File([data], resource.title, { type: resource.mime_type || data.type || "application/octet-stream" });
       onAskMia(file, MIA_STUDY_PROMPT);
     } catch (reason) {
@@ -400,23 +445,17 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
   }
 
   async function viewTeacherFile(resource: TeacherResource) {
-    if (subscriptionExpired) { setMessage("Your subscription has expired. Renew to download or open new teacher-assigned files; materials already saved in your personal library remain available."); setMessageIsError(true); return; }
-    if (!supabase || teacherBusyId) return;
+    if (subscriptionExpired && !resource.offlineFile) { setMessage("Your subscription has expired. Only teacher materials saved on this device before expiry can be opened."); setMessageIsError(true); return; }
+    if (teacherBusyId) return;
     setTeacherBusyId(resource.id);
     setMessage("");
     try {
-      const { data, error } = await supabase.storage.from(resource.metadata?.storage_bucket || "studyspace-resources").download(resource.storage_path);
-      if (error) throw error;
+      const data = await getTeacherResourceFile(resource);
       setViewing({
-        id: Date.now(),
-        cloudId: "teacher:" + resource.id,
-        name: resource.title,
-        mimeType: resource.mime_type || "application/octet-stream",
-        size: Number(resource.file_size),
-        file: data,
-        createdAt: resource.created_at,
-        resourceType: "Other",
-        topic: resource.topic || "",
+        id: Date.now(), cloudId: "teacher:" + resource.id, name: resource.title,
+        mimeType: resource.mime_type || data.type || "application/octet-stream",
+        size: Number(resource.file_size), file: data, createdAt: resource.created_at,
+        resourceType: "Other", topic: resource.topic || "",
       });
     } catch (reason) {
       setMessage(reason instanceof Error ? reason.message : "The teacher's file could not be opened.");
@@ -424,7 +463,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     } finally { setTeacherBusyId(""); }
   }
 
-  async function removeFile(resource: StudentResource) {
+    async function removeFile(resource: StudentResource) {
     if (!window.confirm("Remove " + resource.name + " from your personal library? It will also be removed from your synced personal library.")) return;
     try {
       await plannerDb.resources.delete(resource.id);
