@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { HardDrive, RefreshCw, ShieldCheck, Trash2, WifiOff } from "lucide-react";
+import { Download, RefreshCw, ShieldCheck, Trash2, WifiOff } from "lucide-react";
 import { plannerDb, type CachedTeacherResource, type StudentResource } from "../data/db";
 import { supabase } from "../lib/supabase";
 
@@ -83,7 +83,7 @@ export default function OfflineContentManager() {
       <div><h2 id="offline-content-title">Downloaded content on this device</h2>
         <p>Review saved learning files and manage removable teacher-resource downloads.</p>
       </div>
-      <HardDrive size={20}/>
+      <Download size={20}/>
     </div>
     <div className="offline-content-summary">
       <article><span>Browser storage used</span><strong>{storage?.usage != null ? formatBytes(storage.usage) : "Not available"}</strong>{usagePercent != null && <small>{usagePercent}% of the browser-reported quota</small>}</article>
