@@ -76,6 +76,28 @@ function teacherResourceFileName(resource: TeacherResource, blob?: Blob) {
   const extension = extensionOf(metadataName) || extensionOf(pathName) || extensionOf(title, resource.mime_type || blob?.type || "");
   return extension ? title + extension : title;
 }
+async function detectFileExtension(file: Blob, name: string, mimeType = ""): Promise<string> {
+  const known = extensionOf(name, mimeType || file.type);
+  if (known) return known;
+  try {
+    const bytes = new Uint8Array(await file.slice(0, 128 * 1024).arrayBuffer());
+    const ascii = new TextDecoder("latin1").decode(bytes);
+    if (ascii.startsWith("%PDF-")) return ".pdf";
+    if (bytes[0] === 0x89 && ascii.slice(1, 4) === "PNG") return ".png";
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return ".jpg";
+    if (ascii.startsWith("GIF87a") || ascii.startsWith("GIF89a")) return ".gif";
+    if (ascii.startsWith("RIFF") && ascii.slice(8, 12) === "WEBP") return ".webp";
+    if (ascii.startsWith("PK\\u0003\\u0004")) {
+      if (ascii.includes("word/document.xml")) return ".docx";
+      if (ascii.includes("ppt/presentation.xml")) return ".pptx";
+      if (ascii.includes("xl/workbook.xml")) return ".xlsx";
+    }
+    if (bytes.length && !bytes.slice(0, Math.min(bytes.length, 4096)).includes(0)) return ".txt";
+  } catch {
+    // An unreadable signature must not prevent the original from being downloaded.
+  }
+  return "";
+}
 function formatSize(bytes: number) {
   if (!Number.isFinite(bytes) || bytes <= 0) return "File size unavailable";
   if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + " KB";
@@ -283,14 +305,15 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     setPreview({ kind: "loading" });
     let active = true;
     let imageUrl = "";
-    const extension = extensionOf(viewing.name, viewing.mimeType || viewing.file.type);
     const prepare = async () => {
+      const extension = await detectFileExtension(viewing.file, viewing.name, viewing.mimeType || viewing.file.type);
+      if (!active) return;
       if (extension === ".pdf") {
         if (active) setPreview({ kind: "pdf" });
-      } else if ([".jpg", ".jpeg", ".png", ".webp"].includes(extension)) {
+      } else if ([".jpg", ".jpeg", ".png", ".webp", ".gif"].includes(extension)) {
         imageUrl = URL.createObjectURL(viewing.file);
         if (active) { setPreviewImageUrl(imageUrl); setPreview({ kind: "image" }); }
-      } else if (extension === ".pptx" || extension === ".ppt") {
+      } else if (extension === ".pptx") {
         if (active) setPreview({ kind: "powerpoint" });
       } else if (extension === ".docx") {
         if (active) setPreview({ kind: "word" });
