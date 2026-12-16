@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import ViewerTools from "./ViewerTools";
 import PdfViewer from "./PdfViewer";
-import { plannerDb, type StudentResource, type Subject } from "../data/db";
+import { plannerDb, type CachedTeacherResource, type StudentResource, type Subject } from "../data/db";
 import { supabase } from "../lib/supabase";
 import { prepareAssignedTeacherStudyPacks } from "../lib/cloudSync";
 import { readStudyMaterialPreview, type StudyMaterialPreview } from "../lib/studyMaterialPreview";
@@ -146,7 +146,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
 
   async function refreshTeacherFiles() {
     if (!supabase) { setTeacherLoading(false); return; }
-    let cachedRows: Awaited<ReturnType<typeof plannerDb.teacherResources.toArray>> = [];
+    let cachedRows: CachedTeacherResource[] = [];
     try {
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       const ownerId = sessionData.session?.user?.id;
