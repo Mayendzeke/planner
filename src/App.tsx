@@ -1422,7 +1422,7 @@ export default function App() {
     setSignOutBusy(true);
     try {
       setPlannerDbUser(cloudUserId);
-      await Promise.all([plannerDb.subjects.clear(), plannerDb.tasks.clear(), plannerDb.sessions.clear(), plannerDb.academicPeriods.clear(), plannerDb.resources.clear(), plannerDb.events.clear()]);
+      await Promise.all([plannerDb.subjects.clear(), plannerDb.tasks.clear(), plannerDb.sessions.clear(), plannerDb.academicPeriods.clear(), plannerDb.resources.clear(), plannerDb.teacherResources.clear(), plannerDb.events.clear()]);
       const scopedPrefix = studentStorageKey("");
       try {
         for (let index = localStorage.length - 1; index >= 0; index -= 1) {
@@ -1437,6 +1437,7 @@ export default function App() {
       }
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) throw signOutError;
+      clearVerifiedOfflineAccessSnapshot(cloudUserId);
       setProfile(null);
       setProfileOwnerId(null);
       setError("");
@@ -1454,6 +1455,7 @@ export default function App() {
     try {
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) throw signOutError;
+      clearVerifiedOfflineAccessSnapshot(cloudUserId);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not sign out. Try again.");
     } finally {
