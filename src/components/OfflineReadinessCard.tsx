@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, RefreshCw, Cloud, WifiOff, CheckCircle2, AlertCircle, LoaderCircle } from "lucide-react";
+import { prepareOfflineGameModules } from "../games/registry";
 
 type ModuleStatus = "pending" | "loading" | "available" | "unavailable";
 type ModuleResult = { id: string; label: string; status: ModuleStatus };
@@ -12,7 +13,7 @@ const CORE_MODULES = [
   { id: "today-session", label: "Today's Session", load: () => import("./TodaySession") },
   { id: "timetable", label: "Timetable", load: () => import("./StudentTimetable") },
   { id: "academic-calendar", label: "Academic Calendar", load: () => import("./AcademicCalendar") },
-  { id: "games", label: "Games Hub", load: () => import("../games/GamesHub") },
+  { id: "games", label: "Games Hub and all 14 practice games", load: async () => { await import("../games/GamesHub"); await prepareOfflineGameModules(); } },
 ] as const;
 
 export default function OfflineReadinessCard() {
