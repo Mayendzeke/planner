@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const app = readFileSync("src/App.tsx", "utf8");
 const card = readFileSync("src/components/OfflineReadinessCard.tsx", "utf8");
+const games = readFileSync("src/games/registry.ts", "utf8");
 const pwa = readFileSync("vite.config.ts", "utf8");
 
 test("offline readiness is visible in the learner Settings page", () => {
@@ -17,6 +18,18 @@ test("offline readiness checks the core learning modules through their real lazy
     "./TodaySession", "./StudentTimetable", "./AcademicCalendar", "../games/GamesHub",
   ]) {
     assert.ok(card.includes('import("' + modulePath + '")'), "Missing offline module check: " + modulePath);
+  }
+});
+
+test("preparing Games Hub also imports all 14 lazy game modules for offline use", () => {
+  assert.match(card, /prepareOfflineGameModules/);
+  assert.match(card, /Games Hub and all 14 practice games/);
+  assert.match(games, /export async function prepareOfflineGameModules/);
+  for (const gamePath of [
+    "Target24", "MentalMath", "SequenceRunner", "GridMatch", "TheRescue", "WordSnap",
+    "ContextClues", "SpellingBee", "TimeAnchor", "WhoAmI", "MemoryMatch", "ScienceSorter", "Charades", "Taboo",
+  ]) {
+    assert.ok(games.includes('import("./games/' + gamePath + '")'), "Missing offline game preload: " + gamePath);
   }
 });
 
