@@ -4,6 +4,7 @@ import { mkdir } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { PDFDocument } from "pdf-lib";
+import { zipSync, strToU8 } from "fflate";
 
 const previewUrl = "http://127.0.0.1:4173/planner/";
 const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://tibcoottzstnqkfpwabk.supabase.co";
@@ -293,6 +294,33 @@ async function main() {
       return Boolean(canvas && canvas.width >= 500 && canvas.height >= 500);
     }, undefined, { timeout: 20_000 });
     await page.getByRole("button", { name: "Close preview", exact: true }).click();
+
+    // Build tiny OOXML files to exercise the real Word and spreadsheet viewers.
+    const docxBytes = Buffer.from(zipSync({
+      "[Content_Types].xml": strToU8('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
+      "_rels/.rels": strToU8('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'),
+      "word/document.xml": strToU8('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Study Space Word preview smoke test</w:t></w:r></w:p><w:sectPr/></w:body></w:document>'),
+    }));
+    await page.locator('input[type="file"]').setInputFiles({ name: "qa-word.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer: docxBytes });
+    await page.getByRole("button", { name: "Save 1 material(s)", exact: true }).click();
+    await page.getByRole("button", { name: "Preview qa-word.docx", exact: true }).click();
+    await page.getByRole("region", { name: "Word document viewer" }).waitFor({ state: "visible", timeout: 15_000 });
+    await page.getByText("Study Space Word preview smoke test", { exact: false }).waitFor({ state: "visible", timeout: 20_000 });
+    await page.getByRole("button", { name: "Close preview", exact: true }).click();
+
+    const xlsxBytes = Buffer.from(zipSync({
+      "[Content_Types].xml": strToU8('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'),
+      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="QA Sheet" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+      "xl/_rels/workbook.xml.rels": strToU8('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'),
+      "xl/worksheets/sheet1.xml": strToU8('<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Study Space spreadsheet preview smoke test</t></is></c></row></sheetData></worksheet>'),
+    }));
+    await page.locator('input[type="file"]').setInputFiles({ name: "qa-sheet.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: xlsxBytes });
+    await page.getByRole("button", { name: "Save 1 material(s)", exact: true }).click();
+    await page.getByRole("button", { name: "Preview qa-sheet.xlsx", exact: true }).click();
+    await page.getByRole("region", { name: "Spreadsheet viewer" }).waitFor({ state: "visible", timeout: 15_000 });
+    await page.getByText("Study Space spreadsheet preview smoke test", { exact: true }).waitFor({ state: "visible", timeout: 15_000 });
+    await page.getByRole("button", { name: "Close preview", exact: true }).click();
+
     await sidebar.getByRole("button", { name: "Overview", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Overview");
 
