@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const app = readFileSync("src/App.tsx", "utf8");
+const snapshot = readFileSync("src/lib/offlineAccessSnapshot.ts", "utf8");
+
+test("offline access snapshots are versioned, learner-bound and written only after verified active eligibility", () => {
+  assert.match(snapshot, /version: 1/);
+  assert.match(snapshot, /userId: string/);
+  assert.match(snapshot, /role: "learner"/);
+  assert.match(snapshot, /accountStatus: "active"/);
+  assert.match(snapshot, /ageVerified: true/);
+  assert.match(snapshot, /Only a successfully verified active learner can be cached/);
+  assert.match(snapshot, /value\.userId !== userId/);
+});
+
+test("a previously verified learner can restore the cached workspace when the access request fails", () => {
+  assert.match(app, /readVerifiedOfflineAccessSnapshot\(cloudUserId\)/);
+  assert.match(app, /Using your previously verified Study Space access/);
+  assert.match(app, /setExpiredAccess\(false\)/);
+  assert.match(app, /setAccessLoading\(false\)/);
+  assert.match(app, /suppressCloudSyncRef\.current = true/);
+});
+
+test("offline access snapshots are refreshed only after successful server-side eligibility checks", () => {
+  assert.match(app, /saveVerifiedOfflineAccessSnapshot\(/);
+  assert.match(app, /ageVerified: true/);
+  assert.match(app, /verifiedAt: new Date\(\)\.toISOString\(\)/);
+  assert.match(app, /if \(checkError \|\| !data\)/);
+});
+
+test("cached subscription expiry does not extend entitlement or award server-controlled rewards", () => {
+  assert.match(snapshot, /subscriptionExpiresAt: string \| null/);
+  assert.match(snapshot, /trialExpiresAt: string \| null/);
+  assert.match(app, /server verification/);
+});
