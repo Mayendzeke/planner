@@ -150,8 +150,20 @@ export function studyMaterialText(preview:StudyMaterialPreview):string {
   return "";
 }
 
-export async function readStudyMaterialPreview(file: Blob, fileName: string): Promise<StudyMaterialPreview> {
-  const extension = fileName.toLowerCase().slice(fileName.lastIndexOf("."));
+export async function readStudyMaterialPreview(file: Blob, fileName: string, mimeType = file.type): Promise<StudyMaterialPreview> {
+  const namedExtension = fileName.toLowerCase().match(/\\.[a-z0-9]{1,8}$/)?.[0] || "";
+  const mime = mimeType.split(";")[0].trim().toLowerCase();
+  const mimeExtensions: Record<string, string> = {
+    "application/pdf": ".pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": ".pptx",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
+    "text/csv": ".csv",
+    "text/plain": ".txt",
+    "application/rtf": ".rtf",
+    "text/rtf": ".rtf",
+  };
+  const extension = namedExtension || mimeExtensions[mime] || "";
   if (extension === ".pdf") return await pdfPreview(file);
   if (extension === ".txt" || extension === ".rtf" || extension === ".csv") {
     const source = await file.text();
