@@ -287,9 +287,10 @@ async function main() {
     await page.getByRole("button", { name: "Save 1 material(s)", exact: true }).click();
     await page.getByRole("button", { name: "Preview qa-material.pdf", exact: true }).click();
     await page.locator(".pdf-viewer").waitFor({ state: "visible", timeout: 15_000 });
+    await page.waitForFunction(() => document.querySelector(".pdf-reader-page-controls span")?.textContent?.trim() === "/ 1", undefined, { timeout: 20_000 });
     await page.waitForFunction(() => {
       const canvas = document.querySelector('.pdf-viewer canvas[aria-label="PDF page 1"]');
-      return Boolean(canvas && canvas.width > 0 && canvas.height > 0);
+      return Boolean(canvas && canvas.width >= 500 && canvas.height >= 500);
     }, undefined, { timeout: 20_000 });
     await page.getByRole("button", { name: "Close preview", exact: true }).click();
     await sidebar.getByRole("button", { name: "Overview", exact: true }).click();
