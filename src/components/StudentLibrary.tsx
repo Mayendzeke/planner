@@ -61,6 +61,7 @@ const MIME_EXTENSIONS: Record<string, string> = {
   "image/jpeg": ".jpg",
   "image/png": ".png",
   "image/webp": ".webp",
+  "image/gif": ".gif",
 };
 function extensionOf(name: string, mimeType = "") {
   const match = name.toLowerCase().match(/\.[a-z0-9]{1,8}$/);
@@ -126,7 +127,7 @@ function downloadFile(resource: Pick<StudentResource, "file" | "name">) {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
 const MIA_ATTACHMENT_LIMIT = 4 * 1024 * 1024;
