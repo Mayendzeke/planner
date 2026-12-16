@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Atom, BookOpen, Brain, Calculator, CheckCircle2, Clock, Cloud, CloudOff, Grid3X3, Lightbulb, Pencil, Puzzle, RefreshCw, Search, ShieldCheck, Sparkles, TrendingUp, Trophy, Zap } from "lucide-react";
 import { getPlannerDatabaseForUser, type CachedGameChallenge } from "../data/db";
 import { getGameQueueSummary, queueGameResult, retryFailedGameResults, syncPendingGameResults, type GameQueueSummary } from "../lib/gameResultQueue";
