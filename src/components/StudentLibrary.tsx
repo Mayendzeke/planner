@@ -191,7 +191,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
   }
 
   async function getTeacherResourceFile(resource: TeacherResource): Promise<Blob> {
-    if (resource.offlineFile) return resource.offlineFile;
+    if (resource.offlineFile && (!navigator.onLine || subscriptionExpired)) return resource.offlineFile;
     if (subscriptionExpired) throw new Error("Your subscription has expired. Renew to download new teacher-assigned materials.");
     if (!navigator.onLine || !supabase) throw new Error("This material has not been saved for offline use yet. Connect to the internet to download it.");
     const { data, error } = await supabase.storage.from(resource.metadata?.storage_bucket || "studyspace-resources").download(resource.storage_path);
@@ -610,7 +610,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
           <span className="library-file-icon"><FileText size={18}/></span>
           <div className="library-file-copy"><strong>{file.title}</strong><span>{file.subject_name||"General"} · {formatCategory(file.resource_type)} · {fileType(file.title)} · {formatSize(Number(file.file_size))}</span>{file.topic&&<span>Topic · {file.topic}</span>}{file.description&&<span>{file.description}</span>}{file.cachedAt&&<span className="library-offline-ready">Saved on this device · available offline</span>}</div>
           <div className="library-file-actions">
-            <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Download original file" disabled={(!file.offlineFile&&subscriptionExpired)||teacherBusyId===file.id} onClick={()=>void (async()=>{if(subscriptionExpired&&!file.offlineFile){setMessage("Your subscription has expired. Renew to download new teacher-assigned files.");setMessageIsError(true);return;}setTeacherBusyId(file.id);try{const data=await getTeacherResourceFile(file);downloadFile({file:data,name:file.title});}catch(reason){setMessage(reason instanceof Error?reason.message:"The file could not be downloaded.");setMessageIsError(true);}finally{setTeacherBusyId("");}})()}><Download size={15}/></button>
+            <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Save offline and download original file" disabled={(!file.offlineFile&&subscriptionExpired)||teacherBusyId===file.id} onClick={()=>void (async()=>{if(subscriptionExpired&&!file.offlineFile){setMessage("Your subscription has expired. Renew to download new teacher-assigned files.");setMessageIsError(true);return;}setTeacherBusyId(file.id);try{const data=await getTeacherResourceFile(file);downloadFile({file:data,name:file.title});}catch(reason){setMessage(reason instanceof Error?reason.message:"The file could not be downloaded.");setMessageIsError(true);}finally{setTeacherBusyId("");}})()}><Download size={15}/></button>
             {canStudyWithMia(file.title, Number(file.file_size))&&<button type="button" className="icon-button" aria-label={"Study "+file.title+" with MIΛ"} title="Study with MIΛ · summarise, explain and practise" disabled={subscriptionExpired||teacherBusyId===file.id} onClick={()=>void studyTeacherFileWithMia(file)}><Brain size={15}/></button>}
             <button type="button" className="icon-button" aria-label={"Preview "+file.title} title="Preview material" disabled={(!file.offlineFile&&subscriptionExpired)||teacherBusyId===file.id} onClick={()=>void viewTeacherFile(file)}><Eye size={15}/></button>
           </div>
