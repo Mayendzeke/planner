@@ -225,37 +225,46 @@ export default function PdfViewer({
   }, [pdfPositionReady, page, pageCount, learnerId, resourceKey]);
 
   useEffect(() => {
-    if (!documentProxy || !canvasRef.current) return;
+    if (!documentProxy) return;
     let cancelled = false;
     let task: RenderTask | null = null;
     setRendering(true);
-    documentProxy.getPage(page).then(pdfPage => {
-      if (cancelled || !canvasRef.current) return;
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-      const viewport = pdfPage.getViewport({ scale: zoom * pixelRatio, rotation });
-      const canvas = canvasRef.current;
-      const context = canvas?.getContext("2d", { alpha: false });
-      if (!canvas || !context) throw new Error("Canvas is unavailable");
-      canvas.width = Math.ceil(viewport.width);
-      canvas.height = Math.ceil(viewport.height);
-      canvas.style.width = viewport.width / pixelRatio + "px";
-      canvas.style.height = viewport.height / pixelRatio + "px";
-      const overlay = overlayRef.current;
-      if (overlay) {
-        overlay.width = canvas.width;
-        overlay.height = canvas.height;
-        overlay.style.width = canvas.style.width;
-        overlay.style.height = canvas.style.height;
-      }
-      task = pdfPage.render({ canvasContext: context, viewport });
-      return task.promise;
-    }).then(() => { if (!cancelled) setRendering(false); })
-      .catch(reason => {
-        if (!cancelled && reason?.name !== "RenderingCancelledException") {
-          setError("This page could not be rendered.");
-          setRendering(false);
+    setError("");
+    const renderPage = async () => {
+      try {
+        const pdfPage = await documentProxy.getPage(page);
+        if (cancelled) return;
+        const canvas = canvasRef.current;
+        if (!canvas) throw new Error("PDF page canvas is unavailable.");
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const viewport = pdfPage.getViewport({ scale: zoom * pixelRatio, rotation });
+        canvas.width = Math.max(1, Math.ceil(viewport.width));
+        canvas.height = Math.max(1, Math.ceil(viewport.height));
+        canvas.style.width = Math.ceil(viewport.width / pixelRatio) + "px";
+        canvas.style.height = Math.ceil(viewport.height / pixelRatio) + "px";
+        const overlay = overlayRef.current;
+        if (overlay) {
+          overlay.width = canvas.width;
+          overlay.height = canvas.height;
+          overlay.style.width = canvas.style.width;
+          overlay.style.height = canvas.style.height;
         }
-      });
+        // Resizing a canvas resets its drawing state; acquire the context afterwards.
+        const context = canvas.getContext("2d", { alpha: false });
+        if (!context) throw new Error("PDF page canvas context is unavailable.");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        task = pdfPage.render({ canvasContext: context, viewport });
+        await task.promise;
+        if (!cancelled) setRendering(false);
+      } catch (reason) {
+        if (cancelled || (reason as { name?: string })?.name === "RenderingCancelledException") return;
+        console.error("StudySpace PDF page render failed.", reason);
+        setError("This PDF page could not be rendered. Try reopening the file or downloading the original.");
+        setRendering(false);
+      }
+    };
+    void renderPage();
     return () => { cancelled = true; task?.cancel(); };
   }, [documentProxy, page, zoom, rotation]);
 
