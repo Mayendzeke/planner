@@ -397,6 +397,19 @@ export default function App() {
     setAccessStatusError("");
 
     const checkAccess = async () => {
+      if (!navigator.onLine) {
+        const cachedAccess = readVerifiedOfflineAccessSnapshot(cloudUserId);
+        if (cachedAccess) {
+          setStudentNumber(cachedAccess.studentId);
+          setTermsAccepted(cachedAccess.termsAccepted && cachedAccess.termsVersion === TERMS_VERSION);
+          setExpiredAccess(false);
+          setAccessStatusError("");
+          setAccessLoading(false);
+          suppressCloudSyncRef.current = true;
+          setError("Offline mode: your previously verified learning space is available. Changes will sync after the server verifies your account again.");
+          return;
+        }
+      }
       try {
       const { data, error: checkError } = await withTimeout(supabase!
         .from("profiles")
