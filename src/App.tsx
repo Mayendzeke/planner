@@ -753,6 +753,33 @@ export default function App() {
         cached = null;
       }
 
+      // A previously saved learner profile is sufficient to render the local
+      // workspace while offline. Do not wait for the cloud request timeout.
+      // When online, the cloud profile below remains authoritative.
+      if (cached && !navigator.onLine) {
+        const cachedLevel = normalizeEducationLevel(cached.level, cached.grade, cached.course, cached.institutionType);
+        const cachedProfile = {
+          ...cached,
+          level: cachedLevel,
+          institutionType: normalizeInstitutionType(cached.level, cached.institutionType),
+        };
+        const cachedComplete = Boolean(
+          (cachedProfile.fullName.trim() || cachedProfile.preferredName.trim())
+          && cachedProfile.grade.trim()
+          && cachedProfile.academicYear.trim()
+          && cachedProfile.subjects.length > 0
+          && (isTertiaryLevel(cachedLevel)
+            ? cachedProfile.institutionType && cachedProfile.qualificationLevel && cachedProfile.course
+            : cachedProfile.curriculum)
+        );
+        setProfile(cachedProfile);
+        setProfileSetupPromptOpen(!cachedComplete);
+        setProfileOwnerId(cloudUserId);
+        setProfileRestoreError("");
+        setError("Offline mode: your saved learning profile is ready. Changes will sync after the server verifies your account again.");
+        return;
+      }
+
       try {
         if (!supabase) throw new Error("Studyspace is not connected.");
         // Always refresh from the cloud when online. A local cache must not
