@@ -194,7 +194,8 @@ class PlannerDatabase extends Dexie {
   tasks!: EntityTable<PlannerTask, "id">;
   sessions!: EntityTable<StudySession, "id">;
   academicPeriods!: EntityTable<AcademicPeriod, "id">;
-  resources!: EntityTable<StudentResource, "id">;\n  teacherResources!: EntityTable<CachedTeacherResource, "id">;
+  resources!: EntityTable<StudentResource, "id">;
+  teacherResources!: EntityTable<CachedTeacherResource, "id">;
   events!: EntityTable<CalendarEvent, "id">;
   gameResults!: EntityTable<OfflineGameResult, "id">;
   gameChallenges!: EntityTable<CachedGameChallenge, "id">;
