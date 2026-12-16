@@ -251,23 +251,37 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     if (error) throw error;
     if (!teacherOwnerId) throw new Error("Your student account could not be confirmed for offline storage.");
     if (navigator.storage?.estimate) {
-      const estimate = await navigator.storage.estimate();
-      const quota = Number(estimate.quota || 0);
-      const usage = Number(estimate.usage || 0);
-      if (quota > 0 && usage + data.size > quota * 0.85) {
-        throw new Error("There is not enough safe device storage to save this material offline. Free up space and try again.");
+      try {
+        const estimate = await navigator.storage.estimate();
+        const quota = Number(estimate.quota || 0);
+        const usage = Number(estimate.usage || 0);
+        if (quota > 0 && usage + data.size > quota * 0.85) {
+          throw new Error("There is not enough safe device storage to save this material offline. Free up space and try again.");
+        }
+      } catch (reason) {
+        if (reason instanceof Error && reason.message.includes("not enough safe device storage")) throw reason;
+        // Quota estimates are advisory; the IndexedDB write below remains authoritative.
       }
     }
     const cachedAt = new Date().toISOString();
-    await plannerDb.teacherResources.put({
-      id: "teacher:" + resource.id, resourceId: resource.id, ownerId: teacherOwnerId,
-      title: resource.title, description: resource.description || "", subject_name: resource.subject_name || "General",
-      topic: resource.topic, resource_type: resource.resource_type, storage_path: resource.storage_path,
-      mime_type: resource.mime_type || data.type || "application/octet-stream", file_size: Number(resource.file_size) || data.size,
-      created_at: resource.created_at, updated_at: resource.updated_at, metadata: resource.metadata,
-      file: data, cachedAt,
-    });
+    try {
+      await plannerDb.teacherResources.put({
+        id: "teacher:" + resource.id, resourceId: resource.id, ownerId: teacherOwnerId,
+        title: resource.title, description: resource.description || "", subject_name: resource.subject_name || "General",
+        topic: resource.topic, resource_type: resource.resource_type, storage_path: resource.storage_path,
+        mime_type: resource.mime_type || data.type || "application/octet-stream", file_size: Number(resource.file_size) || data.size,
+        created_at: resource.created_at, updated_at: resource.updated_at, metadata: resource.metadata,
+        file: data, cachedAt,
+      });
+    } catch (reason) {
+      const storageError = reason as { name?: string; message?: string };
+      if (storageError?.name === "QuotaExceededError" || /quota|storage.*full|disk.*full/i.test(storageError?.message || "")) {
+        throw new Error("This device is running low on browser storage, so the file was not saved offline. Your existing downloads and personal study work have been left untouched. Free up device storage and try again.");
+      }
+      throw reason;
+    }
     setTeacherFiles(current => current.map(item => item.id === resource.id ? { ...item, offlineFile: data, cachedAt } : item));
+    window.dispatchEvent(new Event("studyspace-storage-updated"));
     return data;
   }
 
