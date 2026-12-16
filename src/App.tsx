@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
 import { setStudentStorageOwner, studentStorageKey } from "./lib/studentStorage";
+import { readVerifiedOfflineAccessSnapshot, saveVerifiedOfflineAccessSnapshot } from "./lib/offlineAccessSnapshot";
 import { prepareAssessmentProgramme, prepareAssignedTeacherStudyPacks, syncStudentWorkspace } from "./lib/cloudSync";
 import { isTertiaryLevel, normalizeEducationLevel, normalizeInstitutionType } from "./lib/educationPathways";
 import { calculateProfileCompletion } from "./lib/profileCompletion.js";
@@ -405,8 +406,21 @@ export default function App() {
 
       if (!alive) return;
       if (checkError || !data) {
+        const cachedAccess = readVerifiedOfflineAccessSnapshot(cloudUserId);
+        if (cachedAccess) {
+          setStudentNumber(cachedAccess.studentId);
+          setTermsAccepted(cachedAccess.termsAccepted && cachedAccess.termsVersion === TERMS_VERSION);
+          setExpiredAccess(false);
+          setAccessStatusError("");
+          setAccessLoading(false);
+          // Cached access is for continuity only. Keep cloud operations paused
+          // until a fresh server verification succeeds.
+          suppressCloudSyncRef.current = true;
+          setError("Using your previously verified Study Space access. Your offline work will sync after the server verifies your account again.");
+          return;
+        }
         setStudentNumber("");
-        setAccessStatusError("StudySpace could not verify this account’s access status. Reconnect and retry. Learning features remain unavailable until access is verified.");
+        setAccessStatusError("StudySpace could not verify this account’s access status. Reconnect and retry. This device has no previously verified offline access record.");
         setAccessLoading(false);
         setExpiredAccess(true);
         suppressCloudSyncRef.current = true;
@@ -464,6 +478,30 @@ export default function App() {
       const locked = !isActiveAccount || (!hasPaidPlan && !hasTrial);
       const acceptedCurrentTerms = Boolean(data.terms_accepted_at && data.terms_version === TERMS_VERSION);
 
+      // Persist a minimal offline continuity record only after the authenticated
+      // server has confirmed learner role, active status and age eligibility.
+      if (data.role === "learner" && isActiveAccount && learnerMeetsApprovedAge(data.date_of_birth)) {
+        try {
+          saveVerifiedOfflineAccessSnapshot({
+            version: 1,
+            userId: cloudUserId,
+            studentId: String(data.student_id),
+            role: "learner",
+            accountStatus: "active",
+            ageVerified: true,
+            termsAccepted: acceptedCurrentTerms,
+            termsVersion: data.terms_version ? String(data.terms_version) : null,
+            subscriptionTier: data.subscription_tier ? String(data.subscription_tier) : null,
+            subscriptionExpiresAt: data.subscription_expires_at ? String(data.subscription_expires_at) : null,
+            trialStartedAt: data.trial_started_at ? String(data.trial_started_at) : null,
+            trialExpiresAt: data.trial_expires_at ? String(data.trial_expires_at) : null,
+            verifiedAt: new Date().toISOString(),
+          });
+        } catch (snapshotError) {
+          console.warn("Study Space could not refresh the offline access snapshot:", snapshotError);
+        }
+      }
+
       setTermsAccepted(acceptedCurrentTerms);
       setExpiredAccess(locked);
       suppressCloudSyncRef.current = locked;
@@ -476,9 +514,21 @@ export default function App() {
       }
       } catch (reason) {
         if (!alive) return;
+        const cachedAccess = readVerifiedOfflineAccessSnapshot(cloudUserId);
+        if (cachedAccess) {
+          setStudentNumber(cachedAccess.studentId);
+          setTermsAccepted(cachedAccess.termsAccepted && cachedAccess.termsVersion === TERMS_VERSION);
+          setExpiredAccess(false);
+          setAccessStatusError("");
+          setAccessLoading(false);
+          suppressCloudSyncRef.current = true;
+          setError("Using your previously verified Study Space access. Your offline work will sync after the server verifies your account again.");
+          return;
+        }
         setStudentNumber("");
         setAccessStatusError("StudySpace could not verify this account’s access status. "
-          + (reason instanceof Error ? reason.message : "Reconnect and retry."));
+          + (reason instanceof Error ? reason.message : "Reconnect and retry.")
+          + " This device has no previously verified offline access record.");
         setAccessLoading(false);
         setExpiredAccess(true);
         suppressCloudSyncRef.current = true;
