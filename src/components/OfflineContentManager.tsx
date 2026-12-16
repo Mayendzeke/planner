@@ -54,7 +54,12 @@ export default function OfflineContentManager() {
     }
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    void refresh();
+    const onStorageUpdated = () => void refresh();
+    window.addEventListener("studyspace-storage-updated", onStorageUpdated);
+    return () => window.removeEventListener("studyspace-storage-updated", onStorageUpdated);
+  }, [refresh]);
 
   async function removeTeacherCache(item: CachedTeacherResource) {
     if (!ownerId || item.ownerId !== ownerId || removingId) return;
