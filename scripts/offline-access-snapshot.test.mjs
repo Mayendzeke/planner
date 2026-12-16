@@ -33,5 +33,5 @@ test("offline access snapshots are refreshed only after successful server-side e
 test("cached subscription expiry does not extend entitlement or award server-controlled rewards", () => {
   assert.match(snapshot, /subscriptionExpiresAt: string \| null/);
   assert.match(snapshot, /trialExpiresAt: string \| null/);
-  assert.match(app, /server verification/);
+  assert.match(app, /server verifies your account again/);
 });
