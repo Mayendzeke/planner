@@ -35,3 +35,8 @@ test("cached subscription expiry does not extend entitlement or award server-con
   assert.match(snapshot, /trialExpiresAt: string \| null/);
   assert.match(app, /server verifies your account again/);
 });
+
+test("server-confirmed account ineligibility clears the prior offline continuity record", () => {
+  assert.match(app, /clearVerifiedOfflineAccessSnapshot\(cloudUserId\)/);
+  assert.match(app, /if \(!isActiveAccount\) clearVerifiedOfflineAccessSnapshot/);
+});
