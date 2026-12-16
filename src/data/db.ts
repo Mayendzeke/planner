@@ -286,7 +286,21 @@ class PlannerDatabase extends Dexie {
       gameCatalog: "game_key, game_mode, cachedAt",
       labActivityAttempts: "id, studentId, activityId, status, syncStatus, createdAt"
     });
-    this.version(12).stores({\n      tasks: "id, cloudId, subjectId, dueAt, priority, kind, done, createdAt",\n      subjects: "id, cloudId, name, createdAt",\n      sessions: "id, cloudId, subjectId, date",\n      academicPeriods: "id, cloudId, kind, startDate, endDate",\n      resources: "id, cloudId, name, mimeType, createdAt",\n      events: "id, cloudId, date, kind, createdAt",\n      gameResults: "id, sessionId, gameKey, status, createdAt",\n      gameChallenges: "id, sessionId, gameKey, expiresAt, createdAt",\n      gameCatalog: "game_key, game_mode, cachedAt",\n      labActivityAttempts: "id, studentId, activityId, status, syncStatus, createdAt",\n      teacherResources: "id, resourceId, ownerId, cachedAt"\n    });\n\n    // Stamp every local change and retain deletion tombstones until the server
+    this.version(12).stores({
+      tasks: "id, cloudId, subjectId, dueAt, priority, kind, done, createdAt",
+      subjects: "id, cloudId, name, createdAt",
+      sessions: "id, cloudId, subjectId, date",
+      academicPeriods: "id, cloudId, kind, startDate, endDate",
+      resources: "id, cloudId, name, mimeType, createdAt",
+      events: "id, cloudId, date, kind, createdAt",
+      gameResults: "id, sessionId, gameKey, status, createdAt",
+      gameChallenges: "id, sessionId, gameKey, expiresAt, createdAt",
+      gameCatalog: "game_key, game_mode, cachedAt",
+      labActivityAttempts: "id, studentId, activityId, status, syncStatus, createdAt",
+      teacherResources: "id, resourceId, ownerId, cachedAt"
+    });
+
+    // Stamp every local change and retain deletion tombstones until the server
     // confirms them. Sync imports are paused so server timestamps stay intact.
     const entities: CloudSyncEntity[] = ["subjects", "tasks", "sessions", "academicPeriods", "events", "resources"];
     for (const entity of entities) {
