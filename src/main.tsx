@@ -6,6 +6,7 @@ import StartupStatus from "./components/StartupStatus";
 import "./styles.css";
 import "./student-experience.css";
 import "./student-navigation-premium.css";
+import "./motion-system.css";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });
