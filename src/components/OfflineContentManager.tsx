@@ -66,7 +66,23 @@ export default function OfflineContentManager() {
     void refresh();
     const onStorageUpdated = () => void refresh();
     window.addEventListener("studyspace-storage-updated", onStorageUpdated);
-    return () => window.removeEventListener("studyspace-storage-updated", onStorageUpdated);
+    const client = supabase;
+    const { data: { subscription } } = client?.auth.onAuthStateChange((event, session) => {
+      if (event !== "SIGNED_OUT" && !(event === "SIGNED_IN" && session)) return;
+      // Hide the previous learner's device inventory before loading another account.
+      setOwnerId(null);
+      setTeacherFiles([]);
+      setPersonalFiles([]);
+      setReadingBooks([]);
+      setStorage(null);
+      setMessage("");
+      setLoading(event === "SIGNED_IN");
+      if (event === "SIGNED_IN") window.setTimeout(() => { void refresh(); }, 0);
+    }) ?? { data: { subscription: null } };
+    return () => {
+      window.removeEventListener("studyspace-storage-updated", onStorageUpdated);
+      subscription?.unsubscribe();
+    };
   }, [refresh]);
 
   async function removeReadingBook(item: OfflineReadingBook) {
