@@ -7,7 +7,10 @@ const source = readFileSync("src/components/ReadingLibrary.tsx", "utf8");
 test("student reading room requests visible catalogue entries and uses an account-scoped offline cache", () => {
   assert.match(source, /\.or\('status\.eq\.published,catalog_visible\.eq\.true'\)/);
   assert.match(source, /status:'draft'\|'published'/);
-  assert.match(source, /studyspace-reading-cache-v1/);
+  assert.match(source, /listOfflineReadingBooks<Book>\(userId\)/);
+  assert.match(source, /savedBooks\.map\(item=>item\.book\)/);
+  assert.doesNotMatch(source, /writeCache\(/);
+  assert.doesNotMatch(source, /studyspace-reading-cache-v1/);
   assert.match(source, /studyspace:reading-progress:/);
   assert.match(source, /id:userId,books:nextBooks/);
 });
@@ -64,4 +67,25 @@ test("PDF reading position resumes locally per learner and resource after docume
   assert.match(pdf, /setPdfPositionReady\(false\)/);
   assert.match(pdf, /annotations,form_values,submitted,updated_at/);
   assert.doesNotMatch(pdf, /student_document_work.*current_page/s);
+});
+
+test("books are saved only by explicit learner action and stored in an account-partitioned offline store", () => {
+  assert.match(source, /saveOfflineReadingBook\(owner,book\)/);
+  assert.match(source, /Save offline/);
+  assert.match(source, /offlineBookIds\.includes\(book\.id\)/);
+  assert.match(source, /!navigator\.onLine\|\|savingBookId/);
+  const store = readFileSync("src/lib/readingOfflineStore.ts", "utf8");
+  assert.match(store, /keyPath: \["ownerId", "bookId"\]/);
+  assert.match(store, /ownerId, bookId: book\.id/);
+  assert.match(store, /getAll\(\)/);
+  assert.match(store, /removeOfflineReadingBook/);
+});
+
+test("offline book removal is separate from cloud books and reading progress", () => {
+  const manager = readFileSync("src/components/OfflineContentManager.tsx", "utf8");
+  assert.match(manager, /removeOfflineReadingBook\(ownerId, item\.bookId\)/);
+  assert.match(manager, /Your cloud book and reading progress will not be deleted/);
+  assert.match(manager, /Books saved for offline reading/);
+  assert.match(source, /studyspace:reading-progress:/);
+  assert.match(source, /studyspace_book_progress/);
 });
