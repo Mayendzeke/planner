@@ -114,3 +114,11 @@ test("a failed authentication-session lookup clears prior learner state and ends
   assert.match(source, /setNotice\('Your sign-in could not be checked\. Reconnect and sign in again to open your reading library\.'\)/);
   assert.match(source, /setLoading\(false\)/);
 });
+
+test("reading library clears account data immediately on sign-out and reloads after a new sign-in", () => {
+  assert.match(source, /client\.auth\.onAuthStateChange\(\(event,session\)=>\{/);
+  assert.match(source, /event==='SIGNED_OUT'\|\|\(event==='SIGNED_IN'&&session\)/);
+  assert.match(source, /setOwner\(''\);setBooks\(\[\]\);setActive\(null\);setProgressByBook\(\{\}\);setOfflineBookIds\(\[\]\);setFavourites\(\[\]\)/);
+  assert.match(source, /if\(event==='SIGNED_IN'\)window\.setTimeout\(\(\)=>\{void load\(\)\},0\)/);
+  assert.match(source, /return \(\)=>subscription\.unsubscribe\(\)/);
+});
