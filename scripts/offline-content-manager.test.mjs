@@ -40,3 +40,28 @@ test("teacher download storage failures preserve existing local work and refresh
   assert.match(library, /studyspace-storage-updated/);
   assert.match(manager, /studyspace-storage-updated/);
 });
+
+test("teacher offline downloads stream byte progress and support cancellation", () => {
+  const library = readFileSync(new URL("../src/components/StudentLibrary.tsx", import.meta.url), "utf8");
+  assert.match(library, /createSignedUrl\(resource\.storage_path, 120\)/);
+  assert.match(library, /fetch\(signedData\.signedUrl, \{ signal \}\)/);
+  assert.match(library, /response\.body\.getReader\(\)/);
+  assert.match(library, /onProgress\?\.\(loaded, total\)/);
+  assert.match(library, /new AbortController\(\)/);
+  assert.match(library, /cancelTeacherDownload/);
+  assert.match(library, /Cancel download/);
+  assert.match(library, /Download cancelled\. No incomplete file was saved/);
+  assert.match(library, /Downloading · \{formatSize\(teacherDownloadProgress\.loaded\)\}/);
+  assert.doesNotMatch(library, /storage\.from\(bucket\)\.download\(resource\.storage_path\)/);
+});
+
+test("a cancelled or failed stream cannot replace an existing offline copy", () => {
+  const library = readFileSync(new URL("../src/components/StudentLibrary.tsx", import.meta.url), "utf8");
+  const streamEnd = library.indexOf("if (signal?.aborted) throw new DOMException(\"Download cancelled\", \"AbortError\");");
+  const cacheWrite = library.indexOf("await plannerDb.teacherResources.put", streamEnd);
+  assert.ok(streamEnd >= 0 && cacheWrite > streamEnd);
+  assert.match(library.slice(streamEnd, cacheWrite), /const data = new Blob/);
+  assert.match(library, /signal\?\.aborted/);
+  assert.match(library, /QuotaExceededError/);
+  assert.match(library, /existing downloads and personal study work have been left untouched/);
+});
