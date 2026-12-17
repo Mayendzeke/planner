@@ -85,11 +85,12 @@ export default function ReadingLibrary(){
   try{setFavourites(JSON.parse(localStorage.getItem('studyspace:reading-favourites:'+userId)||'[]').filter((id:unknown)=>typeof id==='string'))}catch{setFavourites([])}
   try{const saved=JSON.parse(localStorage.getItem('studyspace:reading-time:'+userId)||'{}');setReadingMinutesByBook(saved&&typeof saved==='object'&&!Array.isArray(saved)?Object.fromEntries(Object.entries(saved).map(([id,value])=>[id,Math.max(0,Number(value)||0)])): {})}catch{setReadingMinutesByBook({})}
   const local=readLocalProgress(userId)
+  const savedBooks=await listOfflineReadingBooks<Book>(userId).catch(()=>[])
+  setOfflineBookIds(savedBooks.map(item=>item.bookId))
   const {data,error}=await client.from('studyspace_books').select('id,slug,title,status,catalog_visible,author,language,genre,education_level,audience_levels,audience_grades,age_min,age_max,reading_length,synopsis,learning_outcomes,estimated_read_minutes,studyspace_book_chapters(id,book_id,chapter_number,title,body,word_count,glossary,studyspace_book_chapter_questions(id,question_type,prompt,options,language,skill,difficulty,sort_order))').or('status.eq.published,catalog_visible.eq.true').order('title')
   let nextBooks:Book[]=[]
   if(!error&&data){
    nextBooks=(data as unknown as Book[]).map(book=>({...book,studyspace_book_chapters:[...(book.studyspace_book_chapters||[])].sort((a,b)=>a.chapter_number-b.chapter_number)}))
-   try{await writeCache({id:userId,books:nextBooks,saved_at:new Date().toISOString()})}catch{}
    const {data:cloudRows,error:progressError}=await client.from('studyspace_book_progress').select('book_id,last_chapter,bookmark_chapter,completed_chapters,updated_at').eq('learner_id',userId)
    if(progressError){
     setProgressSyncBlocked(true)
@@ -111,7 +112,7 @@ export default function ReadingLibrary(){
     setOffline(false);setNotice('')
    }
   }else{
-   const cached=await readCache(userId).catch(()=>null);nextBooks=cached?.books||[];setProgressByBook(local);setOffline(true);setNotice(nextBooks.length?'Offline reading mode · showing the last library synced on this device.':'The library could not be reached and no offline books are saved yet.')
+   nextBooks=savedBooks.map(item=>item.book).filter((book):book is Book=>Boolean(book&&book.id));setProgressByBook(local);setOffline(true);setNotice(nextBooks.length?'Offline reading mode · showing only books you saved on this device.':'The library could not be reached and no books have been saved for offline reading yet.')
   }
   setBooks(nextBooks);setActive(previous=>previous?nextBooks.find(book=>book.id===previous.id)||null:null);setLoading(false)
  },[])
