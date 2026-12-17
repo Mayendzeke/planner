@@ -97,3 +97,13 @@
 .ss-motion-toast button { border:0;background:transparent;color:inherit;font:inherit;cursor:pointer; }
 .ss-motion-success { display:inline-block; }
 .ss-motion-success[aria-hidden="true"] { visibility:hidden; }
+
+/* Real Student outcomes: XP reward, task completion, and inline feedback. */
+.daily-login-reward-card { animation:ss-reward-enter 520ms var(--ss-motion-spring) both; }
+.daily-login-reward-burst { animation:ss-number-pop 520ms var(--ss-motion-spring) both; }
+.task-check.checked { animation:ss-task-check-pop 260ms var(--ss-motion-spring) both; }
+.task-check.checked svg { animation:ss-check-draw 300ms ease both; }
+.inline-message[role="status"] { animation:ss-text-reveal 260ms var(--ss-motion-ease) both; }
+.inline-message[role="alert"],.access-error,.form-error { animation:ss-error-shake 340ms ease both; }
+@keyframes ss-reward-enter { from{opacity:0;transform:translateY(18px) scale(.94)} 70%{opacity:1;transform:translateY(-2px) scale(1.015)} to{opacity:1;transform:translateY(0) scale(1)} }
+@keyframes ss-task-check-pop { 0%{transform:scale(.82)} 70%{transform:scale(1.12)} 100%{transform:scale(1)} }
