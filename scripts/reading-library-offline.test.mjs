@@ -45,7 +45,10 @@ test("reading position is stored locally per learner, book and chapter without c
 
 test("teacher resource downloads use the resource's configured storage bucket", () => {
   const library = readFileSync("src/components/StudentLibrary.tsx", "utf8");
-  assert.match(library, /storage\.from\(resource\.metadata\?\.storage_bucket \|\| "studyspace-resources"\)\.download\(resource\.storage_path\)/);
+  assert.match(library, /resource\.metadata\?\.storage_bucket \|\| "studyspace-resources"/);
+  assert.match(library, /storage\.from\(bucket\)\.createSignedUrl\(resource\.storage_path, 120\)/);
+  assert.match(library, /fetch\(signedData\.signedUrl, \{ signal \}\)/);
+  assert.match(library, /response\.body\.getReader\(\)/);
   assert.match(library, /await plannerDb\.teacherResources\.put/);
   assert.match(library, /async function getTeacherResourceFile/);
 });
