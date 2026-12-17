@@ -12,7 +12,7 @@ test("student reading room requests visible catalogue entries and uses an accoun
   assert.doesNotMatch(source, /writeCache\(/);
   assert.doesNotMatch(source, /studyspace-reading-cache-v1/);
   assert.match(source, /studyspace:reading-progress:/);
-  assert.match(source, /id:userId,books:nextBooks/);
+  assert.match(source, /setOfflineBookIds\(savedBooks\.map\(item=>item\.bookId\)\)/);
 });
 
 test("reading progress is isolated by book and synchronises through the learner's authenticated session", () => {
