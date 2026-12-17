@@ -59,7 +59,6 @@ export default defineConfig({
           "**/MiaChat-*.js",
           "**/LanguageLearningHub-*.js",
           "**/StudentTimetable-*.js",
-          "**/StudentProgressPage-*.js",
           "**/StudentMessagesPage-*.js",
           "**/StudentFriendsPage-*.js",
           "**/StudentNotificationCenter-*.js",
