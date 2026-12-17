@@ -106,3 +106,11 @@ test("offline reading keeps comprehension marking online and excludes answer key
 test("signing out clears the previous learner's in-memory reading catalogue and offline book index", () => {
   assert.match(source, /if\(!userId\)\{setOwner\(''\);setBooks\(\[\]\);setActive\(null\);setProgressByBook\(\{\}\);setOfflineBookIds\(\[\]\)/);
 });
+
+test("a failed authentication-session lookup clears prior learner state and ends loading", () => {
+  assert.match(source, /const \{data:sessionData,error:sessionError\}=await client\.auth\.getSession\(\)/);
+  assert.match(source, /if\(sessionError\)throw sessionError/);
+  assert.match(source, /A failed session lookup must not leave the previous learner's library/);
+  assert.match(source, /setNotice\('Your sign-in could not be checked\. Reconnect and sign in again to open your reading library\.'\)/);
+  assert.match(source, /setLoading\(false\)/);
+});
