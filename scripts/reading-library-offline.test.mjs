@@ -90,3 +90,19 @@ test("offline book removal is separate from cloud books and reading progress", (
   assert.match(source, /studyspace:reading-progress:/);
   assert.match(source, /studyspace_book_progress/);
 });
+
+
+test("offline reading keeps comprehension marking online and excludes answer keys from the downloaded book projection", () => {
+  assert.match(source, /if\(!client\|\|!owner\|\|!navigator\.onLine\)\{setNotice\('Connect to the internet to submit and mark this comprehension activity\.'/);
+  assert.match(source, /submit_studyspace_book_answer/);
+  const projection = source.match(/\.select\('([^']*studyspace_book_chapter_questions[^']*)'\)/)?.[1] || "";
+  assert.ok(projection.includes("prompt"));
+  assert.ok(projection.includes("options"));
+  assert.ok(!projection.includes("correct_answer"));
+  assert.ok(!projection.includes("answer_key"));
+  assert.ok(!projection.includes("explanation"));
+});
+
+test("signing out clears the previous learner's in-memory reading catalogue and offline book index", () => {
+  assert.match(source, /if\(!userId\)\{setOwner\(''\);setBooks\(\[\]\);setActive\(null\);setProgressByBook\(\{\}\);setOfflineBookIds\(\[\]\)/);
+});
