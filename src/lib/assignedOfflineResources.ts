@@ -10,6 +10,7 @@ export type AssignedOfflineResource = {
   file: Blob;
   savedAt: string;
   updatedAt: string;
+  resource: { id: string; title: string; description: string; subject_name: string; topic?: string; resource_type?: string; storage_path: string; mime_type: string; file_size: number; created_at: string; updated_at?: string; metadata?: Record<string, unknown> };
 };
 
 class AssignedOfflineDatabase extends Dexie {
@@ -41,9 +42,13 @@ function recordId(resourceId: string): string {
   return resourceId;
 }
 
-export async function listAssignedOfflineResourceIds(ownerId: string): Promise<string[]> {
+export async function listAssignedOfflineResources(ownerId: string): Promise<AssignedOfflineResource[]> {
   const rows = await databaseFor(ownerId).resources.toArray();
-  return rows.filter(row => row.ownerId === ownerId).map(row => row.resourceId);
+  return rows.filter(row => row.ownerId === ownerId);
+}
+
+export async function listAssignedOfflineResourceIds(ownerId: string): Promise<string[]> {
+  return (await listAssignedOfflineResources(ownerId)).map(row => row.resourceId);
 }
 
 export async function getAssignedOfflineResource(ownerId: string, resourceId: string): Promise<AssignedOfflineResource | undefined> {
@@ -54,7 +59,7 @@ export async function getAssignedOfflineResource(ownerId: string, resourceId: st
 /** Store the complete Blob and its metadata in one IndexedDB transaction. */
 export async function saveAssignedOfflineResource(
   ownerId: string,
-  resource: { id: string; title: string; mime_type: string; file_size: number; updated_at?: string },
+  resource: { id: string; title: string; description: string; subject_name: string; topic?: string; resource_type?: string; storage_path: string; mime_type: string; file_size: number; created_at: string; updated_at?: string; metadata?: Record<string, unknown> },
   file: Blob,
 ): Promise<boolean> {
   const db = databaseFor(ownerId);
@@ -87,6 +92,7 @@ export async function saveAssignedOfflineResource(
     file,
     savedAt,
     updatedAt: resource.updated_at || savedAt,
+    resource,
   };
   await db.transaction("rw", db.resources, async () => {
     await db.resources.put(record);
