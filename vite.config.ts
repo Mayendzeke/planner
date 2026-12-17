@@ -59,7 +59,6 @@ export default defineConfig({
           "**/MiaChat-*.js",
           "**/LanguageLearningHub-*.js",
           "**/StudentTimetable-*.js",
-          "**/StudentProgressPage-*.js",
           "**/StudentMessagesPage-*.js",
           "**/StudentFriendsPage-*.js",
           "**/StudentNotificationCenter-*.js",
@@ -77,6 +76,7 @@ export default defineConfig({
             handler: "StaleWhileRevalidate",
             options: {
               cacheName: "studyspace-on-demand-code",
+              // Retain enough independently loaded sections and game chunks for offline sessions.
               // Retain enough independently loaded sections and game chunks for offline sessions.
               expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 }
             }
