@@ -80,7 +80,7 @@ export default function ReadingLibrary(){
   if(!client){setNotice('The reading library is not connected yet.');setLoading(false);return}
   setLoading(true)
   const {data:sessionData}=await client.auth.getSession(),userId=sessionData.session?.user.id||''
-  if(!userId){setNotice('Sign in to open your reading library.');setLoading(false);return}
+  if(!userId){setOwner('');setBooks([]);setActive(null);setProgressByBook({});setOfflineBookIds([]);setFavourites([]);setNotice('Sign in to open your reading library.');setLoading(false);return}
   setOwner(userId)
   try{setFavourites(JSON.parse(localStorage.getItem('studyspace:reading-favourites:'+userId)||'[]').filter((id:unknown)=>typeof id==='string'))}catch{setFavourites([])}
   try{const saved=JSON.parse(localStorage.getItem('studyspace:reading-time:'+userId)||'{}');setReadingMinutesByBook(saved&&typeof saved==='object'&&!Array.isArray(saved)?Object.fromEntries(Object.entries(saved).map(([id,value])=>[id,Math.max(0,Number(value)||0)])): {})}catch{setReadingMinutesByBook({})}
