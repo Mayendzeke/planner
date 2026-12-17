@@ -130,6 +130,21 @@ export default function ReadingLibrary(){
  },[])
  useEffect(()=>{void load()},[load])
  useEffect(()=>{
+  const client=supabase
+  if(!client)return
+  const {data:{subscription}}=client.auth.onAuthStateChange((event,session)=>{
+   if(event==='SIGNED_OUT'||(event==='SIGNED_IN'&&session)){
+    // Clear the prior account immediately. Defer the next session read until
+    // the auth callback has returned to avoid re-entering Supabase's auth lock.
+    setOwner('');setBooks([]);setActive(null);setProgressByBook({});setOfflineBookIds([]);setFavourites([])
+    setNotice(event==='SIGNED_OUT'?'Sign in to open your reading library.':'Loading your reading library…')
+    setLoading(event==='SIGNED_IN')
+    if(event==='SIGNED_IN')window.setTimeout(()=>{void load()},0)
+   }
+  })
+  return ()=>subscription.unsubscribe()
+ },[load])
+ useEffect(()=>{
   if(!active||!owner)return
   const key=readingPositionKey(owner,active.id,chapterNumber)
   let restoreFrame=0
