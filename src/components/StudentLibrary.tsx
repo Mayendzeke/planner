@@ -147,7 +147,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
 
   async function refreshTeacherFiles() {
     if (!supabase) { setTeacherLoading(false); return; }
-    let ownerIdForFallback = offlineOwnerId;
+    let ownerIdForFallback = "";
     try {
       const { data: authState, error: authError } = await supabase.auth.getSession();
       const ownerId = authState.session?.user?.id;
