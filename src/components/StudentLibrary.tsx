@@ -147,9 +147,11 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
 
   async function refreshTeacherFiles() {
     if (!supabase) { setTeacherLoading(false); return; }
+    let ownerIdForFallback = offlineOwnerId;
     try {
       const { data: authState, error: authError } = await supabase.auth.getSession();
       const ownerId = authState.session?.user?.id;
+      ownerIdForFallback = ownerId || ownerIdForFallback;
       if (authError || !ownerId) throw new Error("Sign in again to load your assigned resources.");
       setOfflineOwnerId(ownerId);
       const cachedResources = await listAssignedOfflineResources(ownerId);
@@ -166,9 +168,9 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
       setTeacherFiles((data ?? []) as TeacherResource[]);
       void prepareAssignedTeacherStudyPacks();
     } catch (reason) {
-      if (offlineOwnerId) {
+      if (ownerIdForFallback) {
         try {
-          const cachedResources = await listAssignedOfflineResources(offlineOwnerId);
+          const cachedResources = await listAssignedOfflineResources(ownerIdForFallback);
           setOfflineTeacherIds(new Set(cachedResources.map(item => item.resourceId)));
           setTeacherFiles(cachedResources.map(item => item.resource));
           if (cachedResources.length) {
