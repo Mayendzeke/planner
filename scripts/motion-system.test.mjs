@@ -32,3 +32,20 @@ test("accessible motion primitives expose real interactive semantics", () => {
   assert.match(primitives, /role=\{tone === "error" \? "alert" : "status"\}/);
   assert.match(primitives, /onChange=\{event => onChange\(event\.currentTarget\.checked\)\}/);
 });
+
+const studentApp = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+
+test("Student screen integrations remain attached to real learning interactions", () => {
+  for (const marker of [
+    "ss-motion-reveal",
+    "stat-value ss-motion-number",
+    "task-check",
+    "daily-login-reward-burst",
+    "inline-message"
+  ]) {
+    assert.ok(studentApp.includes(marker), `Missing Student motion integration: ${marker}`);
+  }
+  assert.match(motion, /\.task-check\.checked/);
+  assert.match(motion, /\.daily-login-reward-burst/);
+  assert.match(motion, /\.inline-message\[role="status"\]/);
+});
