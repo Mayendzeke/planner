@@ -49,6 +49,11 @@ test("server-confirmed account ineligibility clears the prior offline continuity
   assert.match(app, /if \(!isActiveAccount\) clearVerifiedOfflineAccessSnapshot/);
 });
 
+test("subscription expiry pauses daily login XP claims without blocking the remaining entry flow", () => {
+  assert.match(app, /if \(subscriptionExpired\) \{\s*setDailyLoginRewardComplete\(true\)/);
+  assert.match(app, /subscriptionExpired, accessLoading, accessStatusError/);
+});
+
 test("subscription expiry is separated from account suspension so saved learning remains accessible", () => {
   assert.match(app, /const locked = !isActiveAccount/);
   assert.match(app, /setSubscriptionExpired\(!hasPaidPlan && !hasTrial\)/);
