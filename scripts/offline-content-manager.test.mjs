@@ -65,3 +65,12 @@ test("a cancelled or failed stream cannot replace an existing offline copy", () 
   assert.match(library, /QuotaExceededError/);
   assert.match(library, /existing downloads and personal study work have been left untouched/);
 });
+
+
+test("offline content inventory clears immediately on sign-out and account switch", () => {
+  assert.match(manager, /client\?\.auth\.onAuthStateChange\(\(event, session\) => \{/);
+  assert.match(manager, /event !== "SIGNED_OUT" && !\(event === "SIGNED_IN" && session\)/);
+  assert.match(manager, /setOwnerId\(null\);\s*setTeacherFiles\(\[\]\);\s*setPersonalFiles\(\[\]\);\s*setReadingBooks\(\[\]\)/);
+  assert.match(manager, /if \(event === "SIGNED_IN"\) window\.setTimeout\(\(\) => \{ void refresh\(\); \}, 0\)/);
+  assert.match(manager, /subscription\?\.unsubscribe\(\)/);
+});
