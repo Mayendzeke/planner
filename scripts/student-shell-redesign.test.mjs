@@ -190,9 +190,12 @@ test("mobile visual effects degrade gracefully for older or constrained browsers
 });
 
 
-test("heavy student workspaces are split into on-demand route chunks", () => {
+test("heavy student workspaces remain on-demand and recover from stale route chunks", () => {
   for (const component of ["StudentLibrary", "LearningStudio", "MiaChat", "LanguageLearningHub", "StudentTimetable", "StudentMessagesPage", "StudentFriendsPage"]) {
-    assert.match(app, new RegExp("lazy\\(\\(\\) => import\\(\\\"\\./components/" + component + "\\\"\\)\\)"));
+    assert.ok(
+      app.includes(`lazy(() => recoverableLazyImport(() => import("./components/${component}"),`),
+      `${component} must remain lazy-loaded with stale-chunk recovery`,
+    );
   }
   assert.match(app, /<Suspense fallback=/);
   assert.match(app, /notification-loading/);
