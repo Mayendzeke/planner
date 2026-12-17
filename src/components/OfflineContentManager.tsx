@@ -46,6 +46,7 @@ export default function OfflineContentManager() {
       setOwnerId(currentOwner);
       if (!currentOwner) {
         setTeacherFiles([]);
+        setReadingBooks([]);
         return;
       }
       const [cached, savedBooks] = await Promise.all([
