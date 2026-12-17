@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
-// Resolve the packaged worker through Vite so production builds use the emitted asset URL.\npdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+// Resolve the packaged worker through Vite so production builds use the emitted asset URL.
+pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 type MarkTool = "pen" | "highlight" | "text" | "signature";
 type Point = { x: number; y: number };
