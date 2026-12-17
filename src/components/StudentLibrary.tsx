@@ -8,6 +8,7 @@ import PdfViewer from "./PdfViewer";
 import { plannerDb, type StudentResource, type Subject } from "../data/db";
 import { supabase } from "../lib/supabase";
 import { prepareAssignedTeacherStudyPacks } from "../lib/cloudSync";
+import { getAssignedOfflineResource, listAssignedOfflineResources, removeAssignedOfflineResource, saveAssignedOfflineResource } from "../lib/assignedOfflineResources";
 import { readStudyMaterialPreview, type StudyMaterialPreview } from "../lib/studyMaterialPreview";
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
@@ -89,6 +90,8 @@ function canStudyWithMia(name: string, size: number) {
 export default function StudentLibrary({ subjects = [], onAskMia, initialSearchTerm = "" }: { subjects?: Subject[]; onAskMia: (file: File, prompt: string) => void; initialSearchTerm?: string }) {
   const [files, setFiles] = useState<StudentResource[]>([]);
   const [teacherFiles, setTeacherFiles] = useState<TeacherResource[]>([]);
+  const [offlineOwnerId, setOfflineOwnerId] = useState("");
+  const [offlineTeacherIds, setOfflineTeacherIds] = useState<Set<string>>(() => new Set());
   const [studyPacks, setStudyPacks] = useState<LearnerStudyPack[]>([]);
   const [studyPacksLoading, setStudyPacksLoading] = useState(true);
   const [selectedStudyPack, setSelectedStudyPack] = useState<LearnerStudyPack | null>(null);
@@ -145,10 +148,14 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
   async function refreshTeacherFiles() {
     if (!supabase) { setTeacherLoading(false); return; }
     try {
-      const { data: authState, error: authError } = await supabase.auth.getUser();
-      if (authError || !authState.user) throw new Error("Sign in again to load your assigned resources.");
+      const { data: authState, error: authError } = await supabase.auth.getSession();
+      const ownerId = authState.session?.user?.id;
+      if (authError || !ownerId) throw new Error("Sign in again to load your assigned resources.");
+      setOfflineOwnerId(ownerId);
+      const cachedResources = await listAssignedOfflineResources(ownerId);
+      setOfflineTeacherIds(new Set(cachedResources.map(item => item.resourceId)));
       const { data: assignments, error: assignmentError } = await supabase
-        .from("resource_assignments").select("resource_id").eq("learner_id", authState.user.id);
+        .from("resource_assignments").select("resource_id").eq("learner_id", ownerId);
       if (assignmentError) throw assignmentError;
       const ids = (assignments ?? []).map(row => row.resource_id).filter(Boolean);
       if (!ids.length) { setTeacherFiles([]); return; }
@@ -159,6 +166,18 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
       setTeacherFiles((data ?? []) as TeacherResource[]);
       void prepareAssignedTeacherStudyPacks();
     } catch (reason) {
+      if (offlineOwnerId) {
+        try {
+          const cachedResources = await listAssignedOfflineResources(offlineOwnerId);
+          setOfflineTeacherIds(new Set(cachedResources.map(item => item.resourceId)));
+          setTeacherFiles(cachedResources.map(item => item.resource));
+          if (cachedResources.length) {
+            setMessage("Showing materials saved on this device. Online-only services are unavailable until you reconnect.");
+            setMessageIsError(false);
+            return;
+          }
+        } catch { /* Fall through to the normal unavailable message. */ }
+      }
       setMessage(reason instanceof Error ? reason.message : "Teacher resources could not be loaded.");
       setMessageIsError(true);
     } finally { setTeacherLoading(false); }
@@ -398,23 +417,56 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     } finally { setTeacherBusyId(""); }
   }
 
-  async function viewTeacherFile(resource: TeacherResource) {
-    if (!supabase || teacherBusyId) return;
+  async function saveTeacherFileOffline(resource: TeacherResource) {
+    if (!supabase || teacherBusyId || !offlineOwnerId) return;
     setTeacherBusyId(resource.id);
     setMessage("");
+    setMessageIsError(false);
     try {
       const { data, error } = await supabase.storage.from(resource.metadata?.storage_bucket || "studyspace-resources").download(resource.storage_path);
       if (error) throw error;
+      await saveAssignedOfflineResource(offlineOwnerId, resource, data);
+      setOfflineTeacherIds(current => new Set([...current, resource.id]));
+      setMessage(resource.title + " is now available offline on this device.");
+    } catch (reason) {
+      setMessage(reason instanceof Error ? reason.message : "This material could not be saved for offline use.");
+      setMessageIsError(true);
+    } finally { setTeacherBusyId(""); }
+  }
+
+  async function removeTeacherOffline(resource: TeacherResource) {
+    if (!offlineOwnerId || teacherBusyId) return;
+    setTeacherBusyId(resource.id);
+    try {
+      await removeAssignedOfflineResource(offlineOwnerId, resource.id);
+      setOfflineTeacherIds(current => { const next = new Set(current); next.delete(resource.id); return next; });
+      setMessage("The offline copy was removed from this device. The teacher's original is unchanged.");
+      setMessageIsError(false);
+    } catch (reason) {
+      setMessage(reason instanceof Error ? reason.message : "The offline copy could not be removed.");
+      setMessageIsError(true);
+    } finally { setTeacherBusyId(""); }
+  }
+
+  async function viewTeacherFile(resource: TeacherResource) {
+    if (teacherBusyId) return;
+    setTeacherBusyId(resource.id);
+    setMessage("");
+    try {
+      const cached = offlineOwnerId ? await getAssignedOfflineResource(offlineOwnerId, resource.id) : undefined;
+      let file: Blob;
+      if (cached) {
+        file = cached.file;
+      } else {
+        if (!supabase || !navigator.onLine) throw new Error("This material is not saved offline. Reconnect and choose Save offline first.");
+        const { data, error } = await supabase.storage.from(resource.metadata?.storage_bucket || "studyspace-resources").download(resource.storage_path);
+        if (error) throw error;
+        file = data;
+      }
       setViewing({
-        id: Date.now(),
-        cloudId: "teacher:" + resource.id,
-        name: resource.title,
-        mimeType: resource.mime_type || "application/octet-stream",
-        size: Number(resource.file_size),
-        file: data,
-        createdAt: resource.created_at,
-        resourceType: "Other",
-        topic: resource.topic || "",
+        id: Date.now(), cloudId: "teacher:" + resource.id, name: resource.title,
+        mimeType: resource.mime_type || file.type || "application/octet-stream",
+        size: file.size, file, createdAt: resource.created_at, resourceType: "Other", topic: resource.topic || "",
       });
     } catch (reason) {
       setMessage(reason instanceof Error ? reason.message : "The teacher's file could not be opened.");
@@ -564,6 +616,8 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
             <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Download original file" disabled={teacherBusyId===file.id} onClick={()=>void (async()=>{if(!supabase)return;setTeacherBusyId(file.id);try{const {data,error}=await supabase.storage.from(file.metadata?.storage_bucket || "studyspace-resources").download(file.storage_path);if(error)throw error;downloadFile({file:data,name:file.title});}catch(reason){setMessage(reason instanceof Error?reason.message:"The file could not be downloaded.");setMessageIsError(true);}finally{setTeacherBusyId("");}})()}><Download size={15}/></button>
             {canStudyWithMia(file.title, Number(file.file_size))&&<button type="button" className="icon-button" aria-label={"Study "+file.title+" with MIΛ"} title="Study with MIΛ · summarise, explain and practise" disabled={teacherBusyId===file.id} onClick={()=>void studyTeacherFileWithMia(file)}><Brain size={15}/></button>}
             <button type="button" className="icon-button" aria-label={"Preview "+file.title} title="Preview material" disabled={teacherBusyId===file.id} onClick={()=>void viewTeacherFile(file)}><Eye size={15}/></button>
+            {offlineTeacherIds.has(file.id) ? <button type="button" className="icon-button" aria-label={"Remove offline copy of "+file.title} title="Available offline · remove local copy" disabled={teacherBusyId===file.id} onClick={()=>void removeTeacherOffline(file)}><Trash2 size={15}/></button> : <button type="button" className="icon-button" aria-label={"Save "+file.title+" offline"} title="Save for offline use" disabled={teacherBusyId===file.id} onClick={()=>void saveTeacherFileOffline(file)}><Download size={15}/></button>}
+            {offlineTeacherIds.has(file.id)&&<span className="library-study-status">Available offline on this device</span>}
           </div>
         </article>)}</div>)}</div>:<div className="library-empty"><div><BookOpen size={23}/></div><strong>No teacher materials match</strong><p>When your teacher assigns materials, they will appear here. Try changing the filters if you expected to see a file.</p></div>}
       </section>}
