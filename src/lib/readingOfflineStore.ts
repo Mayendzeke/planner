@@ -15,11 +15,15 @@ const STORE_NAME = "books";
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
+    const request = indexedDB.open(DB_NAME, 2);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME, { keyPath: ["ownerId", "bookId"] });
+        const store = db.createObjectStore(STORE_NAME, { keyPath: ["ownerId", "bookId"] });
+        store.createIndex("ownerId", "ownerId", { unique: false });
+      } else {
+        const store = request.transaction?.objectStore(STORE_NAME);
+        if (store && !store.indexNames.contains("ownerId")) store.createIndex("ownerId", "ownerId", { unique: false });
       }
     };
     request.onsuccess = () => resolve(request.result);
@@ -31,8 +35,8 @@ export async function listOfflineReadingBooks<T = unknown>(ownerId: string): Pro
   if (!ownerId) return [];
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
-    const request = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll();
-    request.onsuccess = () => resolve((request.result as OfflineReadingBook<T>[]).filter(item => item.ownerId === ownerId).sort((a, b) => a.title.localeCompare(b.title)));
+    const request = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).index("ownerId").getAll(ownerId);
+    request.onsuccess = () => resolve((request.result as OfflineReadingBook<T>[]).sort((a, b) => a.title.localeCompare(b.title)));
     request.onerror = () => reject(request.error || new Error("Downloaded books could not be listed."));
   });
 }
