@@ -1598,22 +1598,22 @@ export default function App() {
               <button type="button" className="secondary-button" onClick={()=>navigateToPage("Messages")}><MessageCircle size={15}/> Messages</button>
             </div>
             <div className="dashboard-shortcut-grid">
-              <article className="dashboard-shortcut-card">
+              <article className="dashboard-shortcut-card ss-motion-tilt">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><Target size={19}/></span><span className="dashboard-shortcut-index">01</span></div>
                 <h3>Learn</h3><p>Lessons, focused practice and personal study support.</p>
                 <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Learning Studio")}>Learning Studio <ChevronRight size={14}/></button><button type="button" onClick={()=>navigateToPage("MIΛ")}>Ask MIΛ <Brain size={14}/></button></div>
               </article>
-              <article className="dashboard-shortcut-card">
+              <article className="dashboard-shortcut-card ss-motion-tilt">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><BookOpen size={19}/></span><span className="dashboard-shortcut-index">02</span></div>
                 <h3>Subjects &amp; resources</h3><p>Keep your subjects, class materials and personal notes together.</p>
                 <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Subjects")}>My subjects <ChevronRight size={14}/></button><button type="button" onClick={()=>navigateToPage("Study Materials & Resources")}>Resources <ChevronRight size={14}/></button></div>
               </article>
-              <article className="dashboard-shortcut-card">
+              <article className="dashboard-shortcut-card ss-motion-tilt">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><CalendarDays size={19}/></span><span className="dashboard-shortcut-index">03</span></div>
                 <h3>Plan your week</h3><p>Bring deadlines, lessons and your study time into focus.</p>
                 <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Planner")}>Study planner <ChevronRight size={14}/></button><button type="button" onClick={()=>navigateToPage("Timetable")}>Timetable <ChevronRight size={14}/></button></div>
               </article>
-              <article className="dashboard-shortcut-card">
+              <article className="dashboard-shortcut-card ss-motion-tilt">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><GraduationCap size={19}/></span><span className="dashboard-shortcut-index">04</span></div>
                 <h3>Assess &amp; improve</h3><p>Practise for assessments and understand your progress.</p>
                 <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Study & Exams")}>Assessments <ChevronRight size={14}/></button><button type="button" onClick={()=>navigateToPage("Progress")}>My progress <ChevronRight size={14}/></button></div>
@@ -1763,7 +1763,7 @@ function WeekCalendar({tasks,subjects,offset,onOffset,onAdd,onEdit}:{tasks:Plann
 }
 
 function Stat({label,value,detail,icon,tone}:{label:string;value:string;detail:string;icon:React.ReactNode;tone:string}) {
-  return <article className="stat-card glass-panel"><div className="stat-top"><span className="stat-label">{label}</span><span className={"stat-icon "+tone}>{icon}</span></div><div className="stat-value">{value}</div><div className="stat-foot"><span className="stat-caption">{detail}</span></div></article>;
+  return <article className="stat-card glass-panel"><div className="stat-top"><span className="stat-label">{label}</span><span className={"stat-icon "+tone}>{icon}</span></div><div className="stat-value ss-motion-number">{value}</div><div className="stat-foot"><span className="stat-caption">{detail}</span></div></article>;
 }
 function Empty({icon,title,text,action,onAction}:{icon:React.ReactNode;title:string;text:string;action:string;onAction:()=>void}) {
   return <div className="empty-state"><div className="empty-icon">{icon}</div><h3>{title}</h3><p>{text}</p><button className="secondary-button" onClick={onAction}><Plus size={15}/>{action}</button></div>;
