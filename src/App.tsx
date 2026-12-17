@@ -616,6 +616,12 @@ export default function App() {
   // Award the existing, server-guarded daily login reward after the learner's
   // account and profile are ready. The RPC is idempotent per Eswatini calendar day.
   useEffect(() => {
+    // Subscription expiry pauses reward claims, but completes this entry step so
+    // later account prompts do not remain blocked behind a reward that cannot run.
+    if (subscriptionExpired) {
+      setDailyLoginRewardComplete(true);
+      return;
+    }
     if (!supabase || !cloudUserId || !profileProgressReady || !splashElapsed
       || profileSetupPromptOpen || expiredAccess || accessLoading || accessStatusError
       || termsAccepted !== true || adminAccountDetected || googleRegistrationRequired || dailyLoginRewardComplete
@@ -656,7 +662,7 @@ export default function App() {
       if (timer !== undefined) window.clearTimeout(timer);
       if (!dailyLoginRewardComplete && dailyLoginRewardUserRef.current === learnerId) dailyLoginRewardUserRef.current = null;
     };
-  }, [cloudUserId, profileProgressReady, splashElapsed, profileSetupPromptOpen, expiredAccess, accessLoading, accessStatusError, termsAccepted, adminAccountDetected, googleRegistrationRequired, dailyLoginRewardComplete]);
+  }, [cloudUserId, profileProgressReady, splashElapsed, profileSetupPromptOpen, expiredAccess, subscriptionExpired, accessLoading, accessStatusError, termsAccepted, adminAccountDetected, googleRegistrationRequired, dailyLoginRewardComplete]);
 
   // Only offer Google after the daily XP reward has finished. If today's reward
   // was already claimed, the server returns awarded=false and this prompt follows
