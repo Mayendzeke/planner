@@ -51,7 +51,7 @@ test("teacher offline downloads stream byte progress and support cancellation", 
   assert.match(library, /cancelTeacherDownload/);
   assert.match(library, /Cancel download/);
   assert.match(library, /Download cancelled\. No incomplete file was saved/);
-  assert.match(library, /Downloading · \{formatSize\(teacherDownloadProgress\.loaded\)\}/);
+  assert.match(library, /teacherDownloadProgress\\.phase === "saving" \\? "Saving for offline use…" : "Downloading · "\\+formatSize\\(teacherDownloadProgress\\.loaded\\)/);
   assert.doesNotMatch(library, /storage\.from\(bucket\)\.download\(resource\.storage_path\)/);
 });
 
