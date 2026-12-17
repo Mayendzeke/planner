@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Download, RefreshCw, ShieldCheck, Trash2, WifiOff } from "lucide-react";
-import { plannerDb, type CachedTeacherResource, type StudentResource } from "../data/db";
+import { plannerDb, setPlannerDbUser, type CachedTeacherResource, type StudentResource } from "../data/db";
 import { supabase } from "../lib/supabase";
 import { listOfflineReadingBooks, removeOfflineReadingBook, type OfflineReadingBook } from "../lib/readingOfflineStore";
 
@@ -27,6 +27,18 @@ export default function OfflineContentManager() {
     setLoading(true);
     setMessage("");
     try {
+      // Resolve the active account before touching the account-routed Dexie proxy.
+      // This prevents a sign-in transition from briefly reading the previous
+      // learner's personal files into the next learner's inventory.
+      let currentOwner: string | null = null;
+      if (supabase) {
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        currentOwner = data.session?.user?.id || null;
+      }
+      setPlannerDbUser(currentOwner);
+      setOwnerId(currentOwner);
+
       const [personal, estimate] = await Promise.all([
         plannerDb.resources.toArray(),
         navigator.storage?.estimate ? navigator.storage.estimate() : Promise.resolve(null),
@@ -34,16 +46,6 @@ export default function OfflineContentManager() {
       setPersonalFiles(personal);
       setStorage(estimate ? { usage: estimate.usage, quota: estimate.quota } : null);
 
-      if (!supabase) {
-        setOwnerId(null);
-        setTeacherFiles([]);
-        setReadingBooks([]);
-        return;
-      }
-      const { data, error } = await supabase.auth.getSession();
-      if (error) throw error;
-      const currentOwner = data.session?.user?.id || null;
-      setOwnerId(currentOwner);
       if (!currentOwner) {
         setTeacherFiles([]);
         setReadingBooks([]);
@@ -56,6 +58,12 @@ export default function OfflineContentManager() {
       setTeacherFiles(cached.sort((a, b) => b.cachedAt.localeCompare(a.cachedAt)));
       setReadingBooks(savedBooks);
     } catch (reason) {
+      // Never leave an earlier account's inventory visible after a failed refresh.
+      setOwnerId(null);
+      setTeacherFiles([]);
+      setPersonalFiles([]);
+      setReadingBooks([]);
+      setStorage(null);
       setMessage(reason instanceof Error ? reason.message : "Device storage details could not be loaded.");
     } finally {
       setLoading(false);
