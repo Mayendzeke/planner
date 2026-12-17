@@ -79,7 +79,19 @@ export default function ReadingLibrary(){
   const client=supabase
   if(!client){setNotice('The reading library is not connected yet.');setLoading(false);return}
   setLoading(true)
-  const {data:sessionData}=await client.auth.getSession(),userId=sessionData.session?.user.id||''
+  let userId=''
+  try{
+   const {data:sessionData,error:sessionError}=await client.auth.getSession()
+   if(sessionError)throw sessionError
+   userId=sessionData.session?.user.id||''
+  }catch{
+   // A failed session lookup must not leave the previous learner's library
+   // visible or leave the loading state spinning indefinitely.
+   setOwner('');setBooks([]);setActive(null);setProgressByBook({});setOfflineBookIds([]);setFavourites([])
+   setNotice('Your sign-in could not be checked. Reconnect and sign in again to open your reading library.')
+   setLoading(false)
+   return
+  }
   if(!userId){setOwner('');setBooks([]);setActive(null);setProgressByBook({});setOfflineBookIds([]);setFavourites([]);setNotice('Sign in to open your reading library.');setLoading(false);return}
   setOwner(userId)
   try{setFavourites(JSON.parse(localStorage.getItem('studyspace:reading-favourites:'+userId)||'[]').filter((id:unknown)=>typeof id==='string'))}catch{setFavourites([])}
