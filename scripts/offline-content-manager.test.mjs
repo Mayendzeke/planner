@@ -74,3 +74,14 @@ test("offline content inventory clears immediately on sign-out and account switc
   assert.match(manager, /if \(event === "SIGNED_IN"\) window\.setTimeout\(\(\) => \{ void refresh\(\); \}, 0\)/);
   assert.match(manager, /subscription\?\.unsubscribe\(\)/);
 });
+
+
+test("offline inventory resolves the session and switches databases before reading personal files", () => {
+  assert.match(manager, /setPlannerDbUser, type CachedTeacherResource/);
+  const sessionLookup = manager.indexOf("supabase.auth.getSession()");
+  const databaseSwitch = manager.indexOf("setPlannerDbUser(currentOwner)");
+  const personalRead = manager.indexOf("plannerDb.resources.toArray()");
+  assert.ok(sessionLookup >= 0 && databaseSwitch > sessionLookup && personalRead > databaseSwitch,
+    "session must be resolved, then the owner database selected, before personal files are read");
+  assert.match(manager, /setPersonalFiles\(\[\]\);\s*setReadingBooks\(\[\]\);\s*setStorage\(null\);/);
+});
