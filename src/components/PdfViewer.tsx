@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as pdfjs from "pdfjs-dist";
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import {
@@ -8,7 +9,7 @@ import {
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
-pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+// Resolve the packaged worker through Vite so production builds use the emitted asset URL.\npdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 type MarkTool = "pen" | "highlight" | "text" | "signature";
 type Point = { x: number; y: number };
