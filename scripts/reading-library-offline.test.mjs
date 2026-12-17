@@ -78,7 +78,7 @@ test("books are saved only by explicit learner action and stored in an account-p
   assert.match(store, /keyPath: \["ownerId", "bookId"\]/);
   assert.match(store, /ownerId, bookId: book\.id/);
   assert.match(store, /createIndex\("ownerId", "ownerId"/);
-  assert.match(store, /index("ownerId")\.getAll\(ownerId\)/);
+  assert.ok(store.includes('index("ownerId").getAll(ownerId)'));
   assert.match(store, /removeOfflineReadingBook/);
 });
 
