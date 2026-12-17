@@ -157,6 +157,14 @@ export default function ReadingLibrary(){
   const {error}=await client.from('studyspace_book_progress').upsert({learner_id:owner,book_id:bookId,last_chapter:stamped.last_chapter,bookmark_chapter:stamped.bookmark_chapter,completed_chapters:stamped.completed_chapters,updated_at:stamped.updated_at},{onConflict:'learner_id,book_id'})
   setNotice(error?'Progress is saved on this device and will sync later.':'Reading progress synced.')
  }
+ async function saveBookForOffline(book:Book){
+  if(!owner||!navigator.onLine||savingBookId)return
+  if(!isReadableBook(book)){setNotice('This book is not ready for offline reading yet.');return}
+  setSavingBookId(book.id);setNotice('Saving '+book.title+' on this device…')
+  try{await saveOfflineReadingBook(owner,book);setOfflineBookIds(current=>current.includes(book.id)?current:[...current,book.id]);setNotice('“'+book.title+'” is saved on this device and can be opened offline.');window.dispatchEvent(new Event('studyspace-storage-updated'))}
+  catch(error){setNotice(error instanceof Error?error.message:'This book could not be saved. Check available device storage and try again.')}
+  finally{setSavingBookId(null)}
+ }
  function toggleFavourite(bookId:string){setFavourites(current=>{const next=current.includes(bookId)?current.filter(id=>id!==bookId):[...current,bookId];if(owner){try{localStorage.setItem('studyspace:reading-favourites:'+owner,JSON.stringify(next))}catch{}}return next})}
  function openBook(book:Book){setMobileChaptersOpen(false);setGlossarySearch('');setGlossaryPractice(false);setRevealedGlossaryTerms([]);setActive(book);const saved=progressByBook[book.id]||emptyProgress();const requestedChapter=Math.max(1,Math.min(book.studyspace_book_chapters.length||1,saved.bookmark_chapter||saved.last_chapter||1));const requested=book.studyspace_book_chapters.find(chapter=>chapter.chapter_number===requestedChapter);const resumeChapter=requested?.body?.trim()?requestedChapter:(book.studyspace_book_chapters.find(chapter=>chapter.body?.trim())?.chapter_number||1);setChapterNumber(resumeChapter);void saveProgress({...saved,last_chapter:resumeChapter},book.id);setNotice('')}
  function chooseChapter(number:number){const safe=Math.max(1,Math.min(chapters.length,number));setChapterNumber(safe);setMobileChaptersOpen(false);setRevealedGlossaryTerms([]);setGlossarySearch('');void saveProgress({...progress,last_chapter:safe})}
