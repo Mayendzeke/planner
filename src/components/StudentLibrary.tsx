@@ -149,6 +149,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
   const [selectedStudyPack, setSelectedStudyPack] = useState<LearnerStudyPack | null>(null);
   const [teacherLoading, setTeacherLoading] = useState(true);
   const [teacherBusyId, setTeacherBusyId] = useState("");
+  const [teacherDownloadProgress, setTeacherDownloadProgress] = useState<{ resourceId: string; loaded: number; total: number | null } | null>(null);
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -167,6 +168,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
   const [fullscreenPreview, setFullscreenPreview] = useState(false);
   const [landscapeFallback, setLandscapeFallback] = useState(false);
   const viewerDialogRef = useRef<HTMLElement | null>(null);
+  const teacherDownloadController = useRef<AbortController | null>(null);
   const [preview, setPreview] = useState<PreviewState>({ kind: "loading" });
   const [previewImageUrl, setPreviewImageUrl] = useState("");
   const [storageStatus, setStorageStatus] = useState<StorageStatus | null>(null);
@@ -243,26 +245,60 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     } finally { setTeacherLoading(false); }
   }
 
-  async function getTeacherResourceFile(resource: TeacherResource): Promise<Blob> {
+  async function getTeacherResourceFile(resource: TeacherResource, signal?: AbortSignal, onProgress?: (loaded: number, total: number | null) => void): Promise<Blob> {
     if (resource.offlineFile && (!navigator.onLine || subscriptionExpired)) return resource.offlineFile;
     if (subscriptionExpired) throw new Error("Your subscription has expired. Renew to download new teacher-assigned materials.");
     if (!navigator.onLine || !supabase) throw new Error("This material has not been saved for offline use yet. Connect to the internet to download it.");
-    const { data, error } = await supabase.storage.from(resource.metadata?.storage_bucket || "studyspace-resources").download(resource.storage_path);
-    if (error) throw error;
     if (!teacherOwnerId) throw new Error("Your student account could not be confirmed for offline storage.");
+
+    // A short-lived authenticated Storage URL lets us stream real byte progress.
+    const bucket = resource.metadata?.storage_bucket || "studyspace-resources";
+    const { data: signedData, error: signedError } = await supabase.storage.from(bucket).createSignedUrl(resource.storage_path, 120);
+    if (signedError) throw signedError;
+    if (!signedData?.signedUrl) throw new Error("A secure download link could not be created. Please try again.");
+    const response = await fetch(signedData.signedUrl, { signal });
+    if (!response.ok) throw new Error("The material download failed (HTTP " + response.status + ").");
+    const headerLength = Number(response.headers.get("content-length") || 0);
+    const declaredSize = Number(resource.file_size) || 0;
+    const total = headerLength > 0 ? headerLength : declaredSize > 0 ? declaredSize : null;
+    const chunks: BlobPart[] = [];
+    let loaded = 0;
+    if (response.body) {
+      const reader = response.body.getReader();
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (signal?.aborted) throw new DOMException("Download cancelled", "AbortError");
+          chunks.push(value);
+          loaded += value.byteLength;
+          onProgress?.(loaded, total);
+        }
+      } catch (reason) {
+        try { await reader.cancel(reason); } catch { /* Fetch may already have aborted. */ }
+        throw reason;
+      }
+    } else {
+      const fallback = await response.blob();
+      chunks.push(fallback);
+      loaded = fallback.size;
+      onProgress?.(loaded, total || fallback.size);
+    }
+    if (signal?.aborted) throw new DOMException("Download cancelled", "AbortError");
+    const data = new Blob(chunks, { type: response.headers.get("content-type") || resource.mime_type || "application/octet-stream" });
+    if (!data.size) throw new Error("The downloaded file was empty. Please try again.");
+
     if (navigator.storage?.estimate) {
       try {
         const estimate = await navigator.storage.estimate();
-        const quota = Number(estimate.quota || 0);
-        const usage = Number(estimate.usage || 0);
-        if (quota > 0 && usage + data.size > quota * 0.85) {
-          throw new Error("There is not enough safe device storage to save this material offline. Free up space and try again.");
-        }
+        const quota = Number(estimate.quota || 0), usage = Number(estimate.usage || 0);
+        if (quota > 0 && usage + data.size > quota * 0.85) throw new Error("There is not enough safe device storage to save this material offline. Free up space and try again.");
       } catch (reason) {
         if (reason instanceof Error && reason.message.includes("not enough safe device storage")) throw reason;
-        // Quota estimates are advisory; the IndexedDB write below remains authoritative.
+        // Estimates are advisory; IndexedDB remains authoritative.
       }
     }
+    if (signal?.aborted) throw new DOMException("Download cancelled", "AbortError");
     const cachedAt = new Date().toISOString();
     try {
       await plannerDb.teacherResources.put({
@@ -270,8 +306,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
         title: resource.title, description: resource.description || "", subject_name: resource.subject_name || "General",
         topic: resource.topic, resource_type: resource.resource_type, storage_path: resource.storage_path,
         mime_type: resource.mime_type || data.type || "application/octet-stream", file_size: Number(resource.file_size) || data.size,
-        created_at: resource.created_at, updated_at: resource.updated_at, metadata: resource.metadata,
-        file: data, cachedAt,
+        created_at: resource.created_at, updated_at: resource.updated_at, metadata: resource.metadata, file: data, cachedAt,
       });
     } catch (reason) {
       const storageError = reason as { name?: string; message?: string };
@@ -283,6 +318,39 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     setTeacherFiles(current => current.map(item => item.id === resource.id ? { ...item, offlineFile: data, cachedAt } : item));
     window.dispatchEvent(new Event("studyspace-storage-updated"));
     return data;
+  }
+
+  async function downloadTeacherResource(resource: TeacherResource) {
+    if (teacherBusyId) return;
+    if (subscriptionExpired && !resource.offlineFile) {
+      setMessage("Your subscription has expired. Renew to download new teacher-assigned files.");
+      setMessageIsError(true);
+      return;
+    }
+    const controller = new AbortController();
+    teacherDownloadController.current = controller;
+    setTeacherBusyId(resource.id);
+    setTeacherDownloadProgress({ resourceId: resource.id, loaded: 0, total: Number(resource.file_size) || null });
+    setMessage(""); setMessageIsError(false);
+    try {
+      const data = await getTeacherResourceFile(resource, controller.signal, (loaded, total) => setTeacherDownloadProgress({ resourceId: resource.id, loaded, total }));
+      downloadFile({ file: data, name: teacherResourceFileName(resource, data) });
+      setMessage("Downloaded and saved for offline use: " + resource.title);
+    } catch (reason) {
+      if (reason instanceof Error && reason.name === "AbortError") {
+        setMessage("Download cancelled. No incomplete file was saved; your existing downloads and personal study work were kept.");
+      } else {
+        setMessage(reason instanceof Error ? reason.message : "The file could not be downloaded.");
+        setMessageIsError(true);
+      }
+    } finally {
+      if (teacherDownloadController.current === controller) teacherDownloadController.current = null;
+      setTeacherDownloadProgress(null); setTeacherBusyId("");
+    }
+  }
+
+  function cancelTeacherDownload(resourceId: string) {
+    if (teacherDownloadProgress?.resourceId === resourceId) teacherDownloadController.current?.abort();
   }
 
     async function refreshStudyPacks() {
@@ -683,9 +751,9 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
         <div className="library-section-heading"><div><h3>From your teacher</h3><p>{visibleTeacherFiles.length} assigned resource(s) shown · opens only for your account</p></div><BookOpen size={19}/></div>
         {teacherLoading?<div className="library-empty"><strong>Loading assigned materials…</strong></div>:visibleTeacherFiles.length?<div className="library-files">{teacherGroups.map(group=><div className="library-subject-topic-group" key={group.subject+"-"+group.topic}><div className="library-subject-topic-heading"><strong>{group.subject}</strong><span>{group.topic}</span><span>{group.items.length} material(s)</span></div>{group.items.map(file=><article className="library-file" key={file.id}>
           <span className="library-file-icon"><FileText size={18}/></span>
-          <div className="library-file-copy"><strong>{file.title}</strong><span>{file.subject_name||"General"} · {formatCategory(file.resource_type)} · {fileType(teacherResourceFileName(file, file.offlineFile), file.mime_type)} · {formatSize(Number(file.file_size) || file.offlineFile?.size || 0)}</span>{file.topic&&<span>Topic · {file.topic}</span>}{file.description&&<span>{file.description}</span>}{file.cachedAt&&<span className="library-offline-ready">Saved on this device · available offline</span>}</div>
+          <div className="library-file-copy"><strong>{file.title}</strong><span>{file.subject_name||"General"} · {formatCategory(file.resource_type)} · {fileType(teacherResourceFileName(file, file.offlineFile), file.mime_type)} · {formatSize(Number(file.file_size) || file.offlineFile?.size || 0)}</span>{file.topic&&<span>Topic · {file.topic}</span>}{file.description&&<span>{file.description}</span>}{file.cachedAt&&<span className="library-offline-ready">Saved on this device · available offline</span>}{teacherDownloadProgress?.resourceId===file.id&&<span role="status">Downloading · {formatSize(teacherDownloadProgress.loaded)}{teacherDownloadProgress.total?" of "+formatSize(teacherDownloadProgress.total):" downloaded"}</span>}</div>
           <div className="library-file-actions">
-            <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Save offline and download original file" disabled={(!file.offlineFile&&subscriptionExpired)||teacherBusyId===file.id} onClick={()=>void (async()=>{if(subscriptionExpired&&!file.offlineFile){setMessage("Your subscription has expired. Renew to download new teacher-assigned files.");setMessageIsError(true);return;}setTeacherBusyId(file.id);try{const data=await getTeacherResourceFile(file);downloadFile({file:data,name:teacherResourceFileName(file, data)});}catch(reason){setMessage(reason instanceof Error?reason.message:"The file could not be downloaded.");setMessageIsError(true);}finally{setTeacherBusyId("");}})()}><Download size={15}/></button>
+            {teacherDownloadProgress?.resourceId === file.id ? <button type="button" className="icon-button" aria-label={"Cancel download of "+file.title} title="Cancel download" onClick={()=>cancelTeacherDownload(file.id)}><X size={15}/></button> : <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Save offline and download original file" disabled={(!file.offlineFile&&subscriptionExpired)||!!teacherBusyId} onClick={()=>void downloadTeacherResource(file)}><Download size={15}/></button>}
             {canStudyWithMia(teacherResourceFileName(file, file.offlineFile), Number(file.file_size) || file.offlineFile?.size || 0, file.mime_type)&&<button type="button" className="icon-button" aria-label={"Study "+file.title+" with MIΛ"} title="Study with MIΛ · summarise, explain and practise" disabled={subscriptionExpired||teacherBusyId===file.id} onClick={()=>void studyTeacherFileWithMia(file)}><Brain size={15}/></button>}
             <button type="button" className="icon-button" aria-label={"Preview "+file.title} title="Preview material" disabled={(!file.offlineFile&&subscriptionExpired)||teacherBusyId===file.id} onClick={()=>void viewTeacherFile(file)}><Eye size={15}/></button>
           </div>
