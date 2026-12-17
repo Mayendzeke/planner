@@ -32,36 +32,37 @@ import StartupStatus from "./components/StartupStatus";
 import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "./lib/supabase";
 import { runLogoHandoff } from "./lib/logoTransition";
 import { withTimeout } from "./lib/withTimeout.js";
+import { recoverableLazyImport } from "./lib/lazyImportRecovery";
 import DailyXpRewardToast from "./components/DailyXpRewardToast";
 import CookieConsentBanner from "./components/CookieConsentBanner";
 import StudentLiveSessionFocus, { type LiveFocusSession } from "./components/StudentLiveSessionFocus";
 import "./student-focus-mode.css";
 
-const StudentProfileEditor = lazy(() => import("./components/StudentProfileEditor"));
-const StudentProfileEngagementCard = lazy(() => import("./components/StudentProfileEngagementCard"));
-const StudentAnnualAwards = lazy(() => import("./components/StudentAnnualAwards"));
-const StudentAccountSecurity = lazy(() => import("./components/StudentAccountSecurity"));
-const StudentLibrary = lazy(() => import("./components/StudentLibrary"));
-const ReadingLibrary = lazy(() => import("./components/ReadingLibrary"));
-const LearningStudio = lazy(() => import("./components/LearningStudio"));
-const AcademicCalendar = lazy(() => import("./components/AcademicCalendar"));
-const UpcomingCalendar = lazy(() => import("./components/UpcomingCalendar"));
-const StudyReminders = lazy(() => import("./components/StudyReminders"));
-const SubjectManager = lazy(() => import("./components/SubjectManager"));
-const SubjectLabs = lazy(() => import("./components/SubjectLabs"));
-const TodaySession = lazy(() => import("./components/TodaySession"));
-const StudentFeedback = lazy(() => import("./components/StudentFeedback"));
-const MiaChat = lazy(() => import("./components/MiaChat"));
-const LanguageLearningHub = lazy(() => import("./components/LanguageLearningHub"));
-const StudentTimetable = lazy(() => import("./components/StudentTimetable"));
-const StudentProgressPage = lazy(() => import("./components/StudentProgressPage"));
-const StudentReferralPage = lazy(() => import("./components/StudentReferralPage"));
-const StudentGamificationPage = lazy(() => import("./components/StudentGamificationPage"));
-const GamesHub = lazy(() => import("./games/GamesHub"));
-const StudentMessagesPage = lazy(() => import("./components/StudentMessagesPage"));
-const StudentFriendsPage = lazy(() => import("./components/StudentFriendsPage"));
-const StudentNotificationCenter = lazy(() => import("./components/StudentNotificationCenter"));
-const StudentSubscription = lazy(() => import("./components/StudentSubscription"));
+const StudentProfileEditor = lazy(() => recoverableLazyImport(() => import("./components/StudentProfileEditor"), "components-studentprofileeditor"));
+const StudentProfileEngagementCard = lazy(() => recoverableLazyImport(() => import("./components/StudentProfileEngagementCard"), "components-studentprofileengagementcard"));
+const StudentAnnualAwards = lazy(() => recoverableLazyImport(() => import("./components/StudentAnnualAwards"), "components-studentannualawards"));
+const StudentAccountSecurity = lazy(() => recoverableLazyImport(() => import("./components/StudentAccountSecurity"), "components-studentaccountsecurity"));
+const StudentLibrary = lazy(() => recoverableLazyImport(() => import("./components/StudentLibrary"), "components-studentlibrary"));
+const ReadingLibrary = lazy(() => recoverableLazyImport(() => import("./components/ReadingLibrary"), "components-readinglibrary"));
+const LearningStudio = lazy(() => recoverableLazyImport(() => import("./components/LearningStudio"), "components-learningstudio"));
+const AcademicCalendar = lazy(() => recoverableLazyImport(() => import("./components/AcademicCalendar"), "components-academiccalendar"));
+const UpcomingCalendar = lazy(() => recoverableLazyImport(() => import("./components/UpcomingCalendar"), "components-upcomingcalendar"));
+const StudyReminders = lazy(() => recoverableLazyImport(() => import("./components/StudyReminders"), "components-studyreminders"));
+const SubjectManager = lazy(() => recoverableLazyImport(() => import("./components/SubjectManager"), "components-subjectmanager"));
+const SubjectLabs = lazy(() => recoverableLazyImport(() => import("./components/SubjectLabs"), "components-subjectlabs"));
+const TodaySession = lazy(() => recoverableLazyImport(() => import("./components/TodaySession"), "components-todaysession"));
+const StudentFeedback = lazy(() => recoverableLazyImport(() => import("./components/StudentFeedback"), "components-studentfeedback"));
+const MiaChat = lazy(() => recoverableLazyImport(() => import("./components/MiaChat"), "components-miachat"));
+const LanguageLearningHub = lazy(() => recoverableLazyImport(() => import("./components/LanguageLearningHub"), "components-languagelearninghub"));
+const StudentTimetable = lazy(() => recoverableLazyImport(() => import("./components/StudentTimetable"), "components-studenttimetable"));
+const StudentProgressPage = lazy(() => recoverableLazyImport(() => import("./components/StudentProgressPage"), "components-studentprogresspage"));
+const StudentReferralPage = lazy(() => recoverableLazyImport(() => import("./components/StudentReferralPage"), "components-studentreferralpage"));
+const StudentGamificationPage = lazy(() => recoverableLazyImport(() => import("./components/StudentGamificationPage"), "components-studentgamificationpage"));
+const GamesHub = lazy(() => recoverableLazyImport(() => import("./games/GamesHub"), "games-gameshub"));
+const StudentMessagesPage = lazy(() => recoverableLazyImport(() => import("./components/StudentMessagesPage"), "components-studentmessagespage"));
+const StudentFriendsPage = lazy(() => recoverableLazyImport(() => import("./components/StudentFriendsPage"), "components-studentfriendspage"));
+const StudentNotificationCenter = lazy(() => recoverableLazyImport(() => import("./components/StudentNotificationCenter"), "components-studentnotificationcenter"));
+const StudentSubscription = lazy(() => recoverableLazyImport(() => import("./components/StudentSubscription"), "components-studentsubscription"));
 
 
 class MiaChatErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
@@ -1681,7 +1682,7 @@ export default function App() {
       </header>
       <StudentLiveSessionFocus userId={cloudUserId} onChange={handleLiveFocusChange}/>
       {liveFocusSession && <section className="live-session-focus-banner" role="status" aria-live="polite"><span className="live-session-focus-indicator"/><div><strong>Focus mode is active · {liveFocusSession.title}</strong><span>{liveFocusSession.subject_name} · Your tutor has started the live lesson. Games, rewards and social features are paused until the session ends.</span></div><button type="button" onClick={() => navigateToPage("Today's Session")}>Open session</button></section>}
-      <div key={page} data-page={page} className={"page-content "+(expiredAccess && page!=="Subscription" ? "access-locked-content" : "")} aria-disabled={expiredAccess && page!=="Subscription"}>
+      <div key={page} data-page={page} className={"page-content ss-motion-reveal "+(expiredAccess && page!=="Subscription" ? "access-locked-content" : "")} aria-disabled={expiredAccess && page!=="Subscription"}>
         {subscriptionExpired && !expiredAccess && page!=="Subscription" && <section className="glass-panel" role="status" aria-live="polite" style={{ marginBottom: 18, padding: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><div><strong>Your subscription has expired.</strong><p style={{ margin: "5px 0 0" }}>Materials already saved on this device and your offline study work remain available. New downloads and subscription-based online services are paused until renewal.</p></div><button type="button" className="primary-button" onClick={() => navigateToPage("Subscription")}>Review subscription</button></section>}
         <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR PERSONAL STUDY SPACE</div><h1>{page==="Learning Studio"?"Your learning studio.":page==="Languages"?"Grow your language skills.":page==="Settings"?"Your account and preferences.":page==="My profile"?"Your profile.":page==="Overview"?`${new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening"}, ${profile.preferredName.trim()||profile.fullName.split(" ")[0]||"there"}.`:page==="Today's Session"?"Your classroom is ready.":page==="Subjects"?"Your subjects.":page==="Labs"?"Explore your subject labs.":page==="Planner"?"Your study plan.":page==="Timetable"?"Your timetable, organised.":page==="MIΛ"?"Your learning companion.":page==="Testimonials"?"Your StudySpace story.":page==="Study & Exams"?"Test your knowledge.":page==="Study Materials & Resources"?"Your study materials, organised.":page==="Reading Library"?"Your reading room.":page==="Academic Calendar"?"Your academic year.":page==="Progress"?"Progress you can measure.":page==="Games"?"Games":page==="My Level & Badges"?"Your level, badges and learner leaderboard.":page==="Rewards & referrals"?"Invite friends and earn rewards.":page==="Messages"?"Your conversations.":page==="Friends"?"Your StudySpace friends.":page==="Help & feedback"?"We are here to help.":page==="Subscription"?"Your Studyspace plan.":"Make it yours."}</h1><p className="welcome-subtitle">{page==="Learning Studio"?"Study, practise, build visual understanding and keep your revision moving.":page==="Languages"?"Practise SiSwati vocabulary, grammar, reading, writing and examination skills with MIΛ.":page==="Settings"?"Manage your appearance, reminders, privacy, account security and data backups.":page==="My profile"?"View and update the details you choose to share.":page==="Overview"?"Welcome back. Let’s make today count.":page==="Today's Session"?"Continue your lesson, work through the worksheet, review notes and manage homework.":page==="Subjects"?"Organise the subjects that shape your learning.":page==="Labs"?"Interactive tools matched to your enrolled subjects and assigned modules.":page==="Planner"?"Keep deadlines, assignments and study tasks together.":page==="Timetable"?"View your school lessons and personal study availability in one place.":page==="MIΛ"?"Educational support for your subjects, homework, revision and study planning.":page==="Testimonials"?"Share how StudySpace has helped you learn. Your testimonial stays private unless separate marketing permission is given and it is approved.":page==="Study & Exams"?"Complete teacher assignments, practise by subject and prepare for examinations.":page==="Study Materials & Resources"?"Keep your own notes and teacher-assigned learning materials together, ready to preview and study.":page==="Reading Library"?"Explore original stories and novels selected for your education level.":page==="Academic Calendar"?"Keep school terms, holidays and examinations in one place.":page==="Progress"?"Your results, learning history and MIΛ guidance.":page==="Games"?"Play, practise and build skills through short challenges.":page==="My Level & Badges"?"Track your level, celebrate earned badges and choose whether to join the learner leaderboard.":page==="Rewards & referrals"?"Share your invitation code, track successful referrals and discover your surprise rewards.":page==="Messages"?"Contact your teacher, ask for help or connect with approved classmates.":page==="Friends"?"Find learners, manage friend requests and message accepted connections.":page==="Help & feedback"?"Send a private report, share an idea or contact the Studyspace team directly.":page==="Subscription"?"View your current access and choose a plan to request.":"Control your appearance, privacy and backups."}</p></div>{(page==="Overview"||page==="Planner")&&<button className="primary-button" onClick={() => openNewTask()}><Plus size={17}/> Add a task</button>}{page==="Learning Studio"&&<div className="welcome-actions"><button type="button" className="secondary-button" onClick={()=>navigateToPage("Study Materials & Resources")}><BookOpen size={15}/> Resources</button><button type="button" className="primary-button" onClick={()=>navigateToPage("Study & Exams")}><GraduationCap size={15}/> Assessments</button></div>}{page==="Today's Session"&&<button type="button" className="secondary-button" onClick={()=>navigateToPage("MIΛ")}><Brain size={15}/> Ask MIΛ</button>}</section>
         {profileProgressReady && !profileSetupPromptOpen && page !== "Subscription" && (profileCompletion < 100 || page === "Settings") && <section className={"profile-completion-card " + (profileCompletion === 100 ? "is-complete" : "")}>
@@ -1717,22 +1718,22 @@ export default function App() {
               <button type="button" className="secondary-button" onClick={()=>navigateToPage("Messages")}><MessageCircle size={15}/> Messages</button>
             </div>
             <div className="dashboard-shortcut-grid">
-              <article className="dashboard-shortcut-card">
+              <article className="dashboard-shortcut-card ss-motion-tilt">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><Target size={19}/></span><span className="dashboard-shortcut-index">01</span></div>
                 <h3>Learn</h3><p>Lessons, focused practice and personal study support.</p>
                 <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Learning Studio")}>Learning Studio <ChevronRight size={14}/></button><button type="button" onClick={()=>navigateToPage("MIΛ")}>Ask MIΛ <Brain size={14}/></button></div>
               </article>
-              <article className="dashboard-shortcut-card">
+              <article className="dashboard-shortcut-card ss-motion-tilt">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><BookOpen size={19}/></span><span className="dashboard-shortcut-index">02</span></div>
                 <h3>Subjects &amp; resources</h3><p>Keep your subjects, class materials and personal notes together.</p>
                 <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Subjects")}>My subjects <ChevronRight size={14}/></button><button type="button" onClick={()=>navigateToPage("Study Materials & Resources")}>Resources <ChevronRight size={14}/></button></div>
               </article>
-              <article className="dashboard-shortcut-card">
+              <article className="dashboard-shortcut-card ss-motion-tilt">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><CalendarDays size={19}/></span><span className="dashboard-shortcut-index">03</span></div>
                 <h3>Plan your week</h3><p>Bring deadlines, lessons and your study time into focus.</p>
                 <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Planner")}>Study planner <ChevronRight size={14}/></button><button type="button" onClick={()=>navigateToPage("Timetable")}>Timetable <ChevronRight size={14}/></button></div>
               </article>
-              <article className="dashboard-shortcut-card">
+              <article className="dashboard-shortcut-card ss-motion-tilt">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><GraduationCap size={19}/></span><span className="dashboard-shortcut-index">04</span></div>
                 <h3>Assess &amp; improve</h3><p>Practise for assessments and understand your progress.</p>
                 <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Study & Exams")}>Assessments <ChevronRight size={14}/></button><button type="button" onClick={()=>navigateToPage("Progress")}>My progress <ChevronRight size={14}/></button></div>
@@ -1789,7 +1790,7 @@ export default function App() {
       ].map(item => <button type="button" key={item.label} className={"mobile-bottom-nav-item" + (item.active ? " active" : "")} aria-current={item.active ? "page" : undefined} onClick={() => navigateToPage(item.page)}>
         <item.icon size={19}/><span>{item.label}</span>
       </button>)}
-      <button type="button" className={"mobile-bottom-nav-item" + (mobileMenu ? " active" : "")} aria-label={mobileMenu ? "Close menu" : "Open menu"} title={mobileMenu ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(value => !value)}>
+      <button type="button" className={"mobile-bottom-nav-item ss-motion-gooey" + (mobileMenu ? " active" : "")} aria-label={mobileMenu ? "Close menu" : "Open menu"} title={mobileMenu ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(value => !value)}>
         {mobileMenu ? <X size={19}/> : <ArrowRight size={19}/>}<span>More</span>
       </button>
     </nav>}
@@ -1885,7 +1886,7 @@ function WeekCalendar({tasks,subjects,offset,onOffset,onAdd,onEdit}:{tasks:Plann
 }
 
 function Stat({label,value,detail,icon,tone}:{label:string;value:string;detail:string;icon:React.ReactNode;tone:string}) {
-  return <article className="stat-card glass-panel"><div className="stat-top"><span className="stat-label">{label}</span><span className={"stat-icon "+tone}>{icon}</span></div><div className="stat-value">{value}</div><div className="stat-foot"><span className="stat-caption">{detail}</span></div></article>;
+  return <article className="stat-card glass-panel"><div className="stat-top"><span className="stat-label">{label}</span><span className={"stat-icon "+tone}>{icon}</span></div><div className="stat-value ss-motion-number">{value}</div><div className="stat-foot"><span className="stat-caption">{detail}</span></div></article>;
 }
 function Empty({icon,title,text,action,onAction}:{icon:React.ReactNode;title:string;text:string;action:string;onAction:()=>void}) {
   return <div className="empty-state"><div className="empty-icon">{icon}</div><h3>{title}</h3><p>{text}</p><button className="secondary-button" onClick={onAction}><Plus size={15}/>{action}</button></div>;
