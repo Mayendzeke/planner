@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 const source = readFileSync(new URL("../src/components/PdfViewer.tsx", import.meta.url), "utf8");
 
 // Vite must resolve the packaged PDF.js worker to a production asset URL.
-assert.match(source, /import pdfWorkerUrl from "pdfjs-dist\\/build\\/pdf\\.worker\\.min\\.mjs\\?url"/);
-assert.match(source, /pdfjs\\.GlobalWorkerOptions\\.workerSrc = pdfWorkerUrl/);
-assert.doesNotMatch(source, /new URL\\("pdfjs-dist\\/build\\/pdf\\.worker\\.min\\.mjs"/);
+assert.match(source, /import pdfWorkerUrl from "pdfjs-dist\/build\/pdf\.worker\.min\.mjs\?url"/);
+assert.match(source, /pdfjs\.GlobalWorkerOptions\.workerSrc = pdfWorkerUrl/);
+assert.doesNotMatch(source, /new URL\("pdfjs-dist\/build\/pdf\.worker\.min\.mjs"/);
 
 // PDF.js can transfer ownership of typed-array input buffers to its worker.
 // The original ArrayBuffer must remain intact for the later pdf-lib form read
