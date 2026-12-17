@@ -107,3 +107,13 @@
 .inline-message[role="alert"],.access-error,.form-error { animation:ss-error-shake 340ms ease both; }
 @keyframes ss-reward-enter { from{opacity:0;transform:translateY(18px) scale(.94)} 70%{opacity:1;transform:translateY(-2px) scale(1.015)} to{opacity:1;transform:translateY(0) scale(1)} }
 @keyframes ss-task-check-pop { 0%{transform:scale(.82)} 70%{transform:scale(1.12)} 100%{transform:scale(1)} }
+
+/* XP confetti is shown only when the server-awarded daily reward dialog exists. */
+.daily-login-reward-burst { position:relative;isolation:isolate; }
+.daily-login-reward-burst::after {
+  content:"";position:absolute;inset:-20px;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(circle,#927DF5 2px,transparent 3px),radial-gradient(circle,#70D7B6 2px,transparent 3px),radial-gradient(circle,#D9A85B 2px,transparent 3px),radial-gradient(circle,#E77F9A 2px,transparent 3px);
+  background-size:17px 17px,21px 21px,19px 19px,23px 23px;
+  background-position:0 0,7px 9px,13px 4px,3px 15px;
+  animation:ss-confetti-burst 850ms ease-out both;
+}
