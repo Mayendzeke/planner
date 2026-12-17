@@ -85,7 +85,8 @@ export default function PdfViewer({
     file.arrayBuffer()
       .then(buffer => {
         sourceBuffer = buffer;
-        // PDF.js may transfer its typed-array buffer to the worker. Give it a copy so the\n        // original bytes remain available for pdf-lib form inspection and PDF export.\n        return pdfjs.getDocument({ data: new Uint8Array(buffer.slice(0)) }).promise;
+        // PDF.js may transfer its typed-array buffer to the worker. Give it a copy so the\n        // original bytes remain available for pdf-lib form inspection and PDF export.\n        const loadingTask = pdfjs.getDocument({ data: new Uint8Array(buffer.slice(0)) });
+        return loadingTask.promise as Promise<PDFDocumentProxy>;
       })
       .then(async pdf => {
         loaded = pdf;
