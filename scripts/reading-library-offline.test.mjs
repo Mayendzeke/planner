@@ -77,7 +77,7 @@ test("books are saved only by explicit learner action and stored in an account-p
   const store = readFileSync("src/lib/readingOfflineStore.ts", "utf8");
   assert.match(store, /keyPath: \["ownerId", "bookId"\]/);
   assert.match(store, /ownerId, bookId: book\.id/);
-  assert.match(store, /getAll\(\)/);
+  assert.match(store, /createIndex\("ownerId", "ownerId"/);\n  assert.match(store, /index\("ownerId"\)\.getAll\(ownerId\)/);
   assert.match(store, /removeOfflineReadingBook/);
 });
 
