@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Download, RefreshCw, ShieldCheck, Trash2, WifiOff } from "lucide-react";
 import { plannerDb, type CachedTeacherResource, type StudentResource } from "../data/db";
 import { supabase } from "../lib/supabase";
+import { listOfflineReadingBooks, removeOfflineReadingBook, type OfflineReadingBook } from "../lib/readingOfflineStore";
 
 type DeviceStorage = { usage?: number; quota?: number };
 
@@ -15,6 +16,7 @@ function formatBytes(value: number) {
 export default function OfflineContentManager() {
   const [teacherFiles, setTeacherFiles] = useState<CachedTeacherResource[]>([]);
   const [personalFiles, setPersonalFiles] = useState<StudentResource[]>([]);
+  const [readingBooks, setReadingBooks] = useState<OfflineReadingBook[]>([]);
   const [storage, setStorage] = useState<DeviceStorage | null>(null);
   const [ownerId, setOwnerId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,6 +37,7 @@ export default function OfflineContentManager() {
       if (!supabase) {
         setOwnerId(null);
         setTeacherFiles([]);
+        setReadingBooks([]);
         return;
       }
       const { data, error } = await supabase.auth.getSession();
@@ -45,8 +48,12 @@ export default function OfflineContentManager() {
         setTeacherFiles([]);
         return;
       }
-      const cached = await plannerDb.teacherResources.where("ownerId").equals(currentOwner).toArray();
+      const [cached, savedBooks] = await Promise.all([
+        plannerDb.teacherResources.where("ownerId").equals(currentOwner).toArray(),
+        listOfflineReadingBooks(currentOwner),
+      ]);
       setTeacherFiles(cached.sort((a, b) => b.cachedAt.localeCompare(a.cachedAt)));
+      setReadingBooks(savedBooks);
     } catch (reason) {
       setMessage(reason instanceof Error ? reason.message : "Device storage details could not be loaded.");
     } finally {
@@ -60,6 +67,25 @@ export default function OfflineContentManager() {
     window.addEventListener("studyspace-storage-updated", onStorageUpdated);
     return () => window.removeEventListener("studyspace-storage-updated", onStorageUpdated);
   }, [refresh]);
+
+  async function removeReadingBook(item: OfflineReadingBook) {
+    if (!ownerId || item.ownerId !== ownerId || removingId) return;
+    if (!window.confirm("Remove the downloaded copy of this book from this device? Your cloud book and reading progress will not be deleted.")) return;
+    setRemovingId(item.bookId);
+    setMessage("");
+    try {
+      await removeOfflineReadingBook(ownerId, item.bookId);
+      setReadingBooks(current => current.filter(book => book.bookId !== item.bookId));
+      const estimate = navigator.storage?.estimate ? await navigator.storage.estimate() : null;
+      setStorage(estimate ? { usage: estimate.usage, quota: estimate.quota } : null);
+      setMessage("Downloaded book removed from this device. Your reading progress and cloud book were kept.");
+      window.dispatchEvent(new Event("studyspace-storage-updated"));
+    } catch (reason) {
+      setMessage(reason instanceof Error ? reason.message : "The downloaded book could not be removed.");
+    } finally {
+      setRemovingId(null);
+    }
+  }
 
   async function removeTeacherCache(item: CachedTeacherResource) {
     if (!ownerId || item.ownerId !== ownerId || removingId) return;
@@ -81,6 +107,7 @@ export default function OfflineContentManager() {
 
   const teacherBytes = teacherFiles.reduce((total, item) => total + (item.file?.size || item.file_size || 0), 0);
   const personalBytes = personalFiles.reduce((total, item) => total + (item.file?.size || item.size || 0), 0);
+  const readingBytes = readingBooks.reduce((total, item) => total + new Blob([JSON.stringify(item.book)]).size, 0);
   const usagePercent = storage?.usage && storage?.quota ? Math.min(100, Math.round(storage.usage / storage.quota * 100)) : null;
 
   return <section className="glass-panel settings-card offline-content-manager" aria-labelledby="offline-content-title">
@@ -92,6 +119,7 @@ export default function OfflineContentManager() {
     </div>
     <div className="offline-content-summary">
       <article><span>Browser storage used</span><strong>{storage?.usage != null ? formatBytes(storage.usage) : "Not available"}</strong>{usagePercent != null && <small>{usagePercent}% of the browser-reported quota</small>}</article>
+      <article><span>Downloaded books</span><strong>{readingBooks.length} books · {formatBytes(readingBytes)}</strong><small>Selected books saved for offline reading</small></article>
       <article><span>Teacher downloads</span><strong>{teacherFiles.length} files · {formatBytes(teacherBytes)}</strong><small>Removable downloaded copies</small></article>
       <article><span>Personal study materials</span><strong>{personalFiles.length} files · {formatBytes(personalBytes)}</strong><small>Kept as saved student work</small></article>
     </div>
@@ -110,6 +138,13 @@ export default function OfflineContentManager() {
       </article>) : <p className="offline-content-empty">No teacher-assigned files are currently saved for offline use.</p>}
     </div>
     <div className="offline-content-list">
+      <div className="offline-content-list-heading"><strong>Books saved for offline reading</strong><span>{readingBooks.length} saved</span></div>
+      {loading ? <p className="offline-content-empty">Loading downloaded books…</p> : readingBooks.length ? readingBooks.map(item => <article className="offline-content-row" key={item.bookId}>
+        <div><strong>{item.title}</strong><span>{item.author} · {item.language} · {formatBytes(new Blob([JSON.stringify(item.book)]).size)} · saved {new Date(item.savedAt).toLocaleDateString()}</span></div>
+        <button type="button" className="icon-button" aria-label={"Remove offline copy of " + item.title} title="Remove offline copy" onClick={() => void removeReadingBook(item)} disabled={!!removingId || !ownerId || item.ownerId !== ownerId}>{removingId === item.bookId ? <RefreshCw size={15}/> : <Trash2 size={15}/>}</button>
+      </article>) : <p className="offline-content-empty">No books have been saved for offline reading. Choose Save offline on a book in the Reading Library while connected.</p>}
+    </div>
+    <div className="offline-content-list">
       <div className="offline-content-list-heading"><strong>Personal learning files</strong><span>{personalFiles.length} saved</span></div>
       {loading ? <p className="offline-content-empty">Loading personal files…</p> : personalFiles.length ? personalFiles.map(item => <article className="offline-content-row" key={item.id}>
         <div><strong>{item.name}</strong><span>{item.mimeType || "Personal file"} · {formatBytes(item.size || item.file?.size || 0)} · saved {new Date(item.createdAt).toLocaleDateString()}</span></div>
@@ -117,6 +152,6 @@ export default function OfflineContentManager() {
       </article>) : <p className="offline-content-empty">No personal learning files are saved on this device yet.</p>}
     </div>
     <div className="offline-content-preserved"><ShieldCheck size={16}/><p><strong>Personal work is protected.</strong> Personal library files, planner records, offline attempts and saved progress are not removed by this screen. Removing a teacher download removes only its local copy; it does not delete the teacher's cloud file.</p></div>
-    <p className="offline-readiness-note">The browser controls the available storage quota and may clear site data under device pressure. The storage figure covers browser-managed data, not just Study Space. Books and assessment content are not listed here unless a separate download feature has saved them on this device.</p>
+    <p className="offline-readiness-note">The browser controls the available storage quota and may clear site data under device pressure. The storage figure covers browser-managed data, not just Study Space. Only books you explicitly save from the Reading Library appear here. Removing a book copy does not delete your cloud reading progress.</p>
   </section>;
 }
