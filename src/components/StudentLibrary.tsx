@@ -149,7 +149,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
   const [selectedStudyPack, setSelectedStudyPack] = useState<LearnerStudyPack | null>(null);
   const [teacherLoading, setTeacherLoading] = useState(true);
   const [teacherBusyId, setTeacherBusyId] = useState("");
-  const [teacherDownloadProgress, setTeacherDownloadProgress] = useState<{ resourceId: string; loaded: number; total: number | null } | null>(null);
+  const [teacherDownloadProgress, setTeacherDownloadProgress] = useState<{ resourceId: string; loaded: number; total: number | null; phase: "downloading" | "saving" } | null>(null);
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -245,7 +245,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     } finally { setTeacherLoading(false); }
   }
 
-  async function getTeacherResourceFile(resource: TeacherResource, signal?: AbortSignal, onProgress?: (loaded: number, total: number | null) => void): Promise<Blob> {
+  async function getTeacherResourceFile(resource: TeacherResource, signal?: AbortSignal, onProgress?: (loaded: number, total: number | null) => void, onSaving?: () => void): Promise<Blob> {
     if (resource.offlineFile && (!navigator.onLine || subscriptionExpired)) return resource.offlineFile;
     if (subscriptionExpired) throw new Error("Your subscription has expired. Renew to download new teacher-assigned materials.");
     if (!navigator.onLine || !supabase) throw new Error("This material has not been saved for offline use yet. Connect to the internet to download it.");
@@ -299,6 +299,8 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
       }
     }
     if (signal?.aborted) throw new DOMException("Download cancelled", "AbortError");
+    if (signal?.aborted) throw new DOMException("Download cancelled", "AbortError");
+    onSaving?.();
     const cachedAt = new Date().toISOString();
     try {
       await plannerDb.teacherResources.put({
@@ -330,10 +332,10 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     const controller = new AbortController();
     teacherDownloadController.current = controller;
     setTeacherBusyId(resource.id);
-    setTeacherDownloadProgress({ resourceId: resource.id, loaded: 0, total: Number(resource.file_size) || null });
+    setTeacherDownloadProgress({ resourceId: resource.id, loaded: 0, total: Number(resource.file_size) || null, phase: "downloading" });
     setMessage(""); setMessageIsError(false);
     try {
-      const data = await getTeacherResourceFile(resource, controller.signal, (loaded, total) => setTeacherDownloadProgress({ resourceId: resource.id, loaded, total }));
+      const data = await getTeacherResourceFile(resource, controller.signal, (loaded, total) => setTeacherDownloadProgress({ resourceId: resource.id, loaded, total, phase: "downloading" }), () => setTeacherDownloadProgress(current => current?.resourceId === resource.id ? { ...current, phase: "saving" } : current));
       downloadFile({ file: data, name: teacherResourceFileName(resource, data) });
       setMessage("Downloaded and saved for offline use: " + resource.title);
     } catch (reason) {
@@ -350,7 +352,7 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
   }
 
   function cancelTeacherDownload(resourceId: string) {
-    if (teacherDownloadProgress?.resourceId === resourceId) teacherDownloadController.current?.abort();
+    if (teacherDownloadProgress?.resourceId === resourceId && teacherDownloadProgress.phase === "downloading") teacherDownloadController.current?.abort();
   }
 
     async function refreshStudyPacks() {
@@ -751,9 +753,9 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
         <div className="library-section-heading"><div><h3>From your teacher</h3><p>{visibleTeacherFiles.length} assigned resource(s) shown · opens only for your account</p></div><BookOpen size={19}/></div>
         {teacherLoading?<div className="library-empty"><strong>Loading assigned materials…</strong></div>:visibleTeacherFiles.length?<div className="library-files">{teacherGroups.map(group=><div className="library-subject-topic-group" key={group.subject+"-"+group.topic}><div className="library-subject-topic-heading"><strong>{group.subject}</strong><span>{group.topic}</span><span>{group.items.length} material(s)</span></div>{group.items.map(file=><article className="library-file" key={file.id}>
           <span className="library-file-icon"><FileText size={18}/></span>
-          <div className="library-file-copy"><strong>{file.title}</strong><span>{file.subject_name||"General"} · {formatCategory(file.resource_type)} · {fileType(teacherResourceFileName(file, file.offlineFile), file.mime_type)} · {formatSize(Number(file.file_size) || file.offlineFile?.size || 0)}</span>{file.topic&&<span>Topic · {file.topic}</span>}{file.description&&<span>{file.description}</span>}{file.cachedAt&&<span className="library-offline-ready">Saved on this device · available offline</span>}{teacherDownloadProgress?.resourceId===file.id&&<span role="status">Downloading · {formatSize(teacherDownloadProgress.loaded)}{teacherDownloadProgress.total?" of "+formatSize(teacherDownloadProgress.total):" downloaded"}</span>}</div>
+          <div className="library-file-copy"><strong>{file.title}</strong><span>{file.subject_name||"General"} · {formatCategory(file.resource_type)} · {fileType(teacherResourceFileName(file, file.offlineFile), file.mime_type)} · {formatSize(Number(file.file_size) || file.offlineFile?.size || 0)}</span>{file.topic&&<span>Topic · {file.topic}</span>}{file.description&&<span>{file.description}</span>}{file.cachedAt&&<span className="library-offline-ready">Saved on this device · available offline</span>}{teacherDownloadProgress?.resourceId===file.id&&<span role="status">{teacherDownloadProgress.phase === "saving" ? "Saving for offline use…" : "Downloading · "+formatSize(teacherDownloadProgress.loaded)+(teacherDownloadProgress.total?" of "+formatSize(teacherDownloadProgress.total):" downloaded")}</span>}</div>
           <div className="library-file-actions">
-            {teacherDownloadProgress?.resourceId === file.id ? <button type="button" className="icon-button" aria-label={"Cancel download of "+file.title} title="Cancel download" onClick={()=>cancelTeacherDownload(file.id)}><X size={15}/></button> : <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Save offline and download original file" disabled={(!file.offlineFile&&subscriptionExpired)||!!teacherBusyId} onClick={()=>void downloadTeacherResource(file)}><Download size={15}/></button>}
+            {teacherDownloadProgress?.resourceId === file.id && teacherDownloadProgress.phase === "downloading" ? <button type="button" className="icon-button" aria-label={"Cancel download of "+file.title} title="Cancel download" onClick={()=>cancelTeacherDownload(file.id)}><X size={15}/></button> : <button type="button" className="icon-button" aria-label={"Download "+file.title} title="Save offline and download original file" disabled={(!file.offlineFile&&subscriptionExpired)||!!teacherBusyId} onClick={()=>void downloadTeacherResource(file)}><Download size={15}/></button>}
             {canStudyWithMia(teacherResourceFileName(file, file.offlineFile), Number(file.file_size) || file.offlineFile?.size || 0, file.mime_type)&&<button type="button" className="icon-button" aria-label={"Study "+file.title+" with MIΛ"} title="Study with MIΛ · summarise, explain and practise" disabled={subscriptionExpired||teacherBusyId===file.id} onClick={()=>void studyTeacherFileWithMia(file)}><Brain size={15}/></button>}
             <button type="button" className="icon-button" aria-label={"Preview "+file.title} title="Preview material" disabled={(!file.offlineFile&&subscriptionExpired)||teacherBusyId===file.id} onClick={()=>void viewTeacherFile(file)}><Eye size={15}/></button>
           </div>
