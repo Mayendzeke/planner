@@ -100,3 +100,11 @@ test("explicit sign-out clears offline authentication eligibility but retains th
   assert.match(app, /plannerDb\.teacherResources\.clear\(\)/);
   assert.match(app, /Your locally saved study data will remain here for your next sign-in/);
 });
+
+test("teacher-resource cancellation is offered only during transfer, not during IndexedDB save", () => {
+  assert.match(library, /phase: "downloading" \| "saving"/);
+  assert.match(library, /onSaving\?\.\(\)/);
+  assert.match(library, /phase === "saving" \? "Saving for offline use/);
+  assert.match(library, /teacherDownloadProgress\.phase === "downloading"/);
+  assert.match(library, /teacherDownloadProgress\.phase === "downloading"\) teacherDownloadController\.current\?\.abort\(\)/);
+});
