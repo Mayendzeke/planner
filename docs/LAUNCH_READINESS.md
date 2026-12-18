@@ -19,7 +19,7 @@ This is an engineering release checklist, not a legal policy.
 - Confirm the existing Terms version and backend terms enforcement remain aligned; do not change the terms version without a coordinated Monitor/database/Edge Function release.
 
 ## Content quality
-- Do not show manuscripts until they meet the Monitor database publication gate: at least 10 chapters, 1,000 words per chapter and 12,500 words overall, plus existing comprehension and language-review gates.
+- Do not show manuscripts until they meet the Monitor database publication gate: at least 10 chapters, 3,000 words per chapter and 30,000 words overall, plus the existing comprehension, editorial and siSwati language-review gates.
 ## Offline-first release gate
 
 ### Implemented on the Student feature branch
