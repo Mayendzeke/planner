@@ -83,10 +83,22 @@ test('independent study retains its session controls and gains the refreshed vis
   assert.ok(styles.includes('.solo-study-roadmap'));
 });
 
+
+test('teacher-assigned files infer their real format when titles omit filename extensions', () => {
+  assert.ok(library.includes('MIME_EXTENSIONS'));
+  assert.ok(library.includes('teacherResourceFileName'));
+  assert.ok(library.includes('detectFileExtension'));
+  assert.ok(library.includes('bytes[0] === 0x50 && bytes[1] === 0x4b'));
+  assert.ok(library.includes('viewing.mimeType || viewing.file.type'));
+  assert.ok(preview.includes('mimeExtensions'));
+  assert.ok(preview.includes('namedExtension || mimeExtensions[mime]'));
+});
+
 test('PowerPoint files use a native slide viewer with images, thumbnails and navigation', () => {
   const powerpoint = read('src/components/PowerPointDocumentViewer.tsx');
   assert.ok(library.includes('lazy(() => import("./PowerPointDocumentViewer"))'));
-  assert.ok(library.includes('extension === ".pptx" || extension === ".ppt"'));
+  assert.ok(library.includes('extension === ".pptx"'));
+  assert.ok(!library.includes('extension === ".pptx" || extension === ".ppt"'), 'legacy binary PPT files must not be sent to the OOXML PPTX renderer');
   assert.ok(library.includes('kind: "powerpoint"'));
   assert.ok(library.includes('preview.kind==="powerpoint"'));
   assert.ok(powerpoint.includes('ReactPptxViewer'));

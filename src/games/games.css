@@ -67,6 +67,7 @@
 .gm-forbidden{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
 .gm-forbidden span{padding:6px 10px;border-radius:9px;background:color-mix(in srgb,var(--danger) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--danger) 30%,transparent);font-size:12px;font-weight:700}
 @media (max-width:520px){.gm-shell{padding:16px}.gm-offline{margin-left:0}.gm-tile{width:46px;height:46px}.gm-key{width:30px;height:40px}}
+@media(max-width:360px){.gm-band{width:100%;min-width:0;flex-direction:column;align-items:stretch}.gm-band select{width:100%;min-width:0;max-width:100%;box-sizing:border-box}}
 @media (prefers-reduced-motion:reduce){.gm-card,.gm-card:hover{transition:none;transform:none}}
 
 .gm-practice-label{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid color-mix(in srgb,var(--mint,#38b99b) 38%,transparent);border-radius:999px;background:color-mix(in srgb,var(--mint,#38b99b) 12%,transparent);color:var(--text);font-size:.82rem;font-weight:750}
