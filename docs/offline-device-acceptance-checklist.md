@@ -77,3 +77,8 @@ Do not mark the feature ready for production until:
 5. The owner explicitly approves the PR for merge and deployment.
 
 **This checklist is a test plan, not evidence that the physical-device tests have passed.**
+
+
+## Integrated release checkpoint — 18 December 2026
+
+The offline-first implementation has been reconciled with the already-merged assigned-teacher-resource offline cache. The current branch uses the account-partitioned Planner IndexedDB cache for assigned resources, including local removal of a saved copy without deleting the teacher's cloud original. Re-run the full CI and browser smoke suite against the integrated branch head before release. Physical-device acceptance below remains required and must be recorded on actual target devices.
