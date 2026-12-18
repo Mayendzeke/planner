@@ -1,0 +1,22 @@
+.access-promotion-backdrop{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:22px;background:rgba(5,13,28,.76);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:access-promotion-fade .22s ease-out}
+.access-promotion-dialog{position:relative;width:min(540px,100%);padding:34px 34px 28px;border:1px solid rgba(217,217,217,.22);border-radius:28px;background:linear-gradient(145deg,#102747,#0A1931 65%);color:#F4F0EC;box-shadow:0 28px 100px rgba(0,0,0,.42);animation:access-promotion-rise .28s cubic-bezier(.2,.8,.2,1)}
+.access-promotion-light{background:linear-gradient(145deg,#fff,#f4f0ec);color:#0A1931;border-color:rgba(10,25,49,.16)}
+.access-promotion-close{position:absolute;right:16px;top:16px;width:36px;height:36px;border:1px solid currentColor;border-radius:50%;background:transparent;color:inherit;opacity:.7;display:grid;place-items:center;cursor:pointer}
+.access-promotion-mark{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:rgba(217,217,217,.14);color:#D9D9D9;margin-bottom:18px}
+.access-promotion-light .access-promotion-mark{color:#0A1931;background:rgba(10,25,49,.08)}
+.access-promotion-eyebrow{display:block;font-size:11px;letter-spacing:.16em;font-weight:800;opacity:.72}
+.access-promotion-dialog h2{margin:12px 42px 12px 0;font-size:clamp(25px,5vw,34px);line-height:1.1;letter-spacing:-.035em}
+.access-promotion-lead{font-size:15px;line-height:1.65;opacity:.92;margin:0 0 20px}
+.access-promotion-includes{display:grid;gap:11px;padding:17px;border-radius:17px;background:rgba(217,217,217,.09);font-size:13px}
+.access-promotion-light .access-promotion-includes{background:rgba(10,25,49,.055)}
+.access-promotion-includes span{display:flex;align-items:center;gap:10px}
+.access-promotion-includes svg{flex:0 0 auto;color:#A9D7C2}
+.access-promotion-light .access-promotion-includes svg{color:#257353}
+.access-promotion-footnote{display:flex;gap:9px;align-items:flex-start;font-size:11px;line-height:1.55;opacity:.68;margin:17px 0 21px}
+.access-promotion-footnote svg{flex:0 0 auto;margin-top:1px}
+.access-promotion-continue{width:100%;min-height:48px;border:0;border-radius:14px;background:#D9D9D9;color:#0A1931;font-weight:800;font-size:14px;cursor:pointer;transition:transform .15s ease,filter .15s ease}
+.access-promotion-continue:hover{transform:translateY(-1px);filter:brightness(1.04)}
+@keyframes access-promotion-fade{from{opacity:0}to{opacity:1}}
+@keyframes access-promotion-rise{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.access-promotion-backdrop{padding:14px}.access-promotion-dialog{padding:28px 22px 22px;border-radius:23px}.access-promotion-dialog h2{font-size:27px}}
+@media(prefers-reduced-motion:reduce){.access-promotion-backdrop,.access-promotion-dialog{animation:none}.access-promotion-continue{transition:none}}
