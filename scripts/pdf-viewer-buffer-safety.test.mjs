@@ -2,11 +2,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("../src/components/PdfViewer.tsx", import.meta.url), "utf8");
+const preview = readFileSync(new URL("../src/lib/studyMaterialPreview.ts", import.meta.url), "utf8");
+const runtime = readFileSync(new URL("../src/lib/pdfjsRuntime.ts", import.meta.url), "utf8");
 
-// Vite must resolve the packaged PDF.js worker to a production asset URL.
-assert.match(source, /import pdfWorkerUrl from "pdfjs-dist\/build\/pdf\.worker\.min\.mjs\?url"/);
-assert.match(source, /pdfjs\.GlobalWorkerOptions\.workerSrc = pdfWorkerUrl/);
-assert.doesNotMatch(source, /new URL\("pdfjs-dist\/build\/pdf\.worker\.min\.mjs"/);
+// Every PDF entry point must share one singleton, preventing imports from
+// overriding the worker with a relative URL that breaks on GitHub Pages.
+assert.match(source, /import \{ pdfjs \} from "\.\.\/lib\/pdfjsRuntime"/);
+assert.match(preview, /import \{ pdfjs \} from "\.\/pdfjsRuntime"/);
+assert.match(runtime, /import pdfWorkerUrl from "pdfjs-dist\/build\/pdf\.worker\.min\.mjs\?url"/);
+assert.match(runtime, /pdfjs\.GlobalWorkerOptions\.workerSrc = pdfWorkerUrl/);
+assert.doesNotMatch(source, /GlobalWorkerOptions\.workerSrc/);
+assert.doesNotMatch(preview, /GlobalWorkerOptions\.workerSrc|new URL\("pdfjs-dist\/build\/pdf\.worker\.min\.mjs"/);
 
 // PDF.js can transfer ownership of typed-array input buffers to its worker.
 // The original ArrayBuffer must remain intact for the later pdf-lib form read

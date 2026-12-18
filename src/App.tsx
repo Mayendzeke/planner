@@ -19,6 +19,8 @@ import NotificationPreferencesPanel from "./components/NotificationPreferencesPa
 import StudyspaceNotificationListener from "./components/StudyspaceNotificationListener";
 import StudyspaceDailyNudges from "./components/StudyspaceDailyNudges";
 import StudentAccess from "./components/StudentAccess";
+import AccessPromotionNotice from "./components/AccessPromotionNotice";
+import { isJanuaryAccessPromotionActive, JANUARY_ACCESS_PROMOTION_END_UTC } from "./lib/accessPromotion";
 import GoogleRegistrationPage from "./components/GoogleRegistrationPage";
 import GuardianConsentPage from "./components/GuardianConsentPage";
 import TermsReviewPage from "./components/TermsReviewPage";
@@ -503,10 +505,13 @@ export default function App() {
       const trialExpiry = data.trial_expires_at ? Date.parse(data.trial_expires_at) : NaN;
       const hasPaidPlan = Boolean(data.subscription_tier && Number.isFinite(paidExpiry) && paidExpiry > now);
       const hasTrial = Boolean(!data.subscription_tier && Number.isFinite(trialStart) && Number.isFinite(trialExpiry) && trialStart <= now && trialExpiry > now);
+      const promotionActive = isJanuaryAccessPromotionActive(now);
+      const currentEntitlementExpiry = hasPaidPlan ? paidExpiry : hasTrial ? trialExpiry : NaN;
+      const promotionExtendsAccess = promotionActive && (!Number.isFinite(currentEntitlementExpiry) || currentEntitlementExpiry < Date.parse(JANUARY_ACCESS_PROMOTION_END_UTC));
       const isActiveAccount = data.account_status === "active";
       // Subscription expiry is not an account suspension. Keep the workspace available.
       const locked = !isActiveAccount;
-      setSubscriptionExpired(!hasPaidPlan && !hasTrial);
+      setSubscriptionExpired(!hasPaidPlan && !hasTrial && !promotionActive);
       if (!isActiveAccount) clearVerifiedOfflineAccessSnapshot(cloudUserId);
       const acceptedCurrentTerms = Boolean(data.terms_accepted_at && data.terms_version === TERMS_VERSION);
 
@@ -523,8 +528,8 @@ export default function App() {
             ageVerified: true,
             termsAccepted: acceptedCurrentTerms,
             termsVersion: data.terms_version ? String(data.terms_version) : null,
-            subscriptionTier: data.subscription_tier ? String(data.subscription_tier) : null,
-            subscriptionExpiresAt: data.subscription_expires_at ? String(data.subscription_expires_at) : null,
+            subscriptionTier: promotionExtendsAccess ? "promotion" : (data.subscription_tier ? String(data.subscription_tier) : null),
+            subscriptionExpiresAt: promotionExtendsAccess ? JANUARY_ACCESS_PROMOTION_END_UTC : (data.subscription_expires_at ? String(data.subscription_expires_at) : null),
             trialStartedAt: data.trial_started_at ? String(data.trial_started_at) : null,
             trialExpiresAt: data.trial_expires_at ? String(data.trial_expires_at) : null,
             verifiedAt: new Date().toISOString(),
@@ -540,7 +545,7 @@ export default function App() {
       setAccessStatusError("");
       setAccessLoading(false);
 
-      if (hasTrial && acceptedCurrentTerms && !data.trial_reminder_shown_at && now >= trialExpiry - 24 * 60 * 60 * 1000) {
+      if (!promotionActive && hasTrial && acceptedCurrentTerms && !data.trial_reminder_shown_at && now >= trialExpiry - 24 * 60 * 60 * 1000) {
         const { data: marked, error: reminderError } = await supabase!.rpc("mark_studyspace_trial_reminder_shown");
         if (alive && !reminderError && marked === true) setTrialReminder(true);
       }
@@ -612,6 +617,14 @@ export default function App() {
   }, [splashDelayElapsed, splashDestinationReady, splashElapsed]);
 
   const profileReady = Boolean(cloudUserId && profile && profileOwnerId === cloudUserId);
+  useEffect(() => {
+    if (!cloudUserId) return;
+    const remaining = Date.parse(JANUARY_ACCESS_PROMOTION_END_UTC) - Date.now();
+    if (!Number.isFinite(remaining) || remaining <= 0) return;
+    const timer = window.setTimeout(() => setAccessRetry(value => value + 1), remaining + 1500);
+    return () => window.clearTimeout(timer);
+  }, [cloudUserId]);
+
   const profileProgressReady = Boolean(profileReady && ready);
 
   // Award the existing, server-guarded daily login reward after the learner's
@@ -1872,6 +1885,7 @@ export default function App() {
         <button className="access-expiry-secondary" onClick={() => setTrialReminder(false)}>Continue studying</button>
       </section>
     </div>}
+    <AccessPromotionNotice ownerId={cloudUserId} theme={theme} visible={Boolean(isJanuaryAccessPromotionActive() && cloudUserId && profileProgressReady && !expiredAccess && !accessLoading && !accessStatusError && termsAccepted === true && !adminAccountDetected && !googleRegistrationRequired && !profileSetupPromptOpen)}/>
   </div>;
 }
 

@@ -20,7 +20,7 @@ test("all twelve scored practice games map to the server catalogue", () => {
 
 test("GamesHub only offers verified play when the server reports approved content", () => {
   assert.match(hub, /get_studyspace_game_catalog_with_availability/);
-  assert.match(hub, /hasVerified\s*=\s*isGameFeatureEnabled\("verified"\).*verifiedAvailability/);
+  assert.match(hub, /hasVerified\s*=\s*availabilityStatus === "ready" && isGameFeatureEnabled\("verified"\).*verifiedAvailability/);
   assert.match(hub, /VerifiedGameShell/);
   assert.match(hub, /mode:\s*"practice"/);
 });

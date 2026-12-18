@@ -1,7 +1,5 @@
 import { strFromU8, unzipSync } from "fflate";
-import * as pdfjs from "pdfjs-dist";
-
-pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+import { pdfjs } from "./pdfjsRuntime";
 
 export type StudyMaterialPreview =
   | { kind: "text"; text: string }

@@ -246,6 +246,11 @@ async function main() {
     await page.goto(previewUrl, { waitUntil: "domcontentloaded" });
     await page.locator(".app-shell").waitFor({ state: "visible", timeout: 45_000 });
     assert.equal(await page.locator(".page-content").getAttribute("data-page"), "Overview", "The authenticated learner should land on Overview.");
+    const promotionNotice = page.locator(".access-promotion-dialog");
+    await promotionNotice.waitFor({ state: "visible", timeout: 10_000 });
+    assert.match(await promotionNotice.innerText(), /31 January 2027/);
+    await promotionNotice.getByRole("button", { name: "Continue learning", exact: true }).click();
+    await promotionNotice.waitFor({ state: "detached", timeout: 5_000 });
 
     // Consent choices must be visible, editable and persistent across reloads.
     const consentBanner = page.locator(".cookie-consent");
@@ -278,7 +283,11 @@ async function main() {
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Study Materials & Resources");
     const samplePdf = await PDFDocument.create();
     const samplePage = samplePdf.addPage([595, 842]);
-    samplePage.drawText("Study Space file preview smoke test", { x: 48, y: 780, size: 18 });
+    samplePage.drawText("Study Space PDF page one render test", { x: 48, y: 780, size: 18 });
+    const samplePageTwo = samplePdf.addPage([595, 842]);
+    samplePageTwo.drawText("Study Space PDF page two render test", { x: 48, y: 780, size: 18 });
+    const samplePageThree = samplePdf.addPage([595, 842]);
+    samplePageThree.drawText("Study Space PDF page three render test", { x: 48, y: 780, size: 18 });
     const samplePdfBytes = Buffer.from(await samplePdf.save());
     await page.locator('input[type="file"]').setInputFiles({
       name: "qa-material.pdf",
@@ -295,20 +304,30 @@ async function main() {
     });
     assert.ok(Math.abs(viewerGeometry.top) <= 1 && Math.abs(viewerGeometry.left) <= 1, "File preview must be fixed to the viewport even when the library page was scrolled.");
     assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "Opening a file preview must lock background scrolling.");
-    await page.waitForFunction(() => document.querySelector(".pdf-reader-page-controls span")?.textContent?.trim() === "/ 1", undefined, { timeout: 20_000 });
-    await page.waitForFunction(() => {
-      const canvas = document.querySelector('.pdf-viewer canvas[aria-label="PDF page 1"]');
-      if (!canvas || canvas.width < 500 || canvas.height < 500) return false;
-      const context = canvas.getContext("2d");
-      if (!context) return false;
-      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-      let nonWhitePixels = 0;
-      for (let index = 0; index < pixels.length; index += 4 * 16) {
-        if (pixels[index] < 245 || pixels[index + 1] < 245 || pixels[index + 2] < 245) nonWhitePixels++;
-        if (nonWhitePixels > 10) return true;
-      }
-      return false;
-    }, undefined, { timeout: 25_000 });
+    await page.waitForFunction(() => document.querySelector(".pdf-reader-page-controls span")?.textContent?.trim() === "/ 3", undefined, { timeout: 20_000 });
+    const assertPdfPageRendered = async (pageNumber) => {
+      await page.locator(".pdf-render-status").waitFor({ state: "detached", timeout: 25_000 });
+      await page.waitForFunction((number) => {
+        const canvas = document.querySelector(".pdf-viewer canvas[aria-label='PDF page " + number + "']");
+        if (!canvas || canvas.width < 500 || canvas.height < 500) return false;
+        const context = canvas.getContext("2d");
+        if (!context) return false;
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        let nonWhitePixels = 0;
+        for (let index = 0; index < pixels.length; index += 4 * 16) {
+          if (pixels[index] < 245 || pixels[index + 1] < 245 || pixels[index + 2] < 245) nonWhitePixels++;
+          if (nonWhitePixels > 10) return true;
+        }
+        return false;
+      }, pageNumber, { timeout: 25_000 });
+    };
+    await assertPdfPageRendered(1);
+    await page.getByRole("button", { name: "Next page", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('.pdf-reader-page-controls input')?.value === "2", undefined, { timeout: 10_000 });
+    await assertPdfPageRendered(2);
+    await page.getByRole("button", { name: "Next page", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('.pdf-reader-page-controls input')?.value === "3", undefined, { timeout: 10_000 });
+    await assertPdfPageRendered(3);
     assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "The preview must keep the library page from scrolling behind it.");
     await page.getByRole("button", { name: "Close preview", exact: true }).click();
     assert.equal(await page.evaluate(() => document.body.style.overflow), "", "Closing the preview must restore background scrolling.");
