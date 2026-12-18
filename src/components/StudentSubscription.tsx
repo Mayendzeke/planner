@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Clock3, CreditCard, ShieldCheck, MessageCircle, LockKeyhole } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import { isJanuaryAccessPromotionActive, JANUARY_ACCESS_PROMOTION_END_UTC, JANUARY_ACCESS_PROMOTION_END_LOCAL_LABEL } from "../lib/accessPromotion";
 
 type Plan = { id: string; name: string; duration: string; price: number; days: number; description: string };
 const plans: Plan[] = [
@@ -51,7 +52,12 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
   const trialExpiry = trialExpiresAt ? new Date(trialExpiresAt) : null;
   const currentExpiry = tier ? paidExpiry : trialExpiry;
   const currentExpired = currentExpiry ? currentExpiry.getTime() <= Date.now() : true;
-  const formatDate = (date: Date) => date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  const promotionActive = isJanuaryAccessPromotionActive();
+  const promotionEnd = new Date(JANUARY_ACCESS_PROMOTION_END_UTC);
+  const promotionExtendsAccess = promotionActive && (!currentExpiry || !Number.isFinite(currentExpiry.getTime()) || currentExpiry.getTime() < promotionEnd.getTime());
+  const effectiveExpiry = promotionExtendsAccess ? promotionEnd : currentExpiry;
+  const accessExpired = !promotionActive && currentExpired;
+  const formatDate = (date: Date) => date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Mbabane" });
 
   async function redeemAccessPin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -96,15 +102,16 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
       {loading ? <p className="subtle-note">Loading your subscription…</p> : <>
         <div className="subscription-current-grid">
           <div><span className="subscription-label">STUDENT ID</span><strong>{studentId || "Unavailable"}</strong></div>
-          <div><span className="subscription-label">CURRENT PLAN</span><strong>{tier || (trialExpiry ? "Free 7-day trial" : "No active plan")}</strong></div>
-          <div><span className="subscription-label">ACCESS STATUS</span><strong className={currentExpired ? "subscription-expired" : "subscription-active"}>{currentExpired ? "Paused / expired" : "Active"}</strong></div>
-          <div><span className="subscription-label">ACCESS ENDS</span><strong>{currentExpiry ? formatDate(currentExpiry) : "Not available"}</strong></div>
+          <div><span className="subscription-label">CURRENT PLAN</span><strong>{promotionExtendsAccess ? "Complimentary January access" : tier || (trialExpiry ? "Free 7-day trial" : "No active plan")}</strong></div>
+          <div><span className="subscription-label">ACCESS STATUS</span><strong className={accessExpired ? "subscription-expired" : "subscription-active"}>{accessExpired ? "Paused / expired" : promotionExtendsAccess ? "Complimentary access active" : "Active"}</strong></div>
+          <div><span className="subscription-label">ACCESS ENDS</span><strong>{effectiveExpiry ? formatDate(effectiveExpiry) : "Not available"}</strong></div>
         </div>
+        {promotionExtendsAccess && <p className="subscription-note"><ShieldCheck size={16}/> Your full StudySpace access is complimentary through {JANUARY_ACCESS_PROMOTION_END_LOCAL_LABEL}, 23:59 Eswatini time. No payment is required during this period. Your existing paid-plan records are unchanged; normal access rules resume on 1 February 2027.</p>}
         <p className="subscription-note"><ShieldCheck size={16}/> Selecting a plan opens WhatsApp with your Student ID and plan details. It does not charge you or activate access automatically.</p>
       </>}
     </section>
 
-    {!loading && currentExpired && <section className="glass-panel settings-card access-pin-card">
+    {!loading && accessExpired && <section className="glass-panel settings-card access-pin-card">
       <div className="section-heading"><div><h2>Restore access with a PIN</h2><p>Your trial or current plan has ended. Enter the eight-digit access PIN issued to your Student ID.</p></div><LockKeyhole size={20}/></div>
       <form className="access-pin-form" onSubmit={event => void redeemAccessPin(event)}>
         <label htmlFor="student-access-pin">Eight-digit access PIN</label>
