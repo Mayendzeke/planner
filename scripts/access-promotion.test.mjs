@@ -12,6 +12,7 @@ assert.match(helper, /now < Date\.parse\(JANUARY_ACCESS_PROMOTION_END_UTC\)/);
 assert.match(app, /setSubscriptionExpired\(!hasPaidPlan && !hasTrial && !promotionActive\)/);
 assert.match(app, /promotionExtendsAccess \? "promotion"/);
 assert.match(app, /JANUARY_ACCESS_PROMOTION_END_UTC/);
+assert.match(app, /if \(!promotionActive && hasTrial && acceptedCurrentTerms/);
 assert.match(app, /AccessPromotionNotice ownerId=\{cloudUserId\}/);
 assert.match(subscription, /promotionExtendsAccess/);
 assert.match(notice, /studyspace:jan-2027-promotion-dismissed:/);
