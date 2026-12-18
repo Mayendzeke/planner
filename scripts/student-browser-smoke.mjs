@@ -246,6 +246,11 @@ async function main() {
     await page.goto(previewUrl, { waitUntil: "domcontentloaded" });
     await page.locator(".app-shell").waitFor({ state: "visible", timeout: 45_000 });
     assert.equal(await page.locator(".page-content").getAttribute("data-page"), "Overview", "The authenticated learner should land on Overview.");
+    const promotionNotice = page.locator(".access-promotion-dialog");
+    await promotionNotice.waitFor({ state: "visible", timeout: 10_000 });
+    assert.match(await promotionNotice.innerText(), /31 January 2027/);
+    await promotionNotice.getByRole("button", { name: "Continue learning", exact: true }).click();
+    await promotionNotice.waitFor({ state: "detached", timeout: 5_000 });
 
     // Consent choices must be visible, editable and persistent across reloads.
     const consentBanner = page.locator(".cookie-consent");
