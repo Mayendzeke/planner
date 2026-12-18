@@ -16,7 +16,7 @@ import "./games.css";
 function scoredCount(availability: Record<string, boolean>) { return Object.values(availability).filter(Boolean).length; }
 
 function ageOnEswatiniDate(dateOfBirth?: string): number | null {
-  if (!dateOfBirth || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOfBirth)) return null;
+  if (!dateOfBirth || !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return null;
   const [year, month, day] = dateOfBirth.split("-").map(Number);
   const born = new Date(Date.UTC(year, month - 1, day));
   if (born.getUTCFullYear() !== year || born.getUTCMonth() !== month - 1 || born.getUTCDate() !== day) return null;
