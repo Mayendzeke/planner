@@ -56,7 +56,7 @@ test("subscription expiry pauses daily login XP claims without blocking the rema
 
 test("subscription expiry is separated from account suspension so saved learning remains accessible", () => {
   assert.match(app, /const locked = !isActiveAccount/);
-  assert.match(app, /setSubscriptionExpired\(!hasPaidPlan && !hasTrial\)/);
+  assert.match(app, /setSubscriptionExpired\(!hasPaidPlan && !hasTrial && !promotionActive\)/);
   assert.match(app, /Your subscription has expired\./);
   assert.match(app, /Materials already saved on this device and your offline study work remain available/);
   assert.match(app, /setSubscriptionExpired\(isOfflineSnapshotExpired\(cachedAccess\)\)/);
