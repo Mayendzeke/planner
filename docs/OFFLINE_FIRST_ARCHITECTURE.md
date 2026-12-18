@@ -1,7 +1,7 @@
 # Study Space Student — Offline-First Architecture
 
-**Status:** Proposed architecture; not yet implemented  
-**Prepared:** 17 December 2026  
+**Status:** Implemented on `feature/offline-first-student-experience`; production release awaits final browser and physical-device acceptance.  
+**Prepared:** 17 December 2026 · **Implementation checkpoint:** 18 December 2026  
 **Scope:** Student PWA only. This design preserves the existing authentication, subscription, payment, database-permission and account-provisioning systems.
 
 ## 1. Product objective
@@ -25,10 +25,10 @@ A subscription expiring while the device is offline must not delete or disable l
 6. Never allow offline mode to create payments, activate subscriptions, redeem access PINs, request cloud AI, or download new cloud resources.
 7. Existing server-side scoring, private answer storage, RLS, permissions and cloud reconciliation remain authoritative.
 8. Do not change Google sign-in, password/session handling, account provisioning, or payment verification as part of the offline implementation.
-9. Personal sign-out must remain the explicit account exit. Its cache-retention and cleanup behaviour must be designed and approved separately before implementation.
+9. Personal sign-out remains the explicit account exit. It clears the cached entitlement snapshot and private in-memory workspace while retaining the learner's local study database and downloaded materials. The separate clear-device-and-sign-out action removes the intended local caches. Account partitions must remain isolated.
 10. Do not claim that a browser PWA can provide tamper-proof local storage or a hardware-backed trusted clock.
 
-## 3. Proposed architecture
+## 3. Implemented architecture
 
 ### A. App shell and static assets
 
@@ -200,4 +200,4 @@ The workspace should make capability state obvious without blocking the learner 
 
 Offline-first support is not complete until the acceptance matrix passes with controlled authenticated test accounts on real supported browsers. A service-worker shell smoke test or static source assertion alone is not sufficient evidence.
 
-**Current status:** design proposed; implementation not started. The existing app still locks the workspace when its profile check cannot complete, and teacher-assigned resource downloads do not yet have the complete persistent offline-cache path described above.
+**Current status:** the offline entitlement snapshot, account-partitioned resource caching, reading cache/progress recovery, queued offline work, reconnect retry safeguards, subscription continuity, PDF worker/buffer safeguards and stale lazy-chunk recovery are implemented on the feature branch. Production build, full regression tests and targeted Google integration tests have passed on the integrated branch checkpoint. The latest Chromium/PWA browser run and physical-device acceptance remain release gates. The physical-device checklist is maintained in `docs/offline-device-acceptance-checklist.md`.
