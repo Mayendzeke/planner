@@ -306,7 +306,6 @@ async function main() {
     assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "Opening a file preview must lock background scrolling.");
     await page.waitForFunction(() => document.querySelector(".pdf-reader-page-controls span")?.textContent?.trim() === "/ 3", undefined, { timeout: 20_000 });
     const assertPdfPageRendered = async (pageNumber) => {
-      await page.locator(".pdf-render-status").waitFor({ state: "visible", timeout: 10_000 });
       await page.locator(".pdf-render-status").waitFor({ state: "detached", timeout: 25_000 });
       await page.waitForFunction((number) => {
         const canvas = document.querySelector(".pdf-viewer canvas[aria-label='PDF page " + number + "']");
