@@ -20,3 +20,23 @@ This is an engineering release checklist, not a legal policy.
 
 ## Content quality
 - Do not show manuscripts until they meet the Monitor database publication gate: at least 10 chapters, 1,000 words per chapter and 12,500 words overall, plus existing comprehension and language-review gates.
+## Offline-first release gate
+
+### Implemented on the Student feature branch
+- A server-verified, account-scoped offline entitlement snapshot restores a previously verified learner workspace when connectivity is unavailable; a failed server check is never treated as a new entitlement.
+- Previously downloaded books and teacher-assigned resources remain available offline, including when subscription expiry occurs while the device is disconnected. New downloads and server-only services remain restricted after server-confirmed expiry.
+- Offline learning data and supported activity attempts remain locally queued for safe reconnect reconciliation. Cloud scoring, payments, PIN redemption and other server-authoritative operations remain online-only.
+- PDF.js production worker resolution and source-buffer preservation are covered by regression tests. Per-learner PDF reading position and document work are persisted locally.
+- Stale lazy-loaded chunks use a single guarded service-worker refresh/reload recovery attempt.
+
+### Automated verification checkpoint — 18 December 2026
+- Integrated feature branch: build and type-check passed.
+- Full repository regression suite passed.
+- Targeted Google registration/integration regression suite passed.
+- Chromium browser smoke and PWA offline reload are still being verified on the integrated branch head; do not treat earlier-commit checks as latest-commit acceptance.
+
+### Required physical-device acceptance
+- Run the full checklist in `docs/offline-device-acceptance-checklist.md` on a real Android device and desktop browser. Run iOS checks before claiming iOS offline readiness.
+- Verify first-time activation, offline reopen, downloaded PDF/book/resource viewing, subscription expiry/renewal, account switching, reconnect sync, and local cache removal.
+- Record device model, OS, browser version, test account identifier (never password), commit, date and Pass/Fail/Blocked results.
+- Do not release the offline-first feature until these tests pass and no learner-data crossover, lost work, duplicate reward or unrecoverable sync failure is observed.
