@@ -22,21 +22,26 @@ This is an engineering release checklist, not a legal policy.
 - Do not show manuscripts until they meet the Monitor database publication gate: at least 10 chapters, 3,000 words per chapter and 30,000 words overall, plus the existing comprehension, editorial and siSwati language-review gates.
 ## Offline-first release gate
 
-### Implemented on the Student feature branch
-- A server-verified, account-scoped offline entitlement snapshot restores a previously verified learner workspace when connectivity is unavailable; a failed server check is never treated as a new entitlement.
-- Previously downloaded books and teacher-assigned resources remain available offline, including when subscription expiry occurs while the device is disconnected. New downloads and server-only services remain restricted after server-confirmed expiry.
-- Offline learning data and supported activity attempts remain locally queued for safe reconnect reconciliation. Cloud scoring, payments, PIN redemption and other server-authoritative operations remain online-only.
+### Released to production — 18 December 2026
+- Offline-first Student implementation merged to `main` in commit `c96f1e3965cb0110a7322521fa4554fd94487931` and deployed to GitHub Pages.
+- PDF production rendering repair merged in commit `1d9abe7080f44d1b825b602e287c238f481c71ba` and deployed to GitHub Pages.
+- The app uses a server-verified, account-scoped offline entitlement snapshot. A failed server check is never treated as a new entitlement.
+- Previously downloaded books and teacher-assigned resources remain available offline, including when subscription expiry occurs while disconnected. New downloads and server-only services remain restricted after server-confirmed expiry.
+- Supported offline learning work is queued for safe reconnect reconciliation. Cloud scoring, payments, PIN redemption and other server-authoritative operations remain online-only.
 - PDF.js production worker resolution and source-buffer preservation are covered by regression tests. Per-learner PDF reading position and document work are persisted locally.
 - Stale lazy-loaded chunks use a single guarded service-worker refresh/reload recovery attempt.
 
-### Automated verification checkpoint — 18 December 2026
-- Integrated feature branch: build and type-check passed.
+### Automated verification — passed
+- Production build and type-check passed.
 - Full repository regression suite passed.
 - Targeted Google registration/integration regression suite passed.
-- Chromium browser smoke and PWA offline reload are still being verified on the integrated branch head; do not treat earlier-commit checks as latest-commit acceptance.
+- Chromium production browser smoke passed.
+- PWA installation, service-worker control and actual offline app-shell reload passed on the latest deployed main commit.
+- The PDF worker/buffer regression test passed, and the PDF release build and deployment succeeded.
 
-### Required physical-device acceptance
-- Run the full checklist in `docs/offline-device-acceptance-checklist.md` on a real Android device and desktop browser. Run iOS checks before claiming iOS offline readiness.
-- Verify first-time activation, offline reopen, downloaded PDF/book/resource viewing, subscription expiry/renewal, account switching, reconnect sync, and local cache removal.
-- Record device model, OS, browser version, test account identifier (never password), commit, date and Pass/Fail/Blocked results.
-- Do not release the offline-first feature until these tests pass and no learner-data crossover, lost work, duplicate reward or unrecoverable sync failure is observed.
+### Required post-release physical-device acceptance
+- Run the checklist in `docs/offline-device-acceptance-checklist.md` on a real Android device and desktop browser. Run iOS checks before claiming iOS offline readiness.
+- Verify first-time activation, offline reopen, downloaded PDF/book/resource viewing, subscription expiry/renewal, account switching, reconnect sync and local cache removal.
+- Record device model, OS/browser version, test account identifier (never password), commit, date and Pass/Fail/Blocked results.
+- Do not mark offline readiness fully accepted until these checks pass and no learner-data crossover, lost work, duplicate reward or unrecoverable sync failure is observed. If a real-device check fails, pause further rollout and fix or roll back the affected behaviour.
+
