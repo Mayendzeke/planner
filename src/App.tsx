@@ -617,6 +617,14 @@ export default function App() {
   }, [splashDelayElapsed, splashDestinationReady, splashElapsed]);
 
   const profileReady = Boolean(cloudUserId && profile && profileOwnerId === cloudUserId);
+  useEffect(() => {
+    if (!cloudUserId) return;
+    const remaining = Date.parse(JANUARY_ACCESS_PROMOTION_END_UTC) - Date.now();
+    if (!Number.isFinite(remaining) || remaining <= 0) return;
+    const timer = window.setTimeout(() => setAccessRetry(value => value + 1), remaining + 1500);
+    return () => window.clearTimeout(timer);
+  }, [cloudUserId]);
+
   const profileProgressReady = Boolean(profileReady && ready);
 
   // Award the existing, server-guarded daily login reward after the learner's
@@ -1877,7 +1885,7 @@ export default function App() {
         <button className="access-expiry-secondary" onClick={() => setTrialReminder(false)}>Continue studying</button>
       </section>
     </div>}
-    <AccessPromotionNotice ownerId={cloudUserId} theme={theme} visible={Boolean(cloudUserId && profileProgressReady && !expiredAccess && !accessLoading && !accessStatusError && termsAccepted === true && !adminAccountDetected && !googleRegistrationRequired && !profileSetupPromptOpen)}/>
+    <AccessPromotionNotice ownerId={cloudUserId} theme={theme} visible={Boolean(isJanuaryAccessPromotionActive() && cloudUserId && profileProgressReady && !expiredAccess && !accessLoading && !accessStatusError && termsAccepted === true && !adminAccountDetected && !googleRegistrationRequired && !profileSetupPromptOpen)}/>
   </div>;
 }
 
