@@ -576,8 +576,10 @@ html{overflow-anchor:none}
 .pdf-viewer-message{margin:auto;padding:20px;text-align:center;color:var(--muted,#666);font-size:12px}
 .pdf-render-status{position:sticky;bottom:8px;align-self:flex-end;margin:8px;padding:5px 8px;border-radius:6px;background:rgba(20,20,25,.75);color:#fff;font-size:10px}
 .pdf-viewer-footnote{margin:0;padding:7px 12px;text-align:center;color:var(--muted,#777);font-size:9px;background:var(--panel-strong,#fff)}
-.library-viewer-content:has(.pdf-viewer){padding:0;overflow:hidden}
-.library-viewer-content:has(.pdf-viewer) .pdf-viewer{min-height:0}
+.library-viewer-content:has(.pdf-viewer){display:flex;flex-direction:column;min-height:0;padding:0;overflow:hidden}
+.library-viewer-content:has(.pdf-viewer) .pdf-viewer{flex:1 1 auto;min-height:0;height:auto}
+.library-viewer-content:has(.pdf-viewer) .pdf-reader-body{flex:1 1 0%;min-height:320px}
+.library-viewer-content:has(.pdf-viewer) .pdf-viewer-stage{flex:1 1 0%;min-height:280px}
 @media(max-width:600px){.pdf-viewer-toolbar{padding:7px}.pdf-viewer-stage{padding:8px}.pdf-page-controls,.pdf-zoom-controls{gap:5px}}
 
 .session-exit-question{margin:12px 0;padding:13px 15px;border:1px solid rgba(107,140,210,.22);border-radius:11px;background:rgba(107,140,210,.08)}

@@ -3,6 +3,8 @@ import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
+import { PDFDocument } from "pdf-lib";
+import { zipSync, strToU8 } from "fflate";
 
 const previewUrl = "http://127.0.0.1:4173/planner/";
 const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://tibcoottzstnqkfpwabk.supabase.co";
@@ -270,6 +272,76 @@ async function main() {
     await page.locator(".cookie-consent").getByRole("button", { name: "Save choices", exact: true }).click();
 
     const sidebar = page.locator("#student-navigation-drawer");
+
+    // Exercise the real Student Library upload, IndexedDB save, preview and PDF.js render path.
+    await sidebar.getByRole("button", { name: "Study Materials & Resources", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Study Materials & Resources");
+    const samplePdf = await PDFDocument.create();
+    const samplePage = samplePdf.addPage([595, 842]);
+    samplePage.drawText("Study Space file preview smoke test", { x: 48, y: 780, size: 18 });
+    const samplePdfBytes = Buffer.from(await samplePdf.save());
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "qa-material.pdf",
+      mimeType: "application/pdf",
+      buffer: samplePdfBytes,
+    });
+    await page.getByRole("button", { name: "Save 1 material(s)", exact: true }).click();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.getByRole("button", { name: "Preview qa-material.pdf", exact: true }).click();
+    await page.locator(".pdf-viewer").waitFor({ state: "visible", timeout: 15_000 });
+    const viewerGeometry = await page.locator(".library-viewer-backdrop").evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
+    });
+    assert.ok(Math.abs(viewerGeometry.top) <= 1 && Math.abs(viewerGeometry.left) <= 1, "File preview must be fixed to the viewport even when the library page was scrolled.");
+    assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "Opening a file preview must lock background scrolling.");
+    await page.waitForFunction(() => document.querySelector(".pdf-reader-page-controls span")?.textContent?.trim() === "/ 1", undefined, { timeout: 20_000 });
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('.pdf-viewer canvas[aria-label="PDF page 1"]');
+      if (!canvas || canvas.width < 500 || canvas.height < 500) return false;
+      const context = canvas.getContext("2d");
+      if (!context) return false;
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      let nonWhitePixels = 0;
+      for (let index = 0; index < pixels.length; index += 4 * 16) {
+        if (pixels[index] < 245 || pixels[index + 1] < 245 || pixels[index + 2] < 245) nonWhitePixels++;
+        if (nonWhitePixels > 10) return true;
+      }
+      return false;
+    }, undefined, { timeout: 25_000 });
+    assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "The preview must keep the library page from scrolling behind it.");
+    await page.getByRole("button", { name: "Close preview", exact: true }).click();
+    assert.equal(await page.evaluate(() => document.body.style.overflow), "", "Closing the preview must restore background scrolling.");
+
+    // Build tiny OOXML files to exercise the real Word and spreadsheet viewers.
+    const docxBytes = Buffer.from(zipSync({
+      "[Content_Types].xml": strToU8('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
+      "_rels/.rels": strToU8('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'),
+      "word/document.xml": strToU8('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Study Space Word preview smoke test</w:t></w:r></w:p><w:sectPr/></w:body></w:document>'),
+    }));
+    await page.locator('input[type="file"]').setInputFiles({ name: "qa-word.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer: docxBytes });
+    await page.getByRole("button", { name: "Save 1 material(s)", exact: true }).click();
+    await page.getByRole("button", { name: "Preview qa-word.docx", exact: true }).click();
+    await page.getByRole("region", { name: "Word document viewer" }).waitFor({ state: "visible", timeout: 15_000 });
+    await page.getByText("Study Space Word preview smoke test", { exact: false }).waitFor({ state: "visible", timeout: 20_000 });
+    await page.getByRole("button", { name: "Close preview", exact: true }).click();
+
+    const xlsxBytes = Buffer.from(zipSync({
+      "[Content_Types].xml": strToU8('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'),
+      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="QA Sheet" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+      "xl/_rels/workbook.xml.rels": strToU8('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'),
+      "xl/worksheets/sheet1.xml": strToU8('<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Study Space spreadsheet preview smoke test</t></is></c></row></sheetData></worksheet>'),
+    }));
+    await page.locator('input[type="file"]').setInputFiles({ name: "qa-sheet.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: xlsxBytes });
+    await page.getByRole("button", { name: "Save 1 material(s)", exact: true }).click();
+    await page.getByRole("button", { name: "Preview qa-sheet.xlsx", exact: true }).click();
+    await page.getByRole("region", { name: "Spreadsheet viewer" }).waitFor({ state: "visible", timeout: 15_000 });
+    await page.getByText("Study Space spreadsheet preview smoke test", { exact: true }).waitFor({ state: "visible", timeout: 15_000 });
+    await page.getByRole("button", { name: "Close preview", exact: true }).click();
+
+    await sidebar.getByRole("button", { name: "Overview", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Overview");
+
     const readShellGeometry = () => page.evaluate(() => {
       const rect = (selector) => {
         const element = document.querySelector(selector);

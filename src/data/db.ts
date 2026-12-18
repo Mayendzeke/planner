@@ -126,6 +126,25 @@ export type StudySession = {
   localUpdatedAt?: string;
   cloudUpdatedAt?: string;
 };
+export type CachedTeacherResource = {
+  id: string;
+  resourceId: string;
+  ownerId: string;
+  title: string;
+  description: string;
+  subject_name: string;
+  topic?: string;
+  resource_type?: string;
+  storage_path: string;
+  mime_type: string;
+  file_size: number;
+  created_at: string;
+  updated_at?: string;
+  metadata?: Record<string, unknown>;
+  file: Blob;
+  cachedAt: string;
+};
+
 export type StudentResource = {
   id: number;
   name: string;
@@ -176,6 +195,7 @@ class PlannerDatabase extends Dexie {
   sessions!: EntityTable<StudySession, "id">;
   academicPeriods!: EntityTable<AcademicPeriod, "id">;
   resources!: EntityTable<StudentResource, "id">;
+  teacherResources!: EntityTable<CachedTeacherResource, "id">;
   events!: EntityTable<CalendarEvent, "id">;
   gameResults!: EntityTable<OfflineGameResult, "id">;
   gameChallenges!: EntityTable<CachedGameChallenge, "id">;
@@ -267,6 +287,20 @@ class PlannerDatabase extends Dexie {
       gameCatalog: "game_key, game_mode, cachedAt",
       labActivityAttempts: "id, studentId, activityId, status, syncStatus, createdAt"
     });
+    this.version(12).stores({
+      tasks: "id, cloudId, subjectId, dueAt, priority, kind, done, createdAt",
+      subjects: "id, cloudId, name, createdAt",
+      sessions: "id, cloudId, subjectId, date",
+      academicPeriods: "id, cloudId, kind, startDate, endDate",
+      resources: "id, cloudId, name, mimeType, createdAt",
+      events: "id, cloudId, date, kind, createdAt",
+      gameResults: "id, sessionId, gameKey, status, createdAt",
+      gameChallenges: "id, sessionId, gameKey, expiresAt, createdAt",
+      gameCatalog: "game_key, game_mode, cachedAt",
+      labActivityAttempts: "id, studentId, activityId, status, syncStatus, createdAt",
+      teacherResources: "id, resourceId, ownerId, cachedAt"
+    });
+
     // Stamp every local change and retain deletion tombstones until the server
     // confirms them. Sync imports are paused so server timestamps stay intact.
     const entities: CloudSyncEntity[] = ["subjects", "tasks", "sessions", "academicPeriods", "events", "resources"];

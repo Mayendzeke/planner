@@ -7,10 +7,13 @@ import {
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
 import { setStudentStorageOwner, studentStorageKey } from "./lib/studentStorage";
+import { clearVerifiedOfflineAccessSnapshot, readVerifiedOfflineAccessSnapshot, saveVerifiedOfflineAccessSnapshot } from "./lib/offlineAccessSnapshot";
 import { prepareAssessmentProgramme, prepareAssignedTeacherStudyPacks, syncStudentWorkspace } from "./lib/cloudSync";
 import { isTertiaryLevel, normalizeEducationLevel, normalizeInstitutionType } from "./lib/educationPathways";
 import { calculateProfileCompletion } from "./lib/profileCompletion.js";
 import StudentOnboarding, { type StudentProfile } from "./components/StudentOnboarding";
+import OfflineReadinessCard from "./components/OfflineReadinessCard";
+import OfflineContentManager from "./components/OfflineContentManager";
 import StudentAssignmentNotifications from "./components/StudentAssignmentNotifications";
 import NotificationPreferencesPanel from "./components/NotificationPreferencesPanel";
 import StudyspaceNotificationListener from "./components/StudyspaceNotificationListener";
@@ -35,31 +38,31 @@ import CookieConsentBanner from "./components/CookieConsentBanner";
 import StudentLiveSessionFocus, { type LiveFocusSession } from "./components/StudentLiveSessionFocus";
 import "./student-focus-mode.css";
 
-const StudentProfileEditor = lazy(() => recoverableLazyImport(() => import("./components/StudentProfileEditor"), "studentprofileeditor"));
-const StudentProfileEngagementCard = lazy(() => recoverableLazyImport(() => import("./components/StudentProfileEngagementCard"), "studentprofileengagementcard"));
-const StudentAnnualAwards = lazy(() => recoverableLazyImport(() => import("./components/StudentAnnualAwards"), "studentannualawards"));
-const StudentAccountSecurity = lazy(() => recoverableLazyImport(() => import("./components/StudentAccountSecurity"), "studentaccountsecurity"));
-const StudentLibrary = lazy(() => recoverableLazyImport(() => import("./components/StudentLibrary"), "studentlibrary"));
-const ReadingLibrary = lazy(() => recoverableLazyImport(() => import("./components/ReadingLibrary"), "readinglibrary"));
-const LearningStudio = lazy(() => recoverableLazyImport(() => import("./components/LearningStudio"), "learningstudio"));
-const AcademicCalendar = lazy(() => recoverableLazyImport(() => import("./components/AcademicCalendar"), "academiccalendar"));
-const UpcomingCalendar = lazy(() => recoverableLazyImport(() => import("./components/UpcomingCalendar"), "upcomingcalendar"));
-const StudyReminders = lazy(() => recoverableLazyImport(() => import("./components/StudyReminders"), "studyreminders"));
-const SubjectManager = lazy(() => recoverableLazyImport(() => import("./components/SubjectManager"), "subjectmanager"));
-const SubjectLabs = lazy(() => recoverableLazyImport(() => import("./components/SubjectLabs"), "subjectlabs"));
-const TodaySession = lazy(() => recoverableLazyImport(() => import("./components/TodaySession"), "todaysession"));
-const StudentFeedback = lazy(() => recoverableLazyImport(() => import("./components/StudentFeedback"), "studentfeedback"));
-const MiaChat = lazy(() => recoverableLazyImport(() => import("./components/MiaChat"), "miachat"));
-const LanguageLearningHub = lazy(() => recoverableLazyImport(() => import("./components/LanguageLearningHub"), "languagelearninghub"));
-const StudentTimetable = lazy(() => recoverableLazyImport(() => import("./components/StudentTimetable"), "studenttimetable"));
-const StudentProgressPage = lazy(() => recoverableLazyImport(() => import("./components/StudentProgressPage"), "progress-page"));
-const StudentReferralPage = lazy(() => recoverableLazyImport(() => import("./components/StudentReferralPage"), "studentreferralpage"));
-const StudentGamificationPage = lazy(() => recoverableLazyImport(() => import("./components/StudentGamificationPage"), "studentgamificationpage"));
+const StudentProfileEditor = lazy(() => recoverableLazyImport(() => import("./components/StudentProfileEditor"), "components-studentprofileeditor"));
+const StudentProfileEngagementCard = lazy(() => recoverableLazyImport(() => import("./components/StudentProfileEngagementCard"), "components-studentprofileengagementcard"));
+const StudentAnnualAwards = lazy(() => recoverableLazyImport(() => import("./components/StudentAnnualAwards"), "components-studentannualawards"));
+const StudentAccountSecurity = lazy(() => recoverableLazyImport(() => import("./components/StudentAccountSecurity"), "components-studentaccountsecurity"));
+const StudentLibrary = lazy(() => recoverableLazyImport(() => import("./components/StudentLibrary"), "components-studentlibrary"));
+const ReadingLibrary = lazy(() => recoverableLazyImport(() => import("./components/ReadingLibrary"), "components-readinglibrary"));
+const LearningStudio = lazy(() => recoverableLazyImport(() => import("./components/LearningStudio"), "components-learningstudio"));
+const AcademicCalendar = lazy(() => recoverableLazyImport(() => import("./components/AcademicCalendar"), "components-academiccalendar"));
+const UpcomingCalendar = lazy(() => recoverableLazyImport(() => import("./components/UpcomingCalendar"), "components-upcomingcalendar"));
+const StudyReminders = lazy(() => recoverableLazyImport(() => import("./components/StudyReminders"), "components-studyreminders"));
+const SubjectManager = lazy(() => recoverableLazyImport(() => import("./components/SubjectManager"), "components-subjectmanager"));
+const SubjectLabs = lazy(() => recoverableLazyImport(() => import("./components/SubjectLabs"), "components-subjectlabs"));
+const TodaySession = lazy(() => recoverableLazyImport(() => import("./components/TodaySession"), "components-todaysession"));
+const StudentFeedback = lazy(() => recoverableLazyImport(() => import("./components/StudentFeedback"), "components-studentfeedback"));
+const MiaChat = lazy(() => recoverableLazyImport(() => import("./components/MiaChat"), "components-miachat"));
+const LanguageLearningHub = lazy(() => recoverableLazyImport(() => import("./components/LanguageLearningHub"), "components-languagelearninghub"));
+const StudentTimetable = lazy(() => recoverableLazyImport(() => import("./components/StudentTimetable"), "components-studenttimetable"));
+const StudentProgressPage = lazy(() => recoverableLazyImport(() => import("./components/StudentProgressPage"), "components-studentprogresspage"));
+const StudentReferralPage = lazy(() => recoverableLazyImport(() => import("./components/StudentReferralPage"), "components-studentreferralpage"));
+const StudentGamificationPage = lazy(() => recoverableLazyImport(() => import("./components/StudentGamificationPage"), "components-studentgamificationpage"));
 const GamesHub = lazy(() => recoverableLazyImport(() => import("./games/GamesHub"), "games-gameshub"));
-const StudentMessagesPage = lazy(() => recoverableLazyImport(() => import("./components/StudentMessagesPage"), "studentmessagespage"));
-const StudentFriendsPage = lazy(() => recoverableLazyImport(() => import("./components/StudentFriendsPage"), "studentfriendspage"));
-const StudentNotificationCenter = lazy(() => recoverableLazyImport(() => import("./components/StudentNotificationCenter"), "studentnotificationcenter"));
-const StudentSubscription = lazy(() => recoverableLazyImport(() => import("./components/StudentSubscription"), "studentsubscription"));
+const StudentMessagesPage = lazy(() => recoverableLazyImport(() => import("./components/StudentMessagesPage"), "components-studentmessagespage"));
+const StudentFriendsPage = lazy(() => recoverableLazyImport(() => import("./components/StudentFriendsPage"), "components-studentfriendspage"));
+const StudentNotificationCenter = lazy(() => recoverableLazyImport(() => import("./components/StudentNotificationCenter"), "components-studentnotificationcenter"));
+const StudentSubscription = lazy(() => recoverableLazyImport(() => import("./components/StudentSubscription"), "components-studentsubscription"));
 
 
 class MiaChatErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
@@ -116,6 +119,11 @@ const pages: { name: Page; icon: typeof LayoutDashboard }[] = [
   { name: "Help & feedback", icon: LifeBuoy },
   { name: "Subscription", icon: CreditCard }
 ];
+function isOfflineSnapshotExpired(snapshot: { subscriptionTier: string | null; subscriptionExpiresAt: string | null; trialExpiresAt: string | null }): boolean {
+  const expiry = snapshot.subscriptionTier ? snapshot.subscriptionExpiresAt : snapshot.trialExpiresAt;
+  return !expiry || !Number.isFinite(Date.parse(expiry)) || Date.parse(expiry) <= Date.now();
+}
+
 function learnerMeetsApprovedAge(dateOfBirth?: string | null): boolean {
   if (!dateOfBirth || !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return false;
   const [year, month, day] = dateOfBirth.split("-").map(Number);
@@ -226,6 +234,7 @@ export default function App() {
   const [splashDelayElapsed, setSplashDelayElapsed] = useState(false);
   const splashHandoffStartedRef = useRef(false);
   const [expiredAccess, setExpiredAccess] = useState(false);
+  const [subscriptionExpired, setSubscriptionExpired] = useState(false);
   const [accessLoading, setAccessLoading] = useState(false);
   const [adminAccountDetected, setAdminAccountDetected] = useState(false);
   const [accessStatusError, setAccessStatusError] = useState("");
@@ -387,6 +396,7 @@ export default function App() {
       setAccessLoading(false);
       setTermsAccepted(null);
       setExpiredAccess(false);
+      setSubscriptionExpired(false);
       setAdminAccountDetected(false);
       setAccessStatusError("");
       setGoogleRegistrationRequired(false);
@@ -397,6 +407,20 @@ export default function App() {
     setAccessStatusError("");
 
     const checkAccess = async () => {
+      if (!navigator.onLine) {
+        const cachedAccess = readVerifiedOfflineAccessSnapshot(cloudUserId);
+        if (cachedAccess) {
+          setStudentNumber(cachedAccess.studentId);
+          setTermsAccepted(cachedAccess.termsAccepted && cachedAccess.termsVersion === TERMS_VERSION);
+          setExpiredAccess(false);
+          setSubscriptionExpired(isOfflineSnapshotExpired(cachedAccess));
+          setAccessStatusError("");
+          setAccessLoading(false);
+          suppressCloudSyncRef.current = true;
+          setError("Offline mode: your previously verified learning space is available. Changes will sync after the server verifies your account again.");
+          return;
+        }
+      }
       try {
       const { data, error: checkError } = await withTimeout(supabase!
         .from("profiles")
@@ -406,8 +430,22 @@ export default function App() {
 
       if (!alive) return;
       if (checkError || !data) {
+        const cachedAccess = readVerifiedOfflineAccessSnapshot(cloudUserId);
+        if (cachedAccess) {
+          setStudentNumber(cachedAccess.studentId);
+          setTermsAccepted(cachedAccess.termsAccepted && cachedAccess.termsVersion === TERMS_VERSION);
+          setExpiredAccess(false);
+          setSubscriptionExpired(isOfflineSnapshotExpired(cachedAccess));
+          setAccessStatusError("");
+          setAccessLoading(false);
+          // Cached access is for continuity only. Keep cloud operations paused
+          // until a fresh server verification succeeds.
+          suppressCloudSyncRef.current = true;
+          setError("Using your previously verified Study Space access. Your offline work will sync after the server verifies your account again.");
+          return;
+        }
         setStudentNumber("");
-        setAccessStatusError("StudySpace could not verify this account’s access status. Reconnect and retry. Learning features remain unavailable until access is verified.");
+        setAccessStatusError("StudySpace could not verify this account’s access status. Reconnect and retry. This device has no previously verified offline access record.");
         setAccessLoading(false);
         setExpiredAccess(true);
         suppressCloudSyncRef.current = true;
@@ -416,6 +454,7 @@ export default function App() {
 
       setStudentNumber(String(data.student_id || ""));
       if (data.role === "admin") {
+        clearVerifiedOfflineAccessSnapshot(cloudUserId);
         setAdminAccountDetected(true);
         setTermsAccepted(true);
         setExpiredAccess(false);
@@ -429,6 +468,7 @@ export default function App() {
       // Auth trigger. Route it through the dedicated registration completion gate;
       // never open the learning workspace before the server grants a Student ID.
       if (data.role === "learner" && data.account_status === "pending" && !data.student_id) {
+        clearVerifiedOfflineAccessSnapshot(cloudUserId);
         setGoogleRegistrationRequired(true);
         setTermsAccepted(true);
         setExpiredAccess(false);
@@ -438,6 +478,7 @@ export default function App() {
       }
       setGoogleRegistrationRequired(false);
       if (!data.student_id) {
+        clearVerifiedOfflineAccessSnapshot(cloudUserId);
         setAccessStatusError("This Google account is not linked to a StudySpace learner profile. Sign in with your Student ID and password first, then connect Google from Settings → Account security.");
         setTermsAccepted(true);
         setExpiredAccess(true);
@@ -447,6 +488,7 @@ export default function App() {
       }
 
       if (!learnerMeetsApprovedAge(data.date_of_birth)) {
+        clearVerifiedOfflineAccessSnapshot(cloudUserId);
         setAccessStatusError("StudySpace can only be used by learners aged 9 or older. This account’s date of birth has not yet been verified. Please contact the administrator to record it using the approved age-verification method. Access is paused until eligibility is confirmed.");
         setTermsAccepted(false);
         setExpiredAccess(true);
@@ -462,8 +504,35 @@ export default function App() {
       const hasPaidPlan = Boolean(data.subscription_tier && Number.isFinite(paidExpiry) && paidExpiry > now);
       const hasTrial = Boolean(!data.subscription_tier && Number.isFinite(trialStart) && Number.isFinite(trialExpiry) && trialStart <= now && trialExpiry > now);
       const isActiveAccount = data.account_status === "active";
-      const locked = !isActiveAccount || (!hasPaidPlan && !hasTrial);
+      // Subscription expiry is not an account suspension. Keep the workspace available.
+      const locked = !isActiveAccount;
+      setSubscriptionExpired(!hasPaidPlan && !hasTrial);
+      if (!isActiveAccount) clearVerifiedOfflineAccessSnapshot(cloudUserId);
       const acceptedCurrentTerms = Boolean(data.terms_accepted_at && data.terms_version === TERMS_VERSION);
+
+      // Persist a minimal offline continuity record only after the authenticated
+      // server has confirmed learner role, active status and age eligibility.
+      if (data.role === "learner" && isActiveAccount && learnerMeetsApprovedAge(data.date_of_birth)) {
+        try {
+          saveVerifiedOfflineAccessSnapshot({
+            version: 1,
+            userId: cloudUserId,
+            studentId: String(data.student_id),
+            role: "learner",
+            accountStatus: "active",
+            ageVerified: true,
+            termsAccepted: acceptedCurrentTerms,
+            termsVersion: data.terms_version ? String(data.terms_version) : null,
+            subscriptionTier: data.subscription_tier ? String(data.subscription_tier) : null,
+            subscriptionExpiresAt: data.subscription_expires_at ? String(data.subscription_expires_at) : null,
+            trialStartedAt: data.trial_started_at ? String(data.trial_started_at) : null,
+            trialExpiresAt: data.trial_expires_at ? String(data.trial_expires_at) : null,
+            verifiedAt: new Date().toISOString(),
+          });
+        } catch (snapshotError) {
+          console.warn("Study Space could not refresh the offline access snapshot:", snapshotError);
+        }
+      }
 
       setTermsAccepted(acceptedCurrentTerms);
       setExpiredAccess(locked);
@@ -477,9 +546,22 @@ export default function App() {
       }
       } catch (reason) {
         if (!alive) return;
+        const cachedAccess = readVerifiedOfflineAccessSnapshot(cloudUserId);
+        if (cachedAccess) {
+          setStudentNumber(cachedAccess.studentId);
+          setTermsAccepted(cachedAccess.termsAccepted && cachedAccess.termsVersion === TERMS_VERSION);
+          setExpiredAccess(false);
+          setSubscriptionExpired(isOfflineSnapshotExpired(cachedAccess));
+          setAccessStatusError("");
+          setAccessLoading(false);
+          suppressCloudSyncRef.current = true;
+          setError("Using your previously verified Study Space access. Your offline work will sync after the server verifies your account again.");
+          return;
+        }
         setStudentNumber("");
         setAccessStatusError("StudySpace could not verify this account’s access status. "
-          + (reason instanceof Error ? reason.message : "Reconnect and retry."));
+          + (reason instanceof Error ? reason.message : "Reconnect and retry.")
+          + " This device has no previously verified offline access record.");
         setAccessLoading(false);
         setExpiredAccess(true);
         suppressCloudSyncRef.current = true;
@@ -535,6 +617,12 @@ export default function App() {
   // Award the existing, server-guarded daily login reward after the learner's
   // account and profile are ready. The RPC is idempotent per Eswatini calendar day.
   useEffect(() => {
+    // Subscription expiry pauses reward claims, but completes this entry step so
+    // later account prompts do not remain blocked behind a reward that cannot run.
+    if (subscriptionExpired) {
+      setDailyLoginRewardComplete(true);
+      return;
+    }
     if (!supabase || !cloudUserId || !profileProgressReady || !splashElapsed
       || profileSetupPromptOpen || expiredAccess || accessLoading || accessStatusError
       || termsAccepted !== true || adminAccountDetected || googleRegistrationRequired || dailyLoginRewardComplete
@@ -575,7 +663,7 @@ export default function App() {
       if (timer !== undefined) window.clearTimeout(timer);
       if (!dailyLoginRewardComplete && dailyLoginRewardUserRef.current === learnerId) dailyLoginRewardUserRef.current = null;
     };
-  }, [cloudUserId, profileProgressReady, splashElapsed, profileSetupPromptOpen, expiredAccess, accessLoading, accessStatusError, termsAccepted, adminAccountDetected, googleRegistrationRequired, dailyLoginRewardComplete]);
+  }, [cloudUserId, profileProgressReady, splashElapsed, profileSetupPromptOpen, expiredAccess, subscriptionExpired, accessLoading, accessStatusError, termsAccepted, adminAccountDetected, googleRegistrationRequired, dailyLoginRewardComplete]);
 
   // Only offer Google after the daily XP reward has finished. If today's reward
   // was already claimed, the server returns awarded=false and this prompt follows
@@ -672,6 +760,33 @@ export default function App() {
         }
       } catch {
         cached = null;
+      }
+
+      // A previously saved learner profile is sufficient to render the local
+      // workspace while offline. Do not wait for the cloud request timeout.
+      // When online, the cloud profile below remains authoritative.
+      if (cached && !navigator.onLine) {
+        const cachedLevel = normalizeEducationLevel(cached.level, cached.grade, cached.course, cached.institutionType);
+        const cachedProfile = {
+          ...cached,
+          level: cachedLevel,
+          institutionType: normalizeInstitutionType(cached.level, cached.institutionType),
+        };
+        const cachedComplete = Boolean(
+          (cachedProfile.fullName.trim() || cachedProfile.preferredName.trim())
+          && cachedProfile.grade.trim()
+          && cachedProfile.academicYear.trim()
+          && cachedProfile.subjects.length > 0
+          && (isTertiaryLevel(cachedLevel)
+            ? cachedProfile.institutionType && cachedProfile.qualificationLevel && cachedProfile.course
+            : cachedProfile.curriculum)
+        );
+        setProfile(cachedProfile);
+        setProfileSetupPromptOpen(!cachedComplete);
+        setProfileOwnerId(cloudUserId);
+        setProfileRestoreError("");
+        setError("Offline mode: your saved learning profile is ready. Changes will sync after the server verifies your account again.");
+        return;
       }
 
       try {
@@ -1343,7 +1458,7 @@ export default function App() {
     setSignOutBusy(true);
     try {
       setPlannerDbUser(cloudUserId);
-      await Promise.all([plannerDb.subjects.clear(), plannerDb.tasks.clear(), plannerDb.sessions.clear(), plannerDb.academicPeriods.clear(), plannerDb.resources.clear(), plannerDb.events.clear()]);
+      await Promise.all([plannerDb.subjects.clear(), plannerDb.tasks.clear(), plannerDb.sessions.clear(), plannerDb.academicPeriods.clear(), plannerDb.resources.clear(), plannerDb.teacherResources.clear(), plannerDb.events.clear()]);
       const scopedPrefix = studentStorageKey("");
       try {
         for (let index = localStorage.length - 1; index >= 0; index -= 1) {
@@ -1358,6 +1473,7 @@ export default function App() {
       }
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) throw signOutError;
+      clearVerifiedOfflineAccessSnapshot(cloudUserId);
       setProfile(null);
       setProfileOwnerId(null);
       setError("");
@@ -1369,12 +1485,14 @@ export default function App() {
     }
   }
   async function signOutStudent() {
-    if (!supabase || signOutBusy) return;
+    const signedInUserId = cloudUserId;
+    if (!supabase || !signedInUserId || signOutBusy) return;
     if (!window.confirm("Sign out of this Studyspace account on this device? Your locally saved study data will remain here for your next sign-in.")) return;
     setSignOutBusy(true);
     try {
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) throw signOutError;
+      clearVerifiedOfflineAccessSnapshot(signedInUserId);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not sign out. Try again.");
     } finally {
@@ -1501,7 +1619,7 @@ export default function App() {
     <StudentAssignmentNotifications userId={cloudUserId} />
     <StudyspaceNotificationListener />
     <StudyspaceDailyNudges />
-    <DailyXpRewardToast learnerId={cloudUserId} enabled={Boolean(profileProgressReady && !expiredAccess && termsAccepted === true && !profileSetupPromptOpen)} />
+    <DailyXpRewardToast learnerId={cloudUserId} enabled={Boolean(profileProgressReady && !expiredAccess && !subscriptionExpired && termsAccepted === true && !profileSetupPromptOpen)} />
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
     <aside id="student-navigation-drawer" role={mobileMenu ? "dialog" : undefined} aria-modal={mobileMenu ? true : undefined} aria-label="Student navigation" tabIndex={-1} className={"sidebar glass-panel " + (mobileMenu ? "sidebar-open" : "")}>
       <div className="brand"><button type="button" className="brand-home-link" onClick={() => { navigateToPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">studyspace<span className="brand-dot">.</span></span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className="desktop-sidebar-toggle" aria-label="Collapse sidebar" aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title="Collapse sidebar" onClick={() => setSidebarCollapsed(true)}><X size={17}/></button><button type="button" className="icon-button mobile-close" aria-label="Close menu panel" title="Close menu panel" onClick={() => setMobileMenu(false)}><X size={18}/></button></div>
@@ -1543,7 +1661,7 @@ export default function App() {
         </div>
         <button type="button" className="profile-open-icon profile-card-open" onClick={()=>{navigateToPage("My profile");setMobileMenu(false);}} aria-label="Open profile"><UserRound size={15}/></button>
       </div>
-      <div className="sidebar-bottom">{!expiredAccess && <><button type="button" className={"nav-item settings-link "+(page==="Settings"?"active":"")} aria-label="Settings and backup" title="Settings and backup" onClick={()=>{navigateToPage("Settings");setMobileMenu(false);}}><Settings2 size={18}/><span>Settings &amp; backup</span></button><button type="button" className="nav-item install-app-link" aria-label="Install StudySpace" title="Install StudySpace" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install StudySpace":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install StudySpace</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Access paused · renew to continue":error?"Storage issue":syncStatus==="syncing"?"Syncing to Studyspace…":syncStatus==="synced"?"Synced to Studyspace":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to StudySpace":"Opening workspace"}</div></div>
+      <div className="sidebar-bottom">{!expiredAccess && <><button type="button" className={"nav-item settings-link "+(page==="Settings"?"active":"")} aria-label="Settings and backup" title="Settings and backup" onClick={()=>{navigateToPage("Settings");setMobileMenu(false);}}><Settings2 size={18}/><span>Settings &amp; backup</span></button><button type="button" className="nav-item install-app-link" aria-label="Install StudySpace" title="Install StudySpace" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install StudySpace":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install StudySpace</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Account access paused":subscriptionExpired?"Subscription expired · saved work available":error?"Storage issue":syncStatus==="syncing"?"Syncing to Studyspace…":syncStatus==="synced"?"Synced to Studyspace":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to StudySpace":"Opening workspace"}</div></div>
     </aside>
     {mobileMenu&&<button className="mobile-scrim" aria-label="Close navigation overlay" onClick={()=>setMobileMenu(false)}/>}
     <main ref={mainAreaRef} className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
@@ -1565,6 +1683,7 @@ export default function App() {
       <StudentLiveSessionFocus userId={cloudUserId} onChange={handleLiveFocusChange}/>
       {liveFocusSession && <section className="live-session-focus-banner" role="status" aria-live="polite"><span className="live-session-focus-indicator"/><div><strong>Focus mode is active · {liveFocusSession.title}</strong><span>{liveFocusSession.subject_name} · Your tutor has started the live lesson. Games, rewards and social features are paused until the session ends.</span></div><button type="button" onClick={() => navigateToPage("Today's Session")}>Open session</button></section>}
       <div key={page} data-page={page} className={"page-content ss-motion-reveal "+(expiredAccess && page!=="Subscription" ? "access-locked-content" : "")} aria-disabled={expiredAccess && page!=="Subscription"}>
+        {subscriptionExpired && !expiredAccess && page!=="Subscription" && <section className="glass-panel" role="status" aria-live="polite" style={{ marginBottom: 18, padding: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><div><strong>Your subscription has expired.</strong><p style={{ margin: "5px 0 0" }}>Materials already saved on this device and your offline study work remain available. New downloads and subscription-based online services are paused until renewal.</p></div><button type="button" className="primary-button" onClick={() => navigateToPage("Subscription")}>Review subscription</button></section>}
         <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR PERSONAL STUDY SPACE</div><h1>{page==="Learning Studio"?"Your learning studio.":page==="Languages"?"Grow your language skills.":page==="Settings"?"Your account and preferences.":page==="My profile"?"Your profile.":page==="Overview"?`${new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening"}, ${profile.preferredName.trim()||profile.fullName.split(" ")[0]||"there"}.`:page==="Today's Session"?"Your classroom is ready.":page==="Subjects"?"Your subjects.":page==="Labs"?"Explore your subject labs.":page==="Planner"?"Your study plan.":page==="Timetable"?"Your timetable, organised.":page==="MIΛ"?"Your learning companion.":page==="Testimonials"?"Your StudySpace story.":page==="Study & Exams"?"Test your knowledge.":page==="Study Materials & Resources"?"Your study materials, organised.":page==="Reading Library"?"Your reading room.":page==="Academic Calendar"?"Your academic year.":page==="Progress"?"Progress you can measure.":page==="Games"?"Games":page==="My Level & Badges"?"Your level, badges and learner leaderboard.":page==="Rewards & referrals"?"Invite friends and earn rewards.":page==="Messages"?"Your conversations.":page==="Friends"?"Your StudySpace friends.":page==="Help & feedback"?"We are here to help.":page==="Subscription"?"Your Studyspace plan.":"Make it yours."}</h1><p className="welcome-subtitle">{page==="Learning Studio"?"Study, practise, build visual understanding and keep your revision moving.":page==="Languages"?"Practise SiSwati vocabulary, grammar, reading, writing and examination skills with MIΛ.":page==="Settings"?"Manage your appearance, reminders, privacy, account security and data backups.":page==="My profile"?"View and update the details you choose to share.":page==="Overview"?"Welcome back. Let’s make today count.":page==="Today's Session"?"Continue your lesson, work through the worksheet, review notes and manage homework.":page==="Subjects"?"Organise the subjects that shape your learning.":page==="Labs"?"Interactive tools matched to your enrolled subjects and assigned modules.":page==="Planner"?"Keep deadlines, assignments and study tasks together.":page==="Timetable"?"View your school lessons and personal study availability in one place.":page==="MIΛ"?"Educational support for your subjects, homework, revision and study planning.":page==="Testimonials"?"Share how StudySpace has helped you learn. Your testimonial stays private unless separate marketing permission is given and it is approved.":page==="Study & Exams"?"Complete teacher assignments, practise by subject and prepare for examinations.":page==="Study Materials & Resources"?"Keep your own notes and teacher-assigned learning materials together, ready to preview and study.":page==="Reading Library"?"Explore original stories and novels selected for your education level.":page==="Academic Calendar"?"Keep school terms, holidays and examinations in one place.":page==="Progress"?"Your results, learning history and MIΛ guidance.":page==="Games"?"Play, practise and build skills through short challenges.":page==="My Level & Badges"?"Track your level, celebrate earned badges and choose whether to join the learner leaderboard.":page==="Rewards & referrals"?"Share your invitation code, track successful referrals and discover your surprise rewards.":page==="Messages"?"Contact your teacher, ask for help or connect with approved classmates.":page==="Friends"?"Find learners, manage friend requests and message accepted connections.":page==="Help & feedback"?"Send a private report, share an idea or contact the Studyspace team directly.":page==="Subscription"?"View your current access and choose a plan to request.":"Control your appearance, privacy and backups."}</p></div>{(page==="Overview"||page==="Planner")&&<button className="primary-button" onClick={() => openNewTask()}><Plus size={17}/> Add a task</button>}{page==="Learning Studio"&&<div className="welcome-actions"><button type="button" className="secondary-button" onClick={()=>navigateToPage("Study Materials & Resources")}><BookOpen size={15}/> Resources</button><button type="button" className="primary-button" onClick={()=>navigateToPage("Study & Exams")}><GraduationCap size={15}/> Assessments</button></div>}{page==="Today's Session"&&<button type="button" className="secondary-button" onClick={()=>navigateToPage("MIΛ")}><Brain size={15}/> Ask MIΛ</button>}</section>
         {profileProgressReady && !profileSetupPromptOpen && page !== "Subscription" && (profileCompletion < 100 || page === "Settings") && <section className={"profile-completion-card " + (profileCompletion === 100 ? "is-complete" : "")}>
           <div className="profile-completion-top">
@@ -1623,7 +1742,8 @@ export default function App() {
           </section>
           <section className="dashboard-grid"><div className="glass-panel focus-panel"><div className="section-heading"><div><h2>Up next</h2><p>Your nearest deadlines and priorities.</p></div><button className="icon-button" aria-label="Open planner" onClick={()=>navigateToPage("Planner")}><ChevronRight size={19}/></button></div>{openTasks.length?<TaskList tasks={openTasks.slice(0,5)} subjects={subjectById} onToggle={toggleTask} onEdit={openEditTask} onDelete={deleteTask}/>:<Empty icon={<Check size={21}/>} title="Nothing waiting on you" text="Add a task when you have something to plan." action="Add your first task" onAction={()=>openNewTask()}/>}<button className="text-button" onClick={()=>navigateToPage("Planner")}>Open full planner <ArrowDownRight size={15}/></button></div>
           <div className="glass-panel week-panel"><div className="section-heading"><div><h2>Study time</h2><p>Minutes you have logged this week.</p></div><Clock3 size={20}/></div><div className="week-summary"><div><strong>{Math.floor(weekMinutes/60)}h {weekMinutes%60}m</strong><span>recorded this week</span></div><span className="week-trend">{Math.min(100,Math.round(weeklyHours/Math.max(1,goal)*100))}% of goal</span></div><div className="goal-track"><span style={{width:Math.min(100,weeklyHours/Math.max(1,goal)*100)+"%"}}/></div><div className="goal-label"><span>0h</span><span>{goal}h weekly goal</span></div><div className="session-actions"><label>Log a session<select id="quick-session-subject" defaultValue=""><option value="">General study</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><button className="secondary-button" onClick={()=>{const el=document.getElementById("quick-session-subject") as HTMLSelectElement|null;void logSession(el?.value?Number(el.value):null,25);}}>+25 min</button><button className="secondary-button" onClick={()=>{const el=document.getElementById("quick-session-subject") as HTMLSelectElement|null;void logSession(el?.value?Number(el.value):null,50);}}>+50 min</button></div><p className="subtle-note">Sessions are logged when you choose a duration. This does not run a background timer.</p></div></section>
-          <UpcomingCalendar tasks={tasks} compact/>\n          <section className="bottom-note"><div className="note-icon"><Check size={15}/></div><p><strong>Your Studyspace data travels with your account.</strong> Subjects, tasks, study sessions, academic calendar records and personal files sync to your private Studyspace account when online. This device keeps an offline copy so you can continue studying without a connection.</p><span className="note-pill">CLOUD + OFFLINE</span></section></>}
+          <UpcomingCalendar tasks={tasks} compact/>
+          <section className="bottom-note"><div className="note-icon"><Check size={15}/></div><p><strong>Your Studyspace data travels with your account.</strong> Subjects, tasks, study sessions, academic calendar records and personal files sync to your private Studyspace account when online. This device keeps an offline copy so you can continue studying without a connection.</p><span className="note-pill">CLOUD + OFFLINE</span></section></>}
         {page==="Today's Session"&&<TodaySession subjects={subjects}/>}
         {page==="MIΛ"&&profile&&<MiaChatErrorBoundary><MiaChat profile={profile} subjects={subjects} variant="studio" onExit={() => { navigateToPage("Overview"); setMobileMenu(false); }} initialAttachment={miaResourceStart?.file} initialPrompt={miaResourceStart?.prompt} onAttachmentConsumed={consumeMiaResourceStart}/></MiaChatErrorBoundary>}
         {page==="Learning Studio"&&profile&&<LearningStudio subjects={subjects} learnerLevel={profile.level} grade={profile.grade} curriculum={profile.curriculum} onAskMia={startMiaWithPrompt} onOpenAssessments={()=>navigateToPage("Study & Exams")} onOpenMaterials={()=>navigateToPage("Study Materials & Resources")}/>}
@@ -1635,7 +1755,7 @@ export default function App() {
         {page==="Help & feedback"&&<StudentFeedback currentPage={page}/> }
         {page==="My profile"&&profile&&<><StudentProfileEditor profile={profile} avatarUrl={avatarUrl} onSaved={(next, planSaved) => { setProfile(next); if (planSaved) setProfileGoalDataSaved(true); if (cloudUserId) { try { localStorage.setItem("studyspace-profile:" + cloudUserId, JSON.stringify(next)); } catch { setError("Profile was updated in the cloud, but this device could not cache the new copy."); } } setSyncRequested(value => value + 1); }}/><StudentProfileEngagementCard /><StudentAnnualAwards /></>} 
         {page==="Subscription"&&<StudentSubscription onAccessRestored={() => setAccessRetry(value => value + 1)}/>} 
-        {page==="Study Materials & Resources"&&<StudentLibrary subjects={subjects} onAskMia={startMiaWithResource} initialSearchTerm={librarySearchTerm}/>}
+        {page==="Study Materials & Resources"&&<StudentLibrary subjects={subjects} onAskMia={startMiaWithResource} initialSearchTerm={librarySearchTerm} subscriptionExpired={subscriptionExpired}/>}
         {page==="Reading Library"&&<ReadingLibrary/>}
         {page==="Timetable"&&<StudentTimetable subjects={subjects}/>}
         {page==="Planner"&&<section className="glass-panel planner-panel"><div className="section-heading"><div><h2>Study calendar</h2><p>Plan around your deadlines. Select a day to add a task.</p></div><span className="count-chip">{visibleTasks.length} shown</span></div><div className="filter-row"><div className="filter-tabs">{["All","Open","Overdue","Completed"].map(v=><button key={v} className={filter===v?"selected":""} onClick={()=>setFilter(v)}>{v}</button>)}</div><div className="filter-tabs"><button className={plannerMode==="week"?"selected":""} onClick={()=>setPlannerMode("week")}>Week view</button><button className={plannerMode==="list"?"selected":""} onClick={()=>setPlannerMode("list")}>List view</button><button className="primary-button compact-button" onClick={()=>openNewTask()}><Plus size={15}/> Add task</button></div></div>{plannerMode==="week"&&<WeekCalendar tasks={visibleTasks} subjects={subjectById} offset={weekOffset} onOffset={setWeekOffset} onAdd={openNewTask} onEdit={openEditTask}/ >}{plannerMode==="list"&&(visibleTasks.length?<TaskList tasks={visibleTasks} subjects={subjectById} onToggle={toggleTask} onEdit={openEditTask} onDelete={deleteTask}/>:<Empty icon={<CalendarDays size={22}/>} title={search||filter!=="All"?"No tasks match this view":"Your planner is ready"} text={search||filter!=="All"?"Try changing your search or filter.":"Add a task with a deadline, subject and priority to start planning."} action="Add a task" onAction={()=>openNewTask()}/>)}</section>}
@@ -1649,6 +1769,8 @@ export default function App() {
         {page==="Settings"&&<section className="settings-stack"><div className="glass-panel settings-card"><div className="section-heading"><div><h2>My profile</h2><p>Manage your name preference, school details, subjects and profile picture.</p></div><UserRound size={20}/></div><div className="setting-row"><div><strong>Profile and academic details</strong><span>Some account identity and guardian details remain protected.</span></div><button type="button" className="secondary-button" onClick={()=>navigateToPage("My profile")}>Open my profile <ChevronRight size={15}/></button></div></div><StudentAccountSecurity/><div className="glass-panel settings-card"><div className="section-heading"><div><h2>Appearance</h2><p>Choose the look that works best for you.</p></div><Sun size={20}/></div><div className="setting-row"><div><strong>Colour theme</strong><span>Switch between dark and light glass styles.</span></div><div className="theme-options" role="group" aria-label="Colour theme"><button type="button" className={theme==="dark"?"chosen":""} aria-pressed={theme==="dark"} onClick={()=>setTheme("dark")}><Moon size={15}/> Dark</button><button type="button" className={theme==="light"?"chosen":""} aria-pressed={theme==="light"} onClick={()=>setTheme("light")}><Sun size={15}/> Light</button></div></div><div className="setting-row"><div><strong>Weekly study goal</strong><span>Used to calculate your progress indicator.</span></div><label className="goal-input"><input type="number" min="1" max="168" value={goal} onChange={e=>{const n=Math.max(1,Math.min(168,Number(e.target.value)||1));setGoal(n);try{localStorage.setItem(studentStorageKey("studyspace-weekly-goal"),String(n));localStorage.setItem(studentStorageKey("studyspace-weekly-goal-updated-at"),new Date().toISOString());}catch{/* Goal still works for this session. */}}}/> hours</label></div></div>
           <StudyReminders preferredDays={profile.preferredDays} showSettings={true} userId={cloudUserId}/>
           <NotificationPreferencesPanel/>
+          <OfflineReadinessCard />
+          <OfflineContentManager />
           <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Cloud synchronisation</h2><p>Keep your planner consistent across devices. Offline changes are queued on this device and uploaded when your connection returns.</p></div><Cloud size={20}/></div><div className="setting-row"><div><strong>{syncStatus==="synced"?"Connected and synchronised":syncStatus==="syncing"?"Synchronising your workspace":syncStatus==="offline"?"Offline · safe to keep studying":syncStatus==="error"?"Synchronisation needs attention":"Checking your connection"}</strong><span>{syncMessage || "Studyspace is checking your student account and available cloud records."}{lastSyncAt ? " Last successful sync: " + new Date(lastSyncAt).toLocaleString() + "." : ""}</span></div><button className="secondary-button" onClick={()=>setSyncRequested(value=>value+1)} disabled={syncStatus==="syncing" || !navigator.onLine}><RefreshCw size={15}/>{syncStatus==="syncing"?"Syncing…":"Sync now"}</button></div></div>
           <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Backup &amp; restore</h2><p>Keep a copy before changing devices or clearing site data.</p></div><Download size={20}/></div><div className="setting-row"><div><strong>Export backup</strong><span>Downloads your profile, subjects, tasks, study sessions, calendar periods and personal events as a JSON file.</span></div><button className="secondary-button" onClick={()=>void exportData()}><Download size={15}/> Export data</button></div><div className="setting-row"><div><strong>Restore backup</strong><span>Replaces local data with a valid Studyspace backup file.</span></div><label className="secondary-button upload-button"><Upload size={15}/> Choose file<input type="file" accept="application/json,.json" onChange={importData}/></label></div>{importMessage&&<p className="inline-message" role="status">{importMessage}</p>}</div>
           <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Studyspace account</h2><p>Your student account is authenticated by Supabase. Sign out before handing this device to another learner.</p></div><LockKeyhole size={20}/></div><div className="setting-row"><div><strong>Sign out of this device</strong><span>Your study data remains in this student's separate local workspace and will be available after signing in again.</span></div><button className="secondary-button" onClick={()=>void signOutStudent()} disabled={signOutBusy}><LockKeyhole size={15}/>{signOutBusy?"Signing out…":"Sign out"}</button></div></div>

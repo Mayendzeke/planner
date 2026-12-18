@@ -140,10 +140,36 @@ export default function StudentGamesPage({ownerId}:{ownerId:string|null}) {
   useEffect(()=>{
     void loadGames();
     void refreshQueue();
-    if(ownerId&&online){
-      void syncPendingGameResults(ownerId).then(()=>refreshQueue()).catch(e=>setError(e instanceof Error?e.message:"Saved game results are waiting to sync."));
-    }
-  },[loadGames,refreshQueue,ownerId,online]);
+  },[loadGames,refreshQueue]);
+
+  useEffect(()=>{
+    if(!ownerId)return;
+    let alive=true;
+    let syncing=false;
+    const syncQueue=async()=>{
+      if(!alive||syncing||!navigator.onLine||document.visibilityState==="hidden")return;
+      syncing=true;
+      try{
+        await retryFailedGameResults(ownerId);
+        await syncPendingGameResults(ownerId);
+        if(alive)await refreshQueue();
+      }catch(e){
+        if(alive)setError(e instanceof Error?e.message:"Saved game results are waiting to sync.");
+      }finally{syncing=false;}
+    };
+    const onOnline=()=>{void syncQueue();};
+    const onVisible=()=>{if(document.visibilityState==="visible")void syncQueue();};
+    void syncQueue();
+    window.addEventListener("online",onOnline);
+    document.addEventListener("visibilitychange",onVisible);
+    const retryTimer=window.setInterval(()=>{void syncQueue();},30000);
+    return()=>{
+      alive=false;
+      window.clearInterval(retryTimer);
+      window.removeEventListener("online",onOnline);
+      document.removeEventListener("visibilitychange",onVisible);
+    };
+  },[ownerId,refreshQueue]);
   useEffect(()=>{
     if(!ownerId||!session)return;
     void getPlannerDatabaseForUser(ownerId).gameResults.get(session.session_id).then(saved=>{

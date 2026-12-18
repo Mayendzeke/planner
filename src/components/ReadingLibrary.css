@@ -1149,3 +1149,10 @@
 .reading-library .reading-bookmark-card,
 .reading-library .reading-history-item { align-items:center; }
 @media(max-width:680px){.reading-library .reading-continue-cover{flex-basis:84px;width:84px;height:126px}.reading-library .reading-mini-cover{flex-basis:42px;width:42px;height:63px}}
+
+
+.reading-library .reading-card-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem; margin-top:.25rem; }
+.reading-library .reading-card-offline { min-height:34px; padding:.4rem .68rem; border:1px solid color-mix(in srgb,var(--reading-accent,#5D45C8) 35%,transparent); border-radius:999px; background:color-mix(in srgb,var(--reading-accent,#5D45C8) 9%,var(--reading-card,#fff)); color:var(--reading-accent,#5D45C8); font:750 .72rem/1.2 "DM Sans",sans-serif; cursor:pointer; }
+.reading-library .reading-card-offline:disabled { opacity:.55; cursor:not-allowed; }
+.reading-library .reading-card-offline:focus-visible { outline:3px solid var(--reading-accent,#5D45C8); outline-offset:3px; }
+@media(max-width:760px){.reading-library .reading-card-actions{width:100%;}.reading-library .reading-card-actions button{flex:1;min-height:40px;}}
