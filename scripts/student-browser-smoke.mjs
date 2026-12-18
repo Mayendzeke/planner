@@ -302,7 +302,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelector(".pdf-reader-page-controls span")?.textContent?.trim() === "/ 3", undefined, { timeout: 20_000 });
     const assertPdfPageRendered = async (pageNumber) => {
       await page.waitForFunction((number) => {
-        const canvas = document.querySelector('.pdf-viewer canvas[aria-label="PDF page " + number + '"]');
+        const canvas = document.querySelector(".pdf-viewer canvas[aria-label='PDF page " + number + "']");
         if (!canvas || canvas.width < 500 || canvas.height < 500) return false;
         const context = canvas.getContext("2d");
         if (!context) return false;
