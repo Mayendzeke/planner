@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, type ReactNode, useCallback, useEffect, useM
 import {
   AlarmClock, ArrowDownRight, BookOpen, CalendarDays, Check, Cloud, RefreshCw, Gift,
   ChevronRight, CircleHelp, Clock3, Download, GraduationCap, ClipboardList, LayoutDashboard, LockKeyhole,
-  LifeBuoy, ArrowRight, Moon, Plus, Search, Settings2, Sparkles, Brain, Sun, Target, MessageCircle, FlaskConical,
+  LifeBuoy, ArrowRight, Menu, Moon, Plus, Search, Settings2, Sparkles, Brain, Sun, Target, MessageCircle, FlaskConical,
   Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy, Gamepad2, Trophy
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
@@ -1799,12 +1799,11 @@ export default function App() {
         { label: "Learn", page: "Learning Studio" as Page, icon: Target, active: ["Learning Studio", "Today's Session", "Subjects", "Labs", "Study Materials & Resources", "Reading Library", "Languages"].includes(page) },
         { label: "Planner", page: "Planner" as Page, icon: CalendarDays, active: ["Planner", "Timetable", "Academic Calendar"].includes(page) },
         { label: "Tests", page: "Study & Exams" as Page, icon: GraduationCap, active: page === "Study & Exams" },
-        { label: "MIΛ", page: "MIΛ" as Page, icon: Brain, active: false },
       ].map(item => <button type="button" key={item.label} className={"mobile-bottom-nav-item" + (item.active ? " active" : "")} aria-current={item.active ? "page" : undefined} onClick={() => navigateToPage(item.page)}>
         <item.icon size={19}/><span>{item.label}</span>
       </button>)}
       <button type="button" className={"mobile-bottom-nav-item ss-motion-gooey" + (mobileMenu ? " active" : "")} aria-label={mobileMenu ? "Close menu" : "Open menu"} title={mobileMenu ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(value => !value)}>
-        {mobileMenu ? <X size={19}/> : <ArrowRight size={19}/>}<span>More</span>
+        {mobileMenu ? <X size={19}/> : <Menu size={19}/>}<span>More</span>
       </button>
     </nav>}
     {globalSearchOpen&&<div className="global-search-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setGlobalSearchOpen(false);}}>
