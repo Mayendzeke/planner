@@ -93,6 +93,8 @@ export default function AcademicProgressionPrompt({
 
   useEffect(() => {
     if (!profile || !learnerId || !supabase || checkedForUser.current === learnerId) return;
+    const activeProfile = profile;
+    const database = supabase;
     checkedForUser.current = learnerId;
     let cancelled = false;
 
@@ -103,8 +105,8 @@ export default function AcademicProgressionPrompt({
         const today = mbabaneToday();
         let candidate: Transition | null = null;
 
-        if (isTertiaryLevel(profile.level)) {
-          const { data, error: periodsError } = await supabase
+        if (isTertiaryLevel(activeProfile.level)) {
+          const { data, error: periodsError } = await database
             .from("academic_periods")
             .select("id,title,period_type,display_kind,starts_on,ends_on")
             .eq("learner_id", learnerId)
@@ -112,7 +114,7 @@ export default function AcademicProgressionPrompt({
 
           if (periodsError) throw periodsError;
 
-          const previousYear = profile.academicYear || today.slice(0, 4);
+          const previousYear = activeProfile.academicYear || today.slice(0, 4);
           const completedSemesters = ((data ?? []) as SemesterPeriod[])
             .filter(period => {
               const label = [period.title, period.period_type, period.display_kind].join(" ").toLowerCase();
@@ -125,7 +127,7 @@ export default function AcademicProgressionPrompt({
             let period: SemesterPeriod | undefined;
             for (const candidatePeriod of completedSemesters) {
               const key = "semester:" + candidatePeriod.id;
-              const { data: priorSemester, error: priorSemesterError } = await supabase
+              const { data: priorSemester, error: priorSemesterError } = await database
                 .from("student_academic_progression_history")
                 .select("id")
                 .eq("learner_id", learnerId)
@@ -141,17 +143,17 @@ export default function AcademicProgressionPrompt({
                 title: period.title,
                 previousAcademicYear: previousYear,
                 nextAcademicYear: previousYear,
-                previousLevel: profile.level,
-                nextLevel: profile.level,
-                previousGrade: profile.grade,
-                nextGrade: profile.grade,
+                previousLevel: activeProfile.level,
+                nextLevel: activeProfile.level,
+                previousGrade: activeProfile.grade,
+                nextGrade: activeProfile.grade,
                 periodEnd: period.ends_on
               };
             }
           }
         } else {
           const currentYear = Number(today.slice(0, 4));
-          const savedYear = String(profile.academicYear || "").trim();
+          const savedYear = String(activeProfile.academicYear || "").trim();
           const savedYearNumber = Number(savedYear.match(/20\\d{2}/)?.[0] ?? 0);
           if (savedYearNumber > 0 && savedYearNumber < currentYear) {
             const previousYear = savedYear || String(currentYear - 1);
@@ -161,16 +163,16 @@ export default function AcademicProgressionPrompt({
               title: "New school year",
               previousAcademicYear: previousYear,
               nextAcademicYear: String(currentYear),
-              previousLevel: profile.level,
-              nextLevel: profile.level,
-              previousGrade: profile.grade,
-              nextGrade: profile.grade
+              previousLevel: activeProfile.level,
+              nextLevel: activeProfile.level,
+              previousGrade: activeProfile.grade,
+              nextGrade: activeProfile.grade
             };
           }
         }
 
         if (!candidate) return;
-        const { data: priorTransition, error: historyError } = await supabase
+        const { data: priorTransition, error: historyError } = await database
           .from("student_academic_progression_history")
           .select("id")
           .eq("learner_id", learnerId)
