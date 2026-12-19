@@ -654,10 +654,10 @@ async function main() {
     assert.equal(await quickNav.isVisible(), true, "Mobile quick navigation should be visible.");
     await quickNav.getByRole("button", { name: "Learn", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Learning Studio");
-    await page.getByRole("button", { name: "Open menu", exact: true }).click();
+    await quickNav.getByRole("button", { name: "More", exact: true }).click();
     assert.ok(
       await sidebar.evaluate((element) => element.classList.contains("sidebar-open")),
-      "The mobile Open menu control should open the navigation drawer.",
+      "The floating More control should open the navigation drawer.",
     );
     await sidebar.getByRole("button", { name: "Study Materials & Resources", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Study Materials & Resources");
@@ -667,8 +667,8 @@ async function main() {
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Planner");
     await quickNav.getByRole("button", { name: "Tests", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Study & Exams");
-    await quickNav.getByRole("button", { name: "More", exact: true }).click();
-    assert.ok(await sidebar.evaluate((element) => element.classList.contains("sidebar-open")), "More should expose the full navigation drawer.");
+    await page.getByRole("button", { name: "Open menu", exact: true }).click();
+    assert.ok(await sidebar.evaluate((element) => element.classList.contains("sidebar-open")), "The topbar menu control should expose the full navigation drawer.");
     await sidebar.getByRole("button", { name: "MIΛ", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
     assert.ok(await page.locator(".app-shell-mia").count(), "MIΛ should open within its existing full-screen experience.");
