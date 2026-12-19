@@ -1,0 +1,47 @@
+.lab-exam-readiness{
+  min-width:0;border:1px solid var(--border);border-radius:16px;
+  background:linear-gradient(145deg,var(--panel-strong),var(--panel));
+  box-shadow:var(--raised-small);overflow:hidden;
+}
+.lab-exam-readiness-toggle{
+  display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:60px;
+  padding:11px 14px;border:0;background:transparent;color:var(--text);text-align:left;cursor:pointer;
+}
+.lab-exam-readiness-icon{
+  width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;
+  border-radius:11px;background:color-mix(in srgb,var(--brand-primary) 12%,var(--panel));color:var(--brand-primary);
+}
+.lab-exam-readiness-copy{display:grid;gap:3px;min-width:0;flex:1}
+.lab-exam-readiness-copy strong{font-size:11px;font-weight:900}
+.lab-exam-readiness-copy small{font-size:9px;color:var(--muted);line-height:1.35}
+.lab-exam-readiness-progress{width:64px;height:6px;flex:0 0 64px;border-radius:99px;background:var(--border);overflow:hidden}
+.lab-exam-readiness-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--brand-primary),var(--brand-secondary));transition:width .18s}
+.lab-exam-readiness-toggle>svg{flex:0 0 auto;color:var(--muted);transition:transform .18s}
+.lab-exam-readiness-toggle>svg.is-open{transform:rotate(180deg)}
+.lab-exam-readiness-body{display:grid;gap:12px;padding:0 14px 14px}
+.lab-exam-readiness-body>p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.lab-exam-readiness-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.lab-exam-readiness-checks label{
+  display:flex;align-items:flex-start;gap:8px;min-width:0;padding:9px 10px;
+  border:1px solid var(--border);border-radius:11px;background:var(--panel);
+  color:var(--text);font-size:10px;line-height:1.45;cursor:pointer;
+}
+.lab-exam-readiness-checks label.is-checked{
+  background:color-mix(in srgb,var(--brand-secondary) 8%,var(--panel));
+  border-color:color-mix(in srgb,var(--brand-secondary) 30%,var(--border));
+}
+.lab-exam-readiness-checks input{position:absolute;opacity:0;width:1px;height:1px}
+.lab-exam-readiness-check{
+  width:16px;height:16px;flex:0 0 16px;border:1px solid var(--border);border-radius:5px;
+  display:grid;place-items:center;color:transparent;background:var(--panel-strong);
+}
+.lab-exam-readiness-checks label.is-checked .lab-exam-readiness-check{background:var(--brand-secondary);border-color:var(--brand-secondary);color:#fff}
+.lab-exam-readiness-checks input:focus-visible+.lab-exam-readiness-check{outline:2px solid var(--brand-primary);outline-offset:2px}
+.lab-exam-readiness-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lab-exam-readiness-footer>span,.lab-exam-readiness-footer button{display:inline-flex;align-items:center;gap:6px;font-size:9px;font-weight:800}
+.lab-exam-readiness-footer>span{color:var(--brand-primary)}
+.lab-exam-readiness-footer button{border:1px solid var(--border);border-radius:9px;padding:7px 9px;background:var(--panel);color:var(--muted)}
+@media(max-width:580px){
+  .lab-exam-readiness-checks{grid-template-columns:minmax(0,1fr)}
+  .lab-exam-readiness-progress{width:42px;flex-basis:42px}
+}
