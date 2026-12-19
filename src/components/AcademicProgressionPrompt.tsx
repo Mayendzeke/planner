@@ -122,19 +122,32 @@ export default function AcademicProgressionPrompt({
             .sort((a, b) => b.ends_on.localeCompare(a.ends_on));
 
           if (completedSemesters.length) {
-            const period = completedSemesters[0];
-            candidate = {
-              key: "semester:" + period.id,
-              type: "semester",
-              title: period.title,
-              previousAcademicYear: previousYear,
-              nextAcademicYear: previousYear,
-              previousLevel: profile.level,
-              nextLevel: profile.level,
-              previousGrade: profile.grade,
-              nextGrade: profile.grade,
-              periodEnd: period.ends_on
-            };
+            let period: SemesterPeriod | undefined;
+            for (const candidatePeriod of completedSemesters) {
+              const key = "semester:" + candidatePeriod.id;
+              const { data: priorSemester, error: priorSemesterError } = await supabase
+                .from("student_academic_progression_history")
+                .select("id")
+                .eq("learner_id", learnerId)
+                .eq("transition_key", key)
+                .maybeSingle();
+              if (priorSemesterError) throw priorSemesterError;
+              if (!priorSemester) { period = candidatePeriod; break; }
+            }
+            if (period) {
+              candidate = {
+                key: "semester:" + period.id,
+                type: "semester",
+                title: period.title,
+                previousAcademicYear: previousYear,
+                nextAcademicYear: previousYear,
+                previousLevel: profile.level,
+                nextLevel: profile.level,
+                previousGrade: profile.grade,
+                nextGrade: profile.grade,
+                periodEnd: period.ends_on
+              };
+            }
           }
         } else {
           const currentYear = Number(today.slice(0, 4));
