@@ -1,0 +1,334 @@
+/* Study Space Student — simpler navigation and safer content fitting.
+   Keeps the liquid-glass character while giving the sidebar, drawer and quick bar clear jobs. */
+.app-shell,
+.app-shell > .sidebar,
+.app-shell > .main-area,
+.app-shell .page-content {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.app-shell {
+  min-width: 320px;
+  overflow-x: clip;
+}
+.app-shell > .sidebar.glass-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 18px 14px 13px;
+}
+.app-shell > .sidebar > .brand {
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 0 0 8px;
+}
+.app-shell > .sidebar > .nav-label,
+.app-shell > .sidebar > .workspace-label {
+  flex: 0 0 auto;
+  min-width: 0;
+  line-height: 1.3;
+}
+.app-shell > .sidebar > .sidebar-nav-slot {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.app-shell > .sidebar > .sidebar-nav-slot > .main-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb,var(--brand-primary) 32%,transparent) transparent;
+  padding: 0 4px 10px 0;
+  gap: 4px;
+}
+.app-shell > .sidebar > .sidebar-nav-slot > .main-nav::-webkit-scrollbar { width: 5px; }
+.app-shell > .sidebar > .sidebar-nav-slot > .main-nav::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: color-mix(in srgb,var(--brand-primary) 30%,transparent);
+}
+.app-shell .nav-group {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  margin: 0 0 9px;
+}
+.app-shell .nav-group-label {
+  min-width: 0;
+  padding: 8px 11px 3px;
+  font-size: 8px;
+  line-height: 1.35;
+  letter-spacing: 1.3px;
+}
+.app-shell .sidebar .nav-item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+  min-height: 40px;
+  height: auto;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  line-height: 1.25;
+  white-space: normal;
+}
+.app-shell .sidebar .nav-item svg {
+  flex: 0 0 18px;
+}
+.app-shell .sidebar .nav-item span {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+.app-shell .sidebar .nav-item.active {
+  border-color: color-mix(in srgb,var(--brand-primary) 30%,var(--border));
+  background: linear-gradient(110deg,color-mix(in srgb,var(--brand-primary) 13%,var(--panel-strong)),color-mix(in srgb,var(--brand-secondary) 9%,var(--panel)));
+  box-shadow: inset 3px 0 0 var(--brand-primary),0 5px 18px rgba(4,12,28,.08);
+}
+.app-shell .sidebar .nav-item.active svg { color: var(--brand-primary); }
+.app-shell > .sidebar > .workspace-label {
+  margin: 8px 9px 7px;
+}
+.app-shell > .sidebar > .profile-card {
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 0 0 10px;
+  padding: 10px 9px;
+  gap: 8px;
+}
+.app-shell > .sidebar > .profile-card > * { min-width: 0; }
+.app-shell > .sidebar > .profile-card .profile-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.app-shell > .sidebar > .profile-card .profile-copy strong,
+.app-shell > .sidebar > .profile-card .profile-copy span {
+  overflow-wrap: anywhere;
+}
+.app-shell > .sidebar > .profile-card .profile-student-number {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+}
+.app-shell > .sidebar > .sidebar-bottom {
+  display: grid;
+  flex: 0 0 auto;
+  min-width: 0;
+  gap: 5px;
+  margin-top: 0;
+  padding: 9px 0 0;
+  border-top: 1px solid var(--border);
+}
+.app-shell > .sidebar > .sidebar-bottom .nav-item {
+  min-height: 38px;
+  padding: 8px 10px;
+}
+.app-shell > .sidebar > .sidebar-bottom .offline-status {
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.app-shell .main-area,
+.app-shell .page-content {
+  min-width: 0;
+  max-width: 100%;
+}
+.app-shell .topbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  min-height: 68px;
+  height: auto;
+  gap: 9px 13px;
+  padding: 9px clamp(13px,2vw,24px);
+}
+.app-shell .topbar-brand-home { flex: 0 0 auto; }
+.app-shell .topbar-actions {
+  display: flex;
+  flex: 1 1 220px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  gap: 7px;
+}
+.app-shell .topbar-actions > * { min-width: 0; }
+.app-shell .topbar-actions .search-box {
+  flex: 1 1 185px;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.app-shell .page-content {
+  width: 100%;
+  padding-inline: clamp(13px,2.5vw,30px);
+  padding-bottom: 24px;
+}
+.app-shell .page-content > *,
+.app-shell .page-content [class*="grid"] > *,
+.app-shell .page-content [class*="row"] > * {
+  min-width: 0;
+}
+.app-shell .page-content h1,
+.app-shell .page-content h2,
+.app-shell .page-content h3,
+.app-shell .page-content p {
+  overflow-wrap: anywhere;
+}
+.app-shell .page-content .welcome-row,
+.app-shell .page-content .section-heading,
+.app-shell .page-content .panel-heading {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.app-shell .page-content .welcome-row > *,
+.app-shell .page-content .section-heading > * { min-width: 0; }
+.app-shell .page-content .panel,
+.app-shell .page-content .glass-panel,
+.app-shell .page-content .stat-card,
+.app-shell .page-content .focus-panel,
+.app-shell .page-content .week-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (min-width:761px) and (max-height:720px) {
+  .app-shell > .sidebar.glass-panel { padding-top: 12px; padding-bottom: 9px; }
+  .app-shell > .sidebar > .brand { margin-bottom: 5px; }
+  .app-shell > .sidebar > .profile-card { margin-bottom: 6px; padding: 8px; }
+  .app-shell .nav-group { margin-bottom: 5px; }
+  .app-shell .sidebar .nav-item { min-height: 36px; padding-top: 7px; padding-bottom: 7px; }
+}
+@media (max-width:760px) {
+  .app-shell > #student-navigation-drawer {
+    position: fixed;
+    z-index: 41;
+    inset: 0 auto 0 0;
+    width: min(320px,88vw);
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 16px 13px max(12px,env(safe-area-inset-bottom));
+    border-radius: 0 22px 22px 0;
+    overflow: hidden;
+    transform: translateX(-105%);
+    transition: transform .23s cubic-bezier(.2,.75,.25,1);
+    box-shadow: 18px 0 48px rgba(4,12,28,.28);
+  }
+  .app-shell > #student-navigation-drawer.sidebar-open { transform: translateX(0); }
+  .app-shell > #student-navigation-drawer .sidebar-nav-slot {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .app-shell > #student-navigation-drawer .profile-card {
+    margin-bottom: 8px;
+  }
+  .app-shell > .mobile-scrim {
+    position: fixed;
+    z-index: 40;
+    inset: 0;
+    background: rgba(3,8,20,.56);
+    backdrop-filter: blur(3px);
+  }
+  .app-shell > .main-area {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 calc(108px + env(safe-area-inset-bottom));
+  }
+  .app-shell > .main-area > .topbar {
+    min-height: 62px;
+    padding: 8px 13px;
+    gap: 8px;
+  }
+  .app-shell > .main-area > .topbar .topbar-brand-home {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+  }
+  .app-shell > .main-area > .topbar .topbar-actions {
+    flex: 1 1 180px;
+    width: auto;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .app-shell > .main-area > .topbar .search-box {
+    flex: 1 1 160px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .app-shell .page-content {
+    padding: 18px 13px 25px;
+  }
+  .app-shell .mobile-bottom-nav {
+    position: fixed;
+    z-index: 32;
+    left: 50%;
+    right: auto;
+    bottom: max(8px,env(safe-area-inset-bottom));
+    width: min(540px,calc(100vw - 22px));
+    min-height: 66px;
+    height: auto;
+    grid-template-columns: repeat(5,minmax(0,1fr)) !important;
+    gap: 3px;
+    padding: 7px 8px;
+    transform: translateX(-50%);
+    border: 1px solid color-mix(in srgb,var(--border) 86%,white);
+    border-radius: 20px;
+    background: linear-gradient(145deg,color-mix(in srgb,var(--panel-strong) 84%,transparent),color-mix(in srgb,var(--panel) 88%,transparent));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.34),0 14px 38px rgba(4,14,35,.24);
+    -webkit-backdrop-filter: blur(24px) saturate(155%);
+    backdrop-filter: blur(24px) saturate(155%);
+    overflow: hidden;
+  }
+  .app-shell .mobile-bottom-nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 48px;
+    gap: 4px;
+    padding: 5px 2px;
+    border-radius: 13px;
+    font-size: 8px;
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .app-shell .mobile-bottom-nav-item span {
+    max-width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .app-shell .mobile-bottom-nav-item.active {
+    border-color: color-mix(in srgb,var(--brand-primary) 27%,transparent);
+    background: color-mix(in srgb,var(--brand-primary) 13%,var(--panel-strong));
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22),0 3px 10px rgba(0,0,0,.08);
+  }
+  :root[data-theme="light"] .app-shell .mobile-bottom-nav {
+    border-color: rgba(10,25,49,.12);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.82),0 14px 34px rgba(10,25,49,.13);
+  }
+}
+@media (max-width:390px) {
+  .app-shell > .main-area > .topbar { padding-inline: 10px; }
+  .app-shell > .main-area > .topbar .topbar-actions { gap: 4px; }
+  .app-shell .mobile-bottom-nav { width: calc(100vw - 14px); padding: 5px; gap: 1px; }
+  .app-shell .mobile-bottom-nav-item { min-height: 45px; font-size: 7px; }
+  .app-shell .mobile-bottom-nav-item svg { width: 17px; height: 17px; }
+  .app-shell .page-content { padding-left: 11px; padding-right: 11px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-shell > #student-navigation-drawer,
+  .app-shell .mobile-bottom-nav,
+  .app-shell .sidebar .nav-item { transition: none !important; }
+}
