@@ -104,10 +104,10 @@ test("dense workspaces retain responsive and touch-scroll layouts", () => {
 });
 
 test("MIΛ keeps its approved interface, conversation history navigation and home return", () => {
-  assert.match(mia, /mia-exit-button/);
-  assert.match(mia, /aria-label=\{siswatiMode \? "Buyela ekhasini lasekhaya leStudySpace" : "Back to StudySpace home"\}/);
-  assert.match(mia, /className="mia-history-home"/);
-  assert.match(mia, /Search MIΛ history/);
+  assert.match(mia, /mia-back-button/);
+  assert.match(mia, /Return to previous page/);
+  assert.match(mia, /className="mia-history-new"/);
+  assert.match(mia, /Search conversations/);
   assert.match(styles, /\.app-shell:not\(\.app-shell-mia\)/);
 });
 
