@@ -1,3 +1,4 @@
+import LabExamReadinessPanel from "./LabExamReadinessPanel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -990,5 +991,7 @@ function AttemptRow({ attempt, onReview }: { attempt:LabAttempt; onReview:()=>vo
 }
 
 function EmptyState({ icon, title, text, action, onClick }: {icon:ReactNode;title:string;text:string;action:string;onClick:()=>void}) {
-  return <div className="lab-hub-empty"><span>{icon}</span><strong>{title}</strong><p>{text}</p><button type="button" className="lab-hub-primary small" onClick={onClick}>{action}</button></div>;
+  return <div className="lab-hub-empty"><span>{icon}</span><strong>{title}</strong><p>{text}</p><button type="button" className="lab-hub-primary small" onClick={onClick}>{action}</button>
+      <LabExamReadinessPanel />
+</div>;
 }
