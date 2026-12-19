@@ -506,7 +506,7 @@ async function main() {
       }
       if (destination === "MIΛ") {
         // MIΛ is intentionally full-screen and hides the main sidebar until the learner exits.
-        await page.getByRole("button", { name: "Back to StudySpace home" }).click();
+        await page.getByRole("button", { name: "Return to previous page" }).click();
         await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Overview");
       }
     }
@@ -531,7 +531,7 @@ async function main() {
       );
       await page.waitForFunction(() => !document.querySelector('[data-route-chunk-loading="true"]'));
       if (destination === "MIΛ") {
-        await page.getByRole("button", { name: "Back to StudySpace home" }).click();
+        await page.getByRole("button", { name: "Return to previous page" }).click();
         await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Overview");
       } else {
         await delay(350);
@@ -672,7 +672,7 @@ async function main() {
     await sidebar.getByRole("button", { name: "MIΛ", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
     assert.ok(await page.locator(".app-shell-mia").count(), "MIΛ should open within its existing full-screen experience.");
-    await page.getByRole("button", { name: "Back to StudySpace home" }).click();
+    await page.getByRole("button", { name: "Return to previous page" }).click();
     await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
 
     assert.equal(pageErrors.length, 0, `The browser reported uncaught runtime errors: ${pageErrors.join(" | ")}`);
