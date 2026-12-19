@@ -33,11 +33,26 @@ function contrastRatio(foreground, background) {
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
-test("approved light palette meets WCAG AA text contrast", () => {
+test("Student light and dark themes share the approved Study Space colour family", () => {
+  assert.match(css, /--bg:#0A1931/);
+  assert.match(css, /--bg2:#142B4A/);
+  assert.match(css, /--text:#EDF2FA/);
+  assert.match(css, /--violet:#927DF5/);
+  assert.match(css, /--mint:#70D7B6/);
+  assert.match(css, /--bg:#F4F0EC/);
+  assert.match(css, /--bg2:#EAE5DF/);
+  assert.match(css, /--brand-primary:#5D45C8/);
+  assert.match(css, /--brand-secondary:#26866e/);
+});
+
+test("approved light and dark palettes meet WCAG AA text contrast", () => {
   assert.ok(contrastRatio("#0A1931", "#F4F0EC") >= 4.5);
   assert.ok(contrastRatio("#5D45C8", "#F4F0EC") >= 4.5);
   assert.ok(contrastRatio("#F4F0EC", "#6B55D0") >= 4.5);
   assert.ok(contrastRatio("#F4F0EC", "#5D45C8") >= 4.5);
+  assert.ok(contrastRatio("#EDF2FA", "#0A1931") >= 4.5);
+  assert.ok(contrastRatio("#927DF5", "#0A1931") >= 4.5);
+  assert.ok(contrastRatio("#70D7B6", "#0A1931") >= 4.5);
 });
 
 test("Student typography uses the shared self-hosted DM Sans font without remote font providers", () => {
