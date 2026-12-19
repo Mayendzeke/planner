@@ -36,7 +36,7 @@ test("mobile quick navigation exposes five clear destinations and leaves MIΛ in
   assert.doesNotMatch(mobileNav, /MIΛ/);
   assert.match(app, /name: "MIΛ", icon: Brain/);
   assert.match(navStyles, /grid-template-columns: repeat\(5,minmax\(0,1fr\)\) !important/);
-  assert.match(mobileNav, /<Menu size=\{19\} \/>/);
+  assert.match(mobileNav, /<Menu size=\{19\}\/>/);
 });
 
 test("MIΛ exit and mobile navigation controls remain accessible", () => {
