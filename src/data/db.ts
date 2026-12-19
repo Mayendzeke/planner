@@ -179,7 +179,7 @@ export type CalendarEvent = {
 export type AcademicPeriod = {
   id: number;
   title: string;
-  kind: "Term" | "Holiday" | "Examination" | "Other";
+  kind: "Semester" | "Term" | "Holiday" | "Examination" | "Other";
   startDate: string;
   endDate: string;
   notes: string;
