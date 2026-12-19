@@ -1680,6 +1680,7 @@ export default function App() {
     <main ref={mainAreaRef} className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
       <header className="topbar" aria-label="Student workspace toolbar">
         {sidebarCollapsed && <button type="button" className="desktop-sidebar-reopen" aria-label="Expand sidebar" aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title="Expand sidebar" onClick={() => setSidebarCollapsed(false)}><ArrowRight size={18}/></button>}
+        <button type="button" className="icon-button mobile-menu-button" aria-label="Open menu" aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(true)}><Menu size={19}/></button>
         <button type="button" className="topbar-brand-home" onClick={() => navigateToPage("Overview")} aria-label="Study Space home" title="Study Space home">
           <img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space graduation cap"/>
         </button>
