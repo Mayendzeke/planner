@@ -55,6 +55,7 @@ const SubjectLabs = lazy(() => recoverableLazyImport(() => import("./components/
 const TodaySession = lazy(() => recoverableLazyImport(() => import("./components/TodaySession"), "components-todaysession"));
 const StudentFeedback = lazy(() => recoverableLazyImport(() => import("./components/StudentFeedback"), "components-studentfeedback"));
 const MiaChat = lazy(() => recoverableLazyImport(() => import("./components/MiaChat"), "components-miachat"));
+const AcademicProgressionPrompt = lazy(() => recoverableLazyImport(() => import("./components/AcademicProgressionPrompt"), "academic-progression-prompt"));
 const LanguageLearningHub = lazy(() => recoverableLazyImport(() => import("./components/LanguageLearningHub"), "components-languagelearninghub"));
 const StudentTimetable = lazy(() => recoverableLazyImport(() => import("./components/StudentTimetable"), "components-studenttimetable"));
 const StudentProgressPage = lazy(() => recoverableLazyImport(() => import("./components/StudentProgressPage"), "components-studentprogresspage"));
@@ -1890,6 +1891,7 @@ export default function App() {
         <button className="access-expiry-secondary" onClick={() => setTrialReminder(false)}>Continue studying</button>
       </section>
     </div>}
+    {profile && cloudUserId && profileProgressReady && !profileSetupPromptOpen && !expiredAccess && !accessLoading && !accessStatusError && termsAccepted === true && !adminAccountDetected && !googleRegistrationRequired && page !== "MIΛ" && <Suspense fallback={null}><AcademicProgressionPrompt key={cloudUserId} profile={profile} subjects={subjects} learnerId={cloudUserId} onProfileUpdated={next => { setProfile(next); setSyncRequested(value => value + 1); }} onReviewSubjects={() => navigateToPage("Subjects")} /></Suspense>}
     <AccessPromotionNotice ownerId={cloudUserId} theme={theme} visible={Boolean(isJanuaryAccessPromotionActive() && cloudUserId && profileProgressReady && !expiredAccess && !accessLoading && !accessStatusError && termsAccepted === true && !adminAccountDetected && !googleRegistrationRequired && !profileSetupPromptOpen)}/>
   </div>;
 }
