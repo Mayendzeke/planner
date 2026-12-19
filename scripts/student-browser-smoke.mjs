@@ -667,7 +667,9 @@ async function main() {
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Planner");
     await quickNav.getByRole("button", { name: "Tests", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Study & Exams");
-    await quickNav.getByRole("button", { name: "MIΛ", exact: true }).click();
+    await quickNav.getByRole("button", { name: "More", exact: true }).click();
+    assert.ok(await sidebar.evaluate((element) => element.classList.contains("sidebar-open")), "More should expose the full navigation drawer.");
+    await sidebar.getByRole("button", { name: "MIΛ", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
     assert.ok(await page.locator(".app-shell-mia").count(), "MIΛ should open within its existing full-screen experience.");
     await page.getByRole("button", { name: "Back to StudySpace home" }).click();
