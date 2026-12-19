@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, Home } from "lucide-react";
+import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, ArrowLeft } from "lucide-react";
 import "./MiaFullscreen.css";
 import { strFromU8, unzipSync } from "fflate";
 import * as pdfjs from "pdfjs-dist";
@@ -309,7 +309,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<MiaConversation[]>([]);
   const [historySearch, setHistorySearch] = useState("");
-  const [navigationOpenLocal, setNavigationOpenLocal] = useState(false);
+  const [navigationOpenLocal, setNavigationOpenLocal] = useState(() => window.matchMedia("(min-width: 761px)").matches);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
@@ -393,7 +393,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       setFlashcardIndex(0); setFlashcardFlipped(false);
       setConversationId(id); setMessages(restored.filter(row => !(row.role === "assistant" && extractFlashcards(row.content).length)));
       setSiswatiMode(restored.slice(-4).some(row => isSiSwatiActivity(row.content)));
-      setDraft([]); setError(""); setRestoreNotice(""); setNavigationOpenLocal(false);
+      setDraft([]); setError(""); setRestoreNotice("");
       keepTranscriptAtBottomRef.current = true;
     } catch (reason) {
       setHistoryError(reason instanceof Error ? reason.message : "This conversation could not be opened.");
@@ -655,46 +655,45 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
 
   function newChat() {
     keepTranscriptAtBottomRef.current = false;
-    setNavigationOpenLocal(false);
     setSiswatiMode(false);
     setConversationId(null); setMessages([]); setDraft([]); setError(""); setRestoreNotice(""); setSaved(false); setFlashcards([]); setFlashcardIndex(0); setFlashcardFlipped(false);
   }
 
-  return <section className={"mia-shell " + (isFloating ? "mia-floating-shell" : "mia-studio-shell")} aria-label={siswatiMode ? "Umsiti wekufundza weMIΛ" : "MIΛ learning assistant"}>
+  return <section className={"mia-shell " + (isFloating ? "mia-floating-shell" : "mia-studio-shell") + (!isFloating ? (navigationOpenLocal ? " mia-sidebar-expanded" : " mia-sidebar-collapsed") : "")} aria-label={siswatiMode ? "Umsiti wekufundza weMIΛ" : "MIΛ learning assistant"}>
     <header className="mia-header">
       <div className="mia-header-leading">
-        {onExit && <button type="button" className="mia-icon-button mia-exit-button" onClick={onExit} aria-label={siswatiMode ? "Buyela ekhasini lasekhaya leStudySpace" : "Back to StudySpace home"} title={siswatiMode ? "Buyela eStudySpace" : "Back to StudySpace"}><Home size={18}/><span>{siswatiMode ? "Buyela" : "Study Space"}</span></button>}
-        <button type="button" className="mia-icon-button mia-navigation-menu" onClick={() => setNavigationOpenLocal(true)} aria-expanded={navigationOpenLocal} aria-controls="mia-history-drawer" aria-label={siswatiMode ? "Vula imenyu yeMIΛ" : "Open MIΛ navigation"} title={siswatiMode ? "Vula imenyu" : "Open navigation"}><Menu size={19}/></button>
+        <button type="button" className="mia-icon-button mia-navigation-menu" onClick={() => setNavigationOpenLocal(value => !value)} aria-expanded={navigationOpenLocal} aria-controls="mia-history-drawer" aria-label={navigationOpenLocal ? "Collapse sidebar" : "Expand sidebar"} title={navigationOpenLocal ? "Collapse sidebar" : "Expand sidebar"}><Menu size={19}/></button>
         <div className="mia-brand-mark">Λ</div>
         <div className="mia-brand-copy"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WAKHO WEKUFUNDZA · IMODI YESISWATI" : "YOUR LEARNING COMPANION · STUDY SPACE"}</span></div>
       </div>
       <div className="mia-header-actions">
-        <button type="button" className="mia-icon-button mia-new-chat-button" onClick={newChat} title={siswatiMode ? "Cala incociswano lensha" : "New chat"} aria-label={siswatiMode ? "Cala incociswano lensha" : "Start a new chat"}><Plus size={17}/><span>{siswatiMode ? "Incociswano lensha" : "New chat"}</span></button>
+        {onExit && <button type="button" className="mia-icon-button mia-back-button" onClick={onExit} aria-label={siswatiMode ? "Buyela ekhasini lebelivuliwe" : "Return to previous page"} title={siswatiMode ? "Buyela ekhasini lebelivuliwe" : "Return to previous page"}><ArrowLeft size={17}/><span>{siswatiMode ? "Emuva" : "Back"}</span></button>}
         {onClose && <button type="button" className="mia-icon-button" onClick={onClose} aria-label={siswatiMode ? "Vala MIΛ" : "Close MIΛ"}><X size={18}/></button>}
       </div>
     </header>
-    {navigationOpenLocal && <div className="mia-navigation-layer">
-      <button type="button" className="mia-navigation-backdrop" aria-label={siswatiMode ? "Vala imenyu yeMIΛ" : "Close MIΛ navigation"} onClick={() => setNavigationOpenLocal(false)}/>
-      <aside id="mia-history-drawer" className="mia-history-drawer" aria-label={siswatiMode ? "Imenyu yeMIΛ nemlandvo wetincociswano" : "MIΛ navigation and conversation history"}>
-        <div className="mia-history-top"><div className="mia-history-brand"><span>Λ</span><div><strong>MIΛ</strong><small>STUDYSPACE</small></div></div><button type="button" className="mia-icon-button" onClick={() => setNavigationOpenLocal(false)} aria-label={siswatiMode ? "Vala imenyu" : "Close navigation"}><PanelLeftClose size={18}/></button></div>
-        <button type="button" className="mia-history-home" onClick={() => { setNavigationOpenLocal(false); onExit?.(); }}><Home size={16}/> {siswatiMode ? "Buyela eStudySpace" : "Back to StudySpace"}</button>
-        <button type="button" className="mia-history-new" onClick={newChat}><Plus size={17}/> {siswatiMode ? "Cala incociswano lensha" : "New chat"}</button>
-        <label className="mia-history-search"><Search size={16}/><input value={historySearch} onChange={event => setHistorySearch(event.target.value)} placeholder={siswatiMode ? "Funa tincociswano…" : "Search conversations…"} aria-label={siswatiMode ? "Funa umlando weMIΛ" : "Search MIΛ history"}/></label>
-        <div className="mia-history-section-label"><span>{siswatiMode ? "KWANYALO" : "RECENT"}</span><span>{conversations.length}</span></div>
-        <div className="mia-history-list">
-          {historyLoading && <div className="mia-history-empty">{siswatiMode ? "Kulayishwa tincociswano takho…" : "Loading your conversations…"}</div>}
-          {!historyLoading && conversations.filter(item => item.title.toLowerCase().includes(historySearch.trim().toLowerCase())).map(item => <div key={item.id} className={"mia-history-item" + (conversationId === item.id ? " is-current" : "")}>
-            {renamingId === item.id ? <form className="mia-history-rename" onSubmit={event => { event.preventDefault(); void saveConversationTitle(item.id); }}><input autoFocus value={renameValue} maxLength={80} onChange={event => setRenameValue(event.target.value)} aria-label={siswatiMode ? "Sihloko sencociswano" : "Conversation title"}/><button type="submit" aria-label={siswatiMode ? "Gcina sihloko" : "Save title"}>{siswatiMode ? "Gcina" : "Save"}</button><button type="button" onClick={() => setRenamingId(null)} aria-label={siswatiMode ? "Khansela kushintja libito" : "Cancel rename"}>×</button></form> : <>
-              <button type="button" className="mia-history-open" onClick={() => void openSavedConversation(item.id)} disabled={busy}><MessageCircle size={15}/><span>{item.title || "New MIΛ chat"}<small><Clock3 size={11}/> {new Date(item.updated_at).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</small></span></button>
-              <div className="mia-history-item-actions"><button type="button" onClick={() => {setRenamingId(item.id);setRenameValue(item.title);}} aria-label={siswatiMode ? "Shintja sihloko sencociswano" : "Rename conversation"} title={siswatiMode ? "Shintja libito" : "Rename"}><Pencil size={13}/></button><button type="button" onClick={() => void deleteSavedConversation(item.id)} aria-label={siswatiMode ? "Susa incociswano" : "Delete conversation"} title={siswatiMode ? "Susa" : "Delete"}><Trash2 size={13}/></button></div>
-            </>}
-          </div>)}
-          {!historyLoading && conversations.filter(item => item.title.toLowerCase().includes(historySearch.trim().toLowerCase())).length === 0 && <div className="mia-history-empty">{historySearch ? siswatiMode ? "Kute tincociswano letihambisana nalokufunile." : "No conversations match your search." : siswatiMode ? "Tincociswano takho titawuvela lapha nawucala kukhuluma naMIΛ." : "Your conversations will appear here after you chat with MIΛ."}</div>}
-        </div>
-        {historyError && <div className="mia-history-error" role="status">{historyError}<button type="button" onClick={() => setHistoryError("")}>{siswatiMode ? "Vala" : "Dismiss"}</button></div>}
-        <div className="mia-history-footer"><span className="mia-history-status-dot"/><span>{siswatiMode ? "Umlando wakho uyimfihlo ku-akhawunti yakho yeStudySpace" : "Your history is private to your StudySpace account"}</span></div>
-      </aside>
-    </div>}
+    <aside id="mia-history-drawer" className={"mia-history-drawer " + (navigationOpenLocal ? "is-expanded" : "is-collapsed")} aria-label={siswatiMode ? "Imenyu yeMIΛ nemlandvo wetincociswano" : "MIΛ conversations and navigation"}>
+      <div className="mia-history-top">
+        <div className="mia-history-brand"><span>Λ</span><div><strong>MIΛ</strong><small>STUDYSPACE</small></div></div>
+        <button type="button" className="mia-icon-button mia-sidebar-collapse" onClick={() => setNavigationOpenLocal(value => !value)} aria-label={navigationOpenLocal ? "Collapse sidebar" : "Expand sidebar"} title={navigationOpenLocal ? "Collapse sidebar" : "Expand sidebar"}><PanelLeftClose size={18}/></button>
+      </div>
+      <button type="button" className="mia-history-new" onClick={newChat} title={siswatiMode ? "Cala incociswano lensha" : "New chat"}><Plus size={17}/><span>{siswatiMode ? "Incociswano lensha" : "New chat"}</span></button>
+      <label className="mia-history-search" title={siswatiMode ? "Funa tincociswano" : "Search conversations"}><Search size={16}/><input value={historySearch} onChange={event => setHistorySearch(event.target.value)} placeholder={siswatiMode ? "Funa tincociswano…" : "Search conversations…"} aria-label={siswatiMode ? "Funa umlando weMIΛ" : "Search conversations"}/></label>
+      <div className="mia-history-section-label"><span>{siswatiMode ? "KWANYALO" : "RECENT"}</span><span>{conversations.length}</span></div>
+      <div className="mia-history-list">
+        {historyLoading && <div className="mia-history-empty">{siswatiMode ? "Kulayishwa tincociswano takho…" : "Loading your conversations…"}</div>}
+        {!historyLoading && conversations.filter(item => item.title.toLowerCase().includes(historySearch.trim().toLowerCase())).map(item => <div key={item.id} className={"mia-history-item" + (conversationId === item.id ? " is-current" : "")}>
+          {renamingId === item.id ? <form className="mia-history-rename" onSubmit={event => { event.preventDefault(); void saveConversationTitle(item.id); }}><input autoFocus value={renameValue} maxLength={80} onChange={event => setRenameValue(event.target.value)} aria-label={siswatiMode ? "Sihloko sencociswano" : "Conversation title"}/><button type="submit" aria-label={siswatiMode ? "Gcina sihloko" : "Save title"}>{siswatiMode ? "Gcina" : "Save"}</button><button type="button" onClick={() => setRenamingId(null)} aria-label={siswatiMode ? "Khansela kushintja libito" : "Cancel rename"}>×</button></form> : <>
+            <button type="button" className="mia-history-open" onClick={() => void openSavedConversation(item.id)} disabled={busy} title={item.title || "New MIΛ chat"}><MessageCircle size={15}/><span>{item.title || "New MIΛ chat"}<small><Clock3 size={11}/> {new Date(item.updated_at).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</small></span></button>
+            <div className="mia-history-item-actions"><button type="button" onClick={() => {setRenamingId(item.id);setRenameValue(item.title);}} aria-label={siswatiMode ? "Shintja sihloko sencociswano" : "Rename conversation"} title={siswatiMode ? "Shintja libito" : "Rename"}><Pencil size={13}/></button><button type="button" onClick={() => void deleteSavedConversation(item.id)} aria-label={siswatiMode ? "Susa incociswano" : "Delete conversation"} title={siswatiMode ? "Susa" : "Delete"}><Trash2 size={13}/></button></div>
+          </>}
+        </div>)}
+        {!historyLoading && conversations.filter(item => item.title.toLowerCase().includes(historySearch.trim().toLowerCase())).length === 0 && <div className="mia-history-empty">{historySearch ? siswatiMode ? "Kute tincociswano letihambisana nalokufunile." : "No conversations match your search." : siswatiMode ? "Tincociswano takho titawuvela lapha nawucala kukhuluma naMIΛ." : "Your conversations will appear here after you chat with MIΛ."}</div>}
+      </div>
+      {historyError && <div className="mia-history-error" role="status">{historyError}<button type="button" onClick={() => setHistoryError("")}>{siswatiMode ? "Vala" : "Dismiss"}</button></div>}
+      <div className="mia-history-footer"><span className="mia-history-status-dot"/><span>{siswatiMode ? "Umlando wakho uyimfihlo ku-akhawunti yakho yeStudySpace" : "Your history is private to your StudySpace account"}</span></div>
+    </aside>
+    <button type="button" className="mia-mobile-sidebar-scrim" onClick={() => setNavigationOpenLocal(false)} aria-label={siswatiMode ? "Vala imenyu yeMIΛ" : "Close conversation sidebar"}/>
+    <div className="mia-chat-main">
     <div className="mia-context-strip"><BookOpen size={14}/><span>{learnerLevel || (siswatiMode ? "Kufundza kwakho" : "Your learning")} · {learnerGrade || (siswatiMode ? "Libanga alikakhetswa" : "Grade not set")} · {learnerCurriculum || (siswatiMode ? "Kharikhulamu ayikakhetswa" : "Curriculum not set")}</span><span className="mia-context-dot"/> <span>{subjects.length} {siswatiMode ? "tifundvo" : "subjects"}</span></div>
     {learningNoticeVisible && <div className={"mia-learning-only-notice" + (learningNoticeFading ? " is-fading" : "")} role="note"><strong>{siswatiMode ? "Kusetjentiswa ekufundzeni kuphela." : "Educational use only."}</strong> {siswatiMode ? "Sebentisa MIΛ kuchaza tifundvo, kucondza umsebenti wasekhaya, kulungiselela tivivinyo nekukhuluma ngekufundza. Yakha uphindze wente tivivinyo letigcinwako kuStudy & Exams. Ungafaki emagama, tinombolo tebafundzi, imininingwane yekutsintsana noma lenye imininingwane yemuntfu." : "Use MIΛ for explanations, homework understanding, revision guidance and study conversations. Create and complete saved tests and examinations in Study & Exams. Do not enter names, Student IDs, contact details or other personal information."}</div>}
     {welcomeVisible && <div className={"mia-welcome-toast" + (welcomeFading ? " is-fading" : "")} role="status" aria-live="polite">
@@ -790,5 +789,6 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       <button type="submit" className="mia-send-button" disabled={busy || (!text.trim() && !attachment)} title={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")} aria-label={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")}>{busy?<LoaderCircle size={18} className="mia-spin"/>:<Send size={18}/>}</button>
     </form>
     <div className="mia-footnote">{siswatiMode ? "Kugcilisa ekufundzeni · Timphendvulo letimfisha · Lusito lwekufundza" : "Study-focused · Short answers · Learning support"}</div>
+    </div>
   </section>;
 }
