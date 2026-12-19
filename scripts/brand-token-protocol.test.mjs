@@ -20,5 +20,5 @@ test("dark and light themes use the shared StudySpace navy, platinum, purple and
   assert.match(css, /--bg2:#EAE5DF/);
   assert.match(css, /--brand-primary:#5D45C8/);
   assert.match(css, /--brand-primary-strong:#5D45C8/);
-  assert.match(css, /--brand-secondary:#26866e/);
+  assert.match(css, /--brand-secondary:#1C745D/);
 });
