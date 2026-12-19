@@ -13,10 +13,11 @@ const checks = [
 ];
 
 export default function LabExamReadinessPanel() {
-  const storageKey = "studyspace-lab-exam-readiness:" + (typeof window === "undefined" ? "default" : window.location.pathname);
+  const storageKey = "studyspace-lab-exam-readiness:" + (typeof window === "undefined" ? "default" : window.location.pathname + ":" + document.title);
   const [checked, setChecked] = useState<Record<string, boolean>>(() => {
+    if (typeof window === "undefined") return {};
     try {
-      return JSON.parse(localStorage.getItem(storageKey) || "{}") as Record<string, boolean>;
+      return JSON.parse(window.localStorage.getItem(storageKey) || "{}") as Record<string, boolean>;
     } catch {
       return {};
     }
@@ -26,7 +27,7 @@ export default function LabExamReadinessPanel() {
   const progress = Math.round((completed / checks.length) * 100);
 
   useEffect(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify(checked)); } catch { /* Progress remains available for this session. */ }
+    try { window.localStorage.setItem(storageKey, JSON.stringify(checked)); } catch { /* Progress remains available for this session. */ }
   }, [checked, storageKey]);
 
   return <section className="lab-exam-readiness" aria-label="Exam readiness checklist">
