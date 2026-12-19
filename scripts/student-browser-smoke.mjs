@@ -507,7 +507,7 @@ async function main() {
       if (destination === "MIΛ") {
         // MIΛ is intentionally full-screen and hides the main sidebar until the learner exits.
         await page.getByRole("button", { name: "Return to previous page" }).click();
-        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Overview");
+        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Languages");
       }
     }
 
@@ -532,7 +532,7 @@ async function main() {
       await page.waitForFunction(() => !document.querySelector('[data-route-chunk-loading="true"]'));
       if (destination === "MIΛ") {
         await page.getByRole("button", { name: "Return to previous page" }).click();
-        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Overview");
+        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Languages");
       } else {
         await delay(350);
         const geometry = await page.locator(".main-area").evaluate((element) => ({
