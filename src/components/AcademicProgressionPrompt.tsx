@@ -65,9 +65,7 @@ function makeSubjectSnapshot(subjects: Subject[], fallbackNames: string[]) {
   if (subjects.length) {
     return subjects.map(subject => ({
       id: String(subject.id),
-      name: subject.name,
-      color: subject.color,
-      createdAt: subject.createdAt
+      name: subject.name
     }));
   }
   return fallbackNames.map(name => ({ name }));
