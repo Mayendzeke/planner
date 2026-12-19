@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, type ReactNode, useCallback, useEffect, useM
 import {
   AlarmClock, ArrowDownRight, BookOpen, CalendarDays, Check, Cloud, RefreshCw, Gift,
   ChevronRight, CircleHelp, Clock3, Download, GraduationCap, ClipboardList, LayoutDashboard, LockKeyhole,
-  LifeBuoy, ArrowRight, Moon, Plus, Search, Settings2, Sparkles, Brain, Sun, Target, MessageCircle, FlaskConical,
+  LifeBuoy, ArrowRight, Menu, Moon, Plus, Search, Settings2, Sparkles, Brain, Sun, Target, MessageCircle, FlaskConical,
   Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy, Gamepad2, Trophy
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
@@ -264,6 +264,7 @@ export default function App() {
   const [editingTask, setEditingTask] = useState<number | null>(null);
   const [taskForm, setTaskForm] = useState<TaskForm>(blankTask);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const mobileMenuTriggerRef = useRef<HTMLElement | null>(null);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
   const [importMessage, setImportMessage] = useState("");
@@ -933,7 +934,7 @@ export default function App() {
   useEffect(() => {
     if (!mobileMenu) return;
     const drawer = document.getElementById("student-navigation-drawer");
-    const trigger = document.querySelector<HTMLElement>('.mobile-bottom-nav [aria-controls="student-navigation-drawer"]');
+    const trigger = mobileMenuTriggerRef.current ?? document.querySelector<HTMLElement>('.mobile-bottom-nav [aria-controls="student-navigation-drawer"]');
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -974,6 +975,7 @@ export default function App() {
       window.removeEventListener("keydown", closeOnEscape);
       window.removeEventListener("popstate", closeOnBack);
       if (trigger?.isConnected) trigger.focus();
+      mobileMenuTriggerRef.current = null;
     };
   }, [mobileMenu]);
 
@@ -1680,6 +1682,7 @@ export default function App() {
     <main ref={mainAreaRef} className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
       <header className="topbar" aria-label="Student workspace toolbar">
         {sidebarCollapsed && <button type="button" className="desktop-sidebar-reopen" aria-label="Expand sidebar" aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title="Expand sidebar" onClick={() => setSidebarCollapsed(false)}><ArrowRight size={18}/></button>}
+        <button type="button" className="icon-button mobile-menu-button" aria-label="Open menu" aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={(event) => { mobileMenuTriggerRef.current = event.currentTarget; setMobileMenu(true); }}><Menu size={19}/></button>
         <button type="button" className="topbar-brand-home" onClick={() => navigateToPage("Overview")} aria-label="Study Space home" title="Study Space home">
           <img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space graduation cap"/>
         </button>
@@ -1799,12 +1802,11 @@ export default function App() {
         { label: "Learn", page: "Learning Studio" as Page, icon: Target, active: ["Learning Studio", "Today's Session", "Subjects", "Labs", "Study Materials & Resources", "Reading Library", "Languages"].includes(page) },
         { label: "Planner", page: "Planner" as Page, icon: CalendarDays, active: ["Planner", "Timetable", "Academic Calendar"].includes(page) },
         { label: "Tests", page: "Study & Exams" as Page, icon: GraduationCap, active: page === "Study & Exams" },
-        { label: "MIΛ", page: "MIΛ" as Page, icon: Brain, active: false },
       ].map(item => <button type="button" key={item.label} className={"mobile-bottom-nav-item" + (item.active ? " active" : "")} aria-current={item.active ? "page" : undefined} onClick={() => navigateToPage(item.page)}>
         <item.icon size={19}/><span>{item.label}</span>
       </button>)}
-      <button type="button" className={"mobile-bottom-nav-item ss-motion-gooey" + (mobileMenu ? " active" : "")} aria-label={mobileMenu ? "Close menu" : "Open menu"} title={mobileMenu ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={() => setMobileMenu(value => !value)}>
-        {mobileMenu ? <X size={19}/> : <ArrowRight size={19}/>}<span>More</span>
+      <button type="button" className={"mobile-bottom-nav-item ss-motion-gooey" + (mobileMenu ? " active" : "")} aria-label={mobileMenu ? "Close More menu" : "More"} title={mobileMenu ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={(event) => { mobileMenuTriggerRef.current = event.currentTarget; setMobileMenu(value => !value); }}>
+        {mobileMenu ? <X size={19}/> : <Menu size={19}/>}<span>More</span>
       </button>
     </nav>}
     {globalSearchOpen&&<div className="global-search-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setGlobalSearchOpen(false);}}>

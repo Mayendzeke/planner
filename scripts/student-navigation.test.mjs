@@ -6,7 +6,8 @@ const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 const miaStyles = readFileSync(new URL("../src/components/MiaFullscreen.css", import.meta.url), "utf8");
-const navStyles = readFileSync(new URL("../src/student-navigation-premium.css", import.meta.url), "utf8");
+const navStyles = readFileSync(new URL("../src/navigation-experience.css", import.meta.url), "utf8");
+const mobileNav = app.slice(app.indexOf('<nav className="mobile-bottom-nav"'), app.indexOf("</nav>", app.indexOf('<nav className="mobile-bottom-nav"')));
 
 test("MIΛ provides a persistent return path to the student dashboard", () => {
   assert.match(app, /onExit=\{\(\) => \{ navigateToPage\("Overview"\); setMobileMenu\(false\); \}\}/);
@@ -27,12 +28,16 @@ test("SiSwati language learning is available in the LEARN navigation group", () 
   assert.match(app, /name: "Languages", icon: Languages/);
 });
 
-test("mobile quick navigation exposes core student destinations and More", () => {
+test("mobile quick navigation exposes five clear destinations and leaves MIΛ in the Learn sidebar", () => {
   assert.match(app, /className="mobile-bottom-nav"/);
-  for (const label of ["Home", "Learn", "Planner", "Tests", "MIΛ", "More"]) {
-    assert.ok(app.includes('label: "' + label + '"') || app.includes("<span>" + label + "</span>"), "Missing mobile destination: " + label);
+  for (const label of ["Home", "Learn", "Planner", "Tests", "More"]) {
+    assert.ok(mobileNav.includes('label: "' + label + '"') || mobileNav.includes("<span>" + label + "</span>"), "Missing mobile destination: " + label);
   }
-  assert.match(navStyles, /\.mobile-bottom-nav[\s\S]*?grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/);
+  assert.doesNotMatch(mobileNav, /MIΛ/);
+  assert.match(mobileNav, /aria-label=\{mobileMenu \? "Close More menu" : "More"\}/);
+  assert.match(app, /name: "MIΛ", icon: Brain/);
+  assert.match(navStyles, /grid-template-columns: repeat\(5,minmax\(0,1fr\)\) !important/);
+  assert.match(mobileNav, /<Menu size=\{19\}\/>/);
 });
 
 test("MIΛ exit and mobile navigation controls remain accessible", () => {
@@ -46,3 +51,31 @@ test("Games are in Practise and levels and referrals are in Progress", () => {
   assert.match(app, /label: "PRACTISE", names: \["Study & Exams", "Games"\]/);
   assert.match(app, /label: "PROGRESS", names: \["Progress", "My Level & Badges", "Rewards & referrals"\]/);
 });
+
+test("Student sidebar scrolls independently while profile and offline status stay anchored", () => {
+  assert.match(navStyles, /sidebar-nav-slot[\s\S]*?overflow-y: auto/);
+  assert.match(navStyles, /sidebar-bottom[\s\S]*?border-top: 1px solid var\(--border\)/);
+  assert.match(navStyles, /max-height: 100dvh/);
+});
+
+test("Student floating navigation and page content respect mobile safe areas and wrapping", () => {
+  assert.match(navStyles, /env\(safe-area-inset-bottom\)/);
+  assert.match(navStyles, /overflow-wrap: anywhere/);
+  assert.match(navStyles, /min-width: 0/);
+  assert.match(navStyles, /width: min\(540px,calc\(100vw - 22px\)\)/);
+});
+
+test("Student topbar drawer fallback is visible on mobile and hidden on desktop", () => {
+  assert.match(navStyles, /@media \(max-width:760px\)[\s\S]*?\.topbar \.mobile-menu-button\s*\{\s*display:\s*grid !important/s);
+  assert.match(navStyles, /@media \(min-width:761px\)[\s\S]*?\.topbar \.mobile-menu-button\s*\{\s*display:\s*none !important/s);
+  assert.match(app, /className="icon-button mobile-menu-button" aria-label="Open menu"/);
+});
+
+
+test("Student drawer restores keyboard focus to the control that opened it", () => {
+  assert.match(app, /mobileMenuTriggerRef = useRef<HTMLElement \| null>\(null\)/);
+  assert.match(app, /mobileMenuTriggerRef\.current = event\.currentTarget/);
+  assert.match(app, /mobileMenuTriggerRef\.current \?\? document\.querySelector/);
+  assert.match(app, /if \(trigger\?\.isConnected\) trigger\.focus\(\)/);
+});
+
