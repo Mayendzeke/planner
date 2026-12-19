@@ -39,7 +39,7 @@ export default function GamesHub({ profile, ownerId }: { profile: Partial<Studen
   const [availabilityRetry, setAvailabilityRetry] = useState(0);
   const [practiceCount, setPracticeCount] = useState(0);
   const profileAge = useMemo(() => ageOnEswatiniDate(profile?.dateOfBirth), [profile?.dateOfBirth]);
-  const outsideReviewedAgeRange = profileAge !== null && (profileAge < 9 || profileAge > 17);
+  const belowMinimumAge = profileAge !== null && profileAge < 9;
 
   useEffect(() => setBand(autoBand), [autoBand]);
   useEffect(() => { void getPracticeHistory().then(records => setPracticeCount(records.length)).catch(() => setPracticeCount(0)); }, []);
@@ -115,8 +115,8 @@ export default function GamesHub({ profile, ownerId }: { profile: Partial<Studen
         <p className="gm-muted">{practiceCount} practice round{practiceCount === 1 ? "" : "s"} saved on this device.</p>
         {availabilityStatus === "loading" && <p className="gm-muted" role="status">Checking the approved game catalogue with Study Space…</p>}
         {availabilityStatus === "error" && <p className="gm-muted" role="status">{availabilityError} <button type="button" className="secondary-button" onClick={() => setAvailabilityRetry(value => value + 1)}>Retry check</button></p>}
-        {availabilityStatus === "ready" && outsideReviewedAgeRange && <p className="gm-muted" role="status">All 12 educational game banks are approved for the reviewed age range of 9–17. Your recorded age is outside that review range, so the games remain available in practice mode; server-verified XP rounds require separately reviewed content for your age group.</p>}
-        {availabilityStatus === "ready" && !outsideReviewedAgeRange && <p className="gm-muted" role="status">{scoredCount(verifiedAvailability)} of 12 educational games currently have approved, age-matched verified content. Verified rounds award XP only after server checking. The currently approved question bank covers ages 9–17.</p>}
+        {availabilityStatus === "ready" && belowMinimumAge && <p className="gm-muted" role="status">Educational game challenges start at age 9. You can still use the offline practice activities where your account permits; verified XP rounds require an eligible learner profile.</p>}
+        {availabilityStatus === "ready" && !belowMinimumAge && <p className="gm-muted" role="status">{scoredCount(verifiedAvailability)} of 12 educational games have approved, server-verified question banks. The minimum player age is 9; there is no upper-age limit, so adult learners can play too. Choose the difficulty band that suits you.</p>}
       </div>
 
       <h2 className="gm-section">Educational games</h2>
