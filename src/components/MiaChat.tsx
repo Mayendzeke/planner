@@ -662,7 +662,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   return <section className={"mia-shell " + (isFloating ? "mia-floating-shell" : "mia-studio-shell") + (!isFloating ? (navigationOpenLocal ? " mia-sidebar-expanded" : " mia-sidebar-collapsed") : "")} aria-label={siswatiMode ? "Umsiti wekufundza weMIΛ" : "MIΛ learning assistant"}>
     <header className="mia-header">
       <div className="mia-header-leading">
-        <button type="button" className="mia-icon-button mia-navigation-menu" onClick={() => setNavigationOpenLocal(value => !value)} aria-expanded={navigationOpenLocal} aria-controls="mia-history-drawer" aria-label={navigationOpenLocal ? "Collapse sidebar" : "Expand sidebar"} title={navigationOpenLocal ? "Collapse sidebar" : "Expand sidebar"}><Menu size={19}/></button>
+        <button type="button" className="mia-icon-button mia-navigation-menu" onClick={() => setNavigationOpenLocal(value => !value)} aria-expanded={navigationOpenLocal} aria-controls="mia-history-drawer" aria-label={navigationOpenLocal ? (siswatiMode ? "Fihla imenyu yeMIΛ" : "Collapse sidebar") : (siswatiMode ? "Vula imenyu yeMIΛ" : "Expand sidebar")} title={navigationOpenLocal ? (siswatiMode ? "Fihla imenyu yeMIΛ" : "Collapse sidebar") : (siswatiMode ? "Vula imenyu yeMIΛ" : "Expand sidebar")}><Menu size={19}/></button>
         <div className="mia-brand-mark">Λ</div>
         <div className="mia-brand-copy"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WAKHO WEKUFUNDZA · IMODI YESISWATI" : "YOUR LEARNING COMPANION · STUDY SPACE"}</span></div>
       </div>
