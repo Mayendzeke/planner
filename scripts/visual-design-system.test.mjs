@@ -62,6 +62,6 @@ test("Student typography uses the shared self-hosted DM Sans font without remote
 });
 test("Student light palette keeps accessible purple text and dark purple controls", () => {
   assert.match(css, /--bg:#F4F0EC/);
-  assert.match(css, /--violet:#5d45c8/);
+  assert.match(css, /--violet:#5D45C8/);
   assert.match(css, /linear-gradient\(135deg,#6B55D0,#5d45c8\)/);
 });
