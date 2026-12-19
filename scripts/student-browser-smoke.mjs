@@ -359,7 +359,7 @@ async function main() {
     await page.getByRole("button", { name: "Close preview", exact: true }).click();
 
     await sidebar.getByRole("button", { name: "Overview", exact: true }).click();
-    await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Overview");
+    await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Languages");
 
     const readShellGeometry = () => page.evaluate(() => {
       const rect = (selector) => {
