@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Plus, Trash2, AlertCircle, CalendarRange } from "lucide-react";
 import { plannerDb, type AcademicPeriod } from "../data/db";
 
-const kinds: AcademicPeriod["kind"][] = ["Term", "Holiday", "Examination", "Other"];
+const kinds: AcademicPeriod["kind"][] = ["Semester", "Term", "Holiday", "Examination", "Other"];
 const emptyForm = { title: "", kind: "Term" as AcademicPeriod["kind"], startDate: "", endDate: "", notes: "" };
 
 function dateText(value: string) {
@@ -72,16 +72,16 @@ export default function AcademicCalendar() {
   return <section className="academic-calendar-stack">
     <section className="glass-panel academic-calendar-intro">
       <div className="academic-calendar-icon"><CalendarRange size={21}/></div>
-      <div><h2>Academic year at a glance</h2><p>Record your school terms, holidays and examination periods. Dates are saved on this device and synchronised to your Studyspace account when online.</p></div>
+      <div><h2>Your academic calendar</h2><p>Record terms, holidays, examinations and university or college semesters. For tertiary study, add each Semester with the end date from your own institution or campus calendar. Study Space uses that date to prompt you to review your modules. Full-time programmes commonly use two semesters a year and some part-time structures use four, but dates vary by institution and study mode.</p></div>
       <button className="primary-button" onClick={() => { setError(""); setOpen(value => !value); }}><Plus size={16}/>{open ? "Close form" : "Add period"}</button>
     </section>
 
     {error && <div className="alert error-alert" role="alert"><AlertCircle size={16}/>{error}</div>}
 
     {open && <section className="glass-panel academic-period-form">
-      <div className="section-heading"><div><h2>Add an academic period</h2><p>Use the dates shown on your institution's official calendar.</p></div></div>
+      <div className="section-heading"><div><h2>Add an academic period</h2><p>Use the dates shown on your institution's official calendar. For university or college study, choose Semester and add each semester separately.</p></div></div>
       <form onSubmit={event => void save(event)}>
-        <label className="field-label">Period name<input autoFocus required maxLength={100} value={form.title} onChange={event => setForm(current => ({ ...current, title: event.target.value }))} placeholder="e.g. Term 1, Mid-year holiday"/></label>
+        <label className="field-label">Period name<input autoFocus required maxLength={100} value={form.title} onChange={event => setForm(current => ({ ...current, title: event.target.value }))} placeholder="e.g. Semester 1, Term 1, Mid-year holiday"/></label>
         <div className="form-grid">
           <label className="field-label">Type<select value={form.kind} onChange={event => setForm(current => ({ ...current, kind: event.target.value as AcademicPeriod["kind"] }))}>{kinds.map(kind => <option key={kind}>{kind}</option>)}</select></label>
           <label className="field-label">Start date<input type="date" required value={form.startDate} onChange={event => setForm(current => ({ ...current, startDate: event.target.value }))}/></label>
