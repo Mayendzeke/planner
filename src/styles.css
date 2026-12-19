@@ -4544,8 +4544,6 @@ textarea:focus-visible {
 :root[data-theme="light"] .task-modal{background:#F0ECE6}
 :root[data-theme="light"] .sidebar .nav-label{color:#66728A}
 :root[data-theme="light"] .mobile-bottom-nav{
-  display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
   border-color:rgba(10,25,49,.16)!important;
   background:linear-gradient(145deg,rgba(240,236,230,.97),rgba(230,225,218,.96))!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.40),0 14px 38px rgba(10,25,49,.13)!important;
@@ -4676,8 +4674,6 @@ textarea:focus-visible {
   box-shadow:inset 3px 0 0 var(--brand-primary);
 }
 :root[data-theme="dark"] .mobile-bottom-nav{
-  display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
   border-color:rgba(228,236,248,.13)!important;
   background:linear-gradient(145deg,rgba(25,45,72,.97),rgba(10,25,49,.96))!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 14px 38px rgba(0,0,0,.32)!important;
