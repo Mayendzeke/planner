@@ -76,14 +76,14 @@ test("MIΛ is mounted behind a recoverable render boundary and tolerates stale l
 
 test("MIΛ has its own left-side history drawer without the blocking app-wide blur overlay", () => {
   assert.match(mia, /aria-expanded=\{navigationOpenLocal\} aria-controls="mia-history-drawer"/);
-  assert.match(mia, /className="mia-navigation-layer"/);
-  assert.match(mia, /className="mia-history-drawer"/);
-  assert.match(mia, /className="mia-navigation-backdrop"/);
+  assert.match(mia, /className=\{"mia-history-drawer "/);
+  assert.match(mia, /mia-history-drawer/);
+  assert.match(mia, /className="mia-mobile-sidebar-scrim"/);
   assert.match(mia, /Search conversations/);
   assert.match(mia, /openSavedConversation/);
   assert.match(mia, /saveConversationTitle/);
   assert.match(mia, /deleteSavedConversation/);
-  assert.match(miaLayout, /\.mia-navigation-layer/);
+  assert.match(miaLayout, /grid-template-columns:272px minmax\(0,1fr\)/);
   assert.match(miaLayout, /pointer-events:auto/);
   assert.match(miaLayout, /\.mia-history-drawer/);
   assert.doesNotMatch(app, /navigationOpen=\{mobileMenu\} onMenuClick=/);
