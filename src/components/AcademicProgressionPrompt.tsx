@@ -141,8 +141,8 @@ export default function AcademicProgressionPrompt({
         } else {
           const currentYear = Number(today.slice(0, 4));
           const savedYear = String(profile.academicYear || "").trim();
-          const savedYearTokens = savedYear.match(/20\\d{2}/g) ?? [];
-          if (currentYear >= 2027 && !savedYearTokens.includes(String(currentYear))) {
+          const savedYearNumber = Number(savedYear.match(/20\\d{2}/)?.[0] ?? 0);
+          if (savedYearNumber > 0 && savedYearNumber < currentYear) {
             const previousYear = savedYear || String(currentYear - 1);
             candidate = {
               key: "school-year:" + previousYear + "->" + currentYear,
@@ -235,7 +235,7 @@ export default function AcademicProgressionPrompt({
         grade: nextGrade,
         subjects: savedSubjects.length ? savedSubjects : profile.subjects
       };
-      localStorage.setItem("studyspace-profile:" + learnerId, JSON.stringify(updatedProfile));
+      try { localStorage.setItem("studyspace-profile:" + learnerId, JSON.stringify(updatedProfile)); } catch { /* Database history is the authoritative snapshot. */ }
       onProfileUpdated(updatedProfile);
       setTransition(null);
       if (subjectChoice === "review") onReviewSubjects();
