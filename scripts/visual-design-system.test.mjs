@@ -42,7 +42,7 @@ test("Student light and dark themes share the approved Study Space colour family
   assert.match(css, /--bg:#F4F0EC/);
   assert.match(css, /--bg2:#EAE5DF/);
   assert.match(css, /--brand-primary:#5D45C8/);
-  assert.match(css, /--brand-secondary:#26866e/);
+  assert.match(css, /--brand-secondary:#1C745D/);
 });
 
 test("approved light and dark palettes meet WCAG AA text contrast", () => {
