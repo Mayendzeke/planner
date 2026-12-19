@@ -168,6 +168,7 @@ export default function App() {
     if (nextPage === "MIΛ" && currentPage !== "MIΛ") miaReturnPageRef.current = currentPage;
     currentPageRef.current = nextPage;
     startTransition(() => setPage(nextPage));
+    setMobileMenu(false);
   }, []);
   const mainAreaRef = useRef<HTMLElement | null>(null);
 
