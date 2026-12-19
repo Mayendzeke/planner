@@ -891,3 +891,16 @@
   .app-shell-mia .mia-exit-button span { display:none; }
   .app-shell-mia .mia-header-leading { gap:6px; }
 }
+
+
+/* Clear, always-visible return control so MIA never traps the learner in its tab. */
+.app-shell-mia .mia-header-actions{gap:8px;flex-wrap:nowrap;min-width:0}
+.app-shell-mia .mia-back-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 11px;border:1px solid var(--border);border-radius:11px;background:var(--panel);color:var(--text);white-space:nowrap}
+.app-shell-mia .mia-back-button span{font-size:10px;font-weight:750}
+.app-shell-mia .mia-back-button:hover{border-color:var(--brand-primary);background:color-mix(in srgb,var(--brand-primary) 8%,var(--panel))}
+@media(max-width:480px){
+  .app-shell-mia .mia-header-actions{gap:5px}
+  .app-shell-mia .mia-back-button{width:36px;padding:0}
+  .app-shell-mia .mia-back-button span{display:none}
+  .app-shell-mia .mia-new-chat-button span{display:none}
+}
