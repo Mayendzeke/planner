@@ -9,10 +9,10 @@ const miaStyles = readFileSync(new URL("../src/components/MiaFullscreen.css", im
 const navStyles = readFileSync(new URL("../src/student-navigation-premium.css", import.meta.url), "utf8");
 
 test("MIΛ provides a persistent return path to the student dashboard", () => {
-  assert.match(app, /onExit=\{\(\) => \{ navigateToPage\("Overview"\); setMobileMenu\(false\); \}\}/);
-  assert.match(mia, /aria-label=\{siswatiMode \? "Buyela ekhasini lasekhaya leStudySpace" : "Back to StudySpace home"\}/);
-  assert.match(mia, /Back to StudySpace/);
-  assert.match(miaStyles, /\.mia-exit-button/);
+  assert.match(app, /miaReturnPageRef\.current\|\|"Overview"/);
+  assert.match(mia, /aria-label=\{navigationOpenLocal \? "Collapse sidebar" : "Expand sidebar"\}/);
+  assert.match(mia, /Return to previous page/);
+  assert.match(miaStyles, /\.mia-back-button/);
 });
 
 test("student sidebar navigation is grouped by learning task", () => {
@@ -36,7 +36,7 @@ test("mobile quick navigation exposes core student destinations and More", () =>
 });
 
 test("MIΛ exit and mobile navigation controls remain accessible", () => {
-  assert.match(mia, /title=\{siswatiMode \? "Buyela eStudySpace" : "Back to StudySpace"\}/);
+  assert.match(mia, /title=\{siswatiMode \? "Buyela ekhasini lebelivuliwe" : "Return to previous page"\}/);
   assert.match(app, /aria-controls="student-navigation-drawer"/);
   assert.match(app, /aria-label="Quick navigation"/);
 });
