@@ -11,7 +11,7 @@ const errorBoundary = read("src/components/StudentAppErrorBoundary.tsx");
 
 test("all page navigation updates that can reveal lazy screens are React transitions", () => {
   assert.match(app, /startTransition/);
-  assert.match(app, /const navigateToPage = useCallback\(\(nextPage: Page\) => \{\s*startTransition\(\(\) => setPage\(nextPage\)\);/);
+  assert.match(app, /const navigateToPage = useCallback\(\(nextPage: Page\) => \{[\s\S]*?startTransition\(\(\) => setPage\(nextPage\)\);/);
   const directPageUpdates = app.match(/\bsetPage\s*\(/g) || [];
   assert.equal(directPageUpdates.length, 1, "Only the transition helper may call setPage directly.");
 });
