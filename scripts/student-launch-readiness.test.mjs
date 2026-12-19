@@ -16,7 +16,7 @@ test("student navigation places learning links before the profile card", () => {
   assert.match(app, /className="desktop-sidebar-toggle".*?<X size=\{17\}/s);
   assert.match(app, /className="desktop-sidebar-reopen".*?<ArrowRight size=\{18\}/s);
   assert.ok(app.includes("mobileMenu ? <X size={19}/> : <Menu size={19}/>"));
-  assert.match(app, /aria-label=\{mobileMenu \? "Close menu" : "Open menu"\}/);
+  assert.match(app, /aria-label=\{mobileMenu \? "Close More menu" : "More"\}/);
 });
 
 test("student privacy controls explain that no optional providers are active", () => {
