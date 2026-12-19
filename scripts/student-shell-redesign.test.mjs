@@ -40,7 +40,11 @@ test("student toolbar is clean and keeps only essential controls", () => {
   assert.match(header, /brand-logo-image/);
   assert.match(navStyles, /@media \(min-width: 761px\)[\s\S]*?topbar-brand-home[\s\S]*?display: none !important/);
   assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?topbar-brand-home[\s\S]*?display: inline-flex !important/);
-  assert.doesNotMatch(header, /desktop-sidebar-toggle|mobile-menu-button|hamburger|menu-button/);
+  assert.match(header, /className="icon-button mobile-menu-button"/);
+  assert.match(header, /aria-label="Open menu"/);
+  assert.match(appStyles, /\.mobile-menu-button\{display:none\}/);
+  assert.match(appStyles, /@media\(max-width:760px\)[\s\S]*?\.mobile-menu-button\{display:grid/);
+  assert.doesNotMatch(header, /desktop-sidebar-toggle|hamburger/);
 });
 
 test("route transitions are subtle and respect reduced motion", () => {
