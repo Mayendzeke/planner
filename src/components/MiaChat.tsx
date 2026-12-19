@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, Home } from "lucide-react";
+import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, ArrowLeft } from "lucide-react";
 import "./MiaFullscreen.css";
 import { strFromU8, unzipSync } from "fflate";
 import * as pdfjs from "pdfjs-dist";
@@ -669,6 +669,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
         <div className="mia-brand-copy"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WAKHO WEKUFUNDZA · IMODI YESISWATI" : "YOUR LEARNING COMPANION · STUDY SPACE"}</span></div>
       </div>
       <div className="mia-header-actions">
+        {onExit && <button type="button" className="mia-icon-button mia-back-button" onClick={onExit} aria-label={siswatiMode ? "Buyela ekhasini lebelivuliwe" : "Return to previous page"} title={siswatiMode ? "Buyela ekhasini lebelivuliwe" : "Return to previous page"}><ArrowLeft size={17}/><span>{siswatiMode ? "Emuva" : "Back"}</span></button>}
         <button type="button" className="mia-icon-button mia-new-chat-button" onClick={newChat} title={siswatiMode ? "Cala incociswano lensha" : "New chat"} aria-label={siswatiMode ? "Cala incociswano lensha" : "Start a new chat"}><Plus size={17}/><span>{siswatiMode ? "Incociswano lensha" : "New chat"}</span></button>
         {onClose && <button type="button" className="mia-icon-button" onClick={onClose} aria-label={siswatiMode ? "Vala MIΛ" : "Close MIΛ"}><X size={18}/></button>}
       </div>
@@ -677,7 +678,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       <button type="button" className="mia-navigation-backdrop" aria-label={siswatiMode ? "Vala imenyu yeMIΛ" : "Close MIΛ navigation"} onClick={() => setNavigationOpenLocal(false)}/>
       <aside id="mia-history-drawer" className="mia-history-drawer" aria-label={siswatiMode ? "Imenyu yeMIΛ nemlandvo wetincociswano" : "MIΛ navigation and conversation history"}>
         <div className="mia-history-top"><div className="mia-history-brand"><span>Λ</span><div><strong>MIΛ</strong><small>STUDYSPACE</small></div></div><button type="button" className="mia-icon-button" onClick={() => setNavigationOpenLocal(false)} aria-label={siswatiMode ? "Vala imenyu" : "Close navigation"}><PanelLeftClose size={18}/></button></div>
-        <button type="button" className="mia-history-home" onClick={() => { setNavigationOpenLocal(false); onExit?.(); }}><Home size={16}/> {siswatiMode ? "Buyela eStudySpace" : "Back to StudySpace"}</button>
+        <button type="button" className="mia-history-home" onClick={() => { setNavigationOpenLocal(false); onExit?.(); }}><ArrowLeft size={16}/> {siswatiMode ? "Buyela ekhasini lebelivuliwe" : "Return to previous page"}</button>
         <button type="button" className="mia-history-new" onClick={newChat}><Plus size={17}/> {siswatiMode ? "Cala incociswano lensha" : "New chat"}</button>
         <label className="mia-history-search"><Search size={16}/><input value={historySearch} onChange={event => setHistorySearch(event.target.value)} placeholder={siswatiMode ? "Funa tincociswano…" : "Search conversations…"} aria-label={siswatiMode ? "Funa umlando weMIΛ" : "Search MIΛ history"}/></label>
         <div className="mia-history-section-label"><span>{siswatiMode ? "KWANYALO" : "RECENT"}</span><span>{conversations.length}</span></div>
