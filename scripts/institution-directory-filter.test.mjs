@@ -29,7 +29,8 @@ test("profile editing filters verified directory suggestions by the learner's ed
 });
 
 test("unlisted schools can still be entered manually without blocking registration", () => {
-  assert.match(onboarding, /You can still enter the name manually/);
+  assert.match(onboarding, /<InstitutionPicker/);
+  assert.match(picker, /You can still enter the school name yourself/);
   assert.match(picker, /enter your institution manually/);
   assert.match(profile, /<InstitutionPicker/);
 });
