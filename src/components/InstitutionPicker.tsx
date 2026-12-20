@@ -6,6 +6,7 @@ export type InstitutionSuggestion = {
   institution_type: string;
   region: string | null;
   town: string | null;
+  metadata?: Record<string, unknown> | null;
 };
 
 type Props = {
