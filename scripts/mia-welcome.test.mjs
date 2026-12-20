@@ -57,7 +57,7 @@ test("MIΛ workspace styling has a considered responsive hierarchy", () => {
 
 test("the composer makes its keyboard behaviour and personal-data reminder clear", () => {
   assert.match(mia, /Study-focused support · Never share personal details/);
-  assert.match(mia, /Enter to send · Shift\+Enter for a new line/);
+  assert.match(mia, /Enter to send · Shift \+ Enter for a new line/);
 });
 
 test("the student chat client does not display an artificial rolling daily allowance", () => {
