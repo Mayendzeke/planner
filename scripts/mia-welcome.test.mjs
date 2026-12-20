@@ -76,10 +76,12 @@ test("MIΛ resets a new conversation to the top and opens its full history rail 
   assert.match(mia, /transcriptResetToken/);
   assert.match(mia, /setTranscriptResetToken\(value => value \+ 1\)/);
   assert.match(mia, /scrollRef\.current\?\.scrollTo\(\{ top: 0, behavior: "auto" \}\)/);
-  assert.match(mia, /desktopLayout = window\.matchMedia\("\(min-width: 761px\)"\)/);
+  assert.match(mia, /desktopLayout = window\.matchMedia\("\(min-width: 1000px\)"\)/);
   assert.match(mia, /syncSidebarToViewport/);
   assert.match(styles, /display:grid!important/);
   assert.match(styles, /grid-template-columns:280px minmax\(0,1fr\)!important/);
   assert.match(styles, /grid-template-rows:72px minmax\(0,1fr\) auto auto auto!important/);
-  assert.match(styles, /\.page-footer\{display:none!important\}/);
+  assert.match(embedded, /height:760px!important/);
+  assert.match(embedded, /\.page-footer\{display:flex!important\}/);
+  assert.match(embedded, /mia-studio-shell.mia-sidebar-expanded/);
 });
