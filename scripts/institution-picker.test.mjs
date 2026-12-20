@@ -33,7 +33,9 @@ test("students can explicitly keep an unmatched school as a manual learner-profi
 test("signup picker uses verified Eswatini school records and includes town and region in the suggestions", () => {
   assert.match(onboarding, /\.eq\("verification_status","verified"\)/);
   assert.match(onboarding, /\.in\("institution_type",allowedTypes\)/);
-  assert.match(onboarding, /\.limit\(1500\)/);
+  assert.match(onboarding, /\.range\(0,999\)/);
+  assert.match(onboarding, /\.range\(1000,1999\)/);
+  assert.match(onboarding, /Promise\.all\(\[loadPage\(0,999\),loadPage\(1000,1999\)\]\)/);
   assert.match(onboarding, /<InstitutionPicker/);
   assert.match(onboarding, /helpText="Choose a verified school/);
 });
@@ -47,6 +49,8 @@ test("student profile editing reuses the same working school picker", () => {
   assert.match(profile, /import InstitutionPicker/);
   assert.match(profile, /<InstitutionPicker/);
   assert.match(profile, /\.eq\("verification_status","verified"\)/);
+  assert.match(profile, /\.range\(0,999\)/);
+  assert.match(profile, /\.range\(1000,1999\)/);
 });
 
 test("school picker has responsive, keyboard-focusable and reduced-motion styling", () => {
