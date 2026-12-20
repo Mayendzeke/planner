@@ -53,9 +53,6 @@ const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 const createWelcome = (profile: StudentProfile, subjects: Subject[], siswati = false): string => {
   // Profile data may come from older offline caches. Treat it as untrusted so a
   // malformed optional field cannot crash the entire MIΛ screen during render.
-  const preferredName = typeof profile?.preferredName === "string" ? profile.preferredName.trim() : "";
-  const fullName = typeof profile?.fullName === "string" ? profile.fullName.trim() : "";
-  const name = preferredName || fullName.split(/\s+/)[0] || "";
   const subjectNames = (Array.isArray(subjects) ? subjects : [])
     .filter((subject): subject is Subject => Boolean(subject && typeof subject.name === "string"))
     .map(subject => subject.name.trim()).filter(Boolean).slice(0, 5);
@@ -63,9 +60,9 @@ const createWelcome = (profile: StudentProfile, subjects: Subject[], siswati = f
   const grade = typeof profile?.grade === "string" ? profile.grade.trim() : "";
   const context = [level, grade].filter(Boolean).join(" · ") || (siswati ? "tifundvo takho" : "your studies");
   if (siswati) {
-    return "Sawubona" + (name ? " " + name : "") + ". NginguMIΛ, umngani wakho wekufundza. Ngikulungele kukusita nge " + context + (subjectNames.length ? " ku " + subjectNames.join(", ") : "") + ". Khetsa lusito loludzingako lapha ngentasi, noma ungibute nganoma yini lephathelene nekufundza kwakho.";
+    return "NginguMIΛ, umngani wakho wekufundza. Ngikulungele kukusita nge " + context + (subjectNames.length ? " ku " + subjectNames.join(", ") : "") + ". Khetsa lusito loludzingako lapha ngentasi, noma ungibute nganoma yini lephathelene nekufundza kwakho.";
   }
-  return "Hello" + (name ? " " + name : "") + ". I’m MIΛ, your personal learning companion. I’m ready to help with " + context + (subjectNames.length ? " in " + subjectNames.join(", ") : "") + ". Choose the kind of help you need below, or ask me anything related to your learning.";
+  return "I’m MIΛ, your personal learning companion. I’m ready to help with " + context + (subjectNames.length ? " in " + subjectNames.join(", ") : "") + ". Choose a starting point below, or ask me anything related to your learning.";
 };
 type HelpOption = { id: string; title: string; description: string; icon: typeof BookOpen; prompt: string; tertiaryOnly?: boolean };
 const helpOptions: HelpOption[] = [
