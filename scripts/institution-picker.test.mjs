@@ -38,6 +38,11 @@ test("signup picker uses verified Eswatini school records and includes town and 
   assert.match(onboarding, /helpText="Choose a verified school/);
 });
 
+test("verified EMIS names with an unclassified level are included without approving other unverified institutions", () => {
+  assert.match(onboarding, /item\\.metadata\\?\\.dataset==="emis_school_directory" && item\\.metadata\\?\\.existence_verified===true/);
+  assert.match(profile, /item\\.metadata\\?\\.dataset==="emis_school_directory" && item\\.metadata\\?\\.existence_verified===true/);
+});
+
 test("student profile editing reuses the same working school picker", () => {
   assert.match(profile, /import InstitutionPicker/);
   assert.match(profile, /<InstitutionPicker/);
