@@ -276,7 +276,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<MiaConversation[]>([]);
   const [historySearch, setHistorySearch] = useState("");
-  const [navigationOpenLocal, setNavigationOpenLocal] = useState(true);
+  const [navigationOpenLocal, setNavigationOpenLocal] = useState(() => window.matchMedia("(min-width: 761px)").matches);
   useEffect(() => {
     const desktopLayout = window.matchMedia("(min-width: 761px)");
     const syncSidebarToViewport = (event: MediaQueryListEvent) => setNavigationOpenLocal(event.matches);
