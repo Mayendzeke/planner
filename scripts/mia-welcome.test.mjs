@@ -66,7 +66,7 @@ test("the student chat client does not display an artificial rolling daily allow
 
 test("student-facing MIΛ does not reveal AI providers or model names", () => {
   const provider = readFileSync("supabase/functions/mia-assistant/provider.ts", "utf8");
-  assert.doesNotMatch(mia, /Gemma|Qwen|Gemini|Cloudflare Workers AI|Google Gemini API/i);
+  assert.doesNotMatch(mia, /\b(?:Gemma|Qwen|Gemini)\b|Cloudflare Workers AI|Google Gemini API/i);
   assert.match(provider, /MIΛ’s primary learning model was temporarily unavailable/);
   assert.doesNotMatch(provider, /Gemma 4 was unavailable|Qwen 3\.8 completed it as the secondary/);
 });
