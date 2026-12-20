@@ -684,12 +684,41 @@ async function main() {
     await sidebar.getByRole("button", { name: "MIΛ", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
     assert.ok(await page.locator(".app-shell-mia").count(), "MIΛ should open within its existing full-screen experience.");
+
+    // Exercise the redesigned MIΛ start screen rather than merely checking that
+    // its full-screen route mounted. The QA learner may have restored an older
+    // conversation, so explicitly start a fresh conversation for this audit.
+    await page.locator(".mia-header-new-chat").click();
+    await page.locator(".mia-start-hero").waitFor({ state: "visible" });
+    assert.equal(await page.locator(".mia-featured-option").count(), 6, "MIΛ should present six focused starting actions.");
+    assert.equal(await page.locator(".mia-more-tools-panel").count(), 0, "Specialist study tools should stay tucked away until requested.");
+    const moreTools = page.locator(".mia-more-tools-toggle");
+    assert.equal(await moreTools.getAttribute("aria-expanded"), "false", "The additional study tools should start collapsed.");
+    await moreTools.click();
+    assert.equal(await moreTools.getAttribute("aria-expanded"), "true", "The additional study tools should open accessibly.");
+    assert.ok(await page.locator(".mia-additional-option").count() >= 8, "The expandable area should retain the full specialist learning toolkit.");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "The MIΛ mobile start screen should not overflow horizontally.");
+
+    const miaScreenshotRoot = "artifacts/mia-responsive";
+    await mkdir(miaScreenshotRoot, { recursive: true });
+    await page.screenshot({ path: `${miaScreenshotRoot}/student-mia-mobile.png`, fullPage: false, animations: "disabled" });
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const miaShell = page.locator(".mia-studio-shell");
+    assert.ok(await miaShell.isVisible(), "The MIΛ workspace should remain visible at desktop width.");
+    await page.locator(".mia-navigation-menu").click();
+    const desktopColumns = await miaShell.evaluate(element => getComputedStyle(element).gridTemplateColumns);
+    assert.match(desktopColumns, /^280px /, "The desktop workspace should expand into a full history rail and conversation canvas.");
+    assert.ok(await page.locator(".mia-history-drawer").isVisible(), "The desktop conversation history should remain visible.");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "The MIΛ desktop workspace should not overflow horizontally.");
+    await page.screenshot({ path: `${miaScreenshotRoot}/student-mia-desktop.png`, fullPage: false, animations: "disabled" });
+
     await page.getByRole("button", { name: "Return to previous page" }).click();
     await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
 
     assert.equal(pageErrors.length, 0, `The browser reported uncaught runtime errors: ${pageErrors.join(" | ")}`);
     assert.equal(reactSuspenseErrors.length, 0, `React reported a synchronous Suspense transition error: ${reactSuspenseErrors.join(" | ")}`);
-    console.log("Student browser smoke passed: authenticated shell, all destinations including Games and My Level & Badges, game launch, responsive geometry at six widths in both themes, and MIΛ return. Top and bottom viewport screenshots saved to artifacts/gamification-responsive.");
+    console.log("Student browser smoke passed: authenticated shell, all destinations including Games and My Level & Badges, game launch, responsive geometry at six widths in both themes, MIΛ mobile and desktop layout, six start actions, expandable study tools, and MIΛ return. MIΛ visual audits saved to artifacts/mia-responsive.");
     await context.close();
   } finally {
     if (browser) await browser.close();
