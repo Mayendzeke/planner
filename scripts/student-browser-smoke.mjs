@@ -703,7 +703,11 @@ async function main() {
     await page.locator(".mia-navigation-menu").click();
     assert.equal(await page.locator(".mia-history-drawer").isVisible(), true, "The MIΛ history drawer should open from its own header control.");
     assert.equal(await page.locator(".mia-mobile-sidebar-scrim").isVisible(), true, "The MIΛ history drawer should have its own dismissible backdrop.");
-    await page.locator(".mia-mobile-sidebar-scrim").click();
+    const miaHistoryBox = await page.locator(".mia-history-drawer").boundingBox();
+    const miaScrimBox = await page.locator(".mia-mobile-sidebar-scrim").boundingBox();
+    assert.ok(miaHistoryBox && miaScrimBox && miaScrimBox.width > miaHistoryBox.width + 8, "The mobile history drawer should leave a visible backdrop area to dismiss it.");
+    const dismissX = Math.min(miaScrimBox.width - 3, miaHistoryBox.width + 12);
+    await page.locator(".mia-mobile-sidebar-scrim").click({ position: { x: dismissX, y: Math.max(10, Math.round(miaScrimBox.height / 2)) } });
     assert.equal(await page.locator(".mia-history-drawer").isVisible(), false, "The MIΛ history drawer should close without leaving the workspace.");
     
     // Exercise the embedded MIΛ start screen. The QA learner may have restored
