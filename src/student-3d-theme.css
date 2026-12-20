@@ -1,0 +1,231 @@
+/* Study Space shared 3D system — aligned to Monitor's production palette and surface language.
+   Student-specific navigation, learning layouts and motion primitives remain in their own stylesheets. */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --surface:#0A1931;
+  --surface-soft:#142B4A;
+  --ink:#F3F6FC;
+  --page-bg:#0A1931;
+  --bg:#0A1931;
+  --bg2:#142B4A;
+  --panel:#102343;
+  --panel-strong:#162B4B;
+  --border:rgba(217,225,239,.18);
+  --text:#F3F6FC;
+  --muted:#B5C4D9;
+  --subtle:#91A5C2;
+  --purple:#A99AFB;
+  --purple-dark:#927DF5;
+  --blue:#A99AFB;
+  --violet:#A99AFB;
+  --mint:#70D7B6;
+  --danger:#FF9CA8;
+  --brand-primary:#A99AFB;
+  --brand-primary-strong:#927DF5;
+  --brand-secondary:#70D7B6;
+  --ink:var(--text);
+  --accent:var(--brand-primary);
+  --warning:#E5B45A;
+  --raised:0 18px 40px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.16);
+  --raised-small:0 8px 20px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.055);
+  --inset:inset 3px 3px 9px rgba(0,0,0,.3),inset -2px -2px 8px rgba(255,255,255,.035);
+  --shadow:0 18px 40px rgba(0,0,0,.32);
+  background:#0A1931;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] .main-area{
+  background:#0A1931;color:#F3F6FC;
+}
+:root[data-theme="dark"] :where(h1,h2,h3,h4,strong,label,legend,th){color:#F3F6FC}
+:root[data-theme="dark"] :where(p,small,figcaption,.page-subtitle,.breadcrumb,.subtle-note){color:var(--muted)}
+:root[data-theme="dark"] :where(input,select,textarea){
+  background-color:#0D203B;color:#F3F6FC;border-color:rgba(217,225,239,.22);caret-color:#70D7B6;
+}
+:root[data-theme="dark"] :where(input,select,textarea)::placeholder{color:#9EB0C9;opacity:1}
+:root[data-theme="dark"] :where(option){background:#102343;color:#F3F6FC}
+:root[data-theme="dark"] :where(button,a):focus-visible{outline:3px solid rgba(169,154,251,.9);outline-offset:3px}
+
+/* Raised workspace frame and monitor-style layered side navigation. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.sidebar.glass-panel{
+  background:linear-gradient(180deg,#112744 0%,#0A1931 100%)!important;
+  border:1px solid rgba(217,225,239,.15)!important;
+  box-shadow:12px 0 36px rgba(0,0,0,.22),inset -1px 0 0 rgba(255,255,255,.035),inset 0 1px 0 rgba(255,255,255,.05)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.sidebar .brand-mark,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.sidebar .avatar,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .stat-icon,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .session-icon,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .note-icon,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .empty-icon,
+:root[data-theme="dark"] .student-appearance-symbol{
+  background:linear-gradient(145deg,#1C385C,#102343)!important;
+  border:1px solid rgba(217,225,239,.13);
+  box-shadow:0 9px 18px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.11),inset 0 -2px 3px rgba(0,0,0,.22)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-item{color:#BDCAE0}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-item.active{
+  color:#F3F6FC!important;
+  border-color:rgba(217,225,239,.13)!important;
+  background:linear-gradient(110deg,rgba(169,154,251,.19),rgba(112,215,182,.055))!important;
+  box-shadow:inset 3px 0 0 #A99AFB,0 7px 17px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-item.active svg{color:#A99AFB!important}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-group{border-bottom-color:rgba(217,225,239,.1)!important}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-group-label,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-label,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .workspace-label{color:#9DB0CA!important}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .profile-card{
+  border-color:rgba(217,225,239,.15)!important;
+  background:linear-gradient(145deg,#193455,#102541)!important;
+  box-shadow:0 10px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .sidebar-bottom{
+  border-top-color:rgba(217,225,239,.15)!important;
+}
+
+/* Student's cards retain their established glass/gradient identity with Monitor's 3D depth. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .glass-panel,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .stat-card,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .settings-card,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .focus-panel,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .week-panel,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .planner-panel,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .progress-detail,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .session-history,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .subject-section,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .bottom-note,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .task-modal,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .profile-completion-card{
+  border-color:rgba(217,225,239,.15);
+  background:linear-gradient(145deg,#162D4C 0%,#0E2240 65%,#0C1D36 100%);
+  box-shadow:0 16px 34px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.22);
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .stat-card,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .glass-panel,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .settings-card{
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+@media(hover:hover) and (pointer:fine){
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .stat-card:hover,
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .settings-card:hover{
+    border-color:rgba(169,154,251,.3);
+    box-shadow:0 20px 42px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.09);
+  }
+}
+
+/* Consistent Monitor topbar, actions, fields and raised controls. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.main-area>.topbar{
+  background:#0C203B!important;background-color:#0C203B!important;
+  border-bottom-color:rgba(217,225,239,.14)!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .primary-button{
+  color:#101D36!important;
+  background:linear-gradient(145deg,#B8ACFF,#8979EE)!important;
+  border:1px solid rgba(221,215,255,.38)!important;
+  box-shadow:0 10px 20px rgba(76,58,168,.25),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 3px rgba(55,43,123,.22)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .secondary-button,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .icon-button,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .desktop-sidebar-toggle,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .desktop-sidebar-reopen{
+  color:#E9EEF8!important;
+  background:linear-gradient(145deg,#193456,#102440)!important;
+  border:1px solid rgba(217,225,239,.17)!important;
+  box-shadow:0 6px 14px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.075)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .primary-button:hover,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .secondary-button:hover,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .icon-button:hover{
+  transform:translateY(-2px);
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .primary-button:active,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .secondary-button:active,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .icon-button:active{transform:translateY(0) scale(.985)}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .search-box{
+  background:#0D203B!important;border-color:rgba(217,225,239,.2)!important;
+  box-shadow:inset 3px 3px 9px rgba(0,0,0,.22),inset -2px -2px 7px rgba(255,255,255,.025)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .search-box input{
+  background:transparent!important;color:#F3F6FC!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .top-avatar{
+  background:linear-gradient(145deg,#1C385C,#102343)!important;
+  box-shadow:0 8px 16px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav{
+  background:linear-gradient(145deg,#183251,#0A1931)!important;
+  border-color:rgba(217,225,239,.2)!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav-item{color:#C8D5E8}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav-item.active{
+  color:#D8D0FF;background:rgba(169,154,251,.14)!important;border-color:rgba(169,154,251,.2)!important;
+}
+
+/* Shared 3D appearance indicator — deliberately read-only, not a theme selector. */
+.student-appearance-card .student-appearance-status{
+  display:flex;align-items:center;gap:13px;min-width:0;padding:13px 14px;
+  border:1px solid rgba(217,225,239,.16);border-radius:15px;
+  background:linear-gradient(145deg,#193455,#102541);
+  box-shadow:var(--inset),0 8px 18px rgba(0,0,0,.16);
+}
+.student-appearance-card .student-appearance-symbol{
+  display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;color:#D8D0FF;
+}
+.student-appearance-card .student-appearance-status>div{display:grid;gap:4px;min-width:0;flex:1}
+.student-appearance-card .student-appearance-status>div strong{font-size:12px;color:#F3F6FC}
+.student-appearance-card .student-appearance-status>div small{font-size:9px;line-height:1.45;color:#B5C4D9}
+.student-appearance-active{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;font-size:8px;font-weight:900;letter-spacing:.1em;color:#70D7B6}
+.student-appearance-active i{width:6px;height:6px;border-radius:50%;background:#70D7B6;box-shadow:0 0 0 3px rgba(112,215,182,.12)}
+:root[data-theme="dark"] .student-appearance-card{border-color:rgba(217,225,239,.17)!important}
+@media(max-width:480px){
+  .student-appearance-card .student-appearance-status{gap:9px;padding:11px}
+  .student-appearance-active{font-size:7px}
+}
+
+/* Apply Monitor depth to the MIA shell without changing its workspace geometry. */
+:root[data-theme="dark"] .app-shell-mia .mia-header{
+  background:linear-gradient(180deg,#132B49 0%,#0C203B 100%)!important;
+  border-bottom-color:rgba(217,225,239,.14)!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.05)!important;
+}
+:root[data-theme="dark"] .app-shell-mia .mia-history-drawer{
+  background:linear-gradient(180deg,#112744 0%,#0D203B 100%)!important;
+  border-right-color:rgba(217,225,239,.15)!important;
+  box-shadow:8px 0 26px rgba(0,0,0,.22),inset -1px 0 0 rgba(255,255,255,.03)!important;
+}
+:root[data-theme="dark"] .app-shell-mia .mia-history-new,
+:root[data-theme="dark"] .app-shell-mia .mia-header-new-chat{
+  background:linear-gradient(145deg,#B8ACFF,#8979EE)!important;
+  color:#101D36!important;
+  border:1px solid rgba(221,215,255,.38)!important;
+  box-shadow:0 10px 20px rgba(76,58,168,.25),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 3px rgba(55,43,123,.22)!important;
+}
+:root[data-theme="dark"] .app-shell-mia .mia-navigation-menu,
+:root[data-theme="dark"] .app-shell-mia .mia-sidebar-collapse{
+  background:linear-gradient(145deg,#193456,#102440)!important;
+  border:1px solid rgba(217,225,239,.17)!important;
+  box-shadow:0 6px 14px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.075)!important;
+}
+:root[data-theme="dark"] .app-shell-mia .mia-history-search,
+:root[data-theme="dark"] .app-shell-mia .mia-composer{
+  background:linear-gradient(145deg,#122744,#0D203B)!important;
+  border-color:rgba(217,225,239,.2)!important;
+  box-shadow:var(--inset),0 8px 20px rgba(0,0,0,.16)!important;
+}
+:root[data-theme="dark"] .app-shell-mia .mia-history-item{
+  border:1px solid transparent;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+:root[data-theme="dark"] .app-shell-mia .mia-history-item:hover{
+  background:linear-gradient(145deg,#193456,#102440)!important;
+  border-color:rgba(217,225,239,.15)!important;
+  box-shadow:0 6px 14px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+
+/* Motion remains intact; only honor the user's reduced-motion preference. */
+@media(prefers-reduced-motion:reduce){
+  .student-appearance-card *{transition:none!important;animation:none!important}
+}
