@@ -34,7 +34,7 @@ test("signup picker uses verified Eswatini school records and includes town and 
   assert.match(onboarding, /\.eq\("verification_status","verified"\)/);
   assert.match(onboarding, /\.in\("institution_type",allowedTypes\)/);
   assert.match(onboarding, /!profile\.level/);
-  assert.match(onboarding, /isSchool===null \\? schoolType \\|\\| tertiaryType/);
+  assert.ok(onboarding.includes("isSchool===null ? schoolType || tertiaryType"));
   assert.ok(onboarding.includes("loadPage(0,999)"));
   assert.ok(onboarding.includes("loadPage(1000,1999)"));
   assert.match(onboarding, /Promise\.all\(\[loadPage\(0,999\),loadPage\(1000,1999\)\]\)/);
