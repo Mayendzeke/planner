@@ -4,7 +4,7 @@ import type { StudentProfile } from "./StudentOnboarding";
 import InstitutionPicker, { type InstitutionSuggestion } from "./InstitutionPicker";
 import CataloguePicker from "./CataloguePicker";
 import { supabase } from "../lib/supabase";
-import { EDUCATION_PATHWAYS, ESWATINI_HIGHER_EDUCATION_INSTITUTIONS, INSTITUTION_TYPES, OTHER_GRADE_VALUE, QUALIFICATION_LEVELS, TERTIARY_SUBJECTS, ESWATINI_CURRICULUM_SOURCE_URL, curriculaFor, curriculumSubjectsFor, gradeOptionsFor, isStandardGrade, isTertiaryLevel, normalizeEducationLevel, normalizeInstitutionType, tertiaryProgrammesFor, tertiaryModulesFor, ESWATINI_TERTIARY_MODULES_SOURCE } from "../lib/educationPathways";
+import { EDUCATION_PATHWAYS, ESWATINI_HIGHER_EDUCATION_INSTITUTIONS, INSTITUTION_TYPES, OTHER_GRADE_VALUE, QUALIFICATION_LEVELS, TERTIARY_SUBJECTS, ESWATINI_CURRICULUM_SOURCE_URL, curriculaFor, curriculumSubjectsFor, gradeOptionsFor, isStandardGrade, isTertiaryLevel, normalizeEducationLevel, normalizeInstitutionType, tertiaryProgrammesFor, tertiaryModulesFor, ESWATINI_TERTIARY_MODULES_SOURCE, ESWATINI_TERTIARY_CATALOGUE_SOURCE } from "../lib/educationPathways";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 function calculatedAge(dateOfBirth?: string): number | null {
@@ -345,6 +345,7 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
               ? "Choose the institution's listed programme or enter the exact title used by your university."
               : "There is no verified course list for this institution yet. Enter the exact registered programme title."}
           />
+          <small className="subtle-note">Programme suggestions use the ESHEC 1 October 2026 register; this does not mean every intake is open. <a href={ESWATINI_TERTIARY_CATALOGUE_SOURCE} target="_blank" rel="noreferrer">Open official programme register ↗</a></small>
         </>}
         <label className="field-label">Curriculum / awarding framework<select value={draft.curriculum} onChange={event => update("curriculum", event.target.value)}><option value="">Choose curriculum / framework</option>{curriculumOptions.map(item => <option key={item}>{item}</option>)}</select>{isTertiaryLevel(draft.level) && <span className="field-optional"> OPTIONAL</span>}</label>
         <label className="field-label">Academic year<input maxLength={30} value={draft.academicYear} onChange={event => update("academicYear", event.target.value)}/></label>
