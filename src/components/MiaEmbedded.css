@@ -35,7 +35,7 @@
 .app-shell-mia .mia-studio-shell{
   position:relative!important;isolation:isolate!important;display:grid!important;
   grid-template-columns:280px minmax(0,1fr)!important;
-  grid-template-rows:72px minmax(620px,1fr)!important;
+  grid-template-rows:72px minmax(320px,1fr) auto auto auto!important;
   align-items:stretch!important;
   width:100%!important;height:760px!important;min-height:660px!important;max-height:820px!important;
   margin:0!important;overflow:hidden!important;
@@ -305,7 +305,7 @@
   .app-shell-mia .mia-studio-shell{
     height:730px!important;min-height:650px!important;max-height:none!important;
     grid-template-columns:minmax(0,1fr)!important;
-    grid-template-rows:64px minmax(0,1fr)!important;
+    grid-template-rows:64px minmax(320px,1fr) auto auto auto!important;
   }
   .app-shell-mia .mia-studio-shell.mia-sidebar-collapsed,
   .app-shell-mia .mia-studio-shell.mia-sidebar-expanded{grid-template-columns:minmax(0,1fr)!important}
