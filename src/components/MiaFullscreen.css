@@ -1465,3 +1465,7 @@
   .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-composer{grid-column:1!important;grid-row:4!important}
   .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-footnote{grid-column:1!important;grid-row:5!important}
 }
+
+/* MIΛ is a dedicated workspace view: remove the parent app's page footer so
+   it cannot steal viewport height from the transcript and anchored composer. */
+.app-shell-mia > .main-area.main-area-mia > .page-content > .page-footer{display:none!important}
