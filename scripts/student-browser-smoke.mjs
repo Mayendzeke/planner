@@ -708,7 +708,12 @@ async function main() {
     await page.setViewportSize({ width: 1280, height: 900 });
     const miaShell = page.locator(".mia-studio-shell");
     assert.ok(await miaShell.isVisible(), "The MIΛ workspace should remain visible at desktop width.");
-    await page.locator(".mia-navigation-menu").click();
+    const sidebarIsCollapsed = await miaShell.evaluate(element => element.classList.contains("mia-sidebar-collapsed"));
+    if (sidebarIsCollapsed) await page.locator(".mia-navigation-menu").click();
+    await page.waitForFunction(() => {
+      const shell = document.querySelector(".mia-studio-shell");
+      return Boolean(shell?.classList.contains("mia-sidebar-expanded") && !shell.classList.contains("mia-sidebar-collapsed"));
+    });
     const desktopColumns = await miaShell.evaluate(element => getComputedStyle(element).gridTemplateColumns);
     assert.match(desktopColumns, /^280px /, "The desktop workspace should expand into a full history rail and conversation canvas.");
     assert.ok(await page.locator(".mia-history-drawer").isVisible(), "The desktop conversation history should remain visible.");
