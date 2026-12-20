@@ -4684,3 +4684,41 @@ textarea:focus-visible {
   background:linear-gradient(145deg,rgba(146,125,245,.2),rgba(146,125,245,.08))!important;
   border-color:rgba(146,125,245,.26)!important;
 }
+
+
+/* Study Space verified-school autocomplete used in signup and profile editing. */
+.institution-picker-field{position:relative;min-width:0}
+.institution-picker{position:relative;min-width:0}
+.institution-picker-input-wrap{display:flex;align-items:center;gap:10px;min-width:0;min-height:47px;padding:0 12px;border:1px solid var(--border);border-radius:13px;background:var(--panel-strong);color:var(--muted);transition:border-color .16s,box-shadow .16s,background .16s}
+.institution-picker-input-wrap:focus-within{border-color:color-mix(in srgb,var(--mint) 58%,var(--border));box-shadow:0 0 0 3px color-mix(in srgb,var(--mint) 12%,transparent);background:var(--panel-strong)}
+.institution-picker-input-wrap>svg:first-child{flex:0 0 auto;color:var(--mint)}
+.institution-picker-input-wrap>svg:last-child{flex:0 0 auto;transition:transform .16s}
+.institution-picker-input-wrap>svg:last-child.is-open{transform:rotate(180deg)}
+.institution-picker-input-wrap input{flex:1 1 auto!important;width:100%!important;min-width:0!important;min-height:43px!important;padding:10px 0!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:var(--text)!important;font:inherit!important;font-size:12px!important}
+.institution-picker-input-wrap input:focus{outline:0!important;box-shadow:none!important}
+.institution-picker-count{flex:0 0 auto;color:var(--subtle);font-size:8px;font-weight:750;white-space:nowrap}
+.institution-picker-menu{position:absolute;z-index:100;top:calc(100% + 7px);left:0;right:0;display:grid;gap:4px;max-height:min(360px,52vh);overflow:auto;padding:8px;border:1px solid color-mix(in srgb,var(--mint) 24%,var(--border));border-radius:15px;background:var(--panel-strong);color:var(--text);box-shadow:0 22px 58px rgba(0,0,0,.24);overscroll-behavior:contain}
+.institution-picker-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 7px 8px;border-bottom:1px solid var(--border)}
+.institution-picker-menu-heading strong{font-size:9px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.institution-picker-menu-heading span{font-size:8px;color:var(--subtle)}
+.institution-picker-option{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:9px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text);text-align:left;cursor:pointer}
+.institution-picker-option:hover,.institution-picker-option.active{border-color:color-mix(in srgb,var(--mint) 28%,var(--border));background:color-mix(in srgb,var(--mint) 9%,var(--panel))}
+.institution-picker-option:focus-visible,.institution-picker-manual:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.institution-picker-option-icon{display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border-radius:10px;background:color-mix(in srgb,var(--mint) 12%,var(--panel));color:var(--mint)}
+.institution-picker-option-copy{display:grid;gap:3px;min-width:0;flex:1}
+.institution-picker-option-copy strong{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.institution-picker-option-copy small{font-size:9px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.institution-picker-option-check{flex:0 0 auto;color:var(--mint)}
+.institution-picker-empty,.institution-picker-hint{margin:0;padding:12px 9px;color:var(--muted);font-size:10px;line-height:1.5}
+.institution-picker-manual{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:1px dashed color-mix(in srgb,var(--mint) 45%,var(--border));border-radius:10px;background:color-mix(in srgb,var(--mint) 5%,var(--panel));color:var(--text);text-align:left;cursor:pointer}
+.institution-picker-manual:hover{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 10%,var(--panel))}
+.institution-picker-manual-plus{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--mint) 14%,var(--panel));color:var(--mint);font-size:20px;line-height:1}
+.institution-picker-manual>span:last-child{display:grid;gap:3px;min-width:0}
+.institution-picker-manual strong{font-size:10px;overflow-wrap:anywhere}
+.institution-picker-manual small{font-size:9px;line-height:1.45;color:var(--muted)}
+.institution-picker-status{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;margin-top:6px;padding:4px 7px;border-radius:7px;font-size:8px;font-weight:750}
+.institution-picker-status.verified{background:color-mix(in srgb,var(--mint) 10%,var(--panel));color:var(--mint)}
+.institution-picker-status.manual{background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--muted)}
+.institution-picker-field>.field-help{display:block;margin-top:6px;line-height:1.5}
+@media(max-width:520px){.institution-picker-count{font-size:7px}.institution-picker-input-wrap{gap:7px;padding-inline:10px}.institution-picker-menu{max-height:48vh}.institution-picker-option{padding:8px}}
+@media(prefers-reduced-motion:reduce){.institution-picker-input-wrap,.institution-picker-input-wrap>svg:last-child{transition:none}}
