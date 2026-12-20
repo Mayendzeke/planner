@@ -644,7 +644,8 @@ async function main() {
       "Settings should keep the Student workspace in dark mode.",
     );
     const appearanceCard = page.locator(".student-appearance-card");
-    assert.equal(await appearanceCard.isVisible(), true, "Settings should show the single shared Study Space 3D appearance.");
+    await appearanceCard.waitFor({ state: "visible", timeout: 10000 });
+    assert.equal(await appearanceCard.isVisible(), true, "Settings should show the single shared Study Space 3D appearance after its lazy-loaded settings panels resolve.");
     assert.match(await appearanceCard.innerText(), /Study Space 3D/, "The appearance card should identify the common Monitor design.");
 
     assert.equal(
