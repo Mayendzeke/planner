@@ -18,7 +18,7 @@ test("new student onboarding suggests tertiary institutions and colleges for ter
   assert.match(onboarding, /\["university","college","tvet","adult_learning","other"\]/);
   assert.match(onboarding, /isTertiaryLevel\(profile\.level\)/);
   assert.match(onboarding, /!profile\.level/);
-  assert.match(onboarding, /isSchool===null \\? schoolType \\|\\| tertiaryType/);
+  assert.ok(onboarding.includes("isSchool===null ? schoolType || tertiaryType"));
 });
 
 test("profile editing filters verified directory suggestions by the learner's education stage", () => {
@@ -29,7 +29,7 @@ test("profile editing filters verified directory suggestions by the learner's ed
   assert.match(profile, /\.in\("institution_type",allowedTypes\)/);
   assert.match(profile, /\[draft\.country,draft\.level\]/);
   assert.match(profile, /!draft\.level/);
-  assert.match(profile, /isSchool===null \\? schoolType \\|\\| tertiaryType/);
+  assert.ok(profile.includes("isSchool===null ? schoolType || tertiaryType"));
 });
 
 test("unclassified EMIS schools are suggestions for school stage only and require Ministry verification", () => {
