@@ -45,6 +45,13 @@ test("verified EMIS names with an unclassified level are included without approv
   assert.ok(profile.includes('item.institution_type==="other" && item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true'));
 });
 
+test("unclassified EMIS school entries appear in school search but not tertiary institution recommendations", () => {
+  assert.ok(onboarding.includes('item.institution_type==="other" && item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true'));
+  assert.ok(profile.includes('item.institution_type==="other" && item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true'));
+  assert.ok(onboarding.includes('item.institution_type==="other" && item.metadata?.dataset!=="emis_school_directory"'));
+  assert.ok(profile.includes('item.institution_type==="other" && item.metadata?.dataset!=="emis_school_directory"'));
+});
+
 test("student profile editing reuses the same working school picker", () => {
   assert.match(profile, /import InstitutionPicker/);
   assert.match(profile, /<InstitutionPicker/);
