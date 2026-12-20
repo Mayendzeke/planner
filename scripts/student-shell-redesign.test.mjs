@@ -109,12 +109,17 @@ test("dense workspaces retain responsive and touch-scroll layouts", () => {
   assert.match(appStyles, /@media\(max-width:760px\)/);
 });
 
-test("MIΛ keeps its approved interface, conversation history navigation and home return", () => {
-  assert.match(mia, /mia-back-button/);
-  assert.match(mia, /Return to previous page/);
+test("MIΛ remains a contained Monitor-style workspace within Student", () => {
+  const embedded = readFileSync(new URL("../src/components/MiaEmbedded.css", import.meta.url), "utf8");
   assert.match(mia, /className="mia-history-new"/);
   assert.match(mia, /Search conversations/);
-  assert.match(styles, /\.app-shell:not\(\.app-shell-mia\)/);
+  assert.match(mia, /className="mia-composer"/);
+  assert.match(mia, /mia-featured-option/);
+  assert.match(embedded, /height:760px!important/);
+  assert.match(embedded, /border-radius:22px!important/);
+  assert.match(embedded, /display:flex!important;position:relative!important/);
+  assert.match(embedded, /display:none!important;position:absolute!important/);
+  assert.match(styles, /\\.app-shell:not\\(\\.app-shell-mia\\)/);
 });
 
 test("language studio provides official SiSwati routes and guards its source accuracy", () => {
