@@ -28,6 +28,11 @@ test("profile editing filters verified directory suggestions by the learner's ed
   assert.match(profile, /\[draft\.country,draft\.level\]/);
 });
 
+test("unclassified EMIS names appear only when their Ministry existence check passed", () => {
+  assert.match(onboarding, /item\\.metadata\\?\\.dataset==="emis_school_directory" && item\\.metadata\\?\\.existence_verified===true/);
+  assert.match(profile, /item\\.metadata\\?\\.dataset==="emis_school_directory" && item\\.metadata\\?\\.existence_verified===true/);
+});
+
 test("unlisted schools can still be entered manually without blocking registration", () => {
   assert.match(onboarding, /<InstitutionPicker/);
   assert.match(picker, /You can still enter the school name yourself/);
