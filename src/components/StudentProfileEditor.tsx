@@ -48,7 +48,7 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
     if(!supabase)return;
     let active=true;
     const allowedTypes=isTertiaryLevel(draft.level)
-      ? ["university","college","tvet","adult_learning","other"]
+      ? ["university","college","tvet","adult_learning"]
       : ["primary_school","secondary_school","combined_school"];
     void supabase.from("studyspace_institutions")
       .select("name,institution_type,region,town")
