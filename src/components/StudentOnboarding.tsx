@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ImagePlus, Plus, Sparkles, Trash2, UserRound } from "lucide-react";
 import { EDUCATION_PATHWAYS, ESWATINI_HIGHER_EDUCATION_INSTITUTIONS, INSTITUTION_TYPES, OTHER_GRADE_VALUE, QUALIFICATION_LEVELS, TERTIARY_SUBJECTS, ESWATINI_CURRICULUM_SOURCE_URL, curriculaFor, curriculumSubjectsFor, gradeOptionsFor, isTertiaryLevel, subjectCatalogNote, tertiaryProgrammesFor, tertiaryInstitutionStatus } from "../lib/educationPathways";
 import { supabase } from "../lib/supabase";
+import InstitutionPicker, { type InstitutionSuggestion } from "./InstitutionPicker";
 
 export type OnboardingTimetableEntry = { subject_name: string; title: string; day_of_week: number; starts_at: string; ends_at: string; location: string; notes: string; timetable_kind?: "school" | "personal" };
 
@@ -36,8 +37,6 @@ const emptyProfile: StudentProfile = {
 };
 
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-type InstitutionSuggestion = { name:string; institution_type:string; region:string|null; town:string|null };
-
 export default function StudentOnboarding({ onComplete, initialFullName = "" }: { onComplete: (profile: StudentProfile, avatarFile?: File | null, skipSetup?: boolean) => Promise<void> | void; initialFullName?: string }) {
   const [step, setStep] = useState(0);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -111,8 +110,13 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
     const allowed = institutionDirectory.filter(item=>isSchool
       ? ["primary_school","secondary_school","combined_school"].includes(item.institution_type)
       : ["university","college","tvet","adult_learning","other"].includes(item.institution_type));
-    const staticHigher = isTertiaryLevel(profile.level)?ESWATINI_HIGHER_EDUCATION_INSTITUTIONS:[];
-    return [...new Set([...allowed.map(item=>item.name),...staticHigher])].sort((a,b)=>a.localeCompare(b));
+    const options=[...allowed];
+    if(isTertiaryLevel(profile.level)){
+      ESWATINI_HIGHER_EDUCATION_INSTITUTIONS.forEach(name=>options.push({name,institution_type:"college",region:null,town:null}));
+    }
+    const unique=new Map<string,InstitutionSuggestion>();
+    options.forEach(item=>unique.set(item.name.trim().toLocaleLowerCase(),item));
+    return [...unique.values()].sort((a,b)=>a.name.localeCompare(b.name));
   })();
   const filteredSubjects = availableSubjects.filter(name => name.toLocaleLowerCase().includes(subjectSearch.trim().toLocaleLowerCase()));
 
@@ -240,7 +244,16 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
         <label className="field-label">Student's full name<input autoFocus value={profile.fullName} onChange={e => update("fullName", e.target.value)} placeholder="Enter full name" maxLength={100}/></label>
         <label className="field-label">Preferred name <span className="field-optional">OPTIONAL</span><input value={profile.preferredName} onChange={e => update("preferredName", e.target.value)} placeholder="What should we call you?" maxLength={60}/></label>
         <label className="field-label">Country<input value={profile.country} onChange={e => update("country", e.target.value)} placeholder="e.g. Eswatini" maxLength={80}/></label>
-        <label className="field-label">School or institution <span className="field-optional">OPTIONAL</span><input list="studyspace-institutions" value={profile.institution} onChange={e => update("institution", e.target.value)} placeholder="Search or enter your school / institution" maxLength={120}/><datalist id="studyspace-institutions">{institutionOptions.map(item => <option key={item} value={item}/>)}</datalist><small className="field-help">Verified school and institution entries are suggested here. You can still enter the name manually when your school is not listed.</small></label>
+        <InstitutionPicker
+          id="studyspace-onboarding-institution"
+          label="School or institution"
+          value={profile.institution}
+          options={institutionOptions}
+          onChange={value=>update("institution",value)}
+          optional
+          placeholder="Type a school name, town or region…"
+          helpText="Choose a verified school from the suggestions, or enter another school manually. Manual names are saved to your profile and can be checked by Study Space later."
+        />
       </div>}
 
       {step === 1 && <div className="onboarding-fields">
