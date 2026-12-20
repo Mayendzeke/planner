@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, ArrowLeft, GraduationCap, ChevronDown, ChevronUp, WandSparkles } from "lucide-react";
+import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, ArrowLeft, GraduationCap, ChevronDown } from "lucide-react";
 import "./MiaFullscreen.css";
 import { strFromU8, unzipSync } from "fflate";
 import * as pdfjs from "pdfjs-dist";
@@ -726,10 +726,10 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
         })}
       </div>
       <button type="button" className="mia-more-tools-toggle" aria-expanded={moreToolsOpen} onClick={()=>setMoreToolsOpen(value=>!value)}>
-        <span className="mia-more-tools-icon"><WandSparkles size={18}/></span>
+        <span className="mia-more-tools-icon"><Sparkles size={18}/></span>
         <span className="mia-more-tools-copy"><strong>{siswatiMode ? "Lamanye emathuluzi ekufundza" : "Explore more study tools"}</strong><small>{siswatiMode ? "Emakhadi, emanotsi, kufinyeta, kubhala, lulwimi nekufundza ngekhodi." : "Flashcards, notes, summaries, writing, language and coding support."}</small></span>
         <span className="mia-more-tools-count">{helpOptions.filter(option=>additionalHelpIds.has(option.id)&&(!option.tertiaryOnly||isTertiaryLearner)).length} tools</span>
-        {moreToolsOpen ? <ChevronUp size={18}/> : <ChevronDown size={18}/>}
+        {moreToolsOpen ? <ChevronDown className="is-open" size={18}/> : <ChevronDown size={18}/>}
       </button>
       {moreToolsOpen && <div className="mia-more-tools-panel">
         <div className="mia-more-tools-heading"><strong>{siswatiMode ? "Emathuluzi ekufundza" : "All study tools"}</strong><span>{siswatiMode ? "Khetsa lilodwa kute ucale." : "Choose a tool to begin a focused session."}</span></div>
