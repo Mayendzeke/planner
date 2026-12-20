@@ -67,16 +67,18 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
     const allowedTypes=isTertiaryLevel(profile.level)
       ? ["university","college","tvet","adult_learning","other"]
       : ["primary_school","secondary_school","combined_school","other"];
-    void supabase.from("studyspace_institutions")
+    const loadPage=(from:number,to:number)=>supabase!.from("studyspace_institutions")
       .select("name,institution_type,region,town,metadata")
       .eq("country",profile.country||"Eswatini")
       .eq("verification_status","verified")
       .in("institution_type",allowedTypes)
       .order("name")
-      .limit(1500)
-      .then(({data,error:directoryError})=>{
-        if(active&&!directoryError)setInstitutionDirectory((data||[]) as InstitutionSuggestion[]);
-      });
+      .range(from,to);
+    void Promise.all([loadPage(0,999),loadPage(1000,1999)]).then(([firstPage,secondPage])=>{
+      if(active&&!firstPage.error&&!secondPage.error){
+        setInstitutionDirectory([...(firstPage.data||[]),...(secondPage.data||[])] as InstitutionSuggestion[]);
+      }
+    });
     return()=>{active=false;};
   },[profile.country,profile.level]);
 
@@ -110,7 +112,8 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
     const allowed = institutionDirectory.filter(item=>isSchool
       ? ["primary_school","secondary_school","combined_school"].includes(item.institution_type)
         || (item.institution_type==="other" && item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true)
-      : ["university","college","tvet","adult_learning","other"].includes(item.institution_type));
+      : ["university","college","tvet","adult_learning"].includes(item.institution_type)
+        || (item.institution_type==="other" && item.metadata?.dataset!=="emis_school_directory"));
     const options=[...allowed];
     if(isTertiaryLevel(profile.level)){
       ESWATINI_HIGHER_EDUCATION_INSTITUTIONS.forEach(name=>options.push({name,institution_type:/university/i.test(name)?"university":/college/i.test(name)?"college":"other",region:null,town:null}));
