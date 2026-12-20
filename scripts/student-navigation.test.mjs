@@ -140,14 +140,7 @@ test("MIA compact navigation rail hides full-width empty-history copy", () => {
 });
 
 
-test("Student 3D styling reaches form fields, icon wells, pressed buttons and MIΛ controls", () => {
-  assert.match(family3d, /input:not\\(\\[type="checkbox"\\]\\):not\\(\\[type="radio"\\]\\):not\\(\\[type="range"\\]\\)/);
-  assert.match(family3d, /box-shadow:inset 3px 3px 9px rgba\\(0,0,0,.3\\)/);
-  assert.match(family3d, /\\.mia-help-option-icon/);
-  assert.match(family3d, /\\.mia-send-button/);
-  assert.match(family3d, /\\.primary-button:active/);
-  assert.match(family3d, /prefers-reduced-motion:reduce/);
-});
+
 
 
 test("Student 3D styling reaches form fields, icon wells, pressed buttons and MIΛ controls", () => {
