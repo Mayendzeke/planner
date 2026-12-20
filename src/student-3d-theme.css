@@ -229,3 +229,7 @@
 @media(prefers-reduced-motion:reduce){
   .student-appearance-card *{transition:none!important;animation:none!important}
 }
+
+:root[data-theme="dark"] .mia-render-error-mark .brand-logo-image{
+  display:block;width:34px;height:34px;object-fit:contain;
+}
