@@ -70,3 +70,15 @@ test("student-facing MIΛ does not reveal AI providers or model names", () => {
   assert.match(provider, /MIΛ’s primary learning model was temporarily unavailable/);
   assert.doesNotMatch(provider, /Gemma 4 was unavailable|Qwen 3\.8 completed it as the secondary/);
 });
+
+test("MIΛ resets a new conversation to the top and opens its full history rail at desktop widths", () => {
+  assert.match(mia, /transcriptResetToken/);
+  assert.match(mia, /setTranscriptResetToken\(value => value \+ 1\)/);
+  assert.match(mia, /scrollRef\.current\?\.scrollTo\(\{ top: 0, behavior: "auto" \}\)/);
+  assert.match(mia, /desktopLayout = window\.matchMedia\("\(min-width: 761px\)"\)/);
+  assert.match(mia, /syncSidebarToViewport/);
+  assert.match(styles, /display:grid!important/);
+  assert.match(styles, /grid-template-columns:280px minmax\(0,1fr\)!important/);
+  assert.match(styles, /grid-template-rows:72px minmax\(0,1fr\) auto auto auto!important/);
+  assert.match(styles, /\.page-footer\{display:none!important\}/);
+});
