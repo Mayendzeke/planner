@@ -112,7 +112,8 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
     const allowed = institutionDirectory.filter(item=>isSchool
       ? ["primary_school","secondary_school","combined_school"].includes(item.institution_type)
         || (item.institution_type==="other" && item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true)
-      : ["university","college","tvet","adult_learning","other"].includes(item.institution_type));
+      : ["university","college","tvet","adult_learning"].includes(item.institution_type)
+        || (item.institution_type==="other" && item.metadata?.dataset!=="emis_school_directory"));
     const options=[...allowed];
     if(isTertiaryLevel(profile.level)){
       ESWATINI_HIGHER_EDUCATION_INSTITUTIONS.forEach(name=>options.push({name,institution_type:/university/i.test(name)?"university":/college/i.test(name)?"college":"other",region:null,town:null}));
