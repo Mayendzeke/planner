@@ -323,8 +323,8 @@ export function isStandardGrade(value: string, level: string): boolean {
 }
 
 
-/** Programme titles and institutional registration statuses transcribed from ESHEC's 10 August 2026 register. A listing is not a promise of current intake; verify with the institution before applying. */
-export const ESWATINI_TERTIARY_CATALOGUE_SOURCE = "https://eshec.org.sz/wp-content/uploads/2026/08/ESHEC-HEI-List-Aug-2026_Final_V8.pdf";
+/** Programme titles and institutional registration statuses transcribed from ESHEC's 1 October 2026 register. A listing is not a promise of current intake; verify current availability with the institution. */
+export const ESWATINI_TERTIARY_CATALOGUE_SOURCE = "https://eshec.org.sz/wp-content/uploads/2026/10/ESHEC.-HEI-List-2026_Final_V10.pdf";
 export const ESWATINI_TERTIARY_PROGRAMMES_BY_INSTITUTION: Record<string, { status: string; programmes: string[] }> = {
   "University of Eswatini (UNESWA)": {
     "status": "Registered",
@@ -360,6 +360,7 @@ export const ESWATINI_TERTIARY_PROGRAMMES_BY_INSTITUTION: Record<string, { statu
       "Diploma in Home Economics Education",
       "Master of Business Administration",
       "Postgraduate Diploma in Taxation",
+      "Postgraduate Diploma in Procurement and Supply Chain Management",
       "Postgraduate Diploma in Public Sector Accounting",
       "Bachelor of Commerce (Management, Accounting and Finance, Marketing)",
       "Master of Science in Chemistry",
@@ -529,6 +530,8 @@ export const ESWATINI_TERTIARY_PROGRAMMES_BY_INSTITUTION: Record<string, { statu
       "Bachelor of Education in Special and Inclusive Education",
       "Bachelor of Education in Leadership and Management for Inclusive Education",
       "Bachelor of Education Primary Teaching (French)",
+      "Bachelor of Science in Medical Laboratory Science",
+      "Bachelor of Science in Nursing and Anaesthesia",
       "Bachelor of Science in Nursing and Midwifery",
       "Bachelor of Science in Pharmacy",
       "Master of Science in Nursing",
@@ -763,6 +766,8 @@ export const ESWATINI_TERTIARY_PROGRAMMES_BY_INSTITUTION: Record<string, { statu
   "Ngwane Park TVET": {
     "status": "Fully registered",
     "programmes": [
+      "Certificate in Secretarial and Administration Skills",
+      "Diploma in Secretarial and Administration Skills",
       "Certificate in Information Communication Technology",
       "Certificate in Accounting and Finance",
       "Diploma in Information Communication Technology",
@@ -833,12 +838,51 @@ export const ESWATINI_TERTIARY_PROGRAMMES_BY_INSTITUTION: Record<string, { statu
 
 export function tertiaryProgrammesFor(institution: string): string[] {
   const needle = institution.trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, "");
+  if (!needle) return [];
   const match = Object.entries(ESWATINI_TERTIARY_PROGRAMMES_BY_INSTITUTION).find(([name]) => {
     const key = name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "");
-    return needle && (key === needle || key.includes(needle) || needle.includes(key));
+    return key === needle || key.includes(needle) || needle.includes(key);
   });
-  if (match) return [...match[1].programmes];
-  return [...new Set(Object.values(ESWATINI_TERTIARY_PROGRAMMES_BY_INSTITUTION).flatMap(item => item.programmes))].sort((a, b) => a.localeCompare(b));
+  // Never show programmes belonging to unrelated universities when the
+  // selected institution has no verified catalogue entry.
+  return match ? [...match[1].programmes] : [];
+}
+
+/**
+ * Course-code suggestions transcribed from UNESWA's 2026/27 Semester I
+ * Draft II examinations timetable (generated 25 November 2026). These are
+ * current timetable code hints, not a complete authoritative module handbook.
+ * Students can always enter modules missing from the timetable.
+ */
+export const ESWATINI_TERTIARY_MODULES_SOURCE = "https://www.uniswa.sz/uniswa/timetable/26_27_S1_DII.pdf";
+const UNESWA_MODULE_CODE_HINTS: Record<string, string[]> = {
+  "Bachelor of Commerce (Management, Accounting and Finance, Marketing)": [
+    "ACS111", "ACF211", "ACF411", "BUS111", "BUS221", "BUS323", "BUS421", "BUS425", "BUS433", "ECO101", "MAT107"
+  ],
+  "Bachelor of Science in Information Technology": ["ACS111", "CSC111", "CSC321", "CSC411", "CSC431"],
+  "Bachelor of Science in Computer Science": ["ACS111", "CSC111", "CSC321", "CSC431"],
+  "Bachelor of Science in Computer Science Education": ["ACS111", "CSC111", "CSC321", "CSC431"],
+  "Bachelor of Arts in Social Sciences": ["ACS111", "DEM311", "DEM417", "ECO101", "ECO417", "GEP311", "PAD403", "POL205", "POL303", "STA215", "STA321", "STA407"],
+  "Bachelor of Social Work": ["ACS111", "SWK103", "SWK205", "SWK209", "SWK213", "SWK307", "SWK405"],
+  "Bachelor of Engineering in Electrical and Electronic Engineering": ["ACS111", "CSC111", "EEE253", "EEE301", "EEE411", "EEE421", "EEE541", "EEE551", "MAT111", "MAT319", "PHY101"],
+  "Bachelor of Science in Geographic Information Science": ["ACS111", "GEP222", "GEP232", "GEP311", "GEP419", "PHY101"],
+  "Bachelor of Arts in Humanities": ["ACS111", "ALL201", "ALL405", "ENG315", "GEP222", "GEP311", "GEP419", "HIS213", "HIS313", "TRS113", "TRS205", "TRS305", "TRS409"],
+  "Bachelor of Science (Mathematics, Physics, Chemistry, Biology)": ["ACS111", "BIO211", "BIO301", "CHE411", "CSC321", "MAT107", "MAT111", "PHY101", "PHY271", "PHY491", "STA215"],
+  "Bachelor of Laws (LLB)": ["ACS111", "LAW103", "LAW209", "LAW301"],
+  "Bachelor of Arts in Journalism and Mass Communication": ["ACS111", "JMC223", "JMC231", "JMC313", "JMC349"],
+  "Bachelor of Education Secondary (Science)": ["ACS111", "BIO211", "BIO301", "CHE411", "CTE321", "CTE333", "CTE519", "CTE521", "CTE533", "MAT111", "PHY271"],
+  "Bachelor of Education Primary (Language Arts)": ["ACS111", "PED103", "PED225", "PED279", "PED321", "PED413"]
+};
+
+export function tertiaryModulesFor(institution: string, programme: string): CurriculumSubject[] {
+  const institutionKey = institution.trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, "");
+  const uneswaKey = "universityofeswatinuneswa";
+  if (!institutionKey || !(institutionKey === uneswaKey || institutionKey.includes(uneswaKey) || uneswaKey.includes(institutionKey))) return [];
+  const programmeKey = programme.trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, "");
+  const match = Object.entries(UNESWA_MODULE_CODE_HINTS).find(([name]) =>
+    name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "") === programmeKey
+  );
+  return match ? match[1].map(code => ({ name: code, code, category: "Available subject" as const })) : [];
 }
 
 export function tertiaryInstitutionStatus(institution: string): string {
