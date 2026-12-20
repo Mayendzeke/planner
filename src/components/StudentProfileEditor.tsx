@@ -50,16 +50,18 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
     const allowedTypes=isTertiaryLevel(draft.level)
       ? ["university","college","tvet","adult_learning","other"]
       : ["primary_school","secondary_school","combined_school","other"];
-    void supabase.from("studyspace_institutions")
+    const loadPage=(from:number,to:number)=>supabase!.from("studyspace_institutions")
       .select("name,institution_type,region,town,metadata")
       .eq("country",draft.country||"Eswatini")
       .eq("verification_status","verified")
       .in("institution_type",allowedTypes)
       .order("name")
-      .limit(1500)
-      .then(({data,error:directoryError})=>{
-        if(active&&!directoryError)setInstitutionDirectory((data||[]) as InstitutionSuggestion[]);
-      });
+      .range(from,to);
+    void Promise.all([loadPage(0,999),loadPage(1000,1999)]).then(([firstPage,secondPage])=>{
+      if(active&&!firstPage.error&&!secondPage.error){
+        setInstitutionDirectory([...(firstPage.data||[]),...(secondPage.data||[])] as InstitutionSuggestion[]);
+      }
+    });
     return()=>{active=false;};
   },[draft.country,draft.level]);
 
