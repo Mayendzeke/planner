@@ -79,3 +79,52 @@ test("Student drawer restores keyboard focus to the control that opened it", () 
   assert.match(app, /if \(trigger\?\.isConnected\) trigger\.focus\(\)/);
 });
 
+
+
+test("Student account destinations are grouped in the main menu instead of being hidden in utilities", () => {
+  assert.match(app, /\{ name: "My profile", icon: UserRound \}/);
+  assert.match(app, /\{ name: "Settings", icon: Settings2 \}/);
+  assert.match(app, /label: "ACCOUNT", names: \["My profile", "Settings", "Subscription"\]/);
+  assert.doesNotMatch(app, /aria-label="Settings and backup"/);
+  assert.match(app, /className="nav-item install-app-link"/);
+});
+
+test("MIA keeps a full-width history rail on desktop and a visible expand control when collapsed", () => {
+  assert.match(miaStyles, /mia-sidebar-expanded[\s\S]*?grid-template-columns:\s*280px minmax\(0,1fr\)/);
+  assert.match(miaStyles, /mia-sidebar-expanded[\s\S]*?mia-history-drawer[\s\S]*?min-width:280px/);
+  assert.match(miaStyles, /mia-sidebar-collapsed \.mia-sidebar-collapse\s*\{\s*display:inline-flex!important/);
+});
+
+
+test("Student and Monitor use the same fixed Study Space 3D appearance", () => {
+  const theme = readFileSync(new URL("../src/student-3d-theme.css", import.meta.url), "utf8");
+  assert.match(app, /const theme: "dark" = "dark"/);
+  assert.match(app, /student-appearance-card/);
+  assert.match(app, /Study Space 3D/);
+  assert.match(theme, /--surface:#0A1931/);
+  assert.match(theme, /--purple:#A99AFB/);
+  assert.match(theme, /--mint:#70D7B6/);
+  assert.match(theme, /--raised:0 18px 40px/);
+  assert.match(theme, /--inset:inset 3px 3px 9px/);
+  assert.match(theme, /linear-gradient\(145deg,#162D4C 0%,#0E2240 65%,#0C1D36 100%\)/);
+  assert.match(theme, /prefers-reduced-motion:reduce/);
+  assert.match(app, /localStorage\.setItem\("studyspace-theme", "dark"\)/);
+});
+
+test("Student loads the shared 3D skin after its layout and navigation styles", () => {
+  const entry = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
+  assert.match(entry, /import "\.\/student-navigation-finish\.css";[\s\S]*?import "\.\/student-3d-theme\.css";/);
+});
+
+
+test("MIA fallback and normal assistant identity use the official Study Space logo asset", () => {
+  assert.match(app, /mia-render-error-mark"><img className="brand-logo-image" src=\{import\.meta\.env\.BASE_URL \+ "favicon\.svg"\}/);
+  assert.doesNotMatch(app, /mia-render-error-mark">Λ/);
+  assert.match(mia, /mia-company-logo/);
+  assert.match(mia, /favicon\.svg/);
+});
+
+
+test("MIA compact navigation rail hides full-width empty-history copy", () => {
+  assert.match(miaStyles, /mia-sidebar-collapsed \.mia-history-empty,[\s\S]*?mia-history-section-label\s*\{\s*display:none!important/);
+});

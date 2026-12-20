@@ -633,7 +633,7 @@ async function main() {
     }
 
     await page.setViewportSize({ width: 1280, height: 900 });
-    await sidebar.getByRole("button", { name: "Settings and backup", exact: true }).click();
+    await sidebar.getByRole("button", { name: "Settings", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Settings");
 
     // Student is intentionally dark-only. Verify the dark palette is active and
@@ -643,6 +643,11 @@ async function main() {
       "dark",
       "Settings should keep the Student workspace in dark mode.",
     );
+    const appearanceCard = page.locator(".student-appearance-card");
+    await appearanceCard.waitFor({ state: "visible", timeout: 10000 });
+    assert.equal(await appearanceCard.isVisible(), true, "Settings should show the single shared Study Space 3D appearance after its lazy-loaded settings panels resolve.");
+    assert.match(await appearanceCard.innerText(), /Study Space 3D/, "The appearance card should identify the common Monitor design.");
+
     assert.equal(
       await page.locator(".theme-options").count(),
       0,
@@ -706,6 +711,8 @@ async function main() {
     assert.equal(await page.locator(".page-footer").isVisible(), false, "The parent app footer must not consume space in full-screen MIΛ.");
     assert.equal(await page.locator(".mia-featured-option").count(), 6, "MIΛ should present six focused starting actions.");
     assert.equal(await page.locator(".mia-more-tools-panel").count(), 0, "Specialist study tools should stay tucked away until requested.");
+    assert.equal(await page.locator(".mia-studio-shell.mia-sidebar-collapsed .mia-history-empty").isVisible(), false, "The compact MIA rail must not show overflowing empty-history copy.");
+    assert.equal(await page.locator(".mia-studio-shell.mia-sidebar-collapsed .mia-history-section-label").isVisible(), false, "The compact MIA rail must not show a clipped history label or count.");
     const moreTools = page.locator(".mia-more-tools-toggle");
     assert.equal(await moreTools.getAttribute("aria-expanded"), "false", "The additional study tools should start collapsed.");
 

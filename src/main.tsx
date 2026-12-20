@@ -9,6 +9,8 @@ import "./student-navigation-premium.css";
 import "./motion-system.css";
 import "./navigation-experience.css";
 import "./app-clarity.css";
+import "./student-navigation-finish.css";
+import "./student-3d-theme.css";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });
