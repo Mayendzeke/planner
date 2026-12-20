@@ -708,26 +708,26 @@ async function main() {
     assert.equal(await page.locator(".mia-more-tools-panel").count(), 0, "Specialist study tools should stay tucked away until requested.");
     const moreTools = page.locator(".mia-more-tools-toggle");
     assert.equal(await moreTools.getAttribute("aria-expanded"), "false", "The additional study tools should start collapsed.");
+
+    const miaScreenshotRoot = "artifacts/mia-responsive";
+    await mkdir(miaScreenshotRoot, { recursive: true });
+    await page.screenshot({ path: `${miaScreenshotRoot}/student-mia-mobile-home.png`, fullPage: false, animations: "disabled" });
+
     await moreTools.click();
     assert.equal(await moreTools.getAttribute("aria-expanded"), "true", "The additional study tools should open accessibly.");
     assert.ok(await page.locator(".mia-additional-option").count() >= 8, "The expandable area should retain the full specialist learning toolkit.");
     assert.equal(await page.locator(".mia-composer").isVisible(), true, "The message composer must stay anchored and visible on mobile.");
     assert.equal(await page.locator(".mia-footnote").isVisible(), true, "The composer guidance must remain visible below the input.");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "The MIΛ mobile start screen should not overflow horizontally.");
-
-    const miaScreenshotRoot = "artifacts/mia-responsive";
-    await mkdir(miaScreenshotRoot, { recursive: true });
-    await page.screenshot({ path: `${miaScreenshotRoot}/student-mia-mobile.png`, fullPage: false, animations: "disabled" });
+    await page.screenshot({ path: `${miaScreenshotRoot}/student-mia-mobile-tools.png`, fullPage: false, animations: "disabled" });
 
     await page.setViewportSize({ width: 1280, height: 900 });
     const miaShell = page.locator(".mia-studio-shell");
     assert.ok(await miaShell.isVisible(), "The MIΛ workspace should remain visible at desktop width.");
-    const sidebarIsCollapsed = await miaShell.evaluate(element => element.classList.contains("mia-sidebar-collapsed"));
-    if (sidebarIsCollapsed) await page.locator(".mia-navigation-menu").click();
     await page.waitForFunction(() => {
       const shell = document.querySelector(".mia-studio-shell");
       return Boolean(shell?.classList.contains("mia-sidebar-expanded") && !shell.classList.contains("mia-sidebar-collapsed"));
-    });
+    }, null, { timeout: 5000 });
     assert.equal(await miaShell.evaluate(element => getComputedStyle(element).display), "grid", "The desktop shell must remain a real CSS grid.");
     const desktopColumns = await miaShell.evaluate(element => getComputedStyle(element).gridTemplateColumns);
     assert.match(desktopColumns, /^280px /, "The desktop workspace should expand into a full history rail and conversation canvas.");
@@ -752,7 +752,7 @@ async function main() {
 
     assert.equal(pageErrors.length, 0, `The browser reported uncaught runtime errors: ${pageErrors.join(" | ")}`);
     assert.equal(reactSuspenseErrors.length, 0, `React reported a synchronous Suspense transition error: ${reactSuspenseErrors.join(" | ")}`);
-    console.log("Student browser smoke passed: authenticated shell, all destinations including Games and My Level & Badges, game launch, responsive geometry at six widths in both themes, MIΛ mobile and desktop layout, six start actions, expandable study tools, and MIΛ return. MIΛ visual audits saved to artifacts/mia-responsive.");
+    console.log("Student browser smoke passed: authenticated shell, all destinations including Games and My Level & Badges, game launch, responsive geometry at six widths in both themes, MIΛ mobile home and expanded tools, desktop sidebar grid, six start actions, and MIΛ return. MIΛ visual audits saved to artifacts/mia-responsive.");
     await context.close();
   } finally {
     if (browser) await browser.close();
