@@ -518,3 +518,77 @@
 .offline-content-preserved p{margin:0;font-size:11px;line-height:1.55}
 .offline-content-preserved strong{display:block;margin-bottom:3px}
 @media(max-width:600px){.offline-content-summary{grid-template-columns:1fr}.offline-content-summary article{grid-template-columns:1fr auto;align-items:center}.offline-content-summary article>small{grid-column:1/-1}.offline-content-toolbar{align-items:flex-start}}
+
+/* Dark-only high-contrast controls for university catalogue selection. */
+.catalogue-picker-field{position:relative;min-width:0}
+.catalogue-picker{position:relative;min-width:0}
+.catalogue-picker-input-wrap{display:flex;align-items:center;gap:9px;min-height:47px;padding:0 12px;border:1px solid var(--border);border-radius:13px;background:var(--panel-strong);color:var(--muted);box-shadow:inset 0 2px 6px rgba(0,0,0,.16)}
+.catalogue-picker-input-wrap:focus-within{border-color:var(--mint);box-shadow:0 0 0 3px color-mix(in srgb,var(--mint) 13%,transparent),inset 0 2px 6px rgba(0,0,0,.12)}
+.catalogue-picker-input-wrap>svg{flex:0 0 auto;color:var(--mint)}
+.catalogue-picker-input-wrap input{flex:1 1 auto;width:100%;min-width:0;min-height:43px;padding:10px 0;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:var(--text)!important;font:inherit;font-size:12px}
+.catalogue-picker-input-wrap input::placeholder{color:var(--muted)}
+.catalogue-picker-count{flex:0 0 auto;color:var(--subtle);font-size:8px;font-weight:750;white-space:nowrap}
+.catalogue-picker-menu{position:absolute;z-index:120;top:calc(100% + 7px);left:0;right:0;display:grid;gap:4px;max-height:min(360px,52vh);overflow:auto;padding:8px;border:1px solid color-mix(in srgb,var(--mint) 30%,var(--border));border-radius:15px;background:#102343;color:#EDF2FA;box-shadow:0 22px 50px rgba(0,0,0,.4);overscroll-behavior:contain}
+.catalogue-picker-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 7px 8px;border-bottom:1px solid var(--border)}
+.catalogue-picker-menu-heading strong{font-size:9px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:#C4D1E4}
+.catalogue-picker-menu-heading span{font-size:8px;color:#9DB0CA}
+.catalogue-picker-option{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;padding:10px;border:1px solid transparent;border-radius:10px;background:transparent;color:#EDF2FA;text-align:left;cursor:pointer}
+.catalogue-picker-option:hover,.catalogue-picker-option.active{border-color:rgba(112,215,182,.34);background:rgba(112,215,182,.09)}
+.catalogue-picker-option:focus-visible,.catalogue-picker-manual:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.catalogue-picker-option-copy{display:grid;gap:3px;min-width:0;flex:1}
+.catalogue-picker-option-copy strong{font-size:11px;line-height:1.4;overflow-wrap:anywhere;color:#F3F6FC}
+.catalogue-picker-option>svg{flex:0 0 auto;color:var(--mint)}
+.catalogue-picker-empty{margin:0;padding:12px 9px;color:#B5C4D9;font-size:10px;line-height:1.55}
+.catalogue-picker-manual{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:1px dashed rgba(112,215,182,.42);border-radius:10px;background:rgba(112,215,182,.05);color:#EDF2FA;text-align:left;cursor:pointer}
+.catalogue-picker-manual:hover{border-color:var(--mint);background:rgba(112,215,182,.1)}
+.catalogue-picker-manual-plus{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:rgba(112,215,182,.13);color:var(--mint);font-size:20px}
+.catalogue-picker-manual>span:last-child{display:grid;gap:3px;min-width:0}
+.catalogue-picker-manual strong{font-size:10px;overflow-wrap:anywhere}
+.catalogue-picker-manual small{font-size:9px;line-height:1.45;color:#B5C4D9}
+.catalogue-picker-status{display:inline-flex;align-items:center;gap:5px;width:max-content;max-width:100%;margin-top:6px;padding:4px 7px;border-radius:7px;font-size:8px;font-weight:750}
+.catalogue-picker-status.verified{background:rgba(112,215,182,.1);color:#70D7B6}
+.catalogue-picker-status.manual{background:rgba(169,154,251,.1);color:#C4B9FF}
+@media(max-width:520px){.catalogue-picker-count{font-size:7px}.catalogue-picker-input-wrap{gap:7px;padding-inline:10px}.catalogue-picker-menu{max-height:48vh}.catalogue-picker-option{padding:8px}}
+
+/* Crisp surfaces: prevent large GPU blur layers from softening text on device screens. */
+:root[data-theme="dark"] .access-locked-content{filter:none!important;opacity:.62!important}
+:root[data-theme="dark"] .ambient,
+:root[data-theme="dark"] .onboarding-glow,
+:root[data-theme="dark"] .splash-glow,
+:root[data-theme="dark"] .studyspace-splash-glow,
+:root[data-theme="dark"] .mia-render-error:before{filter:none!important}
+:root[data-theme="dark"] .glass-panel,
+:root[data-theme="dark"] .mobile-scrim,
+:root[data-theme="dark"] .modal-backdrop,
+:root[data-theme="dark"] .global-search-backdrop,
+:root[data-theme="dark"] .mia-dialog-backdrop,
+:root[data-theme="dark"] .daily-reward-backdrop{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+:root[data-theme="dark"] :where(.glass-panel,.settings-card,.onboarding-card){
+  box-shadow:0 18px 38px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.055),inset 0 -1px 0 rgba(0,0,0,.16);
+}
+:root[data-theme="dark"] :where(input,select,textarea){
+  color:#F2F6FC;
+  caret-color:#70D7B6;
+}
+:root[data-theme="dark"] :where(input,select,textarea)::placeholder{color:#A8B9D2;opacity:1}
+:root[data-theme="dark"] .splash-screen,
+:root[data-theme="dark"] .studyspace-splash{
+  background-color:#0A1931!important;color:#EDF2FA!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .catalogue-picker-input-wrap,.catalogue-picker-option,.catalogue-picker-manual{transition:none!important}
+}
+
+:root[data-theme="dark"] .access-lock-overlay,
+:root[data-theme="dark"] .access-expiry-backdrop,
+:root[data-theme="dark"] .trial-reminder-overlay,
+:root[data-theme="dark"] .student-feedback-backdrop,
+:root[data-theme="dark"] .google-link-prompt-backdrop,
+:root[data-theme="dark"] .student-message-modal-backdrop{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+:root[data-theme="dark"] .access-lock-overlay{background:rgba(4,12,25,.78)!important}
+:root[data-theme="dark"] .student-access-glow{filter:none!important}

@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, type ReactNode, useCallback, useEffect, useM
 import {
   AlarmClock, ArrowDownRight, BookOpen, CalendarDays, Check, Cloud, RefreshCw, Gift,
   ChevronRight, CircleHelp, Clock3, Download, GraduationCap, ClipboardList, LayoutDashboard, LockKeyhole,
-  LifeBuoy, ArrowRight, Moon, Plus, Search, Settings2, Sparkles, Brain, Sun, Target, MessageCircle, FlaskConical, Menu,
+  LifeBuoy, ArrowRight, Plus, Search, Settings2, Sparkles, Brain, Target, MessageCircle, FlaskConical, Menu,
   Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy, Gamepad2, Trophy
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
@@ -255,9 +255,7 @@ export default function App() {
   const [termsAcceptanceRole, setTermsAcceptanceRole] = useState<TermsAcceptanceRole>("parent_guardian");
   const [trialReminder, setTrialReminder] = useState(false);
   const [error, setError] = useState("");
-  const [theme, setTheme] = useState<"dark" | "light">(() => {
-    try { return localStorage.getItem("studyspace-theme") === "light" ? "light" : "dark"; } catch { return "dark"; }
-  });
+  const theme: "dark" = "dark";
   const [goal, setGoal] = useState(8);
   const [search, setSearch] = useState("");
   const [globalSearchOpen,setGlobalSearchOpen] = useState(false);
@@ -926,12 +924,12 @@ export default function App() {
   }, [cloudUserId, profile?.avatarPath]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
+    document.documentElement.dataset.theme = "dark";
+    document.documentElement.style.colorScheme = "dark";
     const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.content = theme === "light" ? "#F4F0EC" : "#080e1c";
-    try { localStorage.setItem("studyspace-theme", theme); } catch { /* Theme still works for this session. */ }
-  }, [theme]);
+    if (themeMeta) themeMeta.content = "#0A1931";
+    try { localStorage.setItem("studyspace-theme", "dark"); } catch { /* Dark mode remains active for this session. */ }
+  }, []);
 
   useEffect(() => {
     try { localStorage.setItem("studyspace-sidebar-collapsed", String(sidebarCollapsed)); }
@@ -1789,7 +1787,7 @@ export default function App() {
         {page==="Rewards & referrals"&&<StudentReferralPage/>}
         {page==="Friends"&&<StudentFriendsPage onOpenMessages={learnerId=>{setMessageInitialContactId(learnerId);navigateToPage("Messages");}}/>}
          {page==="Messages"&&<StudentMessagesPage initialContactId={messageInitialContactId}/> }
-        {page==="Settings"&&<section className="settings-stack"><div className="glass-panel settings-card"><div className="section-heading"><div><h2>My profile</h2><p>Manage your name preference, school details, subjects and profile picture.</p></div><UserRound size={20}/></div><div className="setting-row"><div><strong>Profile and academic details</strong><span>Some account identity and guardian details remain protected.</span></div><button type="button" className="secondary-button" onClick={()=>navigateToPage("My profile")}>Open my profile <ChevronRight size={15}/></button></div></div><StudentAccountSecurity/><div className="glass-panel settings-card"><div className="section-heading"><div><h2>Appearance</h2><p>Choose the look that works best for you.</p></div><Sun size={20}/></div><div className="setting-row"><div><strong>Colour theme</strong><span>Switch between dark and light glass styles.</span></div><div className="theme-options" role="group" aria-label="Colour theme"><button type="button" className={theme==="dark"?"chosen":""} aria-pressed={theme==="dark"} onClick={()=>setTheme("dark")}><Moon size={15}/> Dark</button><button type="button" className={theme==="light"?"chosen":""} aria-pressed={theme==="light"} onClick={()=>setTheme("light")}><Sun size={15}/> Light</button></div></div><div className="setting-row"><div><strong>Weekly study goal</strong><span>Used to calculate your progress indicator.</span></div><label className="goal-input"><input type="number" min="1" max="168" value={goal} onChange={e=>{const n=Math.max(1,Math.min(168,Number(e.target.value)||1));setGoal(n);try{localStorage.setItem(studentStorageKey("studyspace-weekly-goal"),String(n));localStorage.setItem(studentStorageKey("studyspace-weekly-goal-updated-at"),new Date().toISOString());}catch{/* Goal still works for this session. */}}}/> hours</label></div></div>
+        {page==="Settings"&&<section className="settings-stack"><div className="glass-panel settings-card"><div className="section-heading"><div><h2>My profile</h2><p>Manage your name preference, school details, subjects and profile picture.</p></div><UserRound size={20}/></div><div className="setting-row"><div><strong>Profile and academic details</strong><span>Some account identity and guardian details remain protected.</span></div><button type="button" className="secondary-button" onClick={()=>navigateToPage("My profile")}>Open my profile <ChevronRight size={15}/></button></div></div><StudentAccountSecurity/><div className="glass-panel settings-card"><div className="setting-row"><div><strong>Weekly study goal</strong><span>Used to calculate your progress indicator.</span></div><label className="goal-input"><input type="number" min="1" max="168" value={goal} onChange={e=>{const n=Math.max(1,Math.min(168,Number(e.target.value)||1));setGoal(n);try{localStorage.setItem(studentStorageKey("studyspace-weekly-goal"),String(n));localStorage.setItem(studentStorageKey("studyspace-weekly-goal-updated-at"),new Date().toISOString());}catch{/* Goal still works for this session. */}}}/> hours</label></div></div>
           <StudyReminders preferredDays={profile.preferredDays} showSettings={true} userId={cloudUserId}/>
           <NotificationPreferencesPanel/>
           <OfflineReadinessCard />

@@ -2,8 +2,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import { BookOpen, ImagePlus, Pencil, Save, UserRound, X } from "lucide-react";
 import type { StudentProfile } from "./StudentOnboarding";
 import InstitutionPicker, { type InstitutionSuggestion } from "./InstitutionPicker";
+import CataloguePicker from "./CataloguePicker";
 import { supabase } from "../lib/supabase";
-import { EDUCATION_PATHWAYS, ESWATINI_HIGHER_EDUCATION_INSTITUTIONS, INSTITUTION_TYPES, OTHER_GRADE_VALUE, QUALIFICATION_LEVELS, TERTIARY_SUBJECTS, ESWATINI_CURRICULUM_SOURCE_URL, curriculaFor, curriculumSubjectsFor, gradeOptionsFor, isStandardGrade, isTertiaryLevel, normalizeEducationLevel, normalizeInstitutionType } from "../lib/educationPathways";
+import { EDUCATION_PATHWAYS, ESWATINI_HIGHER_EDUCATION_INSTITUTIONS, INSTITUTION_TYPES, OTHER_GRADE_VALUE, QUALIFICATION_LEVELS, TERTIARY_SUBJECTS, ESWATINI_CURRICULUM_SOURCE_URL, curriculaFor, curriculumSubjectsFor, gradeOptionsFor, isStandardGrade, isTertiaryLevel, normalizeEducationLevel, normalizeInstitutionType, tertiaryProgrammesFor, tertiaryModulesFor, ESWATINI_TERTIARY_MODULES_SOURCE, ESWATINI_TERTIARY_CATALOGUE_SOURCE } from "../lib/educationPathways";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 function calculatedAge(dateOfBirth?: string): number | null {
@@ -42,14 +43,21 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
   const [institutionDirectory,setInstitutionDirectory] = useState<InstitutionSuggestion[]>([]);
   const gradeOptions = gradeOptionsFor(draft.level);
   const curriculumOptions = curriculaFor(draft.level, draft.country);
-  const availableSubjectEntries = curriculumSubjectsFor(draft.level, draft.curriculum, draft.grade, draft.country);
+  const tertiaryProgrammeOptions = tertiaryProgrammesFor(draft.institution);
+  const availableSubjectEntries = isTertiaryLevel(draft.level)
+    ? (tertiaryModulesFor(draft.institution, draft.course).length
+      ? tertiaryModulesFor(draft.institution, draft.course)
+      : TERTIARY_SUBJECTS)
+    : curriculumSubjectsFor(draft.level, draft.curriculum, draft.grade, draft.country);
 
   useEffect(() => {
     if(!supabase)return;
     let active=true;
-    const allowedTypes=isTertiaryLevel(draft.level)
-      ? ["university","college","tvet","adult_learning","other"]
-      : ["primary_school","secondary_school","combined_school","other"];
+    const allowedTypes=!draft.level
+      ? ["primary_school","secondary_school","combined_school","university","college","tvet","adult_learning","other"]
+      : isTertiaryLevel(draft.level)
+        ? ["university","college","tvet","adult_learning","other"]
+        : ["primary_school","secondary_school","combined_school","other"];
     const loadPage=(from:number,to:number)=>supabase!.from("studyspace_institutions")
       .select("name,institution_type,region,town,metadata")
       .eq("country",draft.country||"Eswatini")
@@ -66,14 +74,18 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
   },[draft.country,draft.level]);
 
   const institutionOptions = (() => {
-    const isSchool=!isTertiaryLevel(draft.level);
-    const allowed = institutionDirectory.filter(item=>isSchool
-      ? ["primary_school","secondary_school","combined_school"].includes(item.institution_type)
-        || (item.institution_type==="other" && item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true)
-      : ["university","college","tvet","adult_learning"].includes(item.institution_type)
-        || (item.institution_type==="other" && item.metadata?.dataset!=="emis_school_directory"));
+    const isSchool=draft.level ? !isTertiaryLevel(draft.level) : null;
+    const allowed = institutionDirectory.filter(item=>{
+      if(item.institution_type==="other") {
+        const isVerifiedEmisSchool=item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true;
+        return isVerifiedEmisSchool ? isSchool!==false : isSchool!==true;
+      }
+      const schoolType=["primary_school","secondary_school","combined_school"].includes(item.institution_type);
+      const tertiaryType=["university","college","tvet","adult_learning"].includes(item.institution_type);
+      return isSchool===null ? schoolType || tertiaryType : isSchool ? schoolType : tertiaryType;
+    });
     const options=[...allowed];
-    if(isTertiaryLevel(draft.level)){
+    if(!draft.level || isTertiaryLevel(draft.level)){
       ESWATINI_HIGHER_EDUCATION_INSTITUTIONS.forEach(name=>options.push({name,institution_type:/university/i.test(name)?"university":/college/i.test(name)?"college":"other",region:null,town:null}));
     }
     const unique=new Map<string,InstitutionSuggestion>();
@@ -307,7 +319,7 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
           label="School / institution"
           value={draft.institution}
           options={institutionOptions}
-          onChange={value=>update("institution",value)}
+          onChange={value=>setDraft(current=>current.institution.trim().toLocaleLowerCase()===value.trim().toLocaleLowerCase()?current:{...current,institution:value,course:"",subjects:[]})}
           placeholder="Type a school name, town or region…"
           helpText="Choose a verified directory match, or enter another school manually. Manual names remain in your learner profile for later review."
         />
@@ -325,16 +337,31 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
         {isTertiaryLevel(draft.level) && <>
           <label className="field-label">Institution type<select value={draft.institutionType} onChange={event => update("institutionType", event.target.value)}><option value="">Choose institution type</option>{INSTITUTION_TYPES.map(item => <option key={item}>{item}</option>)}</select></label>
           <label className="field-label">Qualification level<select value={draft.qualificationLevel} onChange={event => update("qualificationLevel", event.target.value)}><option value="">Choose qualification</option>{QUALIFICATION_LEVELS.map(item => <option key={item}>{item}</option>)}</select></label>
-          <label className="field-label">Course / programme<input list="studyspace-profile-programmes" maxLength={160} value={draft.course} onChange={event => update("course", event.target.value)} placeholder="Search or enter your registered programme"/><datalist id="studyspace-profile-programmes">{TERTIARY_SUBJECTS.map(item => <option key={item.name} value={item.name}/>)}</datalist></label>
+          <CataloguePicker
+            id="studyspace-profile-programme"
+            label="Course / programme"
+            value={draft.course}
+            options={tertiaryProgrammeOptions}
+            onChange={value => update("course", value)}
+            placeholder={tertiaryProgrammeOptions.length ? "Search courses at your university…" : "Type your registered course / programme…"}
+            helpText={tertiaryProgrammeOptions.length
+              ? "Choose the institution's listed programme or enter the exact title used by your university."
+              : "There is no verified course list for this institution yet. Enter the exact registered programme title."}
+          />
+          <small className="subtle-note">Programme suggestions use the ESHEC 1 October 2026 register; this does not mean every intake is open. <a href={ESWATINI_TERTIARY_CATALOGUE_SOURCE} target="_blank" rel="noreferrer">Open official programme register ↗</a></small>
         </>}
         <label className="field-label">Curriculum / awarding framework<select value={draft.curriculum} onChange={event => update("curriculum", event.target.value)}><option value="">Choose curriculum / framework</option>{curriculumOptions.map(item => <option key={item}>{item}</option>)}</select>{isTertiaryLevel(draft.level) && <span className="field-optional"> OPTIONAL</span>}</label>
         <label className="field-label">Academic year<input maxLength={30} value={draft.academicYear} onChange={event => update("academicYear", event.target.value)}/></label>
         <label className="field-label">Number of terms<select value={draft.termCount} onChange={event => update("termCount", event.target.value)}><option value="1">1 academic year</option><option value="2">2 terms / semesters</option><option value="3">3 terms</option><option value="4">4 terms</option><option value="custom">Other / not sure</option></select></label>
       </div>
-      <div className="field-label">Subjects <span className="field-optional">YOUR CURRENT SELECTION</span>
-        <div className="subject-picker-list" role="group" aria-label="Available curriculum subjects">{availableSubjectEntries.map(item => <label className="subject-picker-option" key={item.name}><input type="checkbox" checked={draft.subjects.includes(item.name)} onChange={() => update("subjects", draft.subjects.includes(item.name) ? draft.subjects.filter(name => name !== item.name) : [...draft.subjects, item.name])}/><span>{item.name}{item.code ? <small> · {item.code}</small> : null}<small className="subject-category">{item.category}</small></span><i>{draft.subjects.includes(item.name) ? "Selected" : "Add"}</i></label>)}</div><p className="subtle-note">{(!draft.country.trim() || /eswatini|swaziland/i.test(draft.country)) && <a href={ESWATINI_CURRICULUM_SOURCE_URL} target="_blank" rel="noreferrer">Official ECESWA subject and syllabus register ↗</a>}</p>
+      <div className="field-label">{isTertiaryLevel(draft.level) ? "Modules / subjects" : "Subjects"} <span className="field-optional">YOUR CURRENT SELECTION</span>
+        <div className="subject-picker-list" role="group" aria-label="Available curriculum subjects">{availableSubjectEntries.map(item => <label className="subject-picker-option" key={item.name}><input type="checkbox" checked={draft.subjects.includes(item.name)} onChange={() => update("subjects", draft.subjects.includes(item.name) ? draft.subjects.filter(name => name !== item.name) : [...draft.subjects, item.name])}/><span>{item.name}{item.code ? <small> · {item.code}</small> : null}<small className="subject-category">{item.category}</small></span><i>{draft.subjects.includes(item.name) ? "Selected" : "Add"}</i></label>)}</div><p className="subtle-note">{isTertiaryLevel(draft.level)
+          ? (tertiaryModulesFor(draft.institution, draft.course).length
+            ? <>Code suggestions are taken from the UNESWA 2026/27 Semester I Draft II timetable and are not a complete module handbook. Add missing module names manually. <a href={ESWATINI_TERTIARY_MODULES_SOURCE} target="_blank" rel="noreferrer">Open timetable ↗</a></>
+            : "No complete institution-and-programme module list is verified yet. These are general study-area suggestions; add your exact module titles manually.")
+          : ((!draft.country.trim() || /eswatini|swaziland/i.test(draft.country)) && <a href={ESWATINI_CURRICULUM_SOURCE_URL} target="_blank" rel="noreferrer">Official ECESWA subject and syllabus register ↗</a>)}</p>
         <div className="subject-picker-selected"><div>{draft.subjects.filter(name => !availableSubjectEntries.some(item => item.name === name)).map(name => <button type="button" key={name} onClick={() => update("subjects", draft.subjects.filter(item => item !== name))}>{name}<b>×</b></button>)}</div></div></div>
-      <div className="subject-picker-custom"><input maxLength={80} value={customSubject} onChange={event => setCustomSubject(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSubject(); } }} placeholder="Add a subject or course"/><button type="button" className="secondary-button" onClick={addSubject} disabled={!customSubject.trim()}>Add</button></div>
+      <div className="subject-picker-custom"><input maxLength={80} value={customSubject} onChange={event => setCustomSubject(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSubject(); } }} placeholder={isTertiaryLevel(draft.level) ? "Add a module not listed…" : "Add a subject or course"}/><button type="button" className="secondary-button" onClick={addSubject} disabled={!customSubject.trim()}>Add</button></div>
       <label className="field-label">Main academic goal<select value={draft.goals} onChange={event => update("goals", event.target.value)}><option>Improve my marks</option><option>Prepare for examinations</option><option>Stay organised and meet deadlines</option><option>Build consistent study habits</option><option>Maintain strong academic performance</option></select></label>
       <div className="onboarding-two-col">
         <label className="field-label">Target mark (%)<input type="number" min="0" max="100" value={draft.targetMark} onChange={event => update("targetMark", event.target.value)}/></label>
