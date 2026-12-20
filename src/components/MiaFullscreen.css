@@ -1473,3 +1473,81 @@
 .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-expanded{
   grid-template-columns:280px minmax(0,1fr)!important;
 }
+
+
+/* MIA navigation and official Study Space identity: persistent at every viewport. */
+.app-shell-mia .mia-company-logo{
+  display:block!important;width:100%!important;height:100%!important;max-width:100%!important;
+  object-fit:contain!important;border:0!important;border-radius:inherit!important;
+  background:transparent!important;box-shadow:none!important;
+}
+.app-shell-mia .mia-brand-mark{display:grid!important;place-items:center!important;padding:5px!important}
+.app-shell-mia .mia-history-brand>.mia-company-logo{
+  flex:0 0 36px;width:36px!important;height:36px!important;padding:2px!important;
+  border-radius:10px!important;background:transparent!important;
+}
+.app-shell-mia .mia-message-avatar{display:grid!important;place-items:center!important;padding:4px!important}
+.app-shell-mia .mia-message-avatar .mia-company-logo{width:100%!important;height:100%!important}
+.app-shell-mia .mia-history-top{gap:8px!important}
+.app-shell-mia .mia-sidebar-collapse{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 34px!important;visibility:visible!important;opacity:1!important;
+}
+.app-shell-mia .mia-studio-shell.mia-sidebar-collapsed .mia-history-top{
+  flex-direction:column!important;justify-content:flex-start!important;align-items:center!important;gap:10px!important;
+}
+.app-shell-mia .mia-studio-shell.mia-sidebar-collapsed .mia-history-brand{display:flex!important;justify-content:center!important}
+.app-shell-mia .mia-studio-shell.mia-sidebar-collapsed .mia-history-brand>div{display:none!important}
+.app-shell-mia .mia-studio-shell.mia-sidebar-collapsed .mia-history-brand>.mia-company-logo{
+  width:40px!important;height:40px!important;flex-basis:40px!important;
+}
+.app-shell-mia .mia-studio-shell.mia-sidebar-collapsed .mia-sidebar-collapse{
+  display:inline-flex!important;width:38px!important;height:38px!important;flex-basis:38px!important;
+}
+.app-shell-mia .mia-navigation-menu{display:inline-flex!important;visibility:visible!important;opacity:1!important}
+.app-shell-mia .mia-navigation-menu:focus-visible,
+.app-shell-mia .mia-sidebar-collapse:focus-visible{outline:2px solid #70D7B6!important;outline-offset:3px!important}
+
+/* Keep a compact navigation rail on phones instead of removing the menu into a drawer. */
+@media(max-width:760px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell,
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-collapsed{
+    grid-template-columns:58px minmax(0,1fr)!important;
+    grid-template-rows:62px minmax(0,1fr) auto auto auto!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-expanded{
+    grid-template-columns:minmax(150px, min(42vw,190px)) minmax(0,1fr)!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-header{
+    grid-column:1/-1!important;grid-row:1!important;min-width:0!important;padding:7px 9px!important;gap:7px!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-history-drawer{
+    position:relative!important;inset:auto!important;grid-column:1!important;grid-row:2/6!important;
+    display:flex!important;width:100%!important;min-width:0!important;height:100%!important;max-height:none!important;
+    padding:12px 6px max(10px,env(safe-area-inset-bottom))!important;overflow:hidden!important;
+    transform:none!important;visibility:visible!important;pointer-events:auto!important;
+    border-right:1px solid var(--mia-line)!important;box-shadow:none!important;z-index:5!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-chat-main{
+    grid-column:2!important;grid-row:2!important;min-width:0!important;min-height:0!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-attachment-preview{
+    grid-column:2!important;grid-row:3!important;width:calc(100% - 10px)!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-composer{
+    grid-column:2!important;grid-row:4!important;width:calc(100% - 10px)!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-footnote{
+    grid-column:2!important;grid-row:5!important;
+  }
+  .app-shell-mia .mia-studio-shell>.mia-mobile-sidebar-scrim{display:none!important}
+  .app-shell-mia .mia-navigation-menu{width:36px!important;height:36px!important;min-width:36px!important}
+  .app-shell-mia .mia-header-leading{min-width:0!important;gap:7px!important}
+  .app-shell-mia .mia-brand-mark{width:34px!important;height:34px!important;padding:4px!important}
+  .app-shell-mia .mia-brand-copy strong{font-size:12px!important}
+  .app-shell-mia .mia-brand-copy span{font-size:6px!important;letter-spacing:.04em!important}
+  .app-shell-mia .mia-studio-shell.mia-sidebar-collapsed .mia-history-new,
+  .app-shell-mia .mia-studio-shell.mia-sidebar-collapsed .mia-history-search{width:40px!important;min-width:40px!important}
+  .app-shell-mia .mia-studio-shell.mia-sidebar-collapsed .mia-history-brand>.mia-company-logo{width:36px!important;height:36px!important;flex-basis:36px!important}
+  .app-shell-mia .mia-studio-shell.mia-sidebar-collapsed .mia-sidebar-collapse{width:34px!important;height:34px!important;flex-basis:34px!important}
+}
