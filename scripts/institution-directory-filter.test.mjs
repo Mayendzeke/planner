@@ -15,7 +15,7 @@ test("new student onboarding suggests verified schools for primary and secondary
 });
 
 test("new student onboarding suggests tertiary institutions and colleges for tertiary learners", () => {
-  assert.match(onboarding, /\["university","college","tvet","adult_learning","other"\]/);
+  assert.match(onboarding, /\["university","college","tvet","adult_learning"\]/);
   assert.match(onboarding, /isTertiaryLevel\(profile\.level\)/);
 });
 
