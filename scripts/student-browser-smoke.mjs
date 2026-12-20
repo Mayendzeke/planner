@@ -690,6 +690,20 @@ async function main() {
     // conversation, so explicitly start a fresh conversation for this audit.
     await page.locator(".mia-header-new-chat").click();
     await page.locator(".mia-start-hero").waitFor({ state: "visible" });
+    assert.equal(
+      await page.locator(".mia-studio-shell").evaluate(element => getComputedStyle(element).display),
+      "grid",
+      "MIΛ must use its dedicated responsive workspace grid, not the app shell's older flex layout.",
+    );
+    const mobileHomePosition = await page.locator(".mia-start-hero").evaluate(element => {
+      const scroller = element.closest(".mia-messages");
+      const box = element.getBoundingClientRect();
+      const viewport = scroller?.getBoundingClientRect();
+      return { scrollTop: scroller?.scrollTop ?? -1, inView: Boolean(viewport && box.top < viewport.bottom && box.bottom > viewport.top) };
+    });
+    assert.equal(mobileHomePosition.scrollTop, 0, "Starting a new chat should return the transcript to its top.");
+    assert.equal(mobileHomePosition.inView, true, "The learner greeting should be visible when a new chat opens.");
+    assert.equal(await page.locator(".page-footer").isVisible(), false, "The parent app footer must not consume space in full-screen MIΛ.");
     assert.equal(await page.locator(".mia-featured-option").count(), 6, "MIΛ should present six focused starting actions.");
     assert.equal(await page.locator(".mia-more-tools-panel").count(), 0, "Specialist study tools should stay tucked away until requested.");
     const moreTools = page.locator(".mia-more-tools-toggle");
@@ -714,8 +728,19 @@ async function main() {
       const shell = document.querySelector(".mia-studio-shell");
       return Boolean(shell?.classList.contains("mia-sidebar-expanded") && !shell.classList.contains("mia-sidebar-collapsed"));
     });
+    assert.equal(await miaShell.evaluate(element => getComputedStyle(element).display), "grid", "The desktop shell must remain a real CSS grid.");
     const desktopColumns = await miaShell.evaluate(element => getComputedStyle(element).gridTemplateColumns);
     assert.match(desktopColumns, /^280px /, "The desktop workspace should expand into a full history rail and conversation canvas.");
+    const desktopGeometry = await page.evaluate(() => {
+      const rail = document.querySelector(".mia-history-drawer")?.getBoundingClientRect();
+      const canvas = document.querySelector(".mia-chat-main")?.getBoundingClientRect();
+      const composer = document.querySelector(".mia-composer")?.getBoundingClientRect();
+      const note = document.querySelector(".mia-footnote")?.getBoundingClientRect();
+      return { railWidth: rail?.width ?? 0, canvasLeft: canvas?.left ?? 0, railRight: rail?.right ?? 0, composerBottom: composer?.bottom ?? 0, noteTop: note?.top ?? 0 };
+    });
+    assert.ok(Math.abs(desktopGeometry.railWidth - 280) < 2, "The desktop history rail should occupy its designed 280px column.");
+    assert.ok(desktopGeometry.canvasLeft >= desktopGeometry.railRight - 1, "The desktop conversation must sit beside—not underneath—the history rail.");
+    assert.ok(desktopGeometry.composerBottom <= desktopGeometry.noteTop + 1, "The composer and its guidance must have separate, non-overlapping rows.");
     assert.ok(await page.locator(".mia-history-drawer").isVisible(), "The desktop conversation history should remain visible.");
     assert.equal(await page.locator(".mia-composer").isVisible(), true, "The message composer must stay anchored at the bottom on desktop.");
     assert.equal(await page.locator(".mia-footnote").isVisible(), true, "The composer guidance should remain visible on desktop.");
