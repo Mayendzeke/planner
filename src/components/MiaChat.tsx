@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, GraduationCap, ChevronDown } from "lucide-react";
+import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, ArrowLeft, GraduationCap, ChevronDown } from "lucide-react";
 import "./MiaFullscreen.css";
 import "./MiaEmbedded.css";
 import { strFromU8, unzipSync } from "fflate";
@@ -276,9 +276,9 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<MiaConversation[]>([]);
   const [historySearch, setHistorySearch] = useState("");
-  const [navigationOpenLocal, setNavigationOpenLocal] = useState(() => window.matchMedia("(min-width: 761px)").matches);
+  const [navigationOpenLocal, setNavigationOpenLocal] = useState(() => window.matchMedia("(min-width: 1000px)").matches);
   useEffect(() => {
-    const desktopLayout = window.matchMedia("(min-width: 761px)");
+    const desktopLayout = window.matchMedia("(min-width: 1000px)");
     const syncSidebarToViewport = (event: MediaQueryListEvent) => setNavigationOpenLocal(event.matches);
     desktopLayout.addEventListener("change", syncSidebarToViewport);
     return () => desktopLayout.removeEventListener("change", syncSidebarToViewport);
