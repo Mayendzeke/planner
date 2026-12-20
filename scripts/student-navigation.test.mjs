@@ -79,3 +79,18 @@ test("Student drawer restores keyboard focus to the control that opened it", () 
   assert.match(app, /if \(trigger\?\.isConnected\) trigger\.focus\(\)/);
 });
 
+
+
+test("Student account destinations are grouped in the main menu instead of being hidden in utilities", () => {
+  assert.match(app, /\{ name: "My profile", icon: UserRound \}/);
+  assert.match(app, /\{ name: "Settings", icon: Settings2 \}/);
+  assert.match(app, /label: "ACCOUNT", names: \["My profile", "Settings", "Subscription"\]/);
+  assert.doesNotMatch(app, /aria-label="Settings and backup"/);
+  assert.match(app, /className="nav-item install-app-link"/);
+});
+
+test("MIA keeps a full-width history rail on desktop and a visible expand control when collapsed", () => {
+  assert.match(miaStyles, /mia-sidebar-expanded[\s\S]*?grid-template-columns:\s*280px minmax\(0,1fr\)/);
+  assert.match(miaStyles, /mia-sidebar-expanded[\s\S]*?mia-history-drawer[\s\S]*?min-width:280px/);
+  assert.match(miaStyles, /mia-sidebar-collapsed \.mia-sidebar-collapse\s*\{\s*display:inline-flex!important/);
+});
