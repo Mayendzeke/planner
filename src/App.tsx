@@ -120,6 +120,8 @@ const pages: { name: Page; icon: typeof LayoutDashboard }[] = [
   { name: "Friends", icon: Users },
   { name: "Testimonials", icon: MessageCircle },
   { name: "Help & feedback", icon: LifeBuoy },
+  { name: "My profile", icon: UserRound },
+  { name: "Settings", icon: Settings2 },
   { name: "Subscription", icon: CreditCard }
 ];
 function isOfflineSnapshotExpired(snapshot: { subscriptionTier: string | null; subscriptionExpiresAt: string | null; trialExpiresAt: string | null }): boolean {
@@ -1653,7 +1655,7 @@ export default function App() {
             { label: "PLAN", names: ["Planner", "Timetable", "Academic Calendar"] },
             { label: "PROGRESS", names: ["Progress", "My Level & Badges", "Rewards & referrals"] },
             { label: "CONNECT", names: ["Messages", "Friends", "Testimonials", "Help & feedback"] },
-            { label: "ACCOUNT", names: ["Subscription"] },
+            { label: "ACCOUNT", names: ["My profile", "Settings", "Subscription"] },
           ].map(group => {
             const items = pages.filter(({ name }) => group.names.includes(name) && (!expiredAccess || name === "Subscription"));
             if (!items.length) return null;
@@ -1681,7 +1683,7 @@ export default function App() {
         </div>
         <button type="button" className="profile-open-icon profile-card-open" onClick={()=>{navigateToPage("My profile");setMobileMenu(false);}} aria-label="Open profile"><UserRound size={15}/></button>
       </div>
-      <div className="sidebar-bottom">{!expiredAccess && <><button type="button" className={"nav-item settings-link "+(page==="Settings"?"active":"")} aria-label="Settings and backup" title="Settings and backup" onClick={()=>{navigateToPage("Settings");setMobileMenu(false);}}><Settings2 size={18}/><span>Settings &amp; backup</span></button><button type="button" className="nav-item install-app-link" aria-label="Install StudySpace" title="Install StudySpace" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install StudySpace":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install StudySpace</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Account access paused":subscriptionExpired?"Subscription expired · saved work available":error?"Storage issue":syncStatus==="syncing"?"Syncing to Studyspace…":syncStatus==="synced"?"Synced to Studyspace":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to StudySpace":"Opening workspace"}</div></div>
+      <div className="sidebar-bottom">{!expiredAccess && <><button type="button" className="nav-item install-app-link" aria-label="Install StudySpace" title="Install StudySpace" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install StudySpace":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install StudySpace</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Account access paused":subscriptionExpired?"Subscription expired · saved work available":error?"Storage issue":syncStatus==="syncing"?"Syncing to Studyspace…":syncStatus==="synced"?"Synced to Studyspace":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to StudySpace":"Opening workspace"}</div></div>
     </aside>
     {mobileMenu&&<button className="mobile-scrim" aria-label="Close navigation overlay" onClick={()=>setMobileMenu(false)}/>}
     <main ref={mainAreaRef} className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
