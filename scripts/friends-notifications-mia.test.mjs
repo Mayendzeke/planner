@@ -49,18 +49,18 @@ test("student settings include friend-request notification preferences", () => {
   assert.match(preferencePanel, /Friends and connection requests/);
 });
 
-test("MIΛ is a dedicated full-screen learning workspace with clear grouped entry points", () => {
+test("MIΛ is a dedicated full-screen learning workspace with a clear start view and discoverable tools", () => {
   assert.match(miaLayout, /\.app-shell-mia/);
   assert.match(miaLayout, /100dvh/);
   assert.match(miaLayout, /position: fixed !important/);
   assert.match(miaLayout, /flex: 1 1 0 !important/);
   assert.match(miaLayout, /overflow-y: auto !important/);
   assert.match(miaLayout, /safe-area-inset-bottom/);
-  assert.match(miaLayout, /mia-help-groups/);
-  assert.match(mia, /Understand and learn/);
-  assert.match(mia, /Practise and prepare/);
-  assert.match(mia, /Build your study tools/);
-  assert.match(mia, /Plan and research/);
+  assert.match(mia, /mia-start-hero/);
+  assert.match(mia, /mia-featured-grid/);
+  assert.match(mia, /mia-more-tools-toggle/);
+  assert.match(mia, /featuredHelpIds/);
+  assert.match(mia, /additionalHelpIds/);
   assert.match(mia, /mia-visual-flashcards/);
   assert.match(mia, /mia-composer/);
 });
