@@ -9,13 +9,13 @@ const picker = readFileSync("src/components/InstitutionPicker.tsx", "utf8");
 test("new student onboarding suggests verified schools for primary and secondary learners only", () => {
   assert.match(onboarding, /studyspace_institutions/);
   assert.match(onboarding, /\.eq\("verification_status","verified"\)/);
-  assert.match(onboarding, /\["primary_school","secondary_school","combined_school"\]/);
+  assert.match(onboarding, /\["primary_school","secondary_school","combined_school","other"\]/);
   assert.match(onboarding, /\.in\("institution_type",allowedTypes\)/);
   assert.match(onboarding, /\[profile\.country,profile\.level\]/);
 });
 
 test("new student onboarding suggests tertiary institutions and colleges for tertiary learners", () => {
-  assert.match(onboarding, /\["university","college","tvet","adult_learning"\]/);
+  assert.match(onboarding, /\["university","college","tvet","adult_learning","other"\]/);
   assert.match(onboarding, /isTertiaryLevel\(profile\.level\)/);
 });
 
