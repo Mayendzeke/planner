@@ -509,7 +509,8 @@ async function main() {
         assert.equal(await sidebar.isVisible(), true, "The desktop Student navigation should remain visible while MIΛ is open.");
         assert.equal(await page.locator(".page-footer").isVisible(), true, "The embedded MIΛ workspace should keep the Student footer in the app shell.");
         const embeddedBox = await page.locator(".mia-studio-shell").boundingBox();
-        assert.ok(embeddedBox && embeddedBox.height < window.innerHeight, "MIΛ should be a contained workspace card, not a viewport-height takeover.");
+        const viewportHeight = await page.evaluate(() => window.innerHeight);
+        assert.ok(embeddedBox && embeddedBox.height < viewportHeight, "MIΛ should be a contained workspace card, not a viewport-height takeover.");
       }
     }
 
@@ -694,11 +695,19 @@ async function main() {
     assert.ok(await sidebar.evaluate((element) => element.classList.contains("sidebar-open")), "The topbar menu control should expose the full navigation drawer.");
     await sidebar.getByRole("button", { name: "MIΛ", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
-    assert.ok(await page.locator(".app-shell-mia").count(), "MIΛ should open within its existing full-screen experience.");
-
-    // Exercise the redesigned MIΛ start screen rather than merely checking that
-    // its full-screen route mounted. The QA learner may have restored an older
-    // conversation, so explicitly start a fresh conversation for this audit.
+    assert.ok(await page.locator(".app-shell-mia").count(), "MIΛ should open inside the existing Student app shell.");
+    assert.equal(await page.locator(".topbar").isVisible(), true, "The Student toolbar must remain visible while MIΛ is open.");
+    assert.equal(await page.locator(".page-footer").isVisible(), true, "The Student app footer must remain part of the embedded page.");
+    assert.equal(await sidebar.isVisible(), false, "The Student navigation drawer should remain closed until requested on mobile.");
+    assert.equal(await page.locator(".mia-history-drawer").isVisible(), false, "The MIΛ conversation rail should start collapsed on mobile.");
+    await page.locator(".mia-navigation-menu").click();
+    assert.equal(await page.locator(".mia-history-drawer").isVisible(), true, "The MIΛ history drawer should open from its own header control.");
+    assert.equal(await page.locator(".mia-mobile-sidebar-scrim").isVisible(), true, "The MIΛ history drawer should have its own dismissible backdrop.");
+    await page.locator(".mia-mobile-sidebar-scrim").click();
+    assert.equal(await page.locator(".mia-history-drawer").isVisible(), false, "The MIΛ history drawer should close without leaving the workspace.");
+    
+    // Exercise the embedded MIΛ start screen. The QA learner may have restored
+    // an older conversation, so explicitly start a fresh conversation here.
     await page.locator(".mia-header-new-chat").click();
     await page.locator(".mia-start-hero").waitFor({ state: "visible" });
     assert.equal(
@@ -714,11 +723,9 @@ async function main() {
     });
     assert.equal(mobileHomePosition.scrollTop, 0, "Starting a new chat should return the transcript to its top.");
     assert.equal(mobileHomePosition.inView, true, "The learner greeting should be visible when a new chat opens.");
-    assert.equal(await page.locator(".page-footer").isVisible(), false, "The parent app footer must not consume space in full-screen MIΛ.");
+    assert.equal(await page.locator(".page-footer").isVisible(), true, "The Student page footer should remain visible around embedded MIΛ.");
     assert.equal(await page.locator(".mia-featured-option").count(), 6, "MIΛ should present six focused starting actions.");
     assert.equal(await page.locator(".mia-more-tools-panel").count(), 0, "Specialist study tools should stay tucked away until requested.");
-    assert.equal(await page.locator(".mia-studio-shell.mia-sidebar-collapsed .mia-history-empty").isVisible(), false, "The compact MIA rail must not show overflowing empty-history copy.");
-    assert.equal(await page.locator(".mia-studio-shell.mia-sidebar-collapsed .mia-history-section-label").isVisible(), false, "The compact MIA rail must not show a clipped history label or count.");
     const moreTools = page.locator(".mia-more-tools-toggle");
     assert.equal(await moreTools.getAttribute("aria-expanded"), "false", "The additional study tools should start collapsed.");
 
@@ -737,6 +744,12 @@ async function main() {
     await page.setViewportSize({ width: 1280, height: 900 });
     const miaShell = page.locator(".mia-studio-shell");
     assert.ok(await miaShell.isVisible(), "The MIΛ workspace should remain visible at desktop width.");
+    assert.equal(await page.locator(".topbar").isVisible(), true, "The Student toolbar should stay visible at desktop width.");
+    assert.equal(await sidebar.isVisible(), true, "The Student navigation should stay visible beside embedded MIΛ.");
+    assert.equal(await page.locator(".page-footer").isVisible(), true, "The Student footer should remain below the embedded workspace.");
+    const miaDesktopBox = await miaShell.boundingBox();
+    assert.ok(miaDesktopBox && miaDesktopBox.height <= 820 && miaDesktopBox.height >= 660, "Desktop MIΛ should use its contained, bounded workspace card.");
+    assert.ok(miaDesktopBox && miaDesktopBox.x > 240, "The MIΛ workspace should sit inside the Student content area, to the right of the app sidebar.");
     await page.waitForFunction(() => {
       const shell = document.querySelector(".mia-studio-shell");
       return Boolean(shell?.classList.contains("mia-sidebar-expanded") && !shell.classList.contains("mia-sidebar-collapsed"));
@@ -770,12 +783,13 @@ async function main() {
     assert.equal(desktopHeroPosition, true, "Desktop New chat should reveal the greeting at the top of the conversation.");
     await page.screenshot({ path: `${miaScreenshotRoot}/student-mia-desktop.png`, fullPage: false, animations: "disabled" });
 
-    await page.getByRole("button", { name: "Return to previous page" }).click();
-    await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
+    await sidebar.getByRole("button", { name: "Study & Exams", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Study & Exams");
+    assert.equal(await page.locator(".topbar").isVisible(), true, "The app shell should navigate to another Student page without an MIΛ exit screen.");
 
     assert.equal(pageErrors.length, 0, `The browser reported uncaught runtime errors: ${pageErrors.join(" | ")}`);
     assert.equal(reactSuspenseErrors.length, 0, `React reported a synchronous Suspense transition error: ${reactSuspenseErrors.join(" | ")}`);
-    console.log("Student browser smoke passed: authenticated shell, all destinations including Games and My Level & Badges, game launch, responsive geometry at six widths in both themes, MIΛ mobile home and expanded tools, desktop sidebar grid, six start actions, and MIΛ return. MIΛ visual audits saved to artifacts/mia-responsive.");
+    console.log("Student browser smoke passed: authenticated shell, all destinations including Games and My Level & Badges, game launch, responsive geometry at six widths in both themes, embedded MIΛ with independent mobile history drawer, bounded desktop workspace, six start actions and Student shell navigation. MIΛ visual audits saved to artifacts/mia-responsive.");
     await context.close();
   } finally {
     if (browser) await browser.close();
