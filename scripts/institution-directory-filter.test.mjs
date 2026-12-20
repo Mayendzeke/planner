@@ -29,8 +29,8 @@ test("profile editing filters verified directory suggestions by the learner's ed
 });
 
 test("unclassified EMIS names appear only when their Ministry existence check passed", () => {
-  assert.match(onboarding, /item\\.metadata\\?\\.dataset==="emis_school_directory" && item\\.metadata\\?\\.existence_verified===true/);
-  assert.match(profile, /item\\.metadata\\?\\.dataset==="emis_school_directory" && item\\.metadata\\?\\.existence_verified===true/);
+  assert.ok(onboarding.includes('item.institution_type==="other" && item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true'));
+  assert.ok(profile.includes('item.institution_type==="other" && item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true'));
 });
 
 test("unlisted schools can still be entered manually without blocking registration", () => {
