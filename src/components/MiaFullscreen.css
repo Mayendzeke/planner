@@ -1396,3 +1396,34 @@
 /* Use the sidebar's New chat action on desktop; avoid duplicate toolbar actions. */
 .app-shell-mia .mia-header-new-chat{display:none}
 @media(max-width:760px){.app-shell-mia .mia-header-new-chat{display:inline-flex}}
+
+/* Explicitly place the transcript, optional attachment, composer and footer.
+   These are siblings in the component tree; each needs a real workspace row. */
+.app-shell-mia .mia-studio-shell{
+  grid-template-rows:72px minmax(0,1fr) auto auto auto!important;
+}
+.app-shell-mia .mia-studio-shell>.mia-history-drawer{grid-column:1!important;grid-row:2/6!important}
+.app-shell-mia .mia-studio-shell>.mia-chat-main{grid-column:2!important;grid-row:2!important;min-height:0!important}
+.app-shell-mia .mia-studio-shell>.mia-attachment-preview{
+  grid-column:2!important;grid-row:3!important;align-self:center;
+  width:min(900px,calc(100% - 48px))!important;margin:0 auto 7px!important;
+}
+.app-shell-mia .mia-studio-shell>.mia-composer{
+  grid-column:2!important;grid-row:4!important;align-self:end;
+  width:min(900px,calc(100% - 48px))!important;margin:0 auto!important;
+}
+.app-shell-mia .mia-studio-shell>.mia-footnote{
+  grid-column:2!important;grid-row:5!important;width:100%!important;min-width:0;
+}
+@media(max-width:760px){
+  .app-shell-mia .mia-studio-shell,
+  .app-shell-mia .mia-studio-shell.mia-sidebar-collapsed{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:62px minmax(0,1fr) auto auto auto!important;
+  }
+  .app-shell-mia .mia-studio-shell>.mia-history-drawer{grid-column:1!important;grid-row:2/6!important}
+  .app-shell-mia .mia-studio-shell>.mia-chat-main{grid-column:1!important;grid-row:2!important}
+  .app-shell-mia .mia-studio-shell>.mia-attachment-preview{grid-column:1!important;grid-row:3!important;width:calc(100% - 18px)!important}
+  .app-shell-mia .mia-studio-shell>.mia-composer{grid-column:1!important;grid-row:4!important;width:calc(100% - 18px)!important;min-height:60px!important;margin:0 auto!important;padding:7px!important}
+  .app-shell-mia .mia-studio-shell>.mia-footnote{grid-column:1!important;grid-row:5!important}
+}
