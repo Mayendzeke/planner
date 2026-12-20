@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ImagePlus, Plus, Sparkles, Trash2, UserRound } from "lucide-react";
-import { EDUCATION_PATHWAYS, ESWATINI_HIGHER_EDUCATION_INSTITUTIONS, INSTITUTION_TYPES, OTHER_GRADE_VALUE, QUALIFICATION_LEVELS, TERTIARY_SUBJECTS, ESWATINI_CURRICULUM_SOURCE_URL, curriculaFor, curriculumSubjectsFor, gradeOptionsFor, isTertiaryLevel, subjectCatalogNote, tertiaryProgrammesFor, tertiaryInstitutionStatus } from "../lib/educationPathways";
+import { EDUCATION_PATHWAYS, ESWATINI_HIGHER_EDUCATION_INSTITUTIONS, INSTITUTION_TYPES, OTHER_GRADE_VALUE, QUALIFICATION_LEVELS, TERTIARY_SUBJECTS, ESWATINI_CURRICULUM_SOURCE_URL, curriculaFor, curriculumSubjectsFor, gradeOptionsFor, isTertiaryLevel, subjectCatalogNote, tertiaryProgrammesFor, tertiaryInstitutionStatus, tertiaryModulesFor, ESWATINI_TERTIARY_MODULES_SOURCE } from "../lib/educationPathways";
 import { supabase } from "../lib/supabase";
 import InstitutionPicker, { type InstitutionSuggestion } from "./InstitutionPicker";
+import CataloguePicker from "./CataloguePicker";
 
 export type OnboardingTimetableEntry = { subject_name: string; title: string; day_of_week: number; starts_at: string; ends_at: string; location: string; notes: string; timetable_kind?: "school" | "personal" };
 
@@ -101,7 +102,13 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
     setProfile(current => ({ ...current, [key]: value }));
   }
 
-  const availableSubjectEntries = useMemo(() => curriculumSubjectsFor(profile.level, profile.curriculum, profile.grade, profile.country), [profile.level, profile.curriculum, profile.grade]);
+  const availableSubjectEntries = useMemo(() => {
+    if (isTertiaryLevel(profile.level)) {
+      const moduleCodes = tertiaryModulesFor(profile.institution, profile.course);
+      return moduleCodes.length ? moduleCodes : TERTIARY_SUBJECTS;
+    }
+    return curriculumSubjectsFor(profile.level, profile.curriculum, profile.grade, profile.country);
+  }, [profile.level, profile.curriculum, profile.grade, profile.country, profile.institution, profile.course]);
   const availableSubjects = availableSubjectEntries.map(item => item.name);
   const subjectMetadata = new Map<string, (typeof availableSubjectEntries)[number]>(availableSubjectEntries.map(item => [item.name, item] as const));
   const gradeOptions = gradeOptionsFor(profile.level);
@@ -253,7 +260,7 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
           label="School or institution"
           value={profile.institution}
           options={institutionOptions}
-          onChange={value=>update("institution",value)}
+          onChange={value=>setProfile(current=>current.institution.trim().toLocaleLowerCase()===value.trim().toLocaleLowerCase()?current:{...current,institution:value,course:"",subjects:[]})}
           optional
           placeholder="Type a school name, town or region…"
           helpText="Choose a verified school from the suggestions, or enter another school manually. Manual names are saved to your profile and can be checked by Study Space later."
@@ -279,7 +286,18 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
         {isTertiaryLevel(profile.level) && <>
           <label className="field-label">Institution type<select value={profile.institutionType} onChange={e => update("institutionType", e.target.value)}><option value="">Choose institution type</option>{INSTITUTION_TYPES.map(item => <option key={item}>{item}</option>)}</select></label>
           <label className="field-label">Qualification level<select value={profile.qualificationLevel} onChange={e => update("qualificationLevel", e.target.value)}><option value="">Choose qualification</option>{QUALIFICATION_LEVELS.map(item => <option key={item}>{item}</option>)}</select></label>
-          <label className="field-label">Course / programme<input list="studyspace-programmes" value={profile.course} onChange={e => update("course", e.target.value)} placeholder="Search or enter your registered programme" maxLength={160}/><datalist id="studyspace-programmes">{(profile.institution.trim() ? tertiaryProgrammeOptions : TERTIARY_SUBJECTS.map(item => item.name)).map(name => <option key={name} value={name}/>)}</datalist>{profile.institution.trim() && isTertiaryLevel(profile.level) && <small className="subtle-note">Institution status in ESHEC August 2026 register: {tertiaryInstitutionStatus(profile.institution)}. Confirm current programme availability with the institution.</small>}</label>
+          <CataloguePicker
+            id="studyspace-onboarding-programme"
+            label="Course / programme"
+            value={profile.course}
+            options={tertiaryProgrammeOptions}
+            onChange={value => setProfile(current => ({ ...current, course: value, subjects: [] }))}
+            placeholder={tertiaryProgrammeOptions.length ? "Search courses at your university…" : "Type your registered course / programme…"}
+            helpText={tertiaryProgrammeOptions.length
+              ? "Choose a programme listed for this institution, or type the exact registered title when yours is not listed."
+              : "No verified programme list is available for this institution yet. Enter the exact course title shown on your student registration."}
+          />
+          {profile.institution.trim() && isTertiaryLevel(profile.level) && <small className="subtle-note">Institution registration status in the ESHEC 1 October 2026 register: {tertiaryInstitutionStatus(profile.institution)}. This register confirms programmes, not whether a specific intake is open.</small>}
         </>}
         <label className="field-label">Curriculum / awarding framework{isTertiaryLevel(profile.level) && <span className="field-optional"> OPTIONAL</span>}<select value={profile.curriculum} onChange={e => update("curriculum", e.target.value)}><option value="">Choose curriculum / framework</option>{curriculumOptions.map(item => <option key={item}>{item}</option>)}</select></label>
         <label className="field-label">{isTertiaryLevel(profile.level) ? "Academic periods" : "Number of school terms"}<select value={profile.termCount} onChange={e => update("termCount", e.target.value)}><option value="2">2 terms / semesters</option><option value="3">3 terms</option><option value="4">4 terms</option><option value="1">One continuous academic year</option><option value="custom">Other / Not sure</option></select></label>
@@ -287,13 +305,17 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
 
       {step === 2 && <div className="onboarding-fields">
         <div className="subject-picker">
-          <div className="subject-picker-heading"><div><strong>Choose your subjects</strong><span>Choose from the current curriculum and examination register. Your school or institution decides which options it offers.</span></div><b>{profile.subjects.length} selected</b></div><p className="subtle-note">{subjectCatalogNote(profile.level, profile.curriculum, profile.grade, profile.country)} {(!profile.country.trim() || /eswatini|swaziland/i.test(profile.country)) && <a href={ESWATINI_CURRICULUM_SOURCE_URL} target="_blank" rel="noreferrer">Official ECESWA subject and syllabus register ↗</a>}</p>
+          <div className="subject-picker-heading"><div><strong>{isTertiaryLevel(profile.level) ? "Choose your modules / subjects" : "Choose your subjects"}</strong><span>{isTertiaryLevel(profile.level) ? "Select the course codes or study areas relevant to your programme, then add any missing modules by name." : "Choose from the current curriculum and examination register. Your school or institution decides which options it offers."}</span></div><b>{profile.subjects.length} selected</b></div><p className="subtle-note">{isTertiaryLevel(profile.level)
+            ? (tertiaryModulesFor(profile.institution, profile.course).length
+              ? <>Suggested module codes are taken from the UNESWA 2026/27 Semester I Draft II timetable. This is not a complete module handbook; add any missing modules or full module titles manually. <a href={ESWATINI_TERTIARY_MODULES_SOURCE} target="_blank" rel="noreferrer">Open timetable ↗</a></>
+              : "No complete institution-and-programme module list is verified yet. The options below are general study areas; type your exact registered modules below.")
+            : subjectCatalogNote(profile.level, profile.curriculum, profile.grade, profile.country)} {(!isTertiaryLevel(profile.level) && (!profile.country.trim() || /eswatini|swaziland/i.test(profile.country))) && <a href={ESWATINI_CURRICULUM_SOURCE_URL} target="_blank" rel="noreferrer">Official ECESWA subject and syllabus register ↗</a>}</p>
           <label className="subject-picker-search"><BookOpen size={16}/><input value={subjectSearch} onChange={e => setSubjectSearch(e.target.value)} placeholder="Search subjects or courses…" aria-label="Search subjects and courses"/></label>
           <div className="subject-picker-list" role="group" aria-label="Available subjects">
             {filteredSubjects.map(name => { const meta = subjectMetadata.get(name); return <label className="subject-picker-option" key={name}><input type="checkbox" checked={profile.subjects.includes(name)} onChange={() => toggleSubject(name)}/><span>{name}{meta?.code ? <small> · {meta.code}</small> : null}<small className="subject-category">{meta?.category || "Additional"}</small></span><i>{profile.subjects.includes(name) ? "Selected" : "Add"}</i></label>; })}
             {!filteredSubjects.length && <p className="subject-picker-empty">No matching subject in this list. Add it below.</p>}
           </div>
-          <div className="subject-picker-custom"><input value={customSubject} onChange={e => setCustomSubject(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCustomSubject(); } }} placeholder="Add a subject not listed…" maxLength={80}/><button type="button" className="secondary-button" onClick={addCustomSubject} disabled={!customSubject.trim()}>Add</button></div>
+          <div className="subject-picker-custom"><input value={customSubject} onChange={e => setCustomSubject(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addCustomSubject(); } }} placeholder={isTertiaryLevel(profile.level) ? "Add a module or subject not listed…" : "Add a subject not listed…"} maxLength={100}/><button type="button" className="secondary-button" onClick={addCustomSubject} disabled={!customSubject.trim()}>Add</button></div>
           {!!profile.subjects.length && <div className="subject-picker-selected"><span>YOUR SELECTION</span><div>{profile.subjects.map(name => <button type="button" key={name} onClick={() => toggleSubject(name)} title={"Remove "+name}>{name}<b>×</b></button>)}</div></div>}
         </div>
         <label className="field-label">Main academic goal<select value={profile.goals} onChange={e => update("goals", e.target.value)}><option>Improve my marks</option><option>Prepare for examinations</option><option>Stay organised and meet deadlines</option><option>Build consistent study habits</option><option>Maintain strong academic performance</option></select></label>
