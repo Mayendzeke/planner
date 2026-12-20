@@ -127,3 +127,4 @@ test("MIA fallback and normal assistant identity use the official Study Space lo
 
 test("MIA compact navigation rail hides full-width empty-history copy", () => {
   assert.match(miaStyles, /mia-sidebar-collapsed \.mia-history-empty,[\s\S]*?mia-history-section-label\s*\{\s*display:none!important/);
+});
