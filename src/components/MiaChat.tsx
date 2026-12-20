@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, ArrowLeft } from "lucide-react";
+import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, ArrowLeft, GraduationCap, ChevronDown, ChevronUp, BookMarked, NotebookPen, WandSparkles } from "lucide-react";
 import "./MiaFullscreen.css";
 import { strFromU8, unzipSync } from "fflate";
 import * as pdfjs from "pdfjs-dist";
@@ -86,32 +86,8 @@ const helpOptions: HelpOption[] = [
   { id: "coding", title: "Coding & ICT help", description: "Understand code and solve learning exercises.", icon: Sparkles, prompt: "Help me learn a computing or coding concept. Explain it at my level, inspect any code or error I provide, identify the cause, show a corrected example and explain each important change. Use safe educational examples and do not ask for passwords, API keys or private credentials." },
 ];
 
-const helpOptionGroups = [
-  {
-    id: "learn",
-    title: "Understand and learn",
-    description: "Get a clear explanation, guided help or feedback on your work.",
-    options: ["topic", "homework", "language", "writing", "coding"],
-  },
-  {
-    id: "practise",
-    title: "Practise and prepare",
-    description: "Strengthen difficult topics and get ready for tests and examinations.",
-    options: ["practice", "weak-areas", "revision", "exam-materials"],
-  },
-  {
-    id: "study-tools",
-    title: "Build your study tools",
-    description: "Turn your learning into notes, flashcards and organised materials.",
-    options: ["flashcards", "notes", "summary", "materials"],
-  },
-  {
-    id: "plan",
-    title: "Plan and research",
-    description: "Organise your study time or develop academic research skills.",
-    options: ["plan", "research"],
-  },
-] as const;
+const featuredHelpIds = new Set(["topic", "homework", "practice", "revision", "materials", "plan"]);
+const additionalHelpIds = new Set(["weak-areas", "exam-materials", "summary", "research", "flashcards", "notes", "language", "writing", "coding"]);
 
 const siswatiHelpCopy: Record<string, { title: string; description: string }> = {
   topic: { title: "Chaza sihloko", description: "Tichazelo letihamba tinyatselo ngetinyatselo ezingeni lakho." },
@@ -314,6 +290,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [historyError, setHistoryError] = useState("");
+  const [moreToolsOpen, setMoreToolsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
   const [siswatiMode, setSiswatiMode] = useState(() => subjects.length === 1 && /siswati/i.test(subjects[0]?.name || ""));
@@ -337,25 +314,6 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const isFloating = variant === "floating";
   const isTertiaryLearner = /college|university|tertiary/i.test(learnerLevel);
 
-  const [learningNoticeVisible, setLearningNoticeVisible] = useState(true);
-  const [learningNoticeFading, setLearningNoticeFading] = useState(false);
-  const [welcomeVisible, setWelcomeVisible] = useState(true);
-  const [welcomeFading, setWelcomeFading] = useState(false);
-  const welcomeFadeTimer = useRef<number | null>(null);
-  const welcomeDismissTimer = useRef<number | null>(null);
-
-  function dismissWelcome() {
-    if (welcomeFadeTimer.current !== null) {
-      window.clearTimeout(welcomeFadeTimer.current);
-      welcomeFadeTimer.current = null;
-    }
-    setWelcomeFading(true);
-    if (welcomeDismissTimer.current !== null) window.clearTimeout(welcomeDismissTimer.current);
-    welcomeDismissTimer.current = window.setTimeout(() => {
-      setWelcomeVisible(false);
-      welcomeDismissTimer.current = null;
-    }, 420);
-  }
 
   async function refreshConversationHistory() {
     if (!supabase) return;
@@ -503,20 +461,6 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     return () => { alive = false; };
   }, [restoreAttempt]);
 
-  useEffect(() => {
-    const fadeTimer = window.setTimeout(() => setLearningNoticeFading(true), 4200);
-    const removeTimer = window.setTimeout(() => setLearningNoticeVisible(false), 4620);
-    return () => { window.clearTimeout(fadeTimer); window.clearTimeout(removeTimer); };
-  }, []);
-
-  useEffect(() => {
-    welcomeFadeTimer.current = window.setTimeout(dismissWelcome, 4200);
-    return () => {
-      if (welcomeFadeTimer.current !== null) window.clearTimeout(welcomeFadeTimer.current);
-      if (welcomeDismissTimer.current !== null) window.clearTimeout(welcomeDismissTimer.current);
-    };
-  }, []);
-
   const handleTranscriptScroll = () => {
     const node = scrollRef.current;
     if (!node) return;
@@ -656,29 +600,36 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   function newChat() {
     keepTranscriptAtBottomRef.current = false;
     setSiswatiMode(false);
+    setMoreToolsOpen(false);
     setConversationId(null); setMessages([]); setDraft([]); setError(""); setRestoreNotice(""); setSaved(false); setFlashcards([]); setFlashcardIndex(0); setFlashcardFlipped(false);
   }
+
+  const learnerName = (typeof profile?.preferredName === "string" && profile.preferredName.trim()) || (typeof profile?.fullName === "string" ? profile.fullName.trim().split(/\s+/)[0] : "") || (siswatiMode ? "umfundi" : "there");
+  const activeConversationTitle = conversations.find(item => item.id === conversationId)?.title || (siswatiMode ? "Incociswano lensha" : "New chat");
 
   return <section className={"mia-shell " + (isFloating ? "mia-floating-shell" : "mia-studio-shell") + (!isFloating ? (navigationOpenLocal ? " mia-sidebar-expanded" : " mia-sidebar-collapsed") : "")} aria-label={siswatiMode ? "Umsiti wekufundza weMIΛ" : "MIΛ learning assistant"}>
     <header className="mia-header">
       <div className="mia-header-leading">
         <button type="button" className="mia-icon-button mia-navigation-menu" onClick={() => setNavigationOpenLocal(value => !value)} aria-expanded={navigationOpenLocal} aria-controls="mia-history-drawer" aria-label={navigationOpenLocal ? (siswatiMode ? "Fihla imenyu yeMIΛ" : "Collapse sidebar") : (siswatiMode ? "Vula imenyu yeMIΛ" : "Expand sidebar")} title={navigationOpenLocal ? (siswatiMode ? "Fihla imenyu yeMIΛ" : "Collapse sidebar") : (siswatiMode ? "Vula imenyu yeMIΛ" : "Expand sidebar")}><Menu size={19}/></button>
         <div className="mia-brand-mark">Λ</div>
-        <div className="mia-brand-copy"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WAKHO WEKUFUNDZA · IMODI YESISWATI" : "YOUR LEARNING COMPANION · STUDY SPACE"}</span></div>
+        <div className="mia-brand-copy"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WAKHO WEKUFUNDZA" : "STUDY SPACE · LEARNING COMPANION"}</span></div>
       </div>
+      <div className="mia-header-context"><strong>{messages.length ? activeConversationTitle : (siswatiMode ? "Indzawo yakho yekufundza" : "Your learning space")}</strong><span>{learnerLevel || (siswatiMode ? "Kufundza" : "Learning")} · {subjects.length} {siswatiMode ? "tifundvo" : "subjects"}</span></div>
       <div className="mia-header-actions">
+        {!isFloating && <button type="button" className="mia-header-new-chat" onClick={newChat} title={siswatiMode ? "Cala incociswano lensha" : "Start a new chat"}><Plus size={16}/><span>{siswatiMode ? "Incociswano lensha" : "New chat"}</span></button>}
         {onExit && <button type="button" className="mia-icon-button mia-back-button" onClick={onExit} aria-label={siswatiMode ? "Buyela ekhasini lebelivuliwe" : "Return to previous page"} title={siswatiMode ? "Buyela ekhasini lebelivuliwe" : "Return to previous page"}><ArrowLeft size={17}/><span>{siswatiMode ? "Emuva" : "Back"}</span></button>}
         {onClose && <button type="button" className="mia-icon-button" onClick={onClose} aria-label={siswatiMode ? "Vala MIΛ" : "Close MIΛ"}><X size={18}/></button>}
       </div>
     </header>
     <aside id="mia-history-drawer" className={"mia-history-drawer " + (navigationOpenLocal ? "is-expanded" : "is-collapsed")} aria-label={siswatiMode ? "Imenyu yeMIΛ nemlandvo wetincociswano" : "MIΛ conversations and navigation"}>
       <div className="mia-history-top">
-        <div className="mia-history-brand"><span>Λ</span><div><strong>MIΛ</strong><small>STUDYSPACE</small></div></div>
+        <div className="mia-history-brand"><span>Λ</span><div><strong>MIΛ</strong><small>STUDY SPACE</small></div></div>
         <button type="button" className="mia-icon-button mia-sidebar-collapse" onClick={() => setNavigationOpenLocal(value => !value)} aria-label={navigationOpenLocal ? "Collapse sidebar" : "Expand sidebar"} title={navigationOpenLocal ? "Collapse sidebar" : "Expand sidebar"}><PanelLeftClose size={18}/></button>
       </div>
+      <div className="mia-history-caption">{siswatiMode ? "Tincociswano takho tekufundza" : "Your study conversations"}</div>
       <button type="button" className="mia-history-new" onClick={newChat} title={siswatiMode ? "Cala incociswano lensha" : "New chat"}><Plus size={17}/><span>{siswatiMode ? "Incociswano lensha" : "New chat"}</span></button>
       <label className="mia-history-search" title={siswatiMode ? "Funa tincociswano" : "Search conversations"}><Search size={16}/><input value={historySearch} onChange={event => setHistorySearch(event.target.value)} placeholder={siswatiMode ? "Funa tincociswano…" : "Search conversations…"} aria-label={siswatiMode ? "Funa umlando weMIΛ" : "Search conversations"}/></label>
-      <div className="mia-history-section-label"><span>{siswatiMode ? "KWANYALO" : "RECENT"}</span><span>{conversations.length}</span></div>
+      <div className="mia-history-section-label"><span>{siswatiMode ? "TINCocisWANO TAKAMUVA" : "RECENT CHATS"}</span><span>{conversations.length}</span></div>
       <div className="mia-history-list">
         {historyLoading && <div className="mia-history-empty">{siswatiMode ? "Kulayishwa tincociswano takho…" : "Loading your conversations…"}</div>}
         {!historyLoading && conversations.filter(item => item.title.toLowerCase().includes(historySearch.trim().toLowerCase())).map(item => <div key={item.id} className={"mia-history-item" + (conversationId === item.id ? " is-current" : "")}>
@@ -694,15 +645,15 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     </aside>
     <button type="button" className="mia-mobile-sidebar-scrim" onClick={() => setNavigationOpenLocal(false)} aria-label={siswatiMode ? "Vala imenyu yeMIΛ" : "Close conversation sidebar"}/>
     <div className="mia-chat-main">
-    <div className="mia-context-strip"><BookOpen size={14}/><span>{learnerLevel || (siswatiMode ? "Kufundza kwakho" : "Your learning")} · {learnerGrade || (siswatiMode ? "Libanga alikakhetswa" : "Grade not set")} · {learnerCurriculum || (siswatiMode ? "Kharikhulamu ayikakhetswa" : "Curriculum not set")}</span><span className="mia-context-dot"/> <span>{subjects.length} {siswatiMode ? "tifundvo" : "subjects"}</span></div>
-    {learningNoticeVisible && <div className={"mia-learning-only-notice" + (learningNoticeFading ? " is-fading" : "")} role="note"><strong>{siswatiMode ? "Kusetjentiswa ekufundzeni kuphela." : "Educational use only."}</strong> {siswatiMode ? "Sebentisa MIΛ kuchaza tifundvo, kucondza umsebenti wasekhaya, kulungiselela tivivinyo nekukhuluma ngekufundza. Yakha uphindze wente tivivinyo letigcinwako kuStudy & Exams. Ungafaki emagama, tinombolo tebafundzi, imininingwane yekutsintsana noma lenye imininingwane yemuntfu." : "Use MIΛ for explanations, homework understanding, revision guidance and study conversations. Create and complete saved tests and examinations in Study & Exams. Do not enter names, Student IDs, contact details or other personal information."}</div>}
-    {welcomeVisible && <div className={"mia-welcome-toast" + (welcomeFading ? " is-fading" : "")} role="status" aria-live="polite">
-      <span className="mia-welcome-toast-mark"><Sparkles size={16}/></span>
-      <span className="mia-welcome-toast-copy">{welcomeText}</span>
-      <button type="button" className="mia-icon-button" onClick={dismissWelcome} aria-label={siswatiMode ? "Vala umlayeto wekwemukela" : "Dismiss welcome message"}><X size={15}/></button>
-    </div>}
+    <div className="mia-context-strip">
+      <span className="mia-context-profile"><GraduationCap size={14}/>{learnerLevel || (siswatiMode ? "Kufundza kwakho" : "Learning profile")}</span>
+      {learnerGrade && <span className="mia-context-chip">{learnerGrade}</span>}
+      {learnerCurriculum && <span className="mia-context-chip">{learnerCurriculum}</span>}
+      <span className="mia-context-subjects">{subjects.length} {siswatiMode ? "tifundvo letibhalisiwe" : "registered subjects"}</span>
+    </div>
     {messages.length > 0 && <nav className="mia-quick-actions" aria-label={siswatiMode ? "Tindlela tekufundza teMIΛ" : "MIΛ learning actions"}>
-      {helpOptions.filter(option => !option.tertiaryOnly || isTertiaryLearner).map(option => (
+      <span className="mia-quick-actions-label">{siswatiMode ? "LUSITO LOLWENGEZIWE" : "KEEP LEARNING"}</span>
+      {helpOptions.filter(option => ["topic", "revision", "summary", "flashcards"].includes(option.id)).map(option => (
         <button type="button" key={option.id} disabled={busy} title={siswatiMode ? (siswatiHelpCopy[option.id]?.description || option.description) : option.description} onClick={() => { void sendMessage(option.prompt); }}>{siswatiMode ? (siswatiHelpCopy[option.id]?.title || option.title) : option.title}</button>
       ))}
     </nav>}
@@ -758,27 +709,51 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       {saved && <div className="mia-saved-note"><CheckCircle2 size={15}/> {siswatiMode ? "Luhlelo lugcinwe ngemphumelelo." : "Timetable saved successfully."}</div>}
       {error && <div className="mia-error" role="alert">{error}</div>}
     {!restoring && messages.length === 0 && draft.length === 0 && <section className="mia-help-options" aria-label={siswatiMode ? "Khetsa lusito lwekufundza lweMIΛ" : "Choose MIΛ learning support"}>
-      <div className="mia-help-options-heading"><div><span className="eyebrow">{siswatiMode ? "KUFUNDZA KWAKHO, NGENDLELA YAKHO" : "YOUR LEARNING, YOUR WAY"}</span><strong>{siswatiMode ? "Sifundza ini lamuhla?" : "What are we learning today?"}</strong><small>{siswatiMode ? "Khetsa lusito loludzingako. MIΛ isebentisa lizinga lakho, tifundvo, kharikhulamu kanye nekuchubeka kwakho ekufundzeni kute ikusize." : "Choose what you need. MIΛ uses your level, subjects, curriculum and learning progress to tailor its support."}</small></div><span className="mia-help-options-context">{subjects.length} {siswatiMode ? "tifundvo" : "subjects"}</span></div>
-      <div className="mia-help-groups">
-        {helpOptionGroups.map(group => {
-          const options = helpOptions.filter(option => group.options.includes(option.id as never) && (!option.tertiaryOnly || isTertiaryLearner));
-          if (!options.length) return null;
-          return <section className="mia-help-group" key={group.id}>
-            <div className="mia-help-group-heading"><strong>{siswatiMode ? (siswatiGroupCopy[group.id]?.title || group.title) : group.title}</strong><span>{siswatiMode ? (siswatiGroupCopy[group.id]?.description || group.description) : group.description}</span></div>
-            <div className="mia-help-options-grid">
-              {options.map(option=>{
-                const Icon=option.icon;
-                return <button type="button" className="mia-help-option" key={option.id} disabled={busy} aria-busy={busy} onClick={()=>{void sendMessage(option.prompt);}}>
-                  <span className={"mia-help-option-icon "+option.id}><Icon size={18}/></span>
-                  <span className="mia-help-option-copy"><strong>{siswatiMode ? (siswatiHelpCopy[option.id]?.title || option.title) : option.title}</strong><small>{siswatiMode ? (siswatiHelpCopy[option.id]?.description || option.description) : option.description}</small></span>
-                  <span className="mia-help-option-arrow" aria-hidden="true">↗</span>
-                </button>;
-              })}
-            </div>
-          </section>;
+      <div className="mia-start-hero">
+        <div className="mia-start-kicker"><span className="mia-start-mark"><GraduationCap size={19}/></span><span>{siswatiMode ? "INDZAWO YAKHO YEKUFUNDZA" : "YOUR PERSONAL LEARNING SPACE"}</span><i/></div>
+        <h1>{siswatiMode ? "Sawubona, " : "Good to see you, "}<em>{learnerName}</em>.</h1>
+        <p>{welcomeText}</p>
+        <div className="mia-start-context">
+          {learnerLevel && <span><GraduationCap size={13}/>{learnerLevel}</span>}
+          {learnerGrade && <span>{learnerGrade}</span>}
+          {learnerCurriculum && <span>{learnerCurriculum}</span>}
+          <span><BookOpen size={13}/>{subjects.length} {siswatiMode ? "tifundvo" : "subjects"}{subjects.length ? ": " + subjects.slice(0, 3).map(subject => subject.name).join(" · ") : ""}</span>
+        </div>
+      </div>
+      <div className="mia-start-section-heading">
+        <div><span className="eyebrow">{siswatiMode ? "KUCALA LAPHA" : "START HERE"}</span><strong>{siswatiMode ? "Yini longayidzinga lamuhla?" : "What would help you today?"}</strong><small>{siswatiMode ? "Khetsa indlela yekufundza, MIΛ itakuhola." : "Choose a starting point. MIΛ will guide you from there."}</small></div>
+        <span className="mia-help-options-context">01 / 06</span>
+      </div>
+      <div className="mia-help-options-grid mia-featured-grid">
+        {helpOptions.filter(option => featuredHelpIds.has(option.id)).map(option=>{
+          const Icon=option.icon;
+          return <button type="button" className={"mia-help-option mia-featured-option " + option.id} key={option.id} disabled={busy} aria-busy={busy} onClick={()=>{void sendMessage(option.prompt);}}>
+            <span className={"mia-help-option-icon "+option.id}><Icon size={19}/></span>
+            <span className="mia-help-option-copy"><strong>{siswatiMode ? (siswatiHelpCopy[option.id]?.title || option.title) : option.title}</strong><small>{siswatiMode ? (siswatiHelpCopy[option.id]?.description || option.description) : option.description}</small></span>
+            <span className="mia-help-option-arrow" aria-hidden="true"><ArrowLeft size={15}/></span>
+          </button>;
         })}
       </div>
-      {subjects.length>0&&<p className="mia-help-options-subjects">{siswatiMode ? "Ngikulungele kukusita nge:" : "Ready to support:"} {subjects.map(subject=>subject.name).join(" · ")}</p>}
+      <button type="button" className="mia-more-tools-toggle" aria-expanded={moreToolsOpen} onClick={()=>setMoreToolsOpen(value=>!value)}>
+        <span className="mia-more-tools-icon"><WandSparkles size={18}/></span>
+        <span className="mia-more-tools-copy"><strong>{siswatiMode ? "Lamanye emathuluzi ekufundza" : "Explore more study tools"}</strong><small>{siswatiMode ? "Emakhadi, emanotsi, kufinyeta, kubhala, lulwimi nekufundza ngekhodi." : "Flashcards, notes, summaries, writing, language and coding support."}</small></span>
+        <span className="mia-more-tools-count">{helpOptions.filter(option=>additionalHelpIds.has(option.id)&&(!option.tertiaryOnly||isTertiaryLearner)).length} tools</span>
+        {moreToolsOpen ? <ChevronUp size={18}/> : <ChevronDown size={18}/>}
+      </button>
+      {moreToolsOpen && <div className="mia-more-tools-panel">
+        <div className="mia-more-tools-heading"><strong>{siswatiMode ? "Emathuluzi ekufundza" : "All study tools"}</strong><span>{siswatiMode ? "Khetsa lilodwa kute ucale." : "Choose a tool to begin a focused session."}</span></div>
+        <div className="mia-help-options-grid mia-additional-grid">
+          {helpOptions.filter(option=>additionalHelpIds.has(option.id)&&(!option.tertiaryOnly||isTertiaryLearner)).map(option=>{
+            const Icon=option.icon;
+            return <button type="button" className="mia-help-option mia-additional-option" key={option.id} disabled={busy} aria-busy={busy} onClick={()=>{void sendMessage(option.prompt);}}>
+              <span className={"mia-help-option-icon "+option.id}><Icon size={17}/></span>
+              <span className="mia-help-option-copy"><strong>{siswatiMode ? (siswatiHelpCopy[option.id]?.title || option.title) : option.title}</strong><small>{siswatiMode ? (siswatiHelpCopy[option.id]?.description || option.description) : option.description}</small></span>
+              <span className="mia-help-option-arrow" aria-hidden="true">↗</span>
+            </button>;
+          })}
+        </div>
+      </div>}
+      <div className="mia-start-footnote"><span className="mia-start-footnote-dot"/>{siswatiMode ? "MIΛ igcila ekuchazeni nasekutfutfukiseni kufundza kwakho." : "MIΛ focuses on understanding, confidence and steady progress."}</div>
     </section>}
     </div>
     {attachment && <div className="mia-attachment-preview"><Paperclip size={15}/><span>{attachment.name}</span>{attachment.type.startsWith("image/") && <button type="button" onClick={()=>void reviewTimetable()} title={siswatiMode ? "Sebentisa lesitfombe njengeluhlelo" : "Import this image as a timetable"}>{siswatiMode ? "Funda luhlelo" : "Read timetable"}</button>}<button type="button" onClick={()=>setAttachment(null)} aria-label={siswatiMode ? "Susa lifayela" : "Remove attachment"}><X size={14}/></button></div>}
@@ -788,7 +763,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       <textarea ref={inputRef} value={text} onChange={event=>setText(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();void sendMessage();}}} placeholder={siswatiMode ? "Bhalela MIΛ ngaloko lokufundzako…" : "Message MIΛ about your studies…"} rows={1} maxLength={3000}/>
       <button type="submit" className="mia-send-button" disabled={busy || (!text.trim() && !attachment)} title={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")} aria-label={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")}>{busy?<LoaderCircle size={18} className="mia-spin"/>:<Send size={18}/>}</button>
     </form>
-    <div className="mia-footnote">{siswatiMode ? "Kugcilisa ekufundzeni · Timphendvulo letimfisha · Lusito lwekufundza" : "Study-focused · Short answers · Learning support"}</div>
+    <div className="mia-footnote"><span>{siswatiMode ? "Lusito lwekufundza kuphela" : "Study-focused learning support"}</span><i/> <span>{siswatiMode ? "Enter kutfumela · Shift + Enter kwemugca lomusha" : "Enter to send · Shift + Enter for a new line"}</span></div>
     </div>
   </section>;
 }
