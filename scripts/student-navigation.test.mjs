@@ -6,6 +6,8 @@ const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 const miaStyles = readFileSync(new URL("../src/components/MiaFullscreen.css", import.meta.url), "utf8");
+const miaEmbeddedStyles = readFileSync(new URL("../src/components/MiaEmbedded.css", import.meta.url), "utf8");
+const family3d = readFileSync(new URL("../src/student-3d-theme.css", import.meta.url), "utf8");
 const navStyles = readFileSync(new URL("../src/navigation-experience.css", import.meta.url), "utf8");
 const mobileNav = app.slice(app.indexOf('<nav className="mobile-bottom-nav"'), app.indexOf("</nav>", app.indexOf('<nav className="mobile-bottom-nav"')));
 
@@ -127,4 +129,14 @@ test("MIA fallback and normal assistant identity use the official Study Space lo
 
 test("MIA compact navigation rail hides full-width empty-history copy", () => {
   assert.match(miaStyles, /mia-sidebar-collapsed \.mia-history-empty,[\s\S]*?mia-history-section-label\s*\{\s*display:none!important/);
+});
+
+
+test("Student 3D styling reaches form fields, icon wells, pressed buttons and MIΛ controls", () => {
+  assert.match(family3d, /input:not\\(\\[type="checkbox"\\]\\):not\\(\\[type="radio"\\]\\):not\\(\\[type="range"\\]\\)/);
+  assert.match(family3d, /box-shadow:inset 3px 3px 9px rgba\\(0,0,0,.3\\)/);
+  assert.match(family3d, /\\.mia-help-option-icon/);
+  assert.match(family3d, /\\.mia-send-button/);
+  assert.match(family3d, /\\.primary-button:active/);
+  assert.match(family3d, /prefers-reduced-motion:reduce/);
 });
