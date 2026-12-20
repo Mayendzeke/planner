@@ -165,7 +165,6 @@ export default function App() {
   const [page, setPage] = useState<Page>("Overview");
   const currentPageRef = useRef<Page>("Overview");
   const navigateToPage = useCallback((nextPage: Page) => {
-    const currentPage = currentPageRef.current;
     currentPageRef.current = nextPage;
     startTransition(() => setPage(nextPage));
     setMobileMenu(false);
