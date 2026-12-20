@@ -1392,3 +1392,7 @@
   .app-shell-mia .mia-help-option,.app-shell-mia .mia-header-new-chat,.app-shell-mia .mia-more-tools-toggle{transition:none!important}
   .app-shell-mia .mia-more-tools-panel{animation:none!important}
 }
+
+/* Use the sidebar's New chat action on desktop; avoid duplicate toolbar actions. */
+.app-shell-mia .mia-header-new-chat{display:none}
+@media(max-width:760px){.app-shell-mia .mia-header-new-chat{display:inline-flex}}
