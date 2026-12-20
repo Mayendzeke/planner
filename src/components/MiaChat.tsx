@@ -276,7 +276,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<MiaConversation[]>([]);
   const [historySearch, setHistorySearch] = useState("");
-  const [navigationOpenLocal, setNavigationOpenLocal] = useState(() => window.matchMedia("(min-width: 761px)").matches);
+  const [navigationOpenLocal, setNavigationOpenLocal] = useState(true);
   useEffect(() => {
     const desktopLayout = window.matchMedia("(min-width: 761px)");
     const syncSidebarToViewport = (event: MediaQueryListEvent) => setNavigationOpenLocal(event.matches);
@@ -619,7 +619,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     <header className="mia-header">
       <div className="mia-header-leading">
         <button type="button" className="mia-icon-button mia-navigation-menu" onClick={() => setNavigationOpenLocal(value => !value)} aria-expanded={navigationOpenLocal} aria-controls="mia-history-drawer" aria-label={navigationOpenLocal ? (siswatiMode ? "Fihla imenyu yeMIΛ" : "Collapse sidebar") : (siswatiMode ? "Vula imenyu yeMIΛ" : "Expand sidebar")} title={navigationOpenLocal ? (siswatiMode ? "Fihla imenyu yeMIΛ" : "Collapse sidebar") : (siswatiMode ? "Vula imenyu yeMIΛ" : "Expand sidebar")}><Menu size={19}/></button>
-        <div className="mia-brand-mark">Λ</div>
+        <div className="mia-brand-mark"><img className="mia-company-logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Study Space logo"/></div>
         <div className="mia-brand-copy"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WAKHO WEKUFUNDZA" : "STUDY SPACE · LEARNING COMPANION"}</span></div>
       </div>
       <div className="mia-header-context"><strong>{messages.length ? activeConversationTitle : (siswatiMode ? "Indzawo yakho yekufundza" : "Your learning space")}</strong><span>{learnerLevel || (siswatiMode ? "Kufundza" : "Learning")} · {subjects.length} {siswatiMode ? "tifundvo" : "subjects"}</span></div>
@@ -631,7 +631,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     </header>
     <aside id="mia-history-drawer" className={"mia-history-drawer " + (navigationOpenLocal ? "is-expanded" : "is-collapsed")} aria-label={siswatiMode ? "Imenyu yeMIΛ nemlandvo wetincociswano" : "MIΛ conversations and navigation"}>
       <div className="mia-history-top">
-        <div className="mia-history-brand"><span>Λ</span><div><strong>MIΛ</strong><small>STUDY SPACE</small></div></div>
+        <div className="mia-history-brand"><img className="mia-company-logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Study Space logo"/><div><strong>MIΛ</strong><small>STUDY SPACE</small></div></div>
         <button type="button" className="mia-icon-button mia-sidebar-collapse" onClick={() => setNavigationOpenLocal(value => !value)} aria-label={navigationOpenLocal ? "Collapse sidebar" : "Expand sidebar"} title={navigationOpenLocal ? "Collapse sidebar" : "Expand sidebar"}><PanelLeftClose size={18}/></button>
       </div>
       <div className="mia-history-caption">{siswatiMode ? "Tincociswano takho tekufundza" : "Your study conversations"}</div>
@@ -667,7 +667,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     </nav>}
     <div className="mia-messages" ref={scrollRef} onScroll={handleTranscriptScroll} tabIndex={0} aria-label={siswatiMode ? "Umlando wetincociswano teMIΛ" : "MIΛ conversation history"}>
       {messages.map(message => <article key={message.id} className={"mia-message-row " + (message.role === "user" ? "is-user" : "is-assistant")}>
-        {message.role === "assistant" && <div className="mia-message-avatar">Λ</div>}
+        {message.role === "assistant" && <div className="mia-message-avatar"><img className="mia-company-logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Study Space"/></div>}
         <div className="mia-message-bubble">
           {message.content}
           {message.role === "assistant" && !!message.sources?.length && <div className="mia-grounding-sources">
