@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, ArrowLeft, GraduationCap, ChevronDown, ChevronUp, BookMarked, NotebookPen, WandSparkles } from "lucide-react";
+import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, ArrowLeft, GraduationCap, ChevronDown, ChevronUp, WandSparkles } from "lucide-react";
 import "./MiaFullscreen.css";
 import { strFromU8, unzipSync } from "fflate";
 import * as pdfjs from "pdfjs-dist";
@@ -105,12 +105,6 @@ const siswatiHelpCopy: Record<string, { title: string; description: string }> = 
   language: { title: "Kutetayeta lulwimi", description: "Tfutfukisa silulumagama, luhlelo nelikhono lekubhala." },
   writing: { title: "Tfutfukisa kubhala kwakho", description: "Tfola timphendvulo ngesakhiwo, kucaca nelulwimi." },
   coding: { title: "Kubhala tinhlelo ne-ICT", description: "Condza khodi bese ulungisa imisebenti yekufundza." },
-};
-const siswatiGroupCopy: Record<string, { title: string; description: string }> = {
-  learn: { title: "Funda uphindze ucondze", description: "Tfola inchazelo lecacile, lusito loluholwa noma timphendvulo ngemsebenti wakho." },
-  practise: { title: "Tetayeta uphindze ulungiselele", description: "Cinisa tihloko letimatima ulungele tivivinyo." },
-  "study-tools": { title: "Yakha emathuluzi ekufundza", description: "Guqula tifundvo takho tibe emanotsi, emakhadi netinsita letihlelekile." },
-  plan: { title: "Hlela uphindze wente lucwaningo", description: "Hlela sikhatsi sakho noma utfutfukise emakhono elucwaningo." },
 };
 
 function extractOfficeText(buffer: ArrayBuffer, extension: string): string {
@@ -604,7 +598,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     setConversationId(null); setMessages([]); setDraft([]); setError(""); setRestoreNotice(""); setSaved(false); setFlashcards([]); setFlashcardIndex(0); setFlashcardFlipped(false);
   }
 
-  const learnerName = (typeof profile?.preferredName === "string" && profile.preferredName.trim()) || (typeof profile?.fullName === "string" ? profile.fullName.trim().split(/\s+/)[0] : "") || (siswatiMode ? "umfundi" : "there");
+  const learnerName = (typeof profile?.preferredName === "string" && profile.preferredName.trim()) || (typeof profile?.fullName === "string" ? profile.fullName.trim().split(/\s+/)[0] : "");
   const activeConversationTitle = conversations.find(item => item.id === conversationId)?.title || (siswatiMode ? "Incociswano lensha" : "New chat");
 
   return <section className={"mia-shell " + (isFloating ? "mia-floating-shell" : "mia-studio-shell") + (!isFloating ? (navigationOpenLocal ? " mia-sidebar-expanded" : " mia-sidebar-collapsed") : "")} aria-label={siswatiMode ? "Umsiti wekufundza weMIΛ" : "MIΛ learning assistant"}>
@@ -711,7 +705,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     {!restoring && messages.length === 0 && draft.length === 0 && <section className="mia-help-options" aria-label={siswatiMode ? "Khetsa lusito lwekufundza lweMIΛ" : "Choose MIΛ learning support"}>
       <div className="mia-start-hero">
         <div className="mia-start-kicker"><span className="mia-start-mark"><GraduationCap size={19}/></span><span>{siswatiMode ? "INDZAWO YAKHO YEKUFUNDZA" : "YOUR PERSONAL LEARNING SPACE"}</span><i/></div>
-        <h1>{siswatiMode ? "Sawubona, " : "Good to see you, "}<em>{learnerName}</em>.</h1>
+        <h1>{siswatiMode ? (learnerName ? "Sawubona, " + learnerName + "." : "Sawubona.") : (learnerName ? "Good to see you, " + learnerName + "." : "Welcome to MIΛ.")}</h1>
         <p>{welcomeText}</p>
         <div className="mia-start-context">
           {learnerLevel && <span><GraduationCap size={13}/>{learnerLevel}</span>}
@@ -763,7 +757,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       <textarea ref={inputRef} value={text} onChange={event=>setText(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();void sendMessage();}}} placeholder={siswatiMode ? "Bhalela MIΛ ngaloko lokufundzako…" : "Message MIΛ about your studies…"} rows={1} maxLength={3000}/>
       <button type="submit" className="mia-send-button" disabled={busy || (!text.trim() && !attachment)} title={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")} aria-label={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")}>{busy?<LoaderCircle size={18} className="mia-spin"/>:<Send size={18}/>}</button>
     </form>
-    <div className="mia-footnote"><span>{siswatiMode ? "Lusito lwekufundza kuphela" : "Study-focused learning support"}</span><i/> <span>{siswatiMode ? "Enter kutfumela · Shift + Enter kwemugca lomusha" : "Enter to send · Shift + Enter for a new line"}</span></div>
+    <div className="mia-footnote"><span>{siswatiMode ? "Lusito lwekufundza kuphela" : "Study-focused support · Never share personal details"}</span><i/> <span>{siswatiMode ? "Enter kutfumela · Shift + Enter kwemugca lomusha" : "Enter to send · Shift + Enter for a new line"}</span></div>
     </div>
   </section>;
 }
