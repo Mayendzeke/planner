@@ -1427,3 +1427,7 @@
   .app-shell-mia .mia-studio-shell>.mia-composer{grid-column:1!important;grid-row:4!important;width:calc(100% - 18px)!important;min-height:60px!important;margin:0 auto!important;padding:7px!important}
   .app-shell-mia .mia-studio-shell>.mia-footnote{grid-column:1!important;grid-row:5!important}
 }
+
+.app-shell-mia .mia-more-tools-toggle>svg{transition:transform .18s ease}
+.app-shell-mia .mia-more-tools-toggle>svg.is-open{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.app-shell-mia .mia-more-tools-toggle>svg{transition:none}}
