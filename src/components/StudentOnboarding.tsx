@@ -119,7 +119,10 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
   const institutionOptions = (() => {
     const isSchool=profile.level ? !isTertiaryLevel(profile.level) : null;
     const allowed = institutionDirectory.filter(item=>{
-      if(item.institution_type==="other") return item.metadata?.dataset!=="emis_school_directory" || item.metadata?.existence_verified===true;
+      if(item.institution_type==="other") {
+        const isVerifiedEmisSchool=item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true;
+        return isVerifiedEmisSchool ? isSchool!==false : isSchool!==true;
+      }
       const schoolType=["primary_school","secondary_school","combined_school"].includes(item.institution_type);
       const tertiaryType=["university","college","tvet","adult_learning"].includes(item.institution_type);
       return isSchool===null ? schoolType || tertiaryType : isSchool ? schoolType : tertiaryType;
