@@ -1,0 +1,361 @@
+/* Embedded Student MIΛ — Monitor-style workspace within the normal Student shell.
+   It deliberately keeps the Student sidebar, app toolbar and page flow visible. */
+.app-shell-mia{
+  width:100%!important;height:auto!important;min-height:100vh!important;
+  overflow:visible!important;
+}
+.app-shell-mia>.ambient{display:none!important}
+.app-shell-mia>.sidebar.glass-panel{
+  position:fixed!important;z-index:31!important;top:18px!important;bottom:18px!important;left:18px!important;
+  width:248px!important;display:flex!important;flex-direction:column!important;
+  transform:none!important;visibility:visible!important;pointer-events:auto!important;
+}
+.app-shell-mia>.main-area.main-area-mia{
+  position:relative!important;display:block!important;
+  width:calc(100% - 284px)!important;height:auto!important;min-height:100vh!important;
+  margin:0 0 0 284px!important;padding:0 32px 0 0!important;
+  overflow:visible!important;background:#0A1931!important;
+}
+.app-shell-mia>.main-area.main-area-mia>.topbar{
+  display:flex!important;position:relative!important;top:auto!important;
+  width:100%!important;height:76px!important;min-height:76px!important;
+  padding:0 0 0 0!important;margin:0!important;border-radius:0!important;
+  background:#0C203B!important;border-bottom:1px solid rgba(217,225,239,.14)!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.18)!important;
+}
+.app-shell-mia>.main-area.main-area-mia>.page-content{
+  display:block!important;flex-direction:initial!important;gap:initial!important;
+  width:100%!important;max-width:1460px!important;height:auto!important;min-height:0!important;
+  max-height:none!important;margin:0 auto!important;padding:26px 0 22px!important;
+  overflow:visible!important;
+}
+.app-shell-mia>.main-area.main-area-mia>.page-content>.welcome-row,
+.app-shell-mia>.main-area.main-area-mia>.page-content>.profile-completion-card{display:none!important}
+.app-shell-mia>.main-area.main-area-mia>.page-content>.page-footer{display:flex!important}
+.app-shell-mia .mia-studio-shell{
+  position:relative!important;isolation:isolate!important;display:grid!important;
+  grid-template-columns:280px minmax(0,1fr)!important;
+  grid-template-rows:72px minmax(620px,1fr)!important;
+  align-items:stretch!important;
+  width:100%!important;height:760px!important;min-height:660px!important;max-height:820px!important;
+  margin:0!important;overflow:hidden!important;
+  border:1px solid rgba(217,225,239,.16)!important;border-radius:22px!important;
+  background:#0A1931!important;
+  box-shadow:0 24px 58px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.055),inset 0 -2px 0 rgba(0,0,0,.18)!important;
+}
+.app-shell-mia .mia-studio-shell.mia-sidebar-collapsed{grid-template-columns:76px minmax(0,1fr)!important}
+.app-shell-mia .mia-studio-shell>.mia-header{
+  position:relative!important;z-index:12!important;grid-column:1/-1!important;grid-row:1!important;
+  display:flex!important;align-items:center!important;min-width:0!important;width:100%!important;
+  min-height:72px!important;padding:0 20px!important;gap:14px!important;
+  background:linear-gradient(180deg,#193455 0%,#112844 100%)!important;
+  border:0!important;border-bottom:1px solid rgba(217,225,239,.14)!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+.app-shell-mia .mia-header-leading{display:flex!important;align-items:center!important;gap:12px!important;min-width:200px!important}
+.app-shell-mia .mia-brand-mark{
+  display:grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;height:42px!important;
+  padding:4px!important;border:1px solid rgba(169,154,251,.25)!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#243E65,#152B4B)!important;
+  box-shadow:0 8px 18px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.13),inset 0 -2px 3px rgba(0,0,0,.2)!important;
+}
+.app-shell-mia .mia-brand-copy{display:grid!important;gap:3px!important;min-width:0}
+.app-shell-mia .mia-brand-copy strong{color:#F3F6FC!important;font-size:16px!important;letter-spacing:.12em!important}
+.app-shell-mia .mia-brand-copy span{color:#B5C4D9!important;font-size:7px!important;letter-spacing:.11em!important}
+.app-shell-mia .mia-header-context{display:grid!important;gap:4px!important;flex:1!important;min-width:0!important}
+.app-shell-mia .mia-header-context strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#F3F6FC!important;font-size:12px!important;font-weight:800}
+.app-shell-mia .mia-header-context span{color:#AFC0D7!important;font-size:9px!important}
+.app-shell-mia .mia-header-actions{display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important}
+.app-shell-mia .mia-navigation-menu{
+  display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;
+  border:1px solid rgba(217,225,239,.18)!important;border-radius:12px!important;
+  color:#E9EEF8!important;background:linear-gradient(145deg,#244267,#122846)!important;
+  box-shadow:0 7px 16px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.09)!important;
+}
+.app-shell-mia .mia-navigation-menu:hover{border-color:rgba(169,154,251,.5)!important;color:#DCD5FF!important}
+.app-shell-mia .mia-header-new-chat{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+  min-height:38px!important;padding:0 12px!important;border:1px solid rgba(221,215,255,.38)!important;
+  border-radius:11px!important;color:#101D36!important;
+  background:linear-gradient(145deg,#B8ACFF,#8979EE)!important;
+  box-shadow:0 8px 18px rgba(76,58,168,.23),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 3px rgba(55,43,123,.22)!important;
+  font-size:10px!important;font-weight:850!important;
+}
+.app-shell-mia .mia-history-drawer{
+  position:relative!important;inset:auto!important;z-index:5!important;
+  grid-column:1!important;grid-row:2!important;display:flex!important;flex-direction:column!important;
+  width:100%!important;min-width:0!important;height:100%!important;max-height:none!important;
+  padding:17px 13px 12px!important;overflow:hidden!important;
+  border:0!important;border-right:1px solid rgba(217,225,239,.14)!important;border-radius:0!important;
+  background:linear-gradient(180deg,#142B49 0%,#0D203B 100%)!important;
+  color:#F3F6FC!important;box-shadow:8px 0 24px rgba(0,0,0,.17)!important;
+  transform:none!important;visibility:visible!important;pointer-events:auto!important;animation:none!important;
+}
+.app-shell-mia .mia-history-top{flex:0 0 auto!important;min-height:40px!important;margin:0 2px 13px!important}
+.app-shell-mia .mia-history-brand{display:flex!important;align-items:center!important;gap:9px!important}
+.app-shell-mia .mia-history-brand .mia-company-logo{
+  flex:0 0 36px!important;width:36px!important;height:36px!important;padding:3px!important;object-fit:contain!important;
+  border:1px solid rgba(169,154,251,.24)!important;border-radius:11px!important;
+  background:linear-gradient(145deg,#243E65,#142C4C)!important;
+  box-shadow:0 7px 15px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+.app-shell-mia .mia-history-brand>div{display:grid!important;gap:2px!important}
+.app-shell-mia .mia-history-brand strong{font-size:12px!important;letter-spacing:.13em!important;color:#F3F6FC!important}
+.app-shell-mia .mia-history-brand small{font-size:7px!important;letter-spacing:.16em!important;color:#9FB3CD!important}
+.app-shell-mia .mia-history-caption{margin:0 4px 13px!important;color:#9FB3CD!important;font-size:9px!important}
+.app-shell-mia .mia-sidebar-collapse{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 34px!important;width:34px!important;height:34px!important;border-radius:10px!important;
+  border:1px solid rgba(217,225,239,.16)!important;background:linear-gradient(145deg,#1B385B,#102440)!important;
+  box-shadow:0 6px 14px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08)!important;color:#E9EEF8!important;
+}
+.app-shell-mia .mia-history-new{
+  flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;
+  width:100%!important;min-height:43px!important;padding:0 12px!important;
+  border:1px solid rgba(221,215,255,.36)!important;border-radius:12px!important;color:#101D36!important;
+  background:linear-gradient(145deg,#B8ACFF,#8979EE)!important;
+  box-shadow:0 8px 18px rgba(76,58,168,.22),inset 0 1px 0 rgba(255,255,255,.58),inset 0 -2px 3px rgba(55,43,123,.2)!important;
+  font-size:10px!important;font-weight:850!important;cursor:pointer;
+}
+.app-shell-mia .mia-history-search{
+  flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:9px!important;
+  min-height:41px!important;margin:13px 0 16px!important;padding:0 10px!important;
+  border:1px solid rgba(217,225,239,.18)!important;border-radius:11px!important;
+  color:#9FB3CD!important;background:linear-gradient(145deg,#0A1B34,#102541)!important;
+  box-shadow:inset 3px 3px 8px rgba(0,0,0,.26),inset -2px -2px 7px rgba(255,255,255,.025)!important;
+}
+.app-shell-mia .mia-history-search input{
+  min-width:0!important;width:100%!important;padding:9px 0!important;border:0!important;outline:0!important;
+  background:transparent!important;box-shadow:none!important;color:#F3F6FC!important;font-size:10px!important;
+}
+.app-shell-mia .mia-history-search input::placeholder{color:#8FA6C4!important}
+.app-shell-mia .mia-history-section-label{
+  flex:0 0 auto!important;display:flex!important;justify-content:space-between!important;gap:8px!important;
+  padding:0 4px 8px!important;color:#9FB3CD!important;font-size:8px!important;font-weight:850!important;letter-spacing:.14em!important;
+}
+.app-shell-mia .mia-history-list{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-content:flex-start!important;
+  min-height:0!important;gap:4px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  padding:2px 2px 10px!important;overscroll-behavior:contain!important;
+  scrollbar-width:thin!important;scrollbar-color:#354A68 transparent!important;
+}
+.app-shell-mia .mia-history-item{
+  display:flex!important;align-items:center!important;gap:4px!important;min-width:0!important;
+  padding:3px!important;border:1px solid transparent!important;border-radius:10px!important;
+  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease!important;
+}
+.app-shell-mia .mia-history-item:hover,.app-shell-mia .mia-history-item.is-current{
+  border-color:rgba(169,154,251,.26)!important;
+  background:linear-gradient(100deg,rgba(169,154,251,.14),rgba(112,215,182,.05))!important;
+  box-shadow:inset 2px 0 0 #A99AFB!important;
+}
+.app-shell-mia .mia-history-open{
+  display:flex!important;align-items:flex-start!important;gap:8px!important;flex:1 1 auto!important;
+  min-width:0!important;padding:7px 6px!important;border:0!important;border-radius:8px!important;
+  color:#D7E2F1!important;background:transparent!important;text-align:left!important;cursor:pointer;
+}
+.app-shell-mia .mia-history-open>svg{flex:0 0 auto!important;margin-top:2px!important;color:#A99AFB!important}
+.app-shell-mia .mia-history-open>span{display:grid!important;gap:4px!important;min-width:0!important;overflow:hidden!important;font-size:10px!important;font-weight:700!important;white-space:normal!important;overflow-wrap:anywhere!important}
+.app-shell-mia .mia-history-open small{display:flex!important;align-items:center!important;gap:5px!important;color:#91A8C5!important;font-size:8px!important}
+.app-shell-mia .mia-history-item-actions{display:flex!important;flex:0 0 auto!important;gap:2px!important}
+.app-shell-mia .mia-history-item-actions button{
+  display:grid!important;place-items:center!important;width:27px!important;height:27px!important;border:1px solid transparent!important;
+  border-radius:8px!important;color:#9FB3CD!important;background:transparent!important;
+}
+.app-shell-mia .mia-history-item-actions button:hover{border-color:rgba(169,154,251,.24)!important;color:#E4DFFF!important;background:linear-gradient(145deg,#1B385B,#102440)!important;box-shadow:0 5px 10px rgba(0,0,0,.18)!important}
+.app-shell-mia .mia-history-empty{padding:18px 9px!important;color:#9FB3CD!important;font-size:9px!important;line-height:1.55!important;text-align:center!important}
+.app-shell-mia .mia-history-error{margin:8px 2px!important;padding:10px!important;border:1px solid rgba(255,156,168,.24)!important;border-radius:10px!important;color:#FFDDE2!important;background:rgba(190,55,82,.14)!important;font-size:9px!important}
+.app-shell-mia .mia-history-footer{
+  display:flex!important;align-items:flex-start!important;gap:8px!important;flex:0 0 auto!important;
+  padding:11px 4px 2px!important;border-top:1px solid rgba(217,225,239,.13)!important;color:#91A8C5!important;
+  font-size:8px!important;line-height:1.5!important;
+}
+.app-shell-mia .mia-history-status-dot{flex:0 0 7px;width:7px;height:7px;margin-top:2px;border-radius:50%;background:#70D7B6;box-shadow:0 0 0 3px rgba(112,215,182,.12)}
+.app-shell-mia .mia-chat-main{
+  grid-column:2!important;grid-row:2!important;display:flex!important;flex-direction:column!important;
+  min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;overflow:hidden!important;
+  background:radial-gradient(ellipse at 52% -20%,rgba(169,154,251,.1),transparent 47%),#0A1B34!important;
+}
+.app-shell-mia .mia-chat-main>.mia-context-strip{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;flex:0 0 auto!important;
+  min-width:0!important;min-height:42px!important;padding:7px clamp(13px,3vw,28px)!important;
+  color:#AEC0D7!important;background:rgba(15,35,60,.66)!important;border:0!important;border-bottom:1px solid rgba(217,225,239,.08)!important;
+  font-size:9px!important;
+}
+.app-shell-mia .mia-context-profile{color:#D4DDF0!important}
+.app-shell-mia .mia-context-chip{padding:4px 8px!important;border:1px solid rgba(217,225,239,.12)!important;border-radius:7px!important;background:linear-gradient(145deg,#1A3556,#112743)!important;color:#C5D4E7!important;font-size:8px!important}
+.app-shell-mia .mia-context-subjects{margin-left:auto;color:#9FB3CD!important;font-size:8px!important}
+.app-shell-mia .mia-chat-main>.mia-quick-actions{display:flex!important;align-items:center!important;gap:7px!important;flex:0 0 auto!important;min-width:0!important;max-width:100%!important;width:100%!important;padding:9px 18px 6px!important;overflow-x:auto!important;scrollbar-width:none!important}
+.app-shell-mia .mia-quick-actions-label{flex:0 0 auto!important;color:#9FB3CD!important;font-size:8px!important;font-weight:850!important;letter-spacing:.12em!important}
+.app-shell-mia .mia-quick-actions button{
+  flex:0 0 auto!important;min-height:30px!important;padding:6px 10px!important;border:1px solid rgba(217,225,239,.15)!important;
+  border-radius:9px!important;color:#C7D4E7!important;background:linear-gradient(145deg,#1A3556,#102541)!important;
+  box-shadow:0 5px 12px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.065)!important;font-size:8px!important;font-weight:750!important;
+}
+.app-shell-mia .mia-chat-main>.mia-messages{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;gap:15px!important;
+  min-width:0!important;min-height:0!important;max-height:none!important;width:100%!important;
+  padding:clamp(14px,2vw,26px) clamp(14px,3vw,34px)!important;
+  overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;scrollbar-width:thin!important;scrollbar-color:#354A68 transparent!important;
+}
+.app-shell-mia .mia-message-row{display:flex!important;align-items:flex-start!important;gap:9px!important;width:min(100%,820px)!important;max-width:100%!important;margin:0 auto!important}
+.app-shell-mia .mia-message-avatar{
+  display:grid!important;place-items:center!important;flex:0 0 31px!important;width:31px!important;height:31px!important;
+  padding:3px!important;border:1px solid rgba(217,225,239,.15)!important;border-radius:10px!important;
+  background:linear-gradient(145deg,#223D63,#112846)!important;color:#E4DEFF!important;
+  box-shadow:0 7px 14px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+.app-shell-mia .mia-message-avatar .mia-company-logo{width:100%!important;height:100%!important;object-fit:contain!important}
+.app-shell-mia .mia-message-bubble{
+  min-width:0!important;max-width:100%!important;padding:13px 15px!important;
+  border:1px solid rgba(217,225,239,.14)!important;border-radius:4px 15px 15px!important;
+  color:#EEF3FA!important;background:linear-gradient(145deg,#182F4F,#102541)!important;
+  box-shadow:0 9px 19px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.055),inset 0 -1px 0 rgba(0,0,0,.14)!important;
+  font-size:11px!important;line-height:1.7!important;overflow-wrap:anywhere!important;
+}
+.app-shell-mia .mia-message-row.is-user{justify-content:flex-end!important}
+.app-shell-mia .mia-message-row.is-user .mia-message-bubble{
+  border-color:rgba(112,215,182,.2)!important;border-radius:15px 4px 15px 15px!important;
+  background:linear-gradient(145deg,#1D4659,#16384D)!important;
+}
+.app-shell-mia .mia-composer{
+  flex:0 0 auto!important;display:flex!important;align-items:flex-end!important;gap:8px!important;
+  width:min(900px,calc(100% - 34px))!important;min-height:64px!important;margin:0 auto!important;
+  padding:8px!important;border:1px solid rgba(217,225,239,.18)!important;border-radius:17px!important;
+  background:linear-gradient(145deg,#152D4B,#0E2240)!important;
+  box-shadow:0 13px 27px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.075),inset 0 -2px 3px rgba(0,0,0,.2)!important;
+}
+.app-shell-mia .mia-composer textarea{
+  flex:1 1 auto!important;min-width:0!important;min-height:45px!important;max-height:145px!important;resize:vertical!important;
+  padding:12px!important;border:1px solid rgba(217,225,239,.12)!important;border-radius:12px!important;
+  outline:0!important;color:#F3F6FC!important;background:linear-gradient(145deg,#091A32,#0E203B)!important;
+  box-shadow:inset 3px 3px 9px rgba(0,0,0,.3),inset -2px -2px 8px rgba(255,255,255,.025)!important;
+  font-size:11px!important;line-height:1.6!important;
+}
+.app-shell-mia .mia-composer textarea::placeholder{color:#9EB0C9!important}
+.app-shell-mia .mia-composer textarea:focus{border-color:rgba(169,154,251,.65)!important;box-shadow:0 0 0 3px rgba(169,154,251,.11),inset 3px 3px 8px rgba(0,0,0,.23)!important}
+.app-shell-mia .mia-attach-button,.app-shell-mia .mia-send-button{
+  display:grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;height:42px!important;
+  border-radius:12px!important;transition:transform .16s ease,box-shadow .16s ease!important;
+}
+.app-shell-mia .mia-attach-button{
+  color:#D8E3F1!important;border:1px solid rgba(217,225,239,.16)!important;
+  background:linear-gradient(145deg,#1A3556,#102440)!important;
+  box-shadow:0 7px 15px rgba(0,0,0,.21),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+.app-shell-mia .mia-send-button{
+  color:#101D36!important;border:1px solid rgba(221,215,255,.38)!important;
+  background:linear-gradient(145deg,#B8ACFF,#8979EE)!important;
+  box-shadow:0 8px 17px rgba(76,58,168,.24),inset 0 1px 0 rgba(255,255,255,.58),inset 0 -2px 3px rgba(55,43,123,.2)!important;
+}
+.app-shell-mia .mia-send-button:disabled{opacity:.42!important;cursor:not-allowed!important}
+.app-shell-mia .mia-attach-button:not(:disabled):hover,.app-shell-mia .mia-send-button:not(:disabled):hover{transform:translateY(-2px)!important}
+.app-shell-mia .mia-footnote{
+  display:flex!important;justify-content:center!important;align-items:center!important;gap:7px!important;
+  flex:0 0 auto!important;width:100%!important;padding:9px 12px 11px!important;
+  color:#849AB8!important;background:#0D203B!important;font-size:8px!important;line-height:1.45!important;
+}
+.app-shell-mia .mia-footnote i{width:3px;height:3px;border-radius:50%;background:#617B9D}
+.app-shell-mia .mia-mobile-sidebar-scrim{display:none!important}
+
+/* Keep the app-level navigation and toolbar active around the embedded MIΛ card. */
+@media(min-width:761px){
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar.glass-panel{width:76px!important;padding:18px 10px 12px!important}
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .brand-home-link>div:last-child,
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .workspace-label,
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .profile-card,
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .nav-label,
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .nav-group-label,
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .nav-item>span,
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .offline-status,
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .install-help{display:none!important}
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .desktop-sidebar-toggle{display:none!important}
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .sidebar-nav-slot{min-height:0!important;overflow:hidden!important}
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .main-nav{overflow-y:auto!important;overflow-x:hidden!important;gap:5px!important}
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .nav-item{justify-content:center!important;width:46px!important;min-height:45px!important;margin:0 auto!important;padding:0!important}
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .nav-group{border:0!important;padding-bottom:4px!important}
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .sidebar-bottom .nav-item{justify-content:center!important;width:46px!important;margin:0 auto!important;padding:0!important}
+  .app-shell-mia.app-shell-sidebar-collapsed>.main-area.main-area-mia{width:calc(100% - 96px)!important;margin-left:96px!important}
+  .app-shell-mia.app-shell-sidebar-collapsed>.main-area.main-area-mia>.topbar{padding-left:0!important}
+}
+@media(max-width:760px){
+  .app-shell-mia>.sidebar.glass-panel{
+    top:0!important;bottom:0!important;left:0!important;width:min(285px,85vw)!important;
+    border-radius:0 22px 22px 0!important;transform:translateX(-105%)!important;
+    visibility:hidden!important;pointer-events:none!important;
+  }
+  .app-shell-mia>.sidebar.glass-panel.sidebar-open{
+    transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;
+  }
+  .app-shell-mia>.mobile-scrim{
+    display:block!important;position:fixed!important;inset:0!important;z-index:30!important;
+    border:0!important;background:rgba(3,8,20,.62)!important;
+  }
+  .app-shell-mia>.sidebar.glass-panel{z-index:31!important}
+  .app-shell-mia>.main-area.main-area-mia{
+    width:100%!important;min-height:100vh!important;margin:0!important;
+    padding:0 12px calc(112px + env(safe-area-inset-bottom))!important;
+  }
+  .app-shell-mia>.main-area.main-area-mia>.topbar{
+    height:65px!important;min-height:65px!important;padding:0 2px!important;
+    gap:8px!important;background:#0C203B!important;
+  }
+  .app-shell-mia>.main-area.main-area-mia>.page-content{padding:18px 0 18px!important}
+  .app-shell-mia .mia-studio-shell{
+    height:730px!important;min-height:650px!important;max-height:none!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:64px minmax(0,1fr)!important;
+  }
+  .app-shell-mia .mia-studio-shell.mia-sidebar-collapsed,
+  .app-shell-mia .mia-studio-shell.mia-sidebar-expanded{grid-template-columns:minmax(0,1fr)!important}
+  .app-shell-mia .mia-studio-shell>.mia-header{
+    grid-column:1!important;grid-row:1!important;min-height:64px!important;padding:0 10px!important;gap:7px!important;
+  }
+  .app-shell-mia .mia-header-leading{min-width:0!important;gap:7px!important}
+  .app-shell-mia .mia-navigation-menu{width:35px!important;height:35px!important;min-width:35px!important;flex-basis:35px!important}
+  .app-shell-mia .mia-brand-mark{width:36px!important;height:36px!important;flex-basis:36px!important;padding:3px!important}
+  .app-shell-mia .mia-brand-copy strong{font-size:13px!important}
+  .app-shell-mia .mia-brand-copy span{font-size:6px!important;letter-spacing:.055em!important}
+  .app-shell-mia .mia-header-context{display:grid!important;flex:1 1 auto!important;min-width:0!important}
+  .app-shell-mia .mia-header-context strong{font-size:9px!important}
+  .app-shell-mia .mia-header-context span{font-size:7px!important}
+  .app-shell-mia .mia-header-actions{gap:4px!important}
+  .app-shell-mia .mia-header-new-chat{display:inline-flex!important;width:35px!important;min-width:35px!important;height:35px!important;min-height:35px!important;padding:0!important}
+  .app-shell-mia .mia-header-new-chat span{display:none!important}
+  .app-shell-mia .mia-history-drawer{
+    position:absolute!important;inset:64px auto 0 0!important;z-index:22!important;
+    display:none!important;width:min(318px,88vw)!important;height:auto!important;max-height:none!important;
+    padding:14px 12px 12px!important;border:0!important;border-right:1px solid rgba(217,225,239,.18)!important;
+    border-radius:0 17px 17px 0!important;box-shadow:18px 0 42px rgba(0,0,0,.38)!important;
+    transform:translateX(-104%)!important;visibility:hidden!important;pointer-events:none!important;
+  }
+  .app-shell-mia .mia-studio-shell.mia-sidebar-expanded>.mia-history-drawer{
+    display:flex!important;transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;
+  }
+  .app-shell-mia .mia-studio-shell>.mia-mobile-sidebar-scrim{
+    display:none!important;position:absolute!important;inset:64px 0 0!important;z-index:18!important;
+    width:100%!important;height:auto!important;border:0!important;border-radius:0!important;
+    background:rgba(3,8,20,.5)!important;
+  }
+  .app-shell-mia .mia-studio-shell.mia-sidebar-expanded>.mia-mobile-sidebar-scrim{display:block!important}
+  .app-shell-mia .mia-chat-main{grid-column:1!important;grid-row:2!important;min-height:0!important}
+  .app-shell-mia .mia-chat-main>.mia-messages{padding:12px 11px 15px!important}
+  .app-shell-mia .mia-composer{width:calc(100% - 18px)!important;min-height:60px!important;padding:7px!important}
+  .app-shell-mia .mia-composer textarea{min-height:42px!important;padding:10px!important;font-size:11px!important}
+  .app-shell-mia .mia-attach-button,.app-shell-mia .mia-send-button{flex-basis:38px!important;width:38px!important;height:38px!important}
+  .app-shell-mia .mia-footnote{flex-wrap:wrap!important;padding:7px 8px 9px!important;font-size:7px!important}
+}
+@media(max-width:420px){
+  .app-shell-mia .mia-header-context{display:none!important}
+  .app-shell-mia .mia-studio-shell{height:720px!important}
+  .app-shell-mia .mia-help-options-grid,.app-shell-mia .mia-additional-grid{grid-template-columns:minmax(0,1fr)!important}
+  .app-shell-mia .mia-featured-option{min-height:76px!important;align-items:center}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell-mia .mia-studio-shell,.app-shell-mia .mia-studio-shell *{scroll-behavior:auto!important}
+  .app-shell-mia .mia-studio-shell :where(button,input,select,textarea){transition:none!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  .app-shell-mia .mia-studio-shell{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
