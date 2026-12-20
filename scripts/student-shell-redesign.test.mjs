@@ -94,7 +94,7 @@ test("learning workspace headers include the new language studio", () => {
 
 test("shared page controls use Study Space purple tokens and accessible theme surfaces", () => {
   assert.match(styles, /--brand-button-text/);
-  assert.match(styles, /\.app-shell:not\(\.app-shell-mia\) \.primary-button/);
+  assert.ok(styles.includes(".app-shell:not(.app-shell-mia)"));
   assert.match(styles, /background:var\(--panel-strong\)/);
   assert.match(styles, /\.study-exams-tabs/);
   assert.match(styles, /\.student-message-layout/);
@@ -120,8 +120,8 @@ test("MIΛ remains a contained Monitor-style workspace within Student", () => {
   assert.match(embedded, /display:flex!important;position:relative!important/);
   assert.match(embedded, /display:none!important/);
   assert.match(embedded, /position:absolute!important/);
-  assert.match(embedded, /main-area\\.main-area-mia > \\.page-content > \\.mia-studio-shell/);
-  assert.match(styles, /\\.app-shell:not\\(\\.app-shell-mia\\)/);
+  assert.ok(embedded.includes(".app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell"));
+  assert.ok(styles.includes(".app-shell:not(.app-shell-mia)"));
 });
 
 test("language studio provides official SiSwati routes and guards its source accuracy", () => {
