@@ -1,0 +1,74 @@
+/* Final dark-only app layer. Imported last so no component stylesheet can
+   reintroduce a light surface or blur text on lower-power devices. */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0A1931;--bg2:#142B4A;--panel:#102343;--panel-strong:#162B4B;
+  --border:rgba(217,225,239,.18);--text:#F3F6FC;--muted:#B5C4D9;--subtle:#91A5C1;
+  --mint:#70D7B6;--blue:#A99AFB;--violet:#A99AFB;--brand-primary:#A99AFB;
+  --brand-primary-strong:#927DF5;--brand-secondary:#70D7B6;--danger:#FF9CA8;
+  --ink:#F3F6FC;--accent:#A99AFB;--warning:#E8BE78;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] .main-area,
+:root[data-theme="dark"] .page-content,
+:root[data-theme="dark"] .onboarding-shell,
+:root[data-theme="dark"] .studyspace-splash{background-color:#0A1931;color:#F3F6FC}
+:root[data-theme="dark"] :where(h1,h2,h3,h4,strong,label,legend,th){color:#F3F6FC}
+:root[data-theme="dark"] :where(p,small,figcaption,.subtle-note,.page-subtitle){color:#B5C4D9}
+:root[data-theme="dark"] :where(input,select,textarea){
+  color:#F3F6FC;caret-color:#70D7B6;border-color:rgba(217,225,239,.2)
+}
+:root[data-theme="dark"] :where(input,select,textarea)::placeholder{color:#A8B9D2;opacity:1}
+:root[data-theme="dark"] :where(option){color:#F3F6FC;background:#102343}
+:root[data-theme="dark"] :where(button,a):focus-visible{outline-color:#A99AFB}
+:root[data-theme="dark"] .glass-panel,
+:root[data-theme="dark"] .student-access-card,
+:root[data-theme="dark"] .onboarding-card{
+  background:linear-gradient(145deg,#162D4C,#102440)!important;
+  border-color:rgba(217,225,239,.17)!important;
+  box-shadow:0 18px 38px rgba(0,0,0,.27),inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+:root[data-theme="dark"] .sidebar{
+  background:linear-gradient(180deg,#142B49,#0A1931)!important;
+  border-color:rgba(217,225,239,.15)!important;
+}
+:root[data-theme="dark"] .topbar{
+  background:#0C203B!important;border-bottom-color:rgba(217,225,239,.16)!important;
+}
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .panel,
+:root[data-theme="dark"] .settings-card{
+  box-shadow:0 12px 30px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.055)!important;
+}
+:root[data-theme="dark"] .primary-button{
+  color:#101D36!important;
+  background:linear-gradient(145deg,#B8ACFF,#8979EE)!important;
+  box-shadow:0 8px 18px rgba(76,58,168,.24),inset 0 1px 0 rgba(255,255,255,.54)!important;
+}
+:root[data-theme="dark"] .secondary-button,
+:root[data-theme="dark"] .icon-button{
+  color:#E9EEF8;
+  background:linear-gradient(145deg,#193456,#102440);
+  border-color:rgba(217,225,239,.18);
+  box-shadow:0 5px 13px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.06);
+}
+/* No backdrop filters or CSS blur filters on any foreground surface or overlay.
+   Dimmed backdrops remain dimmed; their underlying page stays sharp. */
+:root[data-theme="dark"] :where(.glass-panel,.student-access-card,.onboarding-card,[class*="backdrop"],[class*="overlay"],[class*="drawer"],[class*="scrim"]){
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+:root[data-theme="dark"] :where(.ambient,[class*="glow"]){filter:none!important}
+:root[data-theme="dark"] .access-locked-content{filter:none!important;opacity:.62!important}
+:root[data-theme="dark"] .access-lock-overlay{background:rgba(4,12,25,.78)!important}
+:root[data-theme="dark"] .catalogue-picker-input-wrap{background:#102343!important;color:#B5C4D9!important}
+:root[data-theme="dark"] .catalogue-picker-input-wrap input{color:#F3F6FC!important}
+:root[data-theme="dark"] .catalogue-picker-menu{background:#102343!important;color:#F3F6FC!important}
+:root[data-theme="dark"] .catalogue-picker-option-copy strong{color:#F3F6FC!important}
+:root[data-theme="dark"] .catalogue-picker-manual{color:#F3F6FC!important}
+:root[data-theme="dark"] .catalogue-picker-manual small{color:#B5C4D9!important}
+@media(prefers-reduced-motion:reduce){
+  :root[data-theme="dark"] *,:root[data-theme="dark"] *::before,:root[data-theme="dark"] *::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important
+  }
+}
