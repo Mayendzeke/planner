@@ -277,6 +277,12 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const [conversations, setConversations] = useState<MiaConversation[]>([]);
   const [historySearch, setHistorySearch] = useState("");
   const [navigationOpenLocal, setNavigationOpenLocal] = useState(() => window.matchMedia("(min-width: 761px)").matches);
+  useEffect(() => {
+    const desktopLayout = window.matchMedia("(min-width: 761px)");
+    const syncSidebarToViewport = (event: MediaQueryListEvent) => setNavigationOpenLocal(event.matches);
+    desktopLayout.addEventListener("change", syncSidebarToViewport);
+    return () => desktopLayout.removeEventListener("change", syncSidebarToViewport);
+  }, []);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
