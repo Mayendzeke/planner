@@ -82,7 +82,7 @@ class MiaChatErrorBoundary extends Component<{ children: ReactNode }, { hasError
   render() {
     if (this.state.hasError) {
       return <section className="mia-render-error" role="alert">
-        <div className="mia-render-error-mark">Λ</div>
+        <div className="mia-render-error-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></div>
         <h2>MIΛ could not open correctly</h2>
         <p>Your learning records are still saved. Reload the student app to try opening MIΛ again.</p>
         <button type="button" onClick={() => window.location.reload()}>Reload MIΛ</button>
