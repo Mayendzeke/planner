@@ -13,5 +13,5 @@ test("MIΛ detects SiSwati activity and applies SiSwati chat language mode", () 
   assert.match(chat, /setSiswatiMode\(false\)/);
   assert.match(chat, /Buyela ekhasini lebelivuliwe/);
   assert.match(chat, /Bhalela MIΛ ngaloko lokufundzako/);
-  assert.match(chat, /Kusetjentiswa ekufundzeni kuphela/);
+  assert.match(chat, /Ungabelani ngemininingwane yemuntfu/);
 });
