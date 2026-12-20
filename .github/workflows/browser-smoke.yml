@@ -44,12 +44,14 @@ jobs:
           VITE_SUPABASE_URL: https://tibcoottzstnqkfpwabk.supabase.co
         run: node scripts/student-browser-smoke.mjs
 
-      - name: Upload gamification responsive screenshots
+      - name: Upload Student and MIΛ responsive screenshots
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: gamification-responsive-visual-audit
-          path: artifacts/gamification-responsive/
+          name: student-mia-responsive-visual-audit
+          path: |
+            artifacts/gamification-responsive/
+            artifacts/mia-responsive/
           if-no-files-found: ignore
           retention-days: 7
 
