@@ -4,11 +4,12 @@ import { readFileSync } from "node:fs";
 
 const onboarding = readFileSync("src/components/StudentOnboarding.tsx", "utf8");
 const profile = readFileSync("src/components/StudentProfileEditor.tsx", "utf8");
+const picker = readFileSync("src/components/InstitutionPicker.tsx", "utf8");
 
 test("new student onboarding suggests verified schools for primary and secondary learners only", () => {
   assert.match(onboarding, /studyspace_institutions/);
   assert.match(onboarding, /\.eq\("verification_status","verified"\)/);
-  assert.match(onboarding, /\["primary_school","secondary_school","combined_school"\]/);
+  assert.match(onboarding, /\["primary_school","secondary_school","combined_school","other"\]/);
   assert.match(onboarding, /\.in\("institution_type",allowedTypes\)/);
   assert.match(onboarding, /\[profile\.country,profile\.level\]/);
 });
@@ -27,7 +28,14 @@ test("profile editing filters verified directory suggestions by the learner's ed
   assert.match(profile, /\[draft\.country,draft\.level\]/);
 });
 
+test("unclassified EMIS names appear only when their Ministry existence check passed", () => {
+  assert.ok(onboarding.includes('item.institution_type==="other" && item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true'));
+  assert.ok(profile.includes('item.institution_type==="other" && item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true'));
+});
+
 test("unlisted schools can still be entered manually without blocking registration", () => {
-  assert.match(onboarding, /You can still enter the name manually/);
-  assert.match(profile, /You can still enter your school manually/);
+  assert.match(onboarding, /<InstitutionPicker/);
+  assert.match(picker, /You can still enter the school name yourself/);
+  assert.match(picker, /enter your institution manually/);
+  assert.match(profile, /<InstitutionPicker/);
 });
