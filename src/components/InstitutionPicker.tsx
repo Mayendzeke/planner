@@ -135,12 +135,12 @@ export default function InstitutionPicker({
             maxLength={160}
             value={value}
             placeholder={placeholder}
-            onFocus={() => { setOpen(true); setActiveIndex(0); }}
+            onFocus={() => { setOpen(true); setActiveIndex(-1); }}
             onClick={() => setOpen(true)}
             onChange={event => {
               onChange(event.target.value);
               setEntryMode("typed");
-              setActiveIndex(0);
+              setActiveIndex(-1);
               setOpen(true);
             }}
             onKeyDown={handleKeyDown}
