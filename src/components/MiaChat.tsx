@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, ArrowLeft, GraduationCap, ChevronDown } from "lucide-react";
+import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Menu, Search, Pencil, Trash2, PanelLeftClose, Clock3, GraduationCap, ChevronDown } from "lucide-react";
 import "./MiaFullscreen.css";
 import "./MiaEmbedded.css";
 import { strFromU8, unzipSync } from "fflate";
@@ -257,12 +257,11 @@ async function invokeMiaAssistant(body: Record<string, unknown>) {
   return invoke(refreshed.data.session.access_token);
 }
 
-export default function MiaChat({ profile, subjects: suppliedSubjects, variant = "studio", onClose, onExit, initialAttachment, initialPrompt, onAttachmentConsumed }: {
+export default function MiaChat({ profile, subjects: suppliedSubjects, variant = "studio", onClose, initialAttachment, initialPrompt, onAttachmentConsumed }: {
   profile: StudentProfile;
   subjects: Subject[];
   variant?: "studio" | "floating";
   onClose?: () => void;
-  onExit?: () => void;
   initialAttachment?: File | null;
   initialPrompt?: string;
   onAttachmentConsumed?: () => void;
@@ -626,7 +625,6 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       <div className="mia-header-context"><strong>{messages.length ? activeConversationTitle : (siswatiMode ? "Indzawo yakho yekufundza" : "Your learning space")}</strong><span>{learnerLevel || (siswatiMode ? "Kufundza" : "Learning")} · {subjects.length} {siswatiMode ? "tifundvo" : "subjects"}</span></div>
       <div className="mia-header-actions">
         {!isFloating && <button type="button" className="mia-header-new-chat" onClick={newChat} title={siswatiMode ? "Cala incociswano lensha" : "Start a new chat"}><Plus size={16}/><span>{siswatiMode ? "Incociswano lensha" : "New chat"}</span></button>}
-        {onExit && <button type="button" className="mia-icon-button mia-back-button" onClick={onExit} aria-label={siswatiMode ? "Buyela ekhasini lebelivuliwe" : "Return to previous page"} title={siswatiMode ? "Buyela ekhasini lebelivuliwe" : "Return to previous page"}><ArrowLeft size={17}/><span>{siswatiMode ? "Emuva" : "Back"}</span></button>}
         {onClose && <button type="button" className="mia-icon-button" onClick={onClose} aria-label={siswatiMode ? "Vala MIΛ" : "Close MIΛ"}><X size={18}/></button>}
       </div>
     </header>
