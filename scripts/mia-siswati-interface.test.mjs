@@ -7,7 +7,8 @@ const source = readFileSync("src/components/MiaChat.tsx", "utf8");
 test("SiSwati mode has translated welcome and learning-support copy", () => {
   assert.match(source, /createWelcome\(profile, subjects, siswatiMode\)/);
   assert.match(source, /const siswatiHelpCopy/);
-  assert.match(source, /const siswatiGroupCopy/);
+  assert.match(source, /featuredHelpIds/);
+  assert.match(source, /NginguMIΛ, umngani wakho wekufundza/);
   assert.match(source, /Sawubona/);
 });
 
@@ -20,7 +21,8 @@ test("SiSwati mode translates visible timetable and flashcard instructions", () 
 
 test("SiSwati mode translates file and navigation instructions", () => {
   assert.match(source, /Namatsisela sitfombe noma lifayela le-PDF/);
-  assert.match(source, /Vala umlayeto wekwemukela/);
+  assert.match(source, /Vula imenyu yeMIΛ/);
+  assert.match(source, /Lamanye emathuluzi ekufundza/);
   assert.match(source, /Tindlela tekufundza teMIΛ/);
 });
 
