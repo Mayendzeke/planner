@@ -745,6 +745,16 @@ async function main() {
     assert.equal(await page.locator(".mia-composer").isVisible(), true, "The message composer must stay anchored at the bottom on desktop.");
     assert.equal(await page.locator(".mia-footnote").isVisible(), true, "The composer guidance should remain visible on desktop.");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "The MIΛ desktop workspace should not overflow horizontally.");
+    await page.locator(".mia-history-new").click();
+    await page.locator(".mia-start-hero").waitFor({ state: "visible" });
+    await page.waitForFunction(() => document.querySelector(".mia-messages")?.scrollTop === 0);
+    const desktopHeroPosition = await page.locator(".mia-start-hero").evaluate(element => {
+      const scroller = element.closest(".mia-messages");
+      const box = element.getBoundingClientRect();
+      const viewport = scroller?.getBoundingClientRect();
+      return Boolean(viewport && box.top >= viewport.top - 1 && box.top < viewport.bottom);
+    });
+    assert.equal(desktopHeroPosition, true, "Desktop New chat should reveal the greeting at the top of the conversation.");
     await page.screenshot({ path: `${miaScreenshotRoot}/student-mia-desktop.png`, fullPage: false, animations: "disabled" });
 
     await page.getByRole("button", { name: "Return to previous page" }).click();
