@@ -636,11 +636,23 @@ async function main() {
     await sidebar.getByRole("button", { name: "Settings and backup", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Settings");
 
-    const themeOptions = page.locator(".theme-options");
-    await themeOptions.getByRole("button", { name: /Light/ }).click();
-    await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
-    await themeOptions.getByRole("button", { name: /Dark/ }).click();
-    await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+    // Student is intentionally dark-only. Verify the dark palette is active and
+    // the old light/dark appearance picker is no longer offered.
+    assert.equal(
+      await page.evaluate(() => document.documentElement.dataset.theme),
+      "dark",
+      "Settings should keep the Student workspace in dark mode.",
+    );
+    assert.equal(
+      await page.locator(".theme-options").count(),
+      0,
+      "The dark-only Student app must not expose a light-theme switch.",
+    );
+    assert.equal(
+      await page.locator(".theme-switch").count(),
+      0,
+      "The Student toolbar must not expose a theme toggle.",
+    );
 
     await sidebar.getByRole("button", { name: "View and edit my profile", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "My profile");
