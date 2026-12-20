@@ -301,6 +301,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const keepTranscriptAtBottomRef = useRef(false);
+  const [transcriptResetToken, setTranscriptResetToken] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const isFloating = variant === "floating";
   const isTertiaryLearner = /college|university|tertiary/i.test(learnerLevel);
@@ -467,6 +468,15 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     return () => window.cancelAnimationFrame(frame);
   }, [messages, busy, draft]);
 
+  useEffect(() => {
+    if (transcriptResetToken === 0) return;
+    const frame = window.requestAnimationFrame(() => {
+      scrollRef.current?.scrollTo({ top: 0, behavior: "auto" });
+      keepTranscriptAtBottomRef.current = false;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [transcriptResetToken]);
+
   async function sendMessage(overrideText?: string) {
     const value = (overrideText ?? text).trim();
     if ((!value && !attachment) || busy) return;
@@ -590,6 +600,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
 
   function newChat() {
     keepTranscriptAtBottomRef.current = false;
+    setTranscriptResetToken(value => value + 1);
     setSiswatiMode(false);
     setMoreToolsOpen(false);
     setConversationId(null); setMessages([]); setDraft([]); setError(""); setRestoreNotice(""); setSaved(false); setFlashcards([]); setFlashcardIndex(0); setFlashcardFlipped(false);
