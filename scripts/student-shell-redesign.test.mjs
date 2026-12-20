@@ -118,7 +118,9 @@ test("MIΛ remains a contained Monitor-style workspace within Student", () => {
   assert.match(embedded, /height:760px!important/);
   assert.match(embedded, /border-radius:22px!important/);
   assert.match(embedded, /display:flex!important;position:relative!important/);
-  assert.match(embedded, /display:none!important;position:absolute!important/);
+  assert.match(embedded, /display:none!important/);
+  assert.match(embedded, /position:absolute!important/);
+  assert.match(embedded, /main-area\\.main-area-mia > \\.page-content > \\.mia-studio-shell/);
   assert.match(styles, /\\.app-shell:not\\(\\.app-shell-mia\\)/);
 });
 
