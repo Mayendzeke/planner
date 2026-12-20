@@ -164,10 +164,8 @@ const downloadJson = (filename: string, value: unknown) => {
 export default function App() {
   const [page, setPage] = useState<Page>("Overview");
   const currentPageRef = useRef<Page>("Overview");
-  const miaReturnPageRef = useRef<Page>("Overview");
   const navigateToPage = useCallback((nextPage: Page) => {
     const currentPage = currentPageRef.current;
-    if (nextPage === "MIΛ" && currentPage !== "MIΛ") miaReturnPageRef.current = currentPage;
     currentPageRef.current = nextPage;
     startTransition(() => setPage(nextPage));
     setMobileMenu(false);
@@ -1768,7 +1766,7 @@ export default function App() {
           <UpcomingCalendar tasks={tasks} compact/>
           <section className="bottom-note"><div className="note-icon"><Check size={15}/></div><p><strong>Your Studyspace data travels with your account.</strong> Subjects, tasks, study sessions, academic calendar records and personal files sync to your private Studyspace account when online. This device keeps an offline copy so you can continue studying without a connection.</p><span className="note-pill">CLOUD + OFFLINE</span></section></>}
         {page==="Today's Session"&&<TodaySession subjects={subjects}/>}
-        {page==="MIΛ"&&profile&&<MiaChatErrorBoundary><MiaChat profile={profile} subjects={subjects} variant="studio" onExit={() => { const returnPage=miaReturnPageRef.current||"Overview"; currentPageRef.current=returnPage; navigateToPage(returnPage); setMobileMenu(false); }} initialAttachment={miaResourceStart?.file} initialPrompt={miaResourceStart?.prompt} onAttachmentConsumed={consumeMiaResourceStart}/></MiaChatErrorBoundary>}
+        {page==="MIΛ"&&profile&&<MiaChatErrorBoundary><MiaChat profile={profile} subjects={subjects} variant="studio" initialAttachment={miaResourceStart?.file} initialPrompt={miaResourceStart?.prompt} onAttachmentConsumed={consumeMiaResourceStart}/></MiaChatErrorBoundary>}
         {page==="Learning Studio"&&profile&&<LearningStudio subjects={subjects} learnerLevel={profile.level} grade={profile.grade} curriculum={profile.curriculum} onAskMia={startMiaWithPrompt} onOpenAssessments={()=>navigateToPage("Study & Exams")} onOpenMaterials={()=>navigateToPage("Study Materials & Resources")}/>}
          {page==="Languages"&&<LanguageLearningHub onStartPractice={startMiaWithPrompt} educationLevel={profile?.level||""} grade={profile?.grade||""} curriculum={profile?.curriculum||""} subjects={profile?.subjects||[]} onOpenProfile={()=>navigateToPage("My profile")}/>}
         {page==="Labs"&&<SubjectLabs subjects={subjects} studentId={cloudUserId}/>}
