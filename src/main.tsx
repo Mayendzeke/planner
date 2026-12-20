@@ -13,10 +13,7 @@ import { registerSW } from "virtual:pwa-register";
 registerSW({ immediate: true });
 
 function StudentRootSuspenseFallback() {
-  const [theme] = React.useState<"dark" | "light">(() => {
-    try { return localStorage.getItem("studyspace-theme") === "light" ? "light" : "dark"; }
-    catch { return "dark"; }
-  });
+  const theme: "dark" = "dark";
   return <StartupStatus theme={theme} message="Preparing your learning space…" detail="Loading the student workspace components." />;
 }
 
