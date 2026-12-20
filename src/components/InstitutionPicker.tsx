@@ -28,7 +28,7 @@ function institutionTypeLabel(value: string): string {
     college: "College",
     tvet: "Technical / TVET",
     adult_learning: "Adult learning",
-    other: "Institution",
+    other: "School listing · level to be confirmed",
   };
   return labels[value] || "Institution";
 }
