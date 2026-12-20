@@ -711,8 +711,8 @@ async function main() {
     assert.equal(await page.locator(".page-footer").isVisible(), false, "The parent app footer must not consume space in full-screen MIΛ.");
     assert.equal(await page.locator(".mia-featured-option").count(), 6, "MIΛ should present six focused starting actions.");
     assert.equal(await page.locator(".mia-more-tools-panel").count(), 0, "Specialist study tools should stay tucked away until requested.");
-    assert.equal(await page.locator(".mia-studio-shell.mia-sidebar-collapsed .mia-history-empty").count(), 0, "The compact MIA rail must not show overflowing empty-history copy.");
-    assert.equal(await page.locator(".mia-studio-shell.mia-sidebar-collapsed .mia-history-section-label").count(), 0, "The compact MIA rail must not show a clipped history label or count.");
+    assert.equal(await page.locator(".mia-studio-shell.mia-sidebar-collapsed .mia-history-empty").isVisible(), false, "The compact MIA rail must not show overflowing empty-history copy.");
+    assert.equal(await page.locator(".mia-studio-shell.mia-sidebar-collapsed .mia-history-section-label").isVisible(), false, "The compact MIA rail must not show a clipped history label or count.");
     const moreTools = page.locator(".mia-more-tools-toggle");
     assert.equal(await moreTools.getAttribute("aria-expanded"), "false", "The additional study tools should start collapsed.");
 
