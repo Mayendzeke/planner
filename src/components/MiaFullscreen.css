@@ -1469,3 +1469,7 @@
 /* MIΛ is a dedicated workspace view: remove the parent app's page footer so
    it cannot steal viewport height from the transcript and anchored composer. */
 .app-shell-mia > .main-area.main-area-mia > .page-content > .page-footer{display:none!important}
+
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-expanded{
+  grid-template-columns:280px minmax(0,1fr)!important;
+}
