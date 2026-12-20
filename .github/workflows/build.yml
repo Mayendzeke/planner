@@ -20,7 +20,7 @@ jobs:
         run: npm install
       - name: Verify production Google OAuth redirect
         run: node --test scripts/google-oauth-redirect.test.mjs
-      - name: Verify transient student MIΛ welcome
+      - name: Verify premium MIΛ layout and learning-tool discovery
         run: node --test scripts/mia-welcome.test.mjs
       - name: Verify Study Materials & Resources and student navigation
         run: node --test scripts/study-materials-ui.test.mjs

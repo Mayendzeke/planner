@@ -9,7 +9,7 @@ const styles = readFileSync("src/styles.css", "utf8");
 
 test("MIΛ Learn group has a real Practice a topic action", () => {
   assert.match(mia, /id: "practice", title: "Practice a topic"/);
-  assert.match(mia, /options: \["practice", "weak-areas", "revision", "exam-materials"\]/);
+  assert.match(mia, /featuredHelpIds = new Set\(\["topic", "homework", "practice", "revision", "materials", "plan"\]\)/);
   assert.match(mia, /practice: \{ title: "Tetayeta sihloko"/);
   assert.match(mia, /Study & Exams > Practice & exams/);
 });
