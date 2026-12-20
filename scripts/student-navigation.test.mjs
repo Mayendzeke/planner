@@ -115,3 +115,11 @@ test("Student loads the shared 3D skin after its layout and navigation styles", 
   const entry = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
   assert.match(entry, /import "\.\/student-navigation-finish\.css";[\s\S]*?import "\.\/student-3d-theme\.css";/);
 });
+
+
+test("MIA fallback and normal assistant identity use the official Study Space logo asset", () => {
+  assert.match(app, /mia-render-error-mark"><img className="brand-logo-image" src=\{import\.meta\.env\.BASE_URL \+ "favicon\.svg"\}/);
+  assert.doesNotMatch(app, /mia-render-error-mark">Λ/);
+  assert.match(mia, /mia-company-logo/);
+  assert.match(mia, /favicon\.svg/);
+});
