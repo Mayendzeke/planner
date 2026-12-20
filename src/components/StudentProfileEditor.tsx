@@ -53,9 +53,11 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
   useEffect(() => {
     if(!supabase)return;
     let active=true;
-    const allowedTypes=isTertiaryLevel(draft.level)
-      ? ["university","college","tvet","adult_learning","other"]
-      : ["primary_school","secondary_school","combined_school","other"];
+    const allowedTypes=!draft.level
+      ? ["primary_school","secondary_school","combined_school","university","college","tvet","adult_learning","other"]
+      : isTertiaryLevel(draft.level)
+        ? ["university","college","tvet","adult_learning","other"]
+        : ["primary_school","secondary_school","combined_school","other"];
     const loadPage=(from:number,to:number)=>supabase!.from("studyspace_institutions")
       .select("name,institution_type,region,town,metadata")
       .eq("country",draft.country||"Eswatini")
@@ -72,14 +74,15 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
   },[draft.country,draft.level]);
 
   const institutionOptions = (() => {
-    const isSchool=!isTertiaryLevel(draft.level);
-    const allowed = institutionDirectory.filter(item=>isSchool
-      ? ["primary_school","secondary_school","combined_school"].includes(item.institution_type)
-        || (item.institution_type==="other" && item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true)
-      : ["university","college","tvet","adult_learning"].includes(item.institution_type)
-        || (item.institution_type==="other" && item.metadata?.dataset!=="emis_school_directory"));
+    const isSchool=draft.level ? !isTertiaryLevel(draft.level) : null;
+    const allowed = institutionDirectory.filter(item=>{
+      if(item.institution_type==="other") return item.metadata?.dataset!=="emis_school_directory" || item.metadata?.existence_verified===true;
+      const schoolType=["primary_school","secondary_school","combined_school"].includes(item.institution_type);
+      const tertiaryType=["university","college","tvet","adult_learning"].includes(item.institution_type);
+      return isSchool===null ? schoolType || tertiaryType : isSchool ? schoolType : tertiaryType;
+    });
     const options=[...allowed];
-    if(isTertiaryLevel(draft.level)){
+    if(!draft.level || isTertiaryLevel(draft.level)){
       ESWATINI_HIGHER_EDUCATION_INSTITUTIONS.forEach(name=>options.push({name,institution_type:/university/i.test(name)?"university":/college/i.test(name)?"college":"other",region:null,town:null}));
     }
     const unique=new Map<string,InstitutionSuggestion>();
