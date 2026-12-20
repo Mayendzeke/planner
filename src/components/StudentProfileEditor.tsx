@@ -70,7 +70,7 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
       : ["university","college","tvet","adult_learning","other"].includes(item.institution_type));
     const options=[...allowed];
     if(isTertiaryLevel(draft.level)){
-      ESWATINI_HIGHER_EDUCATION_INSTITUTIONS.forEach(name=>options.push({name,institution_type:"college",region:null,town:null}));
+      ESWATINI_HIGHER_EDUCATION_INSTITUTIONS.forEach(name=>options.push({name,institution_type:/university/i.test(name)?"university":/college/i.test(name)?"college":"other",region:null,town:null}));
     }
     const unique=new Map<string,InstitutionSuggestion>();
     options.forEach(item=>unique.set(item.name.trim().toLocaleLowerCase(),item));
