@@ -44,7 +44,7 @@ export default function InstitutionPicker({
   placeholder = "Start typing a school name or town…",
 }: Props) {
   const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const [entryMode, setEntryMode] = useState<"directory" | "manual" | "typed">("typed");
   const listId = id + "-suggestions";
 
