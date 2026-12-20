@@ -581,3 +581,14 @@
 @media(prefers-reduced-motion:reduce){
   .catalogue-picker-input-wrap,.catalogue-picker-option,.catalogue-picker-manual{transition:none!important}
 }
+
+:root[data-theme="dark"] .access-lock-overlay,
+:root[data-theme="dark"] .access-expiry-backdrop,
+:root[data-theme="dark"] .trial-reminder-overlay,
+:root[data-theme="dark"] .student-feedback-backdrop,
+:root[data-theme="dark"] .google-link-prompt-backdrop,
+:root[data-theme="dark"] .student-message-modal-backdrop{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+:root[data-theme="dark"] .access-lock-overlay{background:rgba(4,12,25,.78)!important}
+:root[data-theme="dark"] .student-access-glow{filter:none!important}
