@@ -359,3 +359,81 @@
 @media(prefers-reduced-transparency:reduce){
   .app-shell-mia .mia-studio-shell{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
+
+
+/* Final specificity guard: the previous full-screen sheet contains
+   page-shell selectors which must be explicitly superseded by this embedded mode. */
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell{
+  position:relative!important;display:grid!important;isolation:isolate!important;
+  grid-template-columns:280px minmax(0,1fr)!important;
+  grid-template-rows:72px minmax(320px,1fr) auto auto auto!important;
+  width:100%!important;height:760px!important;min-height:660px!important;max-height:820px!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  border:1px solid rgba(217,225,239,.16)!important;border-radius:22px!important;
+  background:#0A1931!important;
+  box-shadow:0 24px 58px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.055),inset 0 -2px 0 rgba(0,0,0,.18)!important;
+}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-collapsed{
+  grid-template-columns:76px minmax(0,1fr)!important;
+}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-header{
+  grid-column:1/-1!important;grid-row:1!important;
+}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-history-drawer{
+  grid-column:1!important;grid-row:2/6!important;
+}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-chat-main{
+  grid-column:2!important;grid-row:2!important;min-width:0!important;min-height:0!important;
+}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-attachment-preview{grid-column:2!important;grid-row:3!important}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-composer{grid-column:2!important;grid-row:4!important}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-footnote{grid-column:2!important;grid-row:5!important}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .page-footer{display:flex!important}
+@media(min-width:761px) and (max-width:999px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell{
+    grid-template-columns:76px minmax(0,1fr)!important;
+  }
+}
+@media(max-width:760px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell,
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-collapsed{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:64px minmax(320px,1fr) auto auto auto!important;
+    width:100%!important;height:730px!important;min-height:650px!important;max-height:none!important;
+    border-radius:19px!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-header{
+    grid-column:1!important;grid-row:1!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-history-drawer{
+    position:absolute!important;inset:64px auto 0 0!important;z-index:22!important;
+    display:none!important;grid-column:1!important;grid-row:2/6!important;
+    width:min(318px,88vw)!important;height:auto!important;max-height:none!important;
+    padding:14px 12px 12px!important;overflow:hidden!important;
+    border:0!important;border-right:1px solid rgba(217,225,239,.18)!important;
+    border-radius:0 17px 17px 0!important;box-shadow:18px 0 42px rgba(0,0,0,.38)!important;
+    transform:translateX(-104%)!important;visibility:hidden!important;pointer-events:none!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-expanded>.mia-history-drawer{
+    display:flex!important;transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-chat-main{
+    grid-column:1!important;grid-row:2!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-attachment-preview{
+    grid-column:1!important;grid-row:3!important;width:calc(100% - 18px)!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-composer{
+    grid-column:1!important;grid-row:4!important;width:calc(100% - 18px)!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-footnote{
+    grid-column:1!important;grid-row:5!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-mobile-sidebar-scrim{
+    display:none!important;position:absolute!important;inset:64px 0 0!important;z-index:18!important;
+    width:100%!important;height:auto!important;border:0!important;background:rgba(3,8,20,.5)!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-expanded>.mia-mobile-sidebar-scrim{
+    display:block!important;
+  }
+}
