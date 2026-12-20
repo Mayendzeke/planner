@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const mia = readFileSync("src/components/MiaChat.tsx", "utf8");
 const styles = readFileSync("src/components/MiaFullscreen.css", "utf8");
+const embedded = readFileSync("src/components/MiaEmbedded.css", "utf8");
 
 test("the MIΛ landing screen gives the learner a personalised, non-duplicated welcome", () => {
   assert.match(mia, /const welcomeText = createWelcome\(profile, subjects, siswatiMode\);/);
