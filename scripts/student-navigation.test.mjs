@@ -11,11 +11,17 @@ const family3d = readFileSync(new URL("../src/student-3d-theme.css", import.meta
 const navStyles = readFileSync(new URL("../src/navigation-experience.css", import.meta.url), "utf8");
 const mobileNav = app.slice(app.indexOf('<nav className="mobile-bottom-nav"'), app.indexOf("</nav>", app.indexOf('<nav className="mobile-bottom-nav"')));
 
-test("MIΛ provides a persistent return path to the student dashboard", () => {
-  assert.match(app, /miaReturnPageRef\.current\|\|"Overview"/);
-  assert.match(mia, /Return to previous page/);
-  assert.match(mia, /Return to previous page/);
-  assert.match(miaStyles, /\.mia-back-button/);
+test("MIΛ stays embedded inside the Student workspace like Monitor MIΛ", () => {
+  assert.doesNotMatch(app, /miaReturnPageRef/);
+  assert.doesNotMatch(mia, /Return to previous page/);
+  assert.match(app, /app-shell-mia/);
+  assert.match(app, /main-area-mia/);
+  assert.ok(mia.includes('import "./MiaEmbedded.css";'));
+  assert.match(miaEmbeddedStyles, /\.app-shell-mia>\.main-area\.main-area-mia>\.topbar\s*\{[\s\S]*?display:flex!important/);
+  assert.match(miaEmbeddedStyles, /grid-template-columns:280px minmax\(0,1fr\)!important/);
+  assert.match(miaEmbeddedStyles, /height:760px!important/);
+  assert.match(miaEmbeddedStyles, /\.page-footer\{display:flex!important/);
+  assert.match(miaEmbeddedStyles, /mia-studio-shell\.mia-sidebar-expanded/);
 });
 
 test("student sidebar navigation is grouped by learning task", () => {
@@ -42,12 +48,14 @@ test("mobile quick navigation exposes five clear destinations and leaves MIΛ in
   assert.match(mobileNav, /<Menu size=\{19\}\/>/);
 });
 
-test("MIΛ exit and mobile navigation controls remain accessible", () => {
-  assert.match(mia, /title=\{siswatiMode \? "Buyela ekhasini lebelivuliwe" : "Return to previous page"\}/);
+test("embedded MIΛ preserves both Student and MIΛ navigation controls", () => {
   assert.match(app, /aria-controls="student-navigation-drawer"/);
   assert.match(app, /aria-label="Quick navigation"/);
+  assert.match(mia, /aria-controls="mia-history-drawer"/);
+  assert.match(mia, /aria-expanded=\{navigationOpenLocal\}/);
+  assert.match(miaEmbeddedStyles, /\.app-shell-mia \.mia-navigation-menu/);
+  assert.match(miaEmbeddedStyles, /\.app-shell-mia>\.sidebar\.glass-panel\.sidebar-open/);
 });
-
 
 test("Games are in Practise and levels and referrals are in Progress", () => {
   assert.match(app, /label: "PRACTISE", names: \["Study & Exams", "Games"\]/);
@@ -139,4 +147,14 @@ test("Student 3D styling reaches form fields, icon wells, pressed buttons and MI
   assert.match(family3d, /\\.mia-send-button/);
   assert.match(family3d, /\\.primary-button:active/);
   assert.match(family3d, /prefers-reduced-motion:reduce/);
+});
+
+
+test("Student 3D styling reaches form fields, icon wells, pressed buttons and MIΛ controls", () => {
+  assert.ok(family3d.includes('input:not([type="checkbox"]):not([type="radio"]):not([type="range"])'));
+  assert.ok(family3d.includes("inset 3px 3px 9px rgba(0,0,0,.3)"));
+  assert.ok(family3d.includes(".mia-help-option-icon"));
+  assert.ok(family3d.includes(".mia-send-button"));
+  assert.ok(family3d.includes(".primary-button:active"));
+  assert.ok(family3d.includes("prefers-reduced-motion:reduce"));
 });
