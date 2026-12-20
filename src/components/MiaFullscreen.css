@@ -1551,3 +1551,17 @@
   .app-shell-mia .mia-studio-shell.mia-sidebar-collapsed .mia-history-brand>.mia-company-logo{width:36px!important;height:36px!important;flex-basis:36px!important}
   .app-shell-mia .mia-studio-shell.mia-sidebar-collapsed .mia-sidebar-collapse{width:34px!important;height:34px!important;flex-basis:34px!important}
 }
+
+
+/* Expanded MIA desktop rail must retain its designed fixed width. */
+@media (min-width:761px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-expanded{
+    grid-template-columns:280px minmax(0,1fr)!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-expanded>.mia-history-drawer{
+    width:280px!important;min-width:280px!important;max-width:280px!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-collapsed>.mia-history-drawer{
+    width:76px!important;min-width:76px!important;max-width:76px!important;
+  }
+}
