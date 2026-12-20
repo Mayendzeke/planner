@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, ImagePlus, Plus, Sparkles, Trash2, UserRound } from "lucide-react";
-import { EDUCATION_PATHWAYS, ESWATINI_HIGHER_EDUCATION_INSTITUTIONS, INSTITUTION_TYPES, OTHER_GRADE_VALUE, QUALIFICATION_LEVELS, TERTIARY_SUBJECTS, ESWATINI_CURRICULUM_SOURCE_URL, curriculaFor, curriculumSubjectsFor, gradeOptionsFor, isTertiaryLevel, subjectCatalogNote, tertiaryProgrammesFor, tertiaryInstitutionStatus, tertiaryModulesFor, ESWATINI_TERTIARY_MODULES_SOURCE } from "../lib/educationPathways";
+import { EDUCATION_PATHWAYS, ESWATINI_HIGHER_EDUCATION_INSTITUTIONS, INSTITUTION_TYPES, OTHER_GRADE_VALUE, QUALIFICATION_LEVELS, TERTIARY_SUBJECTS, ESWATINI_CURRICULUM_SOURCE_URL, curriculaFor, curriculumSubjectsFor, gradeOptionsFor, isTertiaryLevel, subjectCatalogNote, tertiaryProgrammesFor, tertiaryInstitutionStatus, tertiaryModulesFor, ESWATINI_TERTIARY_MODULES_SOURCE, ESWATINI_TERTIARY_CATALOGUE_SOURCE } from "../lib/educationPathways";
 import { supabase } from "../lib/supabase";
 import InstitutionPicker, { type InstitutionSuggestion } from "./InstitutionPicker";
 import CataloguePicker from "./CataloguePicker";
@@ -300,7 +300,7 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
               ? "Choose a programme listed for this institution, or type the exact registered title when yours is not listed."
               : "No verified programme list is available for this institution yet. Enter the exact course title shown on your student registration."}
           />
-          {profile.institution.trim() && isTertiaryLevel(profile.level) && <small className="subtle-note">Institution registration status in the ESHEC 1 October 2026 register: {tertiaryInstitutionStatus(profile.institution)}. This register confirms programmes, not whether a specific intake is open.</small>}
+          {profile.institution.trim() && isTertiaryLevel(profile.level) && <small className="subtle-note">Institution registration status in the ESHEC 1 October 2026 register: {tertiaryInstitutionStatus(profile.institution)}. This register lists programmes, not live intake availability. <a href={ESWATINI_TERTIARY_CATALOGUE_SOURCE} target="_blank" rel="noreferrer">Open official programme register ↗</a></small>}
         </>}
         <label className="field-label">Curriculum / awarding framework{isTertiaryLevel(profile.level) && <span className="field-optional"> OPTIONAL</span>}<select value={profile.curriculum} onChange={e => update("curriculum", e.target.value)}><option value="">Choose curriculum / framework</option>{curriculumOptions.map(item => <option key={item}>{item}</option>)}</select></label>
         <label className="field-label">{isTertiaryLevel(profile.level) ? "Academic periods" : "Number of school terms"}<select value={profile.termCount} onChange={e => update("termCount", e.target.value)}><option value="2">2 terms / semesters</option><option value="3">3 terms</option><option value="4">4 terms</option><option value="1">One continuous academic year</option><option value="custom">Other / Not sure</option></select></label>
