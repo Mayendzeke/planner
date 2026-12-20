@@ -1431,3 +1431,37 @@
 .app-shell-mia .mia-more-tools-toggle>svg{transition:transform .18s ease}
 .app-shell-mia .mia-more-tools-toggle>svg.is-open{transform:rotate(180deg)}
 @media(prefers-reduced-motion:reduce){.app-shell-mia .mia-more-tools-toggle>svg{transition:none}}
+
+
+/* The page shell has a higher-specificity flex rule earlier in this file.
+   Override that rule at its full selector specificity so this workspace really
+   becomes a two-column grid on desktop, not a vertical stack of full-width panels. */
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell{
+  display:grid!important;
+  grid-template-columns:280px minmax(0,1fr)!important;
+  grid-template-rows:72px minmax(0,1fr) auto auto auto!important;
+  align-items:stretch!important;
+  width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-collapsed{
+  grid-template-columns:76px minmax(0,1fr)!important;
+}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-header{grid-column:1/-1!important;grid-row:1!important}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-history-drawer{grid-column:1!important;grid-row:2/6!important}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-chat-main{grid-column:2!important;grid-row:2!important;min-width:0!important;min-height:0!important}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-attachment-preview{grid-column:2!important;grid-row:3!important}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-composer{grid-column:2!important;grid-row:4!important}
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-footnote{grid-column:2!important;grid-row:5!important}
+@media(max-width:760px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell,
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-collapsed{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:62px minmax(0,1fr) auto auto auto!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-history-drawer{grid-column:1!important;grid-row:2/6!important}
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-chat-main{grid-column:1!important;grid-row:2!important}
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-attachment-preview{grid-column:1!important;grid-row:3!important}
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-composer{grid-column:1!important;grid-row:4!important}
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-footnote{grid-column:1!important;grid-row:5!important}
+}
