@@ -1565,3 +1565,12 @@
     width:76px!important;min-width:76px!important;max-width:76px!important;
   }
 }
+
+
+/* The compact MIA rail must never expose full-width empty-state copy. */
+.app-shell-mia .mia-studio-shell.mia-sidebar-collapsed .mia-history-empty{
+  display:none!important;
+  max-width:0!important;
+  width:0!important;
+  overflow:hidden!important;
+}
