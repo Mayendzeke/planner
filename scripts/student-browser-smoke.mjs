@@ -697,6 +697,8 @@ async function main() {
     await moreTools.click();
     assert.equal(await moreTools.getAttribute("aria-expanded"), "true", "The additional study tools should open accessibly.");
     assert.ok(await page.locator(".mia-additional-option").count() >= 8, "The expandable area should retain the full specialist learning toolkit.");
+    assert.equal(await page.locator(".mia-composer").isVisible(), true, "The message composer must stay anchored and visible on mobile.");
+    assert.equal(await page.locator(".mia-footnote").isVisible(), true, "The composer guidance must remain visible below the input.");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "The MIΛ mobile start screen should not overflow horizontally.");
 
     const miaScreenshotRoot = "artifacts/mia-responsive";
@@ -710,6 +712,8 @@ async function main() {
     const desktopColumns = await miaShell.evaluate(element => getComputedStyle(element).gridTemplateColumns);
     assert.match(desktopColumns, /^280px /, "The desktop workspace should expand into a full history rail and conversation canvas.");
     assert.ok(await page.locator(".mia-history-drawer").isVisible(), "The desktop conversation history should remain visible.");
+    assert.equal(await page.locator(".mia-composer").isVisible(), true, "The message composer must stay anchored at the bottom on desktop.");
+    assert.equal(await page.locator(".mia-footnote").isVisible(), true, "The composer guidance should remain visible on desktop.");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "The MIΛ desktop workspace should not overflow horizontally.");
     await page.screenshot({ path: `${miaScreenshotRoot}/student-mia-desktop.png`, fullPage: false, animations: "disabled" });
 
