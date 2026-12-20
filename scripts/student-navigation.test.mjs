@@ -123,3 +123,8 @@ test("MIA fallback and normal assistant identity use the official Study Space lo
   assert.match(mia, /mia-company-logo/);
   assert.match(mia, /favicon\.svg/);
 });
+
+
+test("MIA compact navigation rail hides full-width empty-history copy", () => {
+  assert.match(miaStyles, /mia-sidebar-collapsed \.mia-history-empty\s*\{\s*display:none!important/);
+});
