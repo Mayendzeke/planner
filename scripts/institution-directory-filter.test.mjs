@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const onboarding = readFileSync("src/components/StudentOnboarding.tsx", "utf8");
 const profile = readFileSync("src/components/StudentProfileEditor.tsx", "utf8");
+const picker = readFileSync("src/components/InstitutionPicker.tsx", "utf8");
 
 test("new student onboarding suggests verified schools for primary and secondary learners only", () => {
   assert.match(onboarding, /studyspace_institutions/);
@@ -29,5 +30,6 @@ test("profile editing filters verified directory suggestions by the learner's ed
 
 test("unlisted schools can still be entered manually without blocking registration", () => {
   assert.match(onboarding, /You can still enter the name manually/);
-  assert.match(profile, /You can still enter your school manually/);
+  assert.match(picker, /enter your institution manually/);
+  assert.match(profile, /<InstitutionPicker/);
 });
