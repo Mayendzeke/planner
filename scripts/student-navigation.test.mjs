@@ -94,3 +94,24 @@ test("MIA keeps a full-width history rail on desktop and a visible expand contro
   assert.match(miaStyles, /mia-sidebar-expanded[\s\S]*?mia-history-drawer[\s\S]*?min-width:280px/);
   assert.match(miaStyles, /mia-sidebar-collapsed \.mia-sidebar-collapse\s*\{\s*display:inline-flex!important/);
 });
+
+
+test("Student and Monitor use the same fixed Study Space 3D appearance", () => {
+  const theme = readFileSync(new URL("../src/student-3d-theme.css", import.meta.url), "utf8");
+  assert.match(app, /const theme: "dark" = "dark"/);
+  assert.match(app, /student-appearance-card/);
+  assert.match(app, /Study Space 3D/);
+  assert.match(theme, /--surface:#0A1931/);
+  assert.match(theme, /--purple:#A99AFB/);
+  assert.match(theme, /--mint:#70D7B6/);
+  assert.match(theme, /--raised:0 18px 40px/);
+  assert.match(theme, /--inset:inset 3px 3px 9px/);
+  assert.match(theme, /linear-gradient\(145deg,#162D4C 0%,#0E2240 65%,#0C1D36 100%\)/);
+  assert.match(theme, /prefers-reduced-motion:reduce/);
+  assert.match(app, /localStorage\.setItem\("studyspace-theme", "dark"\)/);
+});
+
+test("Student loads the shared 3D skin after its layout and navigation styles", () => {
+  const entry = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
+  assert.match(entry, /import "\.\/student-navigation-finish\.css";[\s\S]*?import "\.\/student-3d-theme\.css";/);
+});
