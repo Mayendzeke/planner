@@ -12,8 +12,9 @@
 }
 .app-shell-mia>.main-area.main-area-mia{
   position:relative!important;display:block!important;
-  width:calc(100% - 284px)!important;height:auto!important;min-height:100vh!important;
-  margin:0 0 0 284px!important;padding:0 32px 0 0!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  height:auto!important;min-height:100vh!important;
+  margin:0!important;padding:0 32px 0 0!important;
   overflow:visible!important;background:#0A1931!important;
 }
 .app-shell-mia>.main-area.main-area-mia>.topbar{
@@ -436,4 +437,12 @@
   .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-expanded>.mia-mobile-sidebar-scrim{
     display:block!important;
   }
+}
+
+
+/* The Student root already places this main area in its own grid column.
+   Do not reserve a second sidebar offset inside that column. */
+.app-shell-mia > .main-area.main-area-mia{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0!important;box-sizing:border-box!important;
 }
