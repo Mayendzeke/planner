@@ -28,9 +28,13 @@ test("profile editing filters verified directory suggestions by the learner's ed
   assert.match(profile, /\[draft\.country,draft\.level\]/);\n  assert.match(profile, /!draft\.level/);\n  assert.match(profile, /isSchool===null \\? schoolType \\|\\| tertiaryType/);
 });
 
-test("unclassified EMIS names appear only when their Ministry existence check passed", () => {
-  assert.ok(onboarding.includes('if(item.institution_type==="other") return item.metadata?.dataset!=="emis_school_directory" || item.metadata?.existence_verified===true;'));
-  assert.ok(profile.includes('if(item.institution_type==="other") return item.metadata?.dataset!=="emis_school_directory" || item.metadata?.existence_verified===true;'));
+test("unclassified EMIS schools are suggestions for school stage only and require Ministry verification", () => {
+  const condition = 'const isVerifiedEmisSchool=item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true;';
+  const stageRule = 'return isVerifiedEmisSchool ? isSchool!==false : isSchool!==true;';
+  assert.ok(onboarding.includes(condition));
+  assert.ok(profile.includes(condition));
+  assert.ok(onboarding.includes(stageRule));
+  assert.ok(profile.includes(stageRule));
 });
 
 test("unlisted schools can still be entered manually without blocking registration", () => {
