@@ -65,8 +65,8 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
     if(!supabase)return;
     let active=true;
     const allowedTypes=isTertiaryLevel(profile.level)
-      ? ["university","college","tvet","adult_learning"]
-      : ["primary_school","secondary_school","combined_school"];
+      ? ["university","college","tvet","adult_learning","other"]
+      : ["primary_school","secondary_school","combined_school","other"];
     void supabase.from("studyspace_institutions")
       .select("name,institution_type,region,town,metadata")
       .eq("country",profile.country||"Eswatini")
@@ -108,7 +108,8 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
   const institutionOptions = (() => {
     const isSchool=!isTertiaryLevel(profile.level);
     const allowed = institutionDirectory.filter(item=>isSchool
-      ? ["primary_school","secondary_school","combined_school","other"].includes(item.institution_type)
+      ? ["primary_school","secondary_school","combined_school"].includes(item.institution_type)
+        || (item.institution_type==="other" && item.metadata?.dataset==="emis_school_directory" && item.metadata?.existence_verified===true)
       : ["university","college","tvet","adult_learning","other"].includes(item.institution_type));
     const options=[...allowed];
     if(isTertiaryLevel(profile.level)){
