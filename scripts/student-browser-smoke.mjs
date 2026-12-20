@@ -759,6 +759,19 @@ async function main() {
       return Boolean(shell?.classList.contains("mia-sidebar-expanded") && !shell.classList.contains("mia-sidebar-collapsed"));
     }, null, { timeout: 5000 });
     assert.equal(await miaShell.evaluate(element => getComputedStyle(element).display), "grid", "The desktop shell must remain a real CSS grid.");
+    const desktopDiagnostics = await page.evaluate(() => {
+      const shell = document.querySelector(".mia-studio-shell");
+      const rail = document.querySelector(".mia-history-drawer");
+      return {
+        innerWidth: window.innerWidth,
+        media1000: window.matchMedia("(min-width: 1000px)").matches,
+        shellClass: shell?.className,
+        shellWidth: shell?.getBoundingClientRect().width,
+        grid: shell ? getComputedStyle(shell).gridTemplateColumns : "",
+        railWidth: rail?.getBoundingClientRect().width,
+      };
+    });
+    console.log("Embedded MIΛ desktop diagnostics:", JSON.stringify(desktopDiagnostics));
     const desktopColumns = await miaShell.evaluate(element => getComputedStyle(element).gridTemplateColumns);
     assert.match(desktopColumns, /^280px /, "The desktop workspace should expand into a full history rail and conversation canvas.");
     const desktopGeometry = await page.evaluate(() => {
