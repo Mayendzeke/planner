@@ -505,9 +505,11 @@ async function main() {
         });
       }
       if (destination === "MIΛ") {
-        // MIΛ is intentionally full-screen and hides the main sidebar until the learner exits.
-        await page.getByRole("button", { name: "Return to previous page" }).click();
-        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Languages");
+        assert.equal(await page.locator(".topbar").isVisible(), true, "The Student toolbar should remain visible around embedded MIΛ.");
+        assert.equal(await sidebar.isVisible(), true, "The desktop Student navigation should remain visible while MIΛ is open.");
+        assert.equal(await page.locator(".page-footer").isVisible(), true, "The embedded MIΛ workspace should keep the Student footer in the app shell.");
+        const embeddedBox = await page.locator(".mia-studio-shell").boundingBox();
+        assert.ok(embeddedBox && embeddedBox.height < window.innerHeight, "MIΛ should be a contained workspace card, not a viewport-height takeover.");
       }
     }
 
@@ -531,7 +533,11 @@ async function main() {
       );
       await page.waitForFunction(() => !document.querySelector('[data-route-chunk-loading="true"]'));
       if (destination === "MIΛ") {
-        await page.getByRole("button", { name: "Return to previous page" }).click();
+        assert.equal(await page.locator(".topbar").isVisible(), true, "The Student toolbar should remain visible around embedded MIΛ on mobile.");
+        assert.equal(await page.locator(".page-footer").isVisible(), true, "The embedded MIΛ page should retain the surrounding Student app layout.");
+        await page.getByRole("button", { name: "Open menu", exact: true }).click();
+        await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
+        await sidebar.getByRole("button", { name: "Languages", exact: true }).click();
         await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Languages");
       } else {
         await delay(350);
