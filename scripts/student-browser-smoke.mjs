@@ -633,7 +633,7 @@ async function main() {
     }
 
     await page.setViewportSize({ width: 1280, height: 900 });
-    await sidebar.getByRole("button", { name: "Settings and backup", exact: true }).click();
+    await sidebar.getByRole("button", { name: "Settings", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Settings");
 
     // Student is intentionally dark-only. Verify the dark palette is active and
@@ -643,6 +643,10 @@ async function main() {
       "dark",
       "Settings should keep the Student workspace in dark mode.",
     );
+    const appearanceCard = page.locator(".student-appearance-card");
+    assert.equal(await appearanceCard.isVisible(), true, "Settings should show the single shared Study Space 3D appearance.");
+    assert.match(await appearanceCard.innerText(), /Study Space 3D/, "The appearance card should identify the common Monitor design.");
+
     assert.equal(
       await page.locator(".theme-options").count(),
       0,
