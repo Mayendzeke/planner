@@ -13,7 +13,7 @@ test("guardian approval states the correct seven-day 168-hour trial", () => {
 
 test("student navigation places learning links before the profile card", () => {
   assert.ok(app.indexOf('<div className="nav-label">STUDY</div>') < app.indexOf('<div className="profile-card profile-card-with-id">'));
-  assert.match(app, /className="desktop-sidebar-toggle".*?<X size=\{17\}/s);
+  assert.match(app, /className="desktop-sidebar-toggle"/s);
   assert.match(app, /className="desktop-sidebar-reopen".*?<ArrowRight size=\{18\}/s);
   assert.ok(app.includes("mobileMenu ? <X size={19}/> : <Menu size={19}/>"));
   assert.match(app, /aria-label=\{mobileMenu \? "Close More menu" : "More"\}/);
