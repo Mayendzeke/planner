@@ -11,6 +11,7 @@ import "./navigation-experience.css";
 import "./app-clarity.css";
 import "./student-navigation-finish.css";
 import "./student-3d-theme.css";
+import "./student-rounded-ui.css";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });
