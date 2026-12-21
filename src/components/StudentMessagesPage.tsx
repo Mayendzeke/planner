@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import "./StudentMessagesPolish.css";
 import { MessageCircle, Send, Paperclip, Search, RefreshCw, FileText, UserPlus, ShieldCheck, X, AlertCircle, Camera, Users, Pin, Archive, ArchiveRestore } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import StudyspaceGroupsPanel from "./StudyspaceGroupsPanel";
