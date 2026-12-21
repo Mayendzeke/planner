@@ -140,13 +140,14 @@ function MiaMessageContent({ content }: { content: string }) {
       index += 2;
       const rows: string[][] = [];
       while (index < lines.length && lines[index].trim() && lines[index].includes("|")) rows.push(tableCells(lines[index++]));
-      blocks.push(createElement("div", { key: key++, className: "mia-md-table-wrap" },
-        createElement("table", { className: "mia-md-table" },
-          createElement("thead", null, createElement("tr", null, ...headers.map((cell, cellIndex) =>
-            createElement("th", { key: cellIndex }, ...inlineParts(cell))))),
-          createElement("tbody", null, ...rows.map((row, rowIndex) =>
-            createElement("tr", { key: rowIndex }, ...headers.map((_, cellIndex) =>
-              createElement("td", { key: cellIndex }, ...inlineParts(row[cellIndex] ?? ""))))))));
+      const headerRow = createElement("tr", null, ...headers.map((cell, cellIndex) =>
+        createElement("th", { key: cellIndex }, ...inlineParts(cell))));
+      const bodyRows = rows.map((row, rowIndex) => createElement("tr", { key: rowIndex },
+        ...headers.map((_, cellIndex) => createElement("td", { key: cellIndex }, ...inlineParts(row[cellIndex] ?? "")))));
+      const table = createElement("table", { className: "mia-md-table" },
+        createElement("thead", null, headerRow),
+        createElement("tbody", null, ...bodyRows));
+      blocks.push(createElement("div", { key: key++, className: "mia-md-table-wrap" }, table));
       continue;
     }
 
