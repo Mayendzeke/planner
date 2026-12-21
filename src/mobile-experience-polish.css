@@ -192,7 +192,7 @@
 
 /* Mobile drawer refinements: keep a useful slice of the learning page visible. */
 @media(max-width:760px){
-  .app-shell>#student-navigation-drawer{
+  .app-shell:not(.app-shell-mia)>#student-navigation-drawer.sidebar{
     box-sizing:border-box!important;
     width:76vw!important;
     max-width:270px!important;
