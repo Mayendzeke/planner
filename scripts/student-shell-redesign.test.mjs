@@ -51,7 +51,7 @@ test("student toolbar uses only the brand mark and learner profile control", () 
   assert.match(main, /mobile-experience-polish\.css/);
   assert.match(mobilePolish, /\.topbar \.mobile-menu-button\{display:none!important\}/);
   assert.match(mobilePolish, /box-sizing:border-box!important/);
-  assert.match(mobilePolish, /width:76vw!important/);
+  assert.match(mobilePolish, /\.app-shell:not\(\.app-shell-mia\)>#student-navigation-drawer\.sidebar\{[\s\S]*?width:76vw!important/);
   assert.match(mobilePolish, /max-width:270px!important/);
   assert.match(mobilePolish, /padding:15px 13px 12px!important/);
   assert.match(mobilePolish, /padding-bottom:calc\(84px \+ env\(safe-area-inset-bottom\)\)!important/);
