@@ -127,7 +127,7 @@ Deno.serve(async request => {
     revision: "Use a focused revision structure: concise topic overview, essential facts or formulae, one worked example, one common misconception and a short conversational recall prompt. Do not generate a test, quiz, paper or scored assessment.",
   };
   const rawMessage = String(body.message ?? "").trim();
-  const hasExtractedTextAttachment = /(?:^|\\n)ATTACHED FILE \\([^\\r\\n]+\\):\\n/i.test(rawMessage);
+  const hasExtractedTextAttachment = rawMessage.includes("\\nATTACHED FILE (");
   const message = rawMessage.slice(0, hasExtractedTextAttachment ? 24000 : 3000);
   if (action === "chat" && !message && !body.attachment?.data) return json(400, { error: "Write a short study question first." });
   if (action === "parse_timetable") {
