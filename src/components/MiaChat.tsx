@@ -107,6 +107,38 @@ const siswatiHelpCopy: Record<string, { title: string; description: string }> = 
   coding: { title: "Kubhala tinhlelo ne-ICT", description: "Condza khodi bese ulungisa imisebenti yekufundza." },
 };
 
+type MiaGuidedFollowUp = {
+  id: "simpler" | "example" | "check";
+  title: string;
+  prompt: string;
+  icon: typeof BookOpen;
+};
+const miaGuidedFollowUps: MiaGuidedFollowUp[] = [
+  {
+    id: "simpler",
+    title: "Explain more simply",
+    prompt: "Re-explain the key idea in your immediately previous answer using simpler words and a different everyday analogy. Keep it appropriate to my grade and curriculum, define any essential term, and do not repeat the whole previous answer.",
+    icon: Sparkles,
+  },
+  {
+    id: "example",
+    title: "Show a worked example",
+    prompt: "Give me one fresh worked example of the idea in your immediately previous answer. Show each important step and explain why it is taken. Include units and check the final result where relevant. Do not turn this into a formal quiz or assessment.",
+    icon: BookOpen,
+  },
+  {
+    id: "check",
+    title: "Check my understanding",
+    prompt: "Ask me one short, age-appropriate question to check whether I understand the main idea in your immediately previous answer. Wait for my attempt before revealing the answer. Give a small hint only if I ask. This is one conversational learning check, not a quiz or formal assessment.",
+    icon: Brain,
+  },
+];
+const siswatiGuidedFollowUpTitles: Record<MiaGuidedFollowUp["id"], string> = {
+  simpler: "Chaza ngendlela lelula",
+  example: "Bonisa sibonelo lesisebentako",
+  check: "Hlola kucondza kwami",
+};
+
 function extractOfficeText(buffer: ArrayBuffer, extension: string): string {
   const archive = unzipSync(new Uint8Array(buffer));
   const readXml = (path: string) => {
