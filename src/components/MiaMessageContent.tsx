@@ -113,7 +113,7 @@ function MiaFlowchart({ nodes, edges }: { nodes: MiaFlowNode[]; edges: Array<[st
   const rowGap = 42;
   const top = 22;
   const height = top * 2 + nodes.length * (nodeHeight + rowGap) - rowGap;
-  const indexById = new Map(nodes.map((node, index) => [node.id, index]));
+  const indexById = new Map<string, number>(nodes.map((node, index) => [node.id, index] as [string, number]));
 
   return createElement("div", { className: "mia-flowchart-wrap" },
     createElement("div", { className: "mia-flowchart-caption" }, "VISUAL LEARNING MAP"),
