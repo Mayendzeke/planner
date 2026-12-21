@@ -441,9 +441,24 @@ async function main() {
     await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
     await delay(400);
     const openedDrawer = await sidebar.boundingBox();
+    const drawerMetrics = await sidebar.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        viewportWidth: window.innerWidth,
+        rectWidth: rect.width,
+        cssWidth: style.width,
+        cssMaxWidth: style.maxWidth,
+        boxSizing: style.boxSizing,
+        paddingLeft: style.paddingLeft,
+        paddingRight: style.paddingRight,
+        minWidth: style.minWidth,
+      };
+    });
     const drawerViewportWidth = await page.evaluate(() => window.innerWidth);
+    console.log("Student mobile drawer metrics:", JSON.stringify(drawerMetrics));
     assert.ok(openedDrawer && Math.abs(openedDrawer.x) < 1, "Mobile drawer should open flush with the left edge.");
-    assert.ok(openedDrawer && openedDrawer.width <= 270 && openedDrawer.width < drawerViewportWidth * 0.85, "Mobile drawer should leave a visible portion of the learning page uncovered.");
+    assert.ok(openedDrawer && openedDrawer.width <= 270 && openedDrawer.width < drawerViewportWidth * 0.85, "Mobile drawer should leave a visible portion of the learning page uncovered: " + JSON.stringify(drawerMetrics));
     assert.ok(await sidebar.locator(".profile-card-main").isVisible(), "The student profile card should be one clear clickable row with the learner picture and details.");
     assert.equal(await sidebar.locator(".profile-open-icon,.profile-card-open,.student-sidebar-notifications").count(), 0, "The drawer should not duplicate the profile icon or host notifications.");
     assert.ok(await sidebar.getByRole("navigation", { name: "Main navigation" }).isVisible(), "Mobile drawer must show its real navigation rather than a blank overlay.");
