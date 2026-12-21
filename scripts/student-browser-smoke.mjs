@@ -787,6 +787,13 @@ async function main() {
     assert.equal(await page.locator(".topbar").count(), 0, "MIΛ should keep the redundant Student toolbar out of the desktop workspace.");
     assert.equal(await sidebar.isVisible(), true, "The Student navigation should stay visible beside embedded MIΛ.");
     assert.equal(await page.locator(".page-footer").isVisible(), true, "The Student footer should remain below the embedded workspace.");
+    await page.getByRole("button", { name: "Collapse navigation" }).click();
+    await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
+    assert.ok((await sidebar.boundingBox())?.width <= 82, "The Student navigation should collapse cleanly while MIΛ is open.");
+    assert.equal(await page.locator(".topbar").count(), 0, "Collapsing the Student sidebar must not add the duplicate MIΛ toolbar.");
+    assert.equal(await page.getByRole("button", { name: "Expand navigation" }).isVisible(), true, "The MIΛ route must retain the Student sidebar expand control.");
+    await page.getByRole("button", { name: "Expand navigation" }).click();
+    await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
     const miaDesktopBox = await miaShell.boundingBox();
     assert.ok(miaDesktopBox && miaDesktopBox.height <= 820 && miaDesktopBox.height >= 660, "Desktop MIΛ should use its contained, bounded workspace card.");
     assert.ok(miaDesktopBox && miaDesktopBox.x > 240, "The MIΛ workspace should sit inside the Student content area, to the right of the app sidebar.");
