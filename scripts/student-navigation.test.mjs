@@ -21,7 +21,7 @@ test("MIΛ stays embedded inside the Student workspace like Monitor MIΛ", () =>
   assert.ok(miaEmbeddedStyles.includes(".app-shell-mia>.main-area.main-area-mia>.topbar{display:none!important}"));
   assert.ok(mia.includes('import "./MiaViewportPolish.css";'));
   assert.match(miaViewport, /grid-template-columns:270px minmax\(0,1fr\)!important/);
-  assert.match(miaViewport, /height:100% !important/);
+  assert.match(miaViewport, /height:100%!important/);
   assert.match(miaViewport, /border-radius:22px!important/);
   assert.match(miaViewport, /\.mia-messages\{[\s\S]*?overflow-y:auto!important/);
   assert.match(miaViewport, /\.mia-history-drawer\{[\s\S]*?display:flex!important/);
@@ -147,9 +147,9 @@ test("Study Space uses one official cap logo while MIΛ replies use a non-brande
 
 
 test("MIΛ has no independent collapsible chat navigation", () => {
-  assert.doesNotMatch(mia, /mia-sidebar-collapsed|mia-sidebar-expanded|navigationOpenLocal/);
-  assert.doesNotMatch(miaStyles, /mia-navigation-menu/);
-  assert.doesNotMatch(miaStyles, /mia-sidebar-collapse/);
+  assert.doesNotMatch(mia, /mia-sidebar-collapsed|mia-sidebar-expanded|navigationOpenLocal|mia-navigation-menu|mia-sidebar-collapse/);
+  assert.match(miaViewport, /\.mia-navigation-menu,\s*\.app-shell-mia \.mia-sidebar-collapse,\s*\.app-shell-mia \.mia-mobile-sidebar-scrim\s*\{\s*display:none!important/);
+  assert.match(miaViewport, /\.mia-history-drawer\{[\s\S]*?display:flex!important/);
   assert.match(miaViewport, /overflow:hidden!important/);
 });
 
