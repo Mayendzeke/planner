@@ -441,12 +441,16 @@ async function main() {
     await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
     await delay(400);
     const openedDrawer = await sidebar.boundingBox();
+    const drawerViewportWidth = await page.evaluate(() => window.innerWidth);
     assert.ok(openedDrawer && Math.abs(openedDrawer.x) < 1, "Mobile drawer should open flush with the left edge.");
+    assert.ok(openedDrawer && openedDrawer.width <= 300 && openedDrawer.width < drawerViewportWidth * 0.85, "Mobile drawer should leave a visible portion of the learning page uncovered.");
+    assert.ok(await sidebar.locator(".profile-card-main").isVisible(), "The student profile card should be one clear clickable row with the learner picture and details.");
+    assert.equal(await sidebar.locator(".profile-open-icon,.profile-card-open,.student-sidebar-notifications").count(), 0, "The drawer should not duplicate the profile icon or host notifications.");
     assert.ok(await sidebar.getByRole("navigation", { name: "Main navigation" }).isVisible(), "Mobile drawer must show its real navigation rather than a blank overlay.");
     assert.ok(await sidebar.getByRole("button", { name: "Overview", exact: true }).isVisible(), "Mobile drawer should expose working destinations.");
     assert.equal(await page.locator(".mobile-scrim").isVisible(), true, "Mobile drawer must show its dismissible backdrop.");
     assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "Opening the drawer must lock background scrolling.");
-    await page.getByRole("button", { name: "Close menu panel", exact: true }).click();
+    await page.getByRole("button", { name: "Close navigation", exact: true }).click();
     await page.waitForFunction(() => {
       const drawer = document.querySelector("#student-navigation-drawer");
       return Boolean(drawer && drawer.getBoundingClientRect().right < 0);
@@ -578,6 +582,9 @@ async function main() {
       );
       await page.waitForFunction(() => !document.querySelector('[data-route-chunk-loading="true"]'));
       assert.equal(await page.locator(".topbar").count(), destination === "MIΛ" ? 0 : 1, `${destination} should show the global toolbar only outside MIΛ on mobile.`);
+      if (destination === "Settings") {
+        assert.equal(await page.locator(".student-notifications-settings").isVisible(), true, "Notifications should be available inside Settings.");
+      }
       if (destination === "MIΛ") {
         assert.equal(await page.locator(".topbar").count(), 0, "MIΛ must not render the duplicate Student global toolbar on mobile.");
         assert.equal(await page.locator(".mia-header").isVisible(), true, "MIΛ must retain its own mobile workspace header.");
