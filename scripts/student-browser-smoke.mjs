@@ -779,13 +779,33 @@ async function main() {
     const desktopDiagnostics = await page.evaluate(() => {
       const shell = document.querySelector(".mia-studio-shell");
       const rail = document.querySelector(".mia-history-drawer");
+      const matchedGridRules = [];
+      const inspectRules = (rules, mediaActive = true) => {
+        for (const rule of rules) {
+          if (rule.conditionText && window.matchMedia(rule.conditionText).matches === false) continue;
+          if (rule.selectorText && rule.style?.getPropertyValue("grid-template-columns") && shell?.matches(rule.selectorText)) {
+            matchedGridRules.push({
+              selector: rule.selectorText,
+              value: rule.style.getPropertyValue("grid-template-columns"),
+              important: rule.style.getPropertyPriority("grid-template-columns"),
+            });
+          }
+          if (rule.cssRules) inspectRules(rule.cssRules, mediaActive);
+        }
+      };
+      for (const sheet of document.styleSheets) {
+        try { inspectRules(sheet.cssRules); } catch { /* Ignore inaccessible cross-origin sheets. */ }
+      }
       return {
         innerWidth: window.innerWidth,
         media1000: window.matchMedia("(min-width: 1000px)").matches,
+        theme: document.documentElement.getAttribute("data-theme"),
+        appShellClass: document.querySelector(".app-shell")?.className,
         shellClass: shell?.className,
         shellWidth: shell?.getBoundingClientRect().width,
         grid: shell ? getComputedStyle(shell).gridTemplateColumns : "",
         railWidth: rail?.getBoundingClientRect().width,
+        matchedGridRules,
       };
     });
     console.log("Embedded MIΛ desktop diagnostics:", JSON.stringify(desktopDiagnostics));
