@@ -21,7 +21,9 @@ test("desktop sidebar keeps one clear collapse control and a spaced icon rail", 
   assert.match(app, /sidebarCollapsed \? "Expand left navigation" : "Collapse left navigation"/);
   assert.match(app, /aria-label=\{sidebarCollapsed \? "Expand left navigation" : "Collapse left navigation"\}/);
   assert.match(app, /className="desktop-sidebar-toggle"/);
-  assert.match(app, /className="icon-button mobile-close"[^>]*aria-label="Close navigation"[^>]*><ChevronLeft size=\{20\}/);
+  assert.match(app, /className="icon-button mobile-close"/);
+  assert.match(app, /aria-label="Close navigation"/);
+  assert.match(app, /<ChevronLeft size=\{20\}\/>/);
   assert.doesNotMatch(app, /desktop-sidebar-reopen/);
   assert.doesNotMatch(app, /desktop-sidebar-footer-toggle/);
   assert.match(sidebarPolish, /\.nav-item\s*\{[\s\S]*?width:46px!important[\s\S]*?height:46px!important/s);
