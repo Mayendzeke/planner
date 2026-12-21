@@ -842,7 +842,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
             <div className="mia-history-item-actions"><button type="button" onClick={() => {setRenamingId(item.id);setRenameValue(item.title);}} aria-label={siswatiMode ? "Shintja sihloko sencociswano" : "Rename conversation"} title={siswatiMode ? "Shintja libito" : "Rename"}><Pencil size={13}/></button><button type="button" onClick={() => void deleteSavedConversation(item.id)} aria-label={siswatiMode ? "Susa incociswano" : "Delete conversation"} title={siswatiMode ? "Susa" : "Delete"}><Trash2 size={13}/></button></div>
           </>}
         </div>)}
-        {!historyLoading && conversations.filter(item => item.title.toLowerCase().includes(historySearch.trim().toLowerCase())).length === 0 && <div className="mia-history-empty">{historySearch ? siswatiMode ? "Kute tincociswano letihambisana nalokufunile." : "No conversations match your search." : siswatiMode ? "Tincociswano takho titawuvela lapha nawucala kukhuluma naMIΛ." : "Your conversations will appear here after you chat with MIΛ."}</div>}
+        {!historyLoading && conversations.filter(item => item.title.toLowerCase().includes(historySearch.trim().toLowerCase())).length === 0 && <div className="mia-history-empty">{historySearch ? siswatiMode ? "Kute tincociswano letihambisana nalokufunile." : "No conversations match your search." : siswatiMode ? "Kute tincociswano." : "No chats yet."}</div>}
       </div>
       {historyError && <div className="mia-history-error" role="status">{historyError}<button type="button" onClick={() => setHistoryError("")}>{siswatiMode ? "Vala" : "Dismiss"}</button></div>}
       <div className="mia-history-footer"><span className="mia-history-status-dot"/><span>{siswatiMode ? "Umlando wakho uyimfihlo ku-akhawunti yakho yeStudySpace" : "Your history is private to your StudySpace account"}</span></div>
@@ -1018,7 +1018,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       <button type="submit" className="mia-send-button" disabled={busy || (!text.trim() && !attachment)} title={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")} aria-label={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")}>{busy?<LoaderCircle size={18} className="mia-spin"/>:<Send size={18}/>}</button>
     </form>
     {voiceNotice && <div className="mia-voice-notice" role="status">{voiceNotice}<button type="button" onClick={() => setVoiceNotice("")} aria-label={siswatiMode ? "Vala umlayeto welivi" : "Dismiss voice message"}>×</button></div>}
-    <div className="mia-footnote"><span>{listening ? (siswatiMode ? "Lalele live lakho…" : "Listening for your voice…") : (siswatiMode ? "Lusito lwekufundza kuphela · Ungabelani ngemininingwane yemuntfu" : "Study-focused support · Never share personal details")}</span><i/> <span>{siswatiMode ? "Enter kutfumela · Shift + Enter kwemugca lomusha" : "Enter to send · Shift + Enter for a new line"}</span></div>
+    <div className="mia-footnote mia-mobile-hidden"><span>{listening ? (siswatiMode ? "Lalele live lakho…" : "Listening for your voice…") : (siswatiMode ? "Lusito lwekufundza kuphela · Ungabelani ngemininingwane yemuntfu" : "Study-focused support · Never share personal details")}</span><i/> <span>{siswatiMode ? "Enter kutfumela · Shift + Enter kwemugca lomusha" : "Enter to send · Shift + Enter for a new line"}</span></div>
     </div>
   </section>;
 }
