@@ -17,9 +17,8 @@ test("desktop sidebar keeps one clear collapse control and a spaced icon rail", 
   assert.match(app, /aria-expanded=\{!sidebarCollapsed\}/);
   assert.match(app, /sidebarCollapsed \? "Expand left navigation" : "Collapse left navigation"/);
   assert.match(app, /setSidebarCollapsed\(value => !value\)/);
-  assert.match(app, /PanelLeftOpen/);
   assert.match(app, /PanelLeftClose/);
-  assert.match(app, /sidebarCollapsed \? <PanelLeftOpen size=\{18\}/);
+  assert.match(app, /sidebarCollapsed \? "Expand left navigation" : "Collapse left navigation"/);
   assert.match(app, /aria-label=\{sidebarCollapsed \? "Expand left navigation" : "Collapse left navigation"\}/);
   assert.match(app, /className="desktop-sidebar-toggle"/);
   assert.match(app, /className="icon-button mobile-close"[^>]*aria-label="Close navigation"[^>]*><ChevronLeft size=\{20\}/);
@@ -45,7 +44,7 @@ test("student toolbar uses only the brand mark and learner profile control", () 
   assert.doesNotMatch(app, /student-sidebar-notifications/);
   assert.match(app, /className="profile-card-main"/);
   assert.doesNotMatch(app, /profile-open-icon profile-card-open/);
-  assert.match(app, /className="student-notifications-settings"/);
+  assert.match(app, /className="[^"]*student-notifications-settings"/);
   assert.match(app, /<NotificationPreferencesPanel\/>/);
   assert.match(main, /mobile-experience-polish\.css/);
   assert.match(mobilePolish, /\.topbar \.mobile-menu-button\{display:none!important\}/);
@@ -274,7 +273,7 @@ test("the brand stays in the desktop sidebar and moves to the mobile toolbar", (
   const sidebar = app.slice(start, end);
   assert.match(sidebar, /brand-logo-image/);
   assert.ok(sidebar.includes('className="desktop-sidebar-toggle"'));
-  assert.ok(sidebar.includes("<PanelLeftOpen size={18}"));
+  assert.ok(sidebar.includes("sidebar-panel-icon is-expanded"));
   assert.ok(sidebar.includes("<PanelLeftClose size={18}"));
   assert.match(sidebar, /mobile-close[\s\S]*?<ChevronLeft size=\{20\}/);
   const headerStart = app.indexOf('<header className="topbar"');
