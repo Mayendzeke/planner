@@ -64,3 +64,44 @@ test("MIΛ keeps the tutor flow conversational rather than presenting formal qui
   assert.match(chat, /Wait for my attempt before revealing the answer/);
   assert.match(chat, /not a quiz or formal assessment/);
 });
+
+test("MIΛ teaching approaches are selectable, allowlisted and saved across fresh chats", () => {
+  assert.match(chat, /mia-teaching-mode-select/);
+  assert.match(chat, /studyspace-mia-teaching-mode/);
+  assert.match(chat, /learningMode: teachingMode/);
+  for (const mode of ["adaptive", "step_by_step", "socratic", "visual", "revision"]) {
+    assert.match(chat, new RegExp('value="' + mode + '"'));
+  }
+  const backend = readFileSync(new URL("../supabase/functions/mia-assistant/index.ts", import.meta.url), "utf8");
+  assert.match(backend, /const requestedLearningMode = String\(body\.learningMode \?\? "adaptive"\)/);
+  assert.match(backend, /SELECTED TEACHING MODE:/);
+  assert.match(backend, /Do not generate a test, quiz, paper or scored assessment/);
+  assert.match(backend, /one focused guiding question/);
+});
+
+test("MIΛ can render a safe flowchart as native SVG without an image API", () => {
+  assert.match(renderer, /function parseFlowchart\(source: string\)/);
+  assert.match(renderer, /createElement\("svg"/);
+  assert.match(renderer, /createElement\("rect"/);
+  assert.match(renderer, /createElement\("path"/);
+  assert.match(renderer, /nodes\.size < 7/);
+  assert.match(renderer, /edges\.length < 8/);
+  assert.match(renderer, /language\.toLowerCase\(\) === "flowchart"/);
+  assert.doesNotMatch(renderer, /dangerouslySetInnerHTML|innerHTML/);
+  assert.match(styles, /\.mia-flowchart-wrap/);
+  assert.match(styles, /\.mia-flowchart-caption/);
+});
+
+test("MIΛ voice tools progressively enhance speech without forcing unavailable voices", () => {
+  assert.match(chat, /SpeechSynthesisUtterance/);
+  assert.match(chat, /window\.speechSynthesis\.speak/);
+  assert.match(chat, /\^ss\(\?:-\|\$\)/);
+  assert.match(chat, /webkitSpeechRecognition/);
+  assert.match(chat, /recognition\.onresult/);
+  assert.match(chat, /recognition\.onerror/);
+  assert.match(chat, /mia-speak-answer/);
+  assert.match(chat, /mia-mic-button/);
+  assert.match(chat, /Voice typing is not supported in this browser/);
+  assert.match(styles, /\.mia-voice-notice/);
+  assert.match(styles, /\.mia-mic-button\.is-listening/);
+});
