@@ -83,10 +83,11 @@ test("Student floating navigation and page content respect mobile safe areas and
   assert.match(navStyles, /width: min\(540px,calc\(100vw - 22px\)\)/);
 });
 
-test("Student topbar drawer fallback is visible on mobile and hidden on desktop", () => {
-  assert.match(navStyles, /@media \(max-width:760px\)[\s\S]*?\.topbar \.mobile-menu-button\s*\{\s*display:\s*grid !important/s);
-  assert.match(navStyles, /@media \(min-width:761px\)[\s\S]*?\.topbar \.mobile-menu-button\s*\{\s*display:\s*none !important/s);
-  assert.match(app, /className="icon-button mobile-menu-button" aria-label="Open menu"/);
+test("Student floating More dock is the single mobile navigation drawer entry", () => {
+  assert.match(app, /mobile-bottom-nav-item ss-motion-gooey/);
+  assert.match(app, /aria-label=\{mobileMenu \? "Close More menu" : "More"\}/);
+  assert.match(app, /className="nav-item student-sidebar-search"/);
+  assert.doesNotMatch(app, /className="icon-button mobile-menu-button"/);
 });
 
 

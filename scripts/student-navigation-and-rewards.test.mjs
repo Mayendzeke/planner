@@ -26,8 +26,9 @@ test("students can browse approved papers by selected subject and answer in the 
   assert.match(cloudSync, /metadata\?\.storage_bucket/);
 });
 
-test("student top-bar search opens a cross-workspace finder", () => {
-  assert.match(app, /aria-label="Search tasks and subjects across Study Space"/);
+test("student drawer search opens a cross-workspace finder without adding top-bar clutter", () => {
+  assert.match(app, /className="nav-item student-sidebar-search" aria-label="Search Study Space"/);
+  assert.doesNotMatch(app, /aria-label="Search tasks and subjects across Study Space"/);
   assert.match(app, /globalSearchResults/);
   assert.match(app, /Search pages, subjects, tasks, materials or tests/);
   assert.match(app, /globalSearchMaterials/);
