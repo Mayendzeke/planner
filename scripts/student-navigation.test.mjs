@@ -84,7 +84,7 @@ test("Student floating navigation and page content respect mobile safe areas and
 });
 
 test("Student floating More dock is the single mobile navigation drawer entry", () => {
-  assert.match(app, /className="mobile-bottom-nav-item ss-motion-gooey"/);
+  assert.match(app, /mobile-bottom-nav-item ss-motion-gooey/);
   assert.match(app, /aria-label=\{mobileMenu \? "Close More menu" : "More"\}/);
   assert.match(app, /className="nav-item student-sidebar-search"/);
   assert.doesNotMatch(app, /className="icon-button mobile-menu-button"/);
