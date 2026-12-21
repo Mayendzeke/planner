@@ -541,8 +541,13 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   useEffect(() => {
     const node = inputRef.current;
     if (!node) return;
+    if (text.length === 0) {
+      node.style.height = "48px";
+      node.style.overflowY = "hidden";
+      return;
+    }
     node.style.height = "auto";
-    const nextHeight = Math.min(node.scrollHeight, 168);
+    const nextHeight = Math.min(Math.max(node.scrollHeight, 48), 168);
     node.style.height = nextHeight + "px";
     node.style.overflowY = node.scrollHeight > 168 ? "auto" : "hidden";
   }, [text]);
