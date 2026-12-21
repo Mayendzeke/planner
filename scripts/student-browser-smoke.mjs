@@ -526,7 +526,12 @@ async function main() {
     // Revisit every primary destination at a narrow Android-sized viewport.
     await page.setViewportSize({ width: 390, height: 844 });
     for (const destination of destinations) {
-      await page.getByRole("button", { name: "Open menu", exact: true }).click();
+      const openMenuButton = page.getByRole("button", { name: "Open menu", exact: true });
+      if (await openMenuButton.isVisible().catch(() => false)) {
+        await openMenuButton.click();
+      } else {
+        await page.getByRole("button", { name: "More", exact: true }).click();
+      }
       await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
       await delay(350);
       await sidebar.getByRole("button", { name: destination, exact: true }).click();
@@ -540,10 +545,11 @@ async function main() {
         assert.equal(await page.locator(".topbar").count(), 0, "MIΛ must not render the duplicate Student global toolbar on mobile.");
         assert.equal(await page.locator(".mia-header").isVisible(), true, "MIΛ must retain its own mobile workspace header.");
         assert.equal(await page.locator(".page-footer").isVisible(), true, "The embedded MIΛ page should retain the surrounding Student app layout.");
-        await page.getByRole("button", { name: "Open menu", exact: true }).click();
+        await page.getByRole("button", { name: "More", exact: true }).click();
         await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
         await sidebar.getByRole("button", { name: "Languages", exact: true }).click();
         await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Languages");
+        assert.equal(await page.locator(".topbar").count(), 1, "The global toolbar should return after leaving MIΛ.");
       } else {
         await delay(350);
         const geometry = await page.locator(".main-area").evaluate((element) => ({
