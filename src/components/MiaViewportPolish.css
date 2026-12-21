@@ -817,3 +817,29 @@
     flex:0 0 auto!important;
   }
 }
+
+
+/* The legacy MIΛ mobile drawer used to slide off-canvas. The new history strip
+   is part of the fixed workspace and must remain visible at all times. */
+@media(max-width:760px){
+  :root[data-theme="dark"] .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-history-drawer{
+    position:relative!important;
+    inset:auto!important;
+    top:auto!important;
+    right:auto!important;
+    bottom:auto!important;
+    left:auto!important;
+    z-index:4!important;
+    display:grid!important;
+    grid-column:1!important;
+    grid-row:2!important;
+    width:100%!important;
+    height:112px!important;
+    min-height:112px!important;
+    max-height:112px!important;
+    transform:none!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+  }
+}
