@@ -14,24 +14,23 @@ test("student Study Space brand control returns to the home page", () => {
   assert.ok(brandStyles.includes(".brand-home-link:focus-visible"));
 });
 
-test("student MIΛ opens as a full-screen workspace with an accessible navigation menu", () => {
+test("student MIΛ fills the viewport with visible history and only the system menu collapses", () => {
+  const viewport = readFileSync("src/components/MiaViewportPolish.css", "utf8");
   assert.ok(app.includes("app-shell-mia"));
-  assert.ok(mia.includes("aria-expanded={navigationOpenLocal}"));
-  assert.ok(mia.includes('aria-controls="mia-history-drawer"'));
-  assert.ok(mia.includes("<Menu size={19}/>"));
+  assert.doesNotMatch(mia, /navigationOpenLocal|mia-navigation-menu|mia-sidebar-collapse|mia-mobile-sidebar-scrim/);
   assert.ok(mia.includes("mia-history-drawer"));
   assert.ok(mia.includes("refreshConversationHistory"));
   assert.ok(mia.includes("openSavedConversation"));
   assert.ok(mia.includes("saveConversationTitle"));
   assert.ok(mia.includes("deleteSavedConversation"));
   assert.ok(mia.includes("Search conversations"));
+  assert.ok(mia.includes("mia-header-new-chat"));
   assert.ok(!app.includes("onMenuClick={() => setMobileMenu(true)}"));
-  assert.ok(fullscreen.includes(".mia-navigation-layer"));
-  assert.ok(fullscreen.includes(".mia-navigation-backdrop"));
-  assert.ok(fullscreen.includes("pointer-events:auto"));
-  assert.ok(fullscreen.includes(".app-shell-mia"));
-  assert.ok(fullscreen.includes("height: 100dvh"));
-  assert.ok(fullscreen.includes(".sidebar.sidebar-open"));
+  assert.ok(viewport.includes("height:100dvh!important"));
+  assert.ok(viewport.includes("grid-template-columns:270px minmax(0,1fr)!important"));
+  assert.ok(viewport.includes("overflow:hidden!important"));
+  assert.ok(viewport.includes("overflow-y:auto!important"));
+  assert.ok(viewport.includes(".app-shell-mia.app-shell-sidebar-collapsed>.sidebar .desktop-sidebar-toggle"));
 });
 
 test("the uniform Study Space visual standard is part of the repository release process", () => {
