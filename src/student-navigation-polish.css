@@ -351,3 +351,13 @@
     display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;margin:0!important;
   }
 }
+
+.app-shell .desktop-sidebar-toggle .sidebar-panel-icon{
+  transition:transform .18s cubic-bezier(.2,.75,.25,1)!important;
+}
+.app-shell .desktop-sidebar-toggle .sidebar-panel-icon.is-expanded{
+  transform:rotate(180deg)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell .desktop-sidebar-toggle .sidebar-panel-icon{transition:none!important}
+}
