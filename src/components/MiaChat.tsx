@@ -744,6 +744,23 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
               {copiedMessageId === message.id ? <Check size={14}/> : <Copy size={14}/>}
               <span>{copiedMessageId === message.id ? (siswatiMode ? "Ikopishiwe" : "Copied") : copyFailedMessageId === message.id ? (siswatiMode ? "Akukavumeleki" : "Unavailable") : (siswatiMode ? "Kopa imphendvulo" : "Copy answer")}</span>
             </button>
+            {!busy && messages[messages.length - 1]?.id === message.id && <div className="mia-guided-followups" role="group" aria-label={siswatiMode ? "Tindlela tekuchubeka nekufundza" : "Continue learning"}>
+              {miaGuidedFollowUps.map(option => {
+                const Icon = option.icon;
+                return <button
+                  type="button"
+                  key={option.id}
+                  className="mia-guided-followup"
+                  data-follow-up={option.id}
+                  disabled={busy}
+                  title={siswatiMode ? siswatiGuidedFollowUpTitles[option.id] : option.title}
+                  onClick={() => { void sendMessage(option.prompt); }}
+                >
+                  <Icon size={13}/>
+                  <span>{siswatiMode ? siswatiGuidedFollowUpTitles[option.id] : option.title}</span>
+                </button>;
+              })}
+            </div>}
           </div>}
         </div>
       </article>)}
