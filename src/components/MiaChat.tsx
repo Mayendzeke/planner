@@ -598,7 +598,19 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     setTranscriptResetToken(value => value + 1);
     setSiswatiMode(false);
     setMoreToolsOpen(false);
-    setConversationId(null); setMessages([]); setDraft([]); setError(""); setRestoreNotice(""); setSaved(false); setFlashcards([]); setFlashcardIndex(0); setFlashcardFlipped(false);
+    setConversationId(null);
+    setMessages([]);
+    setDraft([]);
+    setText("");
+    setAttachment(null);
+    setHistorySearch("");
+    setError("");
+    setRestoreNotice("");
+    setSaved(false);
+    setTimetableKind("");
+    setFlashcards([]);
+    setFlashcardIndex(0);
+    setFlashcardFlipped(false);
   }
 
   const learnerName = (typeof profile?.preferredName === "string" && profile.preferredName.trim()) || (typeof profile?.fullName === "string" ? profile.fullName.trim().split(/\s+/)[0] : "");
