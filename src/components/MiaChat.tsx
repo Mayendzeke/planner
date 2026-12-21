@@ -653,6 +653,11 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   async function sendMessage(overrideText?: string) {
     const value = (overrideText ?? text).trim();
     if ((!value && !attachment) || busy) return;
+    window.speechSynthesis?.cancel();
+    setSpeakingMessageId(null);
+    recognitionRef.current?.stop();
+    setListening(false);
+    setVoiceNotice("");
     const explicitlySwitchesToEnglish = /\b(?:switch|change|use|reply|answer|speak)\b.{0,35}\benglish\b|\benglish\b.{0,35}\b(?:instead|please|now)\b/i.test(value);
     const nextSiswatiMode = isSiSwatiActivity(value) ? true : explicitlySwitchesToEnglish ? false : siswatiMode;
     if (value) setSiswatiMode(nextSiswatiMode);
@@ -772,6 +777,12 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   }
 
   function newChat() {
+    window.speechSynthesis?.cancel();
+    setSpeakingMessageId(null);
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+    setListening(false);
+    setVoiceNotice("");
     keepTranscriptAtBottomRef.current = false;
     setTranscriptResetToken(value => value + 1);
     setSiswatiMode(false);
