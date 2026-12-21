@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Search, Pencil, Trash2, Clock3, ArrowLeft, GraduationCap, ChevronDown, Copy, Check, Volume2, VolumeX, Mic } from "lucide-react";
+import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Search, Pencil, Trash2, Clock3, ArrowLeft, GraduationCap, ChevronDown, Copy, Check, Volume2, Mic } from "lucide-react";
 import "./MiaFullscreen.css";
 import "./MiaEmbedded.css";
 import "./MiaViewportPolish.css";
@@ -885,7 +885,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
               <span>{copiedMessageId === message.id ? (siswatiMode ? "Ikopishiwe" : "Copied") : copyFailedMessageId === message.id ? (siswatiMode ? "Akukavumeleki" : "Unavailable") : (siswatiMode ? "Kopa imphendvulo" : "Copy answer")}</span>
             </button>
             <button type="button" className="mia-speak-answer" onClick={() => speakAssistantReply(message)} aria-label={speakingMessageId === message.id ? (siswatiMode ? "Yekelisa kufundza" : "Stop reading answer") : (siswatiMode ? "Fundza imphendvulo ngemlomo" : "Read answer aloud")} title={speakingMessageId === message.id ? (siswatiMode ? "Yekelisa kufundza" : "Stop reading") : (siswatiMode ? "Fundza ngemlomo" : "Read aloud")}>
-              {speakingMessageId === message.id ? <VolumeX size={14}/> : <Volume2 size={14}/>}
+              <Volume2 size={14}/>
               <span>{speakingMessageId === message.id ? (siswatiMode ? "Yekelisa" : "Stop") : (siswatiMode ? "Lalela" : "Read aloud")}</span>
             </button>
             {!busy && messages[messages.length - 1]?.id === message.id && <div className="mia-guided-followups" role="group" aria-label={siswatiMode ? "Tindlela tekuchubeka nekufundza" : "Continue learning"}>
