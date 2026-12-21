@@ -1,5 +1,5 @@
-/* Embedded Student MIΛ — Monitor-style workspace within the normal Student shell.
-   It deliberately keeps the Student sidebar, app toolbar and page flow visible. */
+/* Embedded Student MIΛ — the Student sidebar remains available; MIΛ owns its
+   own header, conversation controls and workspace navigation. */
 .app-shell-mia{
   width:100%!important;height:auto!important;min-height:100vh!important;
   overflow:visible!important;
@@ -17,13 +17,7 @@
   margin:0!important;padding:0 32px 0 0!important;
   overflow:visible!important;background:#0A1931!important;
 }
-.app-shell-mia>.main-area.main-area-mia>.topbar{
-  display:flex!important;position:relative!important;top:auto!important;
-  width:100%!important;height:76px!important;min-height:76px!important;
-  padding:0 0 0 0!important;margin:0!important;border-radius:0!important;
-  background:#0C203B!important;border-bottom:1px solid rgba(217,225,239,.14)!important;
-  box-shadow:0 8px 20px rgba(0,0,0,.18)!important;
-}
+.app-shell-mia>.main-area.main-area-mia>.topbar{display:none!important}
 .app-shell-mia>.main-area.main-area-mia>.page-content{
   display:block!important;flex-direction:initial!important;gap:initial!important;
   width:100%!important;max-width:1460px!important;height:auto!important;min-height:0!important;
@@ -297,10 +291,6 @@
   .app-shell-mia>.main-area.main-area-mia{
     width:100%!important;min-height:100vh!important;margin:0!important;
     padding:0 12px calc(112px + env(safe-area-inset-bottom))!important;
-  }
-  .app-shell-mia>.main-area.main-area-mia>.topbar{
-    height:65px!important;min-height:65px!important;padding:0 2px!important;
-    gap:8px!important;background:#0C203B!important;
   }
   .app-shell-mia>.main-area.main-area-mia>.page-content{padding:18px 0 18px!important}
   .app-shell-mia .mia-studio-shell{
