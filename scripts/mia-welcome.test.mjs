@@ -62,7 +62,7 @@ test("the composer makes its keyboard behaviour and personal-data reminder clear
   assert.match(mia, /Enter to send · Shift \+ Enter for a new line/);
   const renderer = readFileSync("src/components/MiaMessageContent.tsx", "utf8");
   const conversationStyles = readFileSync("src/components/MiaViewportPolish.css", "utf8");
-  assert.match(mia, /<MiaMessageContent content=\{message\.content\} \/>/);
+  assert.match(mia, /<MiaMessageContent content=\{message\.content\}\s*\/>/);
   assert.match(conversationStyles, /\.mia-message-content/);
   assert.match(conversationStyles, /\.mia-copy-answer/);
   assert.match(conversationStyles, /\.mia-message-header/);
