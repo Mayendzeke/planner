@@ -2883,7 +2883,7 @@ textarea:focus-visible {
 
 /* Seamless handoff of the pencil-drawn splash logo into student brand positions. */
 .studyspace-splash-logo,
-.app-shell .brand-mark .brand-logo-image,
+.topbar-brand-home .brand-logo-image,
 .student-access-brand .student-access-logo .brand-logo-image,
 .onboarding-brand .onboarding-mark .brand-logo-image,
 .terms-gate-brand .brand-logo-image { view-transition-name: studyspace-logo-flight; }
@@ -2906,7 +2906,7 @@ textarea:focus-visible {
 @keyframes studyspace-splash-root-exit { to { opacity:0; } }
 @media(prefers-reduced-motion:reduce) {
   .studyspace-splash-logo,
-  .app-shell .brand-mark .brand-logo-image,
+  .topbar-brand-home .brand-logo-image,
   .student-access-brand .student-access-logo .brand-logo-image,
   .onboarding-brand .onboarding-mark .brand-logo-image,
   .terms-gate-brand .brand-logo-image { view-transition-name:none; }
@@ -3028,8 +3028,7 @@ textarea:focus-visible {
 }
 
 
-/* The splash cap flies directly into the fixed student toolbar brand. */
-.topbar-brand-home .brand-logo-image { view-transition-name: studyspace-logo-flight; }
+/* The topbar is the single in-workspace destination for the splash cap. */
 @supports (view-transition-name: studyspace-logo-flight) {
   ::view-transition-group(studyspace-logo-flight) { animation-duration: 980ms; animation-timing-function: cubic-bezier(.18,.82,.22,1); }
   ::view-transition-old(studyspace-logo-flight),
