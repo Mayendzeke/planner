@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Search, Pencil, Trash2, Clock3, ArrowLeft, GraduationCap, ChevronDown } from "lucide-react";
+import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Search, Pencil, Trash2, Clock3, ArrowLeft, GraduationCap, ChevronDown, Copy, Check } from "lucide-react";
 import "./MiaFullscreen.css";
 import "./MiaEmbedded.css";
 import "./MiaViewportPolish.css";
+import MiaMessageContent from "./MiaMessageContent";
 import { strFromU8, unzipSync } from "fflate";
 import * as pdfjs from "pdfjs-dist";
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
@@ -288,6 +289,8 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const welcomeText = createWelcome(profile, subjects, siswatiMode);
   const [attachment, setAttachment] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
+  const [copyFailedMessageId, setCopyFailedMessageId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [restoring, setRestoring] = useState(true);
   const [restoreNotice, setRestoreNotice] = useState("");
@@ -461,6 +464,29 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     });
     return () => window.cancelAnimationFrame(frame);
   }, [transcriptResetToken]);
+  useEffect(() => {
+    const node = inputRef.current;
+    if (!node) return;
+    node.style.height = "auto";
+    const nextHeight = Math.min(node.scrollHeight, 168);
+    node.style.height = nextHeight + "px";
+    node.style.overflowY = node.scrollHeight > 168 ? "auto" : "hidden";
+  }, [text]);
+
+  async function copyAssistantReply(message: ChatMessage) {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard access is unavailable.");
+      await navigator.clipboard.writeText(message.content);
+      setCopiedMessageId(message.id);
+      setCopyFailedMessageId(null);
+      window.setTimeout(() => setCopiedMessageId(current => current === message.id ? null : current), 1800);
+    } catch {
+      setCopiedMessageId(null);
+      setCopyFailedMessageId(message.id);
+      window.setTimeout(() => setCopyFailedMessageId(current => current === message.id ? null : current), 2400);
+    }
+  }
+
 
   async function sendMessage(overrideText?: string) {
     const value = (overrideText ?? text).trim();
@@ -659,25 +685,39 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     <div className="mia-messages" ref={scrollRef} onScroll={handleTranscriptScroll} tabIndex={0} aria-label={siswatiMode ? "Umlando wetincociswano teMIΛ" : "MIΛ conversation history"}>
       {messages.map(message => <article key={message.id} className={"mia-message-row " + (message.role === "user" ? "is-user" : "is-assistant")}>
         {message.role === "assistant" && <div className="mia-message-avatar" aria-hidden="true"><Sparkles size={16}/></div>}
-        <div className="mia-message-bubble">
-          {message.content}
-          {message.role === "assistant" && !!message.sources?.length && <div className="mia-grounding-sources">
-            <strong>{message.sources.some(source => source.kind === "studyspace_material") ? (siswatiMode ? "Tintfo teStudySpace lotabelwe wena" : "Your assigned StudySpace materials") : (siswatiMode ? "Imitfombo lehloliwe" : "Sources checked")}</strong>
-            {message.sources.map((source, index) => <a key={source.uri + index} href={source.uri} target="_blank" rel="noopener noreferrer"><span>{source.title}</span>{(source.subject || source.topic) && <small>{[source.subject, source.topic].filter(Boolean).join(" · ")}</small>}</a>)}
+        <div className="mia-message-column">
+          <div className="mia-message-header">
+            <strong>{message.role === "assistant" ? "MIΛ" : (siswatiMode ? "Wena" : "You")}</strong>
+            <span>{message.role === "assistant" ? (siswatiMode ? "UMNGANI WEKUFUNDZA" : "LEARNING COMPANION") : (siswatiMode ? "UMLAYETO WAKHO" : "YOUR MESSAGE")}</span>
+          </div>
+          <div className="mia-message-bubble">
+            {message.role === "assistant"
+              ? <MiaMessageContent content={message.content}/>
+              : <p className="mia-user-content">{message.content}</p>}
+            {message.role === "assistant" && !!message.sources?.length && <div className="mia-grounding-sources">
+              <strong>{message.sources.some(source => source.kind === "studyspace_material") ? (siswatiMode ? "Tintfo teStudySpace lotabelwe wena" : "Your assigned StudySpace materials") : (siswatiMode ? "Imitfombo lehloliwe" : "Sources checked")}</strong>
+              {message.sources.map((source, index) => <a key={source.uri + index} href={source.uri} target="_blank" rel="noopener noreferrer"><span>{source.title}</span>{(source.subject || source.topic) && <small>{[source.subject, source.topic].filter(Boolean).join(" · ")}</small>}</a>)}
+            </div>}
+            {message.role === "assistant" && message.searchSuggestionsHtml && <iframe
+              className="mia-search-suggestions-frame"
+              title={siswatiMode ? "Tiphakamiso tekusesha kuGoogle" : "Google Search suggestions"}
+              srcDoc={message.searchSuggestionsHtml}
+              sandbox="allow-popups allow-popups-to-escape-sandbox"
+              referrerPolicy="no-referrer"
+              loading="lazy"
+            />}
+          </div>
+          {message.role === "assistant" && message.content.trim() && <div className="mia-message-actions">
+            <button type="button" className="mia-copy-answer" onClick={() => void copyAssistantReply(message)} aria-live="polite" aria-label={copiedMessageId === message.id ? (siswatiMode ? "Imphendvulo ikopishiwe" : "Answer copied") : (siswatiMode ? "Kopa imphendvulo" : "Copy answer")} title={copyFailedMessageId === message.id ? (siswatiMode ? "Kukopa akukavumeleki" : "Copy is unavailable") : (siswatiMode ? "Kopa imphendvulo" : "Copy answer")}>
+              {copiedMessageId === message.id ? <Check size={14}/> : <Copy size={14}/>}
+              <span>{copiedMessageId === message.id ? (siswatiMode ? "Ikopishiwe" : "Copied") : copyFailedMessageId === message.id ? (siswatiMode ? "Akukavumeleki" : "Unavailable") : (siswatiMode ? "Kopa imphendvulo" : "Copy answer")}</span>
+            </button>
           </div>}
-          {message.role === "assistant" && message.searchSuggestionsHtml && <iframe
-            className="mia-search-suggestions-frame"
-            title={siswatiMode ? "Tiphakamiso tekusesha kuGoogle" : "Google Search suggestions"}
-            srcDoc={message.searchSuggestionsHtml}
-            sandbox="allow-popups allow-popups-to-escape-sandbox"
-            referrerPolicy="no-referrer"
-            loading="lazy"
-          />}
         </div>
       </article>)}
       {restoring && messages.length === 0 && <div className="mia-message-row is-assistant" role="status"><div className="mia-message-avatar" aria-hidden="true"><Sparkles size={16}/></div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> {siswatiMode ? "Silungiselela incociswano lensha…" : "Preparing a new chat…"}</div></div>}
       {restoreNotice && <div className="mia-error mia-restore-notice" role="status"><span>{restoreNotice}</span><button type="button" onClick={() => setRestoreAttempt(value => value + 1)}>{siswatiMode ? "Phindza wetame" : "Retry"}</button><button type="button" onClick={() => setRestoreNotice("")} aria-label={siswatiMode ? "Vala umlayeto" : "Dismiss message"}>{siswatiMode ? "Vala" : "Dismiss"}</button></div>}
-      {busy && <div className="mia-message-row is-assistant"><div className="mia-message-avatar" aria-hidden="true"><Sparkles size={16}/></div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> {siswatiMode ? "MIΛ uyacabanga…" : "MIΛ is thinking…"}</div></div>}
+      {busy && <div className="mia-message-row is-assistant" role="status" aria-live="polite"><div className="mia-message-avatar" aria-hidden="true"><Sparkles size={16}/></div><div className="mia-message-column"><div className="mia-message-header"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WEKUFUNDZA" : "LEARNING COMPANION"}</span></div><div className="mia-message-bubble mia-thinking"><span className="mia-thinking-dots" aria-hidden="true"><i/><i/><i/></span><span>{siswatiMode ? "MIΛ uyacabanga…" : "MIΛ is thinking…"}</span></div></div></div>}
       {draft.length > 0 && <section className="mia-timetable-review">
         <div className="mia-review-heading"><CalendarDays size={17}/><div><strong>{siswatiMode ? "Hlola luhlelo lwetifundvo lolutfolakele" : "Review extracted timetable"}</strong><span>{draft.length} {siswatiMode ? "tintfo letitfolakele · Akukagcinwa lutfo" : "entries detected · Nothing saved yet"}</span></div></div>
         <div className="mia-table-scroll"><table><thead><tr><th>{siswatiMode ? "Lilanga" : "Day"}</th><th>{siswatiMode ? "Sifundvo / umsebenti" : "Subject / activity"}</th><th>{siswatiMode ? "Sikhatsi" : "Time"}</th></tr></thead><tbody>{draft.map((entry,i)=><tr key={i}>
@@ -759,7 +799,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     <form className="mia-composer" onSubmit={event=>{event.preventDefault(); void sendMessage();}}>
       <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json,application/xml,.txt,.md,.csv,.json,.xml,.html,.pdf,.docx,.pptx,.xlsx" hidden onChange={event=>{const file=event.target.files?.[0];if(file){const ext=file.name.split(".").pop()?.toLowerCase()||"";const allowed=file.type.startsWith("image/")&&["image/jpeg","image/png","image/webp"].includes(file.type)||["pdf","txt","md","csv","json","xml","html","docx","pptx","xlsx"].includes(ext);if(!allowed){setError(siswatiMode ? "Namatsisela sitfombe noma lifayela le-PDF, DOCX, PPTX, XLSX, TXT, Markdown, CSV, JSON noma XML." : "Attach an image, PDF, DOCX, PPTX, XLSX, TXT, Markdown, CSV, JSON or XML file.");}else if(file.size>4*1024*1024){setError(siswatiMode ? "Khetsa lifayela lelingaphansi kwa-4 MB." : "Choose a file smaller than 4 MB.");}else{setError("");setAttachment(file);}}event.currentTarget.value="";}}/>
       <button type="button" className="mia-attach-button" onClick={()=>fileRef.current?.click()} title={siswatiMode ? "Namatsisela sitfombe, PDF noma lifayela lombhalo" : "Attach an image, PDF or text file"} aria-label={siswatiMode ? "Namatsisela lifayela" : "Attach a file"}><Paperclip size={19}/></button>
-      <textarea ref={inputRef} value={text} onChange={event=>setText(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();void sendMessage();}}} placeholder={siswatiMode ? "Bhalela MIΛ ngaloko lokufundzako…" : "Message MIΛ about your studies…"} rows={1} maxLength={3000}/>
+      <textarea ref={inputRef} value={text} onChange={event=>setText(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();void sendMessage();}}} placeholder={siswatiMode ? "Bhalela MIΛ ngaloko lokufundzako…" : "Ask MIΛ about your studies…"} aria-label={siswatiMode ? "Bhala umlayeto kuMIΛ" : "Message MIΛ"} rows={1} maxLength={3000}/>
       <button type="submit" className="mia-send-button" disabled={busy || (!text.trim() && !attachment)} title={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")} aria-label={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")}>{busy?<LoaderCircle size={18} className="mia-spin"/>:<Send size={18}/>}</button>
     </form>
     <div className="mia-footnote"><span>{siswatiMode ? "Lusito lwekufundza kuphela · Ungabelani ngemininingwane yemuntfu" : "Study-focused support · Never share personal details"}</span><i/> <span>{siswatiMode ? "Enter kutfumela · Shift + Enter kwemugca lomusha" : "Enter to send · Shift + Enter for a new line"}</span></div>
