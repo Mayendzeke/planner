@@ -370,7 +370,16 @@ async function main() {
         const element = document.querySelector(selector);
         if (!element) throw new Error("Missing shell element: " + selector);
         const box = element.getBoundingClientRect();
-        return { left: box.left, right: box.right, width: box.width };
+        const style = getComputedStyle(element);
+        return {
+          left: box.left,
+          right: box.right,
+          top: box.top,
+          width: box.width,
+          height: box.height,
+          borderTopLeftRadius: style.borderTopLeftRadius,
+          borderTopRightRadius: style.borderTopRightRadius,
+        };
       };
       return {
         viewport: window.innerWidth,
@@ -378,6 +387,7 @@ async function main() {
         sidebar: rect("#student-navigation-drawer"),
         main: rect(".main-area"),
         toolbar: rect(".topbar"),
+        utilityFooter: rect(".sidebar-bottom"),
         content: rect(".page-content"),
       };
     });
@@ -385,6 +395,14 @@ async function main() {
     assert.ok(expandedShell.main.left >= expandedShell.sidebar.right - 1, "Expanded workspace must start after the sidebar.");
     assert.ok(expandedShell.main.left - expandedShell.sidebar.right < 28, "Expanded sidebar gutter should remain compact.");
     assert.ok(expandedShell.toolbar.width <= expandedShell.main.width + 1, "Toolbar must remain inside the main workspace.");
+    assert.ok(expandedShell.toolbar.top >= 10, "The desktop toolbar must sit below the top viewport edge instead of being clipped against it.");
+    assert.ok(Number.parseFloat(expandedShell.toolbar.borderTopLeftRadius) >= 16 && Number.parseFloat(expandedShell.toolbar.borderTopRightRadius) >= 16, "The top toolbar must have visibly rounded top corners.");
+    assert.ok(Number.parseFloat(expandedShell.utilityFooter.borderTopLeftRadius) >= 16 && Number.parseFloat(expandedShell.utilityFooter.borderTopRightRadius) >= 16, "The sidebar install/sync area must have a rounded outer card.");
+    const footerUtility = await page.locator(".sidebar-bottom").evaluate(element => ({
+      buttonRadius: getComputedStyle(element.querySelector(".install-app-link")).borderTopLeftRadius,
+      offlineVisible: getComputedStyle(element.querySelector(".offline-status")).display !== "none",
+    }));
+    assert.ok(Number.parseFloat(footerUtility.buttonRadius) >= 12, "The install action must use rounded button corners.");
     assert.ok(expandedShell.content.left >= expandedShell.main.left - 1, "Content must not retain a stale sidebar offset.");
     assert.ok(expandedShell.content.right <= expandedShell.main.right + 1, "Content must fit the workspace width.");
     assert.ok(expandedShell.documentWidth <= expandedShell.viewport + 1, "Expanded desktop shell must not overflow horizontally.");
@@ -802,13 +820,36 @@ async function main() {
     assert.equal(await page.locator(".topbar").count(), 0, "MIΛ should keep the redundant Student toolbar out of the desktop workspace.");
     assert.equal(await sidebar.isVisible(), true, "The Student navigation should stay visible beside embedded MIΛ.");
     assert.equal(await page.locator(".page-footer").isVisible(), false, "MIΛ should not show the outer Student footer.");
+    const miaMainArea = page.locator(".main-area-mia");
+    const expandedMiaMain = await miaMainArea.boundingBox();
+    const expandedMiaWorkspace = await miaShell.boundingBox();
+    const expandedMiaSidebar = await sidebar.boundingBox();
+    assert.ok(expandedMiaMain && expandedMiaSidebar && expandedMiaMain.x >= expandedMiaSidebar.x + expandedMiaSidebar.width + 15, "Expanded MIΛ must begin to the right of the full system sidebar.");
+    assert.ok(expandedMiaWorkspace && expandedMiaMain && expandedMiaWorkspace.x >= expandedMiaMain.x, "The MIΛ history and transcript must remain inside the resized main area.");
     await page.getByRole("button", { name: "Collapse navigation" }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
+    await delay(460);
     assert.ok((await sidebar.boundingBox())?.width <= 82, "The Student navigation should collapse cleanly while MIΛ is open.");
     assert.equal(await page.locator(".topbar").count(), 0, "Collapsing the Student sidebar must not add the duplicate MIΛ toolbar.");
     assert.equal(await page.getByRole("button", { name: "Expand navigation" }).isVisible(), true, "The MIΛ route must retain the Student sidebar expand control.");
+    const collapsedMiaMain = await miaMainArea.boundingBox();
+    const collapsedMiaWorkspace = await miaShell.boundingBox();
+    assert.ok(collapsedMiaMain && expandedMiaMain && collapsedMiaMain.x < expandedMiaMain.x - 120, "MIΛ must move left when the system sidebar collapses.");
+    assert.ok(collapsedMiaMain && expandedMiaMain && collapsedMiaMain.width > expandedMiaMain.width + 120, "MIΛ must gain the space released by the collapsed system sidebar.");
+    assert.ok(collapsedMiaWorkspace && expandedMiaWorkspace && collapsedMiaWorkspace.width > expandedMiaWorkspace.width + 120, "The history and chat grid must widen with the available workspace.");
+    const collapsedHistoryAndChat = await page.evaluate(() => {
+      const history = document.querySelector(".mia-history-drawer")?.getBoundingClientRect();
+      const chat = document.querySelector(".mia-chat-main")?.getBoundingClientRect();
+      return { historyRight: history?.right ?? 0, chatLeft: chat?.left ?? 0 };
+    });
+    assert.ok(collapsedHistoryAndChat.chatLeft >= collapsedHistoryAndChat.historyRight - 1, "The transcript must remain beside the history rail after sidebar collapse.");
     await page.getByRole("button", { name: "Expand navigation" }).click();
     await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
+    await delay(460);
+    const restoredMiaMain = await miaMainArea.boundingBox();
+    const restoredMiaWorkspace = await miaShell.boundingBox();
+    assert.ok(restoredMiaMain && expandedMiaMain && Math.abs(restoredMiaMain.x - expandedMiaMain.x) < 3, "Expanding the system sidebar must restore MIΛ to the correct right-hand position.");
+    assert.ok(restoredMiaWorkspace && expandedMiaWorkspace && Math.abs(restoredMiaWorkspace.width - expandedMiaWorkspace.width) < 3, "MIΛ must shrink back smoothly when the system sidebar expands.");
     const miaDesktopBox = await miaShell.boundingBox();
     assert.ok(miaDesktopBox && miaDesktopBox.height >= 840 && miaDesktopBox.height <= 880, "Desktop MIΛ should use the available viewport height with a rounded inset.");
     assert.ok(miaDesktopBox && miaDesktopBox.x > 240, "The MIΛ workspace should sit inside the Student content area, to the right of the app sidebar.");
