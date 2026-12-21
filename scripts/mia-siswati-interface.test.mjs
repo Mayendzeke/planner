@@ -19,11 +19,12 @@ test("SiSwati mode translates visible timetable and flashcard instructions", () 
   assert.match(source, /uMsombuluko/);
 });
 
-test("SiSwati mode translates file and navigation instructions", () => {
+test("SiSwati mode translates file instructions and keeps the history rail language-aware", () => {
   assert.match(source, /Namatsisela sitfombe noma lifayela le-PDF/);
-  assert.match(source, /Vula imenyu yeMIΛ/);
   assert.match(source, /Lamanye emathuluzi ekufundza/);
   assert.match(source, /Tindlela tekufundza teMIΛ/);
+  assert.match(source, /Tincociswano letigcinwe kuMIΛ/);
+  assert.doesNotMatch(source, /Vula imenyu yeMIΛ|Fihla imenyu yeMIΛ/);
 });
 
 test("rendered MIΛ accessibility labels and tooltips are language-aware", () => {
