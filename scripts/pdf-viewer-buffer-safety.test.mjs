@@ -17,7 +17,7 @@ assert.doesNotMatch(preview, /GlobalWorkerOptions\.workerSrc|new URL\("pdfjs-dis
 // PDF.js can transfer ownership of typed-array input buffers to its worker.
 // The original ArrayBuffer must remain intact for the later pdf-lib form read
 // and annotated-PDF export.
-assert.match(source, /pdfjs\.getDocument\(\{\s*data:\s*new Uint8Array\(buffer\.slice\(0\)\)\s*\}\)/);
+assert.match(source, /pdfjs\.getDocument\(\{[\s\S]*?data:\s*new Uint8Array\(buffer\.slice\(0\)\)[\s\S]*?useSystemFonts:\s*true[\s\S]*?isEvalSupported:\s*false[\s\S]*?\}\)/);
 assert.match(source, /PDFDocument\.load\(sourceBuffer\.slice\(0\)\)/);
 assert.match(source, /const bytes = await pdf\.save\(\)/);
 
