@@ -801,6 +801,29 @@ async function main() {
     assert.equal(await page.locator(".mia-more-tools-panel").count(), 0, "Specialist study tools should stay tucked away until requested.");
     const moreTools = page.locator(".mia-more-tools-toggle");
     assert.equal(await moreTools.getAttribute("aria-expanded"), "false", "The additional study tools should start collapsed.");
+    const teachingMode = page.locator(".mia-teaching-mode-select");
+    assert.equal(await teachingMode.isVisible(), true, "MIΛ should expose its teaching style selector on mobile.");
+    await teachingMode.selectOption("visual");
+    await page.waitForFunction(() => localStorage.getItem("studyspace-mia-teaching-mode") === "visual");
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("studyspace-mia-teaching-mode")),
+      "visual",
+      "The learner's selected teaching mode should persist locally between fresh chats.",
+    );
+    const mobileMiaLayering = await page.evaluate(() => {
+      const rail = document.querySelector(".mia-history-drawer");
+      const chat = document.querySelector(".mia-chat-main");
+      const railRect = rail?.getBoundingClientRect();
+      const chatRect = chat?.getBoundingClientRect();
+      return {
+        railBottom: railRect?.bottom ?? -1,
+        chatTop: chatRect?.top ?? -1,
+        railZ: Number.parseInt(getComputedStyle(rail).zIndex || "0", 10),
+        chatZ: Number.parseInt(getComputedStyle(chat).zIndex || "0", 10),
+      };
+    });
+    assert.ok(mobileMiaLayering.chatTop >= mobileMiaLayering.railBottom - 1, "The mobile conversation history strip must not overlap the chat content.");
+    assert.ok(mobileMiaLayering.chatZ > mobileMiaLayering.railZ, "The MIΛ chat controls must remain above the history strip in the stacking order.");
 
     const miaScreenshotRoot = "artifacts/mia-responsive";
     await mkdir(miaScreenshotRoot, { recursive: true });
