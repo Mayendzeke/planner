@@ -1188,6 +1188,7 @@
   padding:10px!important;
 }
 .app-shell-mia .mia-composer textarea{
+  box-sizing:border-box!important;
   height:48px;
   min-height:48px!important;
   max-height:168px!important;
