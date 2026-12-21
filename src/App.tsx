@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, type ReactNode, useCallback, useEffect, useM
 import {
   AlarmClock, ArrowDownRight, BookOpen, CalendarDays, Check, Cloud, RefreshCw, Gift,
   ChevronRight, CircleHelp, Clock3, Download, GraduationCap, ClipboardList, LayoutDashboard, LockKeyhole,
-  LifeBuoy, ArrowRight, Plus, Search, Settings2, Sparkles, Brain, Target, MessageCircle, FlaskConical, Menu,
+  LifeBuoy, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, Sparkles, Brain, Target, MessageCircle, FlaskConical, Menu,
   Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy, Gamepad2, Trophy
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
@@ -1641,7 +1641,7 @@ export default function App() {
     <DailyXpRewardToast learnerId={cloudUserId} enabled={Boolean(profileProgressReady && !expiredAccess && !subscriptionExpired && termsAccepted === true && !profileSetupPromptOpen)} />
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
     <aside id="student-navigation-drawer" role={mobileMenu ? "dialog" : undefined} aria-modal={mobileMenu ? true : undefined} aria-label="Student navigation" tabIndex={-1} className={"sidebar glass-panel " + (mobileMenu ? "sidebar-open" : "")}>
-      <div className="brand"><button type="button" className="brand-home-link" onClick={() => { navigateToPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">studyspace<span className="brand-dot">.</span></span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className="desktop-sidebar-toggle" aria-label="Collapse sidebar" aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title="Collapse sidebar" onClick={() => setSidebarCollapsed(true)}><X size={17}/></button><button type="button" className="icon-button mobile-close" aria-label="Close menu panel" title="Close menu panel" onClick={() => setMobileMenu(false)}><X size={18}/></button></div>
+      <div className="brand"><button type="button" className="brand-home-link" onClick={() => { navigateToPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">studyspace<span className="brand-dot">.</span></span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className="desktop-sidebar-toggle" aria-label={sidebarCollapsed ? "Expand navigation" : "Collapse navigation"} aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title={sidebarCollapsed ? "Expand navigation" : "Collapse navigation"} onClick={() => setSidebarCollapsed(value => !value)}>{sidebarCollapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button><button type="button" className="icon-button mobile-close" aria-label="Close menu panel" title="Close menu panel" onClick={() => setMobileMenu(false)}><X size={18}/></button></div>
       <div className="nav-label">STUDY</div>
       <div className="sidebar-nav-slot">
         <nav className="main-nav" aria-label="Main navigation">
@@ -1686,7 +1686,6 @@ export default function App() {
     <main ref={mainAreaRef} className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
       {page !== "MIΛ" && (
       <header className="topbar" aria-label="Student workspace toolbar">
-        {sidebarCollapsed && <button type="button" className="desktop-sidebar-reopen" aria-label="Expand sidebar" aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title="Expand sidebar" onClick={() => setSidebarCollapsed(false)}><ArrowRight size={18}/></button>}
         <button type="button" className="icon-button mobile-menu-button" aria-label="Open menu" aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={(event) => { mobileMenuTriggerRef.current = event.currentTarget; setMobileMenu(true); }}><Menu size={19}/></button>
         <button type="button" className="topbar-brand-home" onClick={() => navigateToPage("Overview")} aria-label="Study Space home" title="Study Space home">
           <img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space graduation cap"/>
