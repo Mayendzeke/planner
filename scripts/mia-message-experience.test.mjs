@@ -105,3 +105,13 @@ test("MIΛ voice tools progressively enhance speech without forcing unavailable 
   assert.match(styles, /\.mia-voice-notice/);
   assert.match(styles, /\.mia-mic-button\.is-listening/);
 });
+
+test("MIΛ document intelligence preserves a bounded extract and is transparent about omissions", () => {
+  assert.match(chat, /uploaded\.textContent\.slice\(0, 20000\)/);
+  assert.match(chat, /STUDYSPACE EXTRACTION NOTICE/);
+  const backend = readFileSync(new URL("../supabase/functions/mia-assistant/index.ts", import.meta.url), "utf8");
+  assert.match(backend, /hasExtractedTextAttachment \? 24000 : 3000/);
+  assert.match(backend, /latestDocumentHistoryIndex/);
+  assert.match(backend, /DOCUMENT INTEGRITY:/);
+  assert.match(backend, /do not claim to have reviewed missing pages or the entire file/);
+});
