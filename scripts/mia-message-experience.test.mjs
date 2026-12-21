@@ -7,7 +7,7 @@ const renderer = readFileSync(new URL("../src/components/MiaMessageContent.tsx",
 const styles = readFileSync(new URL("../src/components/MiaViewportPolish.css", import.meta.url), "utf8");
 
 test("MIΛ assistant replies use a safe structured Markdown renderer", () => {
-  assert.match(chat, /<MiaMessageContent content=\{message\.content\} \/>/);
+  assert.match(chat, /<MiaMessageContent content=\{message\.content\}\s*\/>/);
   for (const marker of ["mia-md-heading", "mia-md-paragraph", "mia-md-list", "mia-md-quote", "mia-code-block", "mia-md-table-wrap", "mia-inline-code"]) {
     assert.ok(renderer.includes(marker), "Missing structured message element: " + marker);
   }
