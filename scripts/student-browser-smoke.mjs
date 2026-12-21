@@ -432,6 +432,11 @@ async function main() {
     // Verify the mobile drawer overlays the workspace and returns fully off-canvas.
     await page.setViewportSize({ width: 390, height: 844 });
     const mainWidthBeforeDrawer = await page.locator(".main-area").evaluate((element) => element.getBoundingClientRect().width);
+    const mobileToolbar = page.locator(".main-area > .topbar");
+    assert.equal(await mobileToolbar.locator(".topbar-brand-home").count(), 1, "Mobile toolbar should show one Study Space logo.");
+    assert.equal(await mobileToolbar.locator(".top-avatar-button").count(), 1, "Mobile toolbar should show one learner profile control.");
+    assert.equal(await mobileToolbar.locator(".search-box,.student-notification-center,.mobile-menu-button").count(), 0, "Mobile toolbar should not contain duplicate search, notification or menu controls.");
+    assert.equal(await mobileToolbar.getByRole("button").count(), 2, "Mobile toolbar should contain only the logo and profile buttons.");
     await page.getByRole("button", { name: "More", exact: true }).click();
     await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
     await delay(400);
