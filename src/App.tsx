@@ -1802,7 +1802,7 @@ export default function App() {
         <footer className="page-footer"><span>STUDYSPACE <span className="footer-dot">●</span> BUILT FOR YOUR NEXT STEP</span><span><span className={"status-dot "+(error?"status-error":"")}/>{error?"Storage issue":syncStatus==="synced"?"Signed in · Cloud synced":syncStatus==="offline"?"Signed in · Offline cache":syncStatus==="syncing"?"Synchronising…":syncStatus==="error"?"Signed in · Sync needs attention":"Signed in · Connecting"}</span></footer>
       </div>
     </main>
-    {!expiredAccess && page !== "MIΛ" && <nav className="mobile-bottom-nav" aria-label="Quick navigation">
+    {!expiredAccess && <nav className="mobile-bottom-nav" aria-label="Quick navigation">
       {[
         { label: "Home", page: "Overview" as Page, icon: LayoutDashboard, active: page === "Overview" },
         { label: "Learn", page: "Learning Studio" as Page, icon: Target, active: ["Learning Studio", "Today's Session", "Subjects", "Labs", "Study Materials & Resources", "Reading Library", "Languages"].includes(page) },
