@@ -5,7 +5,8 @@ import "./ViewerTools.css";
 type Theme = "paper" | "sepia" | "night";
 type Props = { resumeKey: string; kind: string; title?: string; children: ReactNode };
 
-const kindName = (kind: string) => ({ pdf: "PDF", word: "WORD DOCUMENT", powerpoint: "PRESENTATION", workbook: "WORKBOOK", table: "SPREADSHEET", slides: "SLIDE PREVIEW", image: "IMAGE", text: "TEXT DOCUMENT" }[kind] || "STUDY MATERIAL");
+const KIND_NAMES: Record<string, string> = { pdf: "PDF", word: "WORD DOCUMENT", powerpoint: "PRESENTATION", workbook: "WORKBOOK", table: "SPREADSHEET", slides: "SLIDE PREVIEW", image: "IMAGE", text: "TEXT DOCUMENT" };
+const kindName = (kind: string) => KIND_NAMES[kind] || "STUDY MATERIAL";
 const kindIcon = (kind: string) => kind === "powerpoint" || kind === "slides" ? Presentation : kind === "workbook" || kind === "table" ? FileSpreadsheet : kind === "image" ? ImageIcon : kind === "pdf" || kind === "word" ? FileText : BookOpen;
 const THEMES: Theme[] = ["paper", "sepia", "night"];
 const read = (key: string, fallback: string) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
