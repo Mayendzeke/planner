@@ -407,13 +407,13 @@ async function main() {
     assert.ok(expandedShell.content.right <= expandedShell.main.right + 1, "Content must fit the workspace width.");
     assert.ok(expandedShell.documentWidth <= expandedShell.viewport + 1, "Expanded desktop shell must not overflow horizontally.");
 
-    await page.getByRole("button", { name: "Collapse navigation" }).click();
+    await page.getByRole("button", { name: "Collapse left navigation" }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
     await delay(350);
     assert.equal(await page.evaluate(() => localStorage.getItem("studyspace-sidebar-collapsed")), "true", "Sidebar collapse preference should persist.");
     const collapsedShell = await readShellGeometry();
     assert.ok(collapsedShell.sidebar.width <= 82, "Collapsed sidebar should become a compact icon rail.");
-    assert.equal(await page.getByRole("button", { name: "Expand navigation" }).getAttribute("aria-expanded"), "false", "The compact rail control must expose its collapsed state.");
+    assert.equal(await page.getByRole("button", { name: "Expand left navigation" }).getAttribute("aria-expanded"), "false", "The compact rail control must expose its collapsed state.");
     const collapsedIcons = await sidebar.locator(".sidebar-nav-slot .nav-item").evaluateAll(elements => elements.map(element => {
       const button = element.getBoundingClientRect();
       const icon = element.querySelector("svg")?.getBoundingClientRect();
@@ -425,8 +425,8 @@ async function main() {
     assert.ok(collapsedShell.content.left >= collapsedShell.main.left - 1, "Collapsed content must not retain expanded-layout spacing.");
     assert.ok(collapsedShell.content.right <= collapsedShell.main.right + 1, "Collapsed content must fit the workspace width.");
     assert.ok(collapsedShell.documentWidth <= collapsedShell.viewport + 1, "Collapsed desktop shell must not overflow horizontally.");
-    await page.getByRole("button", { name: "Expand navigation" }).click();
-    assert.equal(await page.getByRole("button", { name: "Collapse navigation" }).getAttribute("aria-expanded"), "true", "The expanded control must expose its expanded state.");
+    await page.getByRole("button", { name: "Expand left navigation" }).click();
+    assert.equal(await page.getByRole("button", { name: "Collapse left navigation" }).getAttribute("aria-expanded"), "true", "The expanded control must expose its expanded state.");
     await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
 
     // Verify the mobile drawer overlays the workspace and returns fully off-canvas.
@@ -918,12 +918,12 @@ async function main() {
       "Expanded MIΛ must begin to the right of the full system sidebar: " + JSON.stringify(desktopLayoutDiagnostics),
     );
     assert.ok(expandedMiaWorkspace && expandedMiaMain && expandedMiaWorkspace.x >= expandedMiaMain.x, "The MIΛ history and transcript must remain inside the resized main area.");
-    await page.getByRole("button", { name: "Collapse navigation" }).click();
+    await page.getByRole("button", { name: "Collapse left navigation" }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
     await delay(460);
     assert.ok((await sidebar.boundingBox())?.width <= 82, "The Student navigation should collapse cleanly while MIΛ is open.");
     assert.equal(await page.locator(".topbar").count(), 0, "Collapsing the Student sidebar must not add the duplicate MIΛ toolbar.");
-    assert.equal(await page.getByRole("button", { name: "Expand navigation" }).isVisible(), true, "The MIΛ route must retain the Student sidebar expand control.");
+    assert.equal(await page.getByRole("button", { name: "Expand left navigation" }).isVisible(), true, "The MIΛ route must retain the Student sidebar expand control.");
     const collapsedMiaMain = await miaMainArea.boundingBox();
     const collapsedMiaWorkspace = await miaShell.boundingBox();
     const collapsedLayoutDiagnostics = await page.evaluate(() => {
@@ -959,7 +959,7 @@ async function main() {
       return { historyRight: history?.right ?? 0, chatLeft: chat?.left ?? 0 };
     });
     assert.ok(collapsedHistoryAndChat.chatLeft >= collapsedHistoryAndChat.historyRight - 1, "The transcript must remain beside the history rail after sidebar collapse.");
-    await page.getByRole("button", { name: "Expand navigation" }).click();
+    await page.getByRole("button", { name: "Expand left navigation" }).click();
     await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
     await delay(460);
     const restoredMiaMain = await miaMainArea.boundingBox();
