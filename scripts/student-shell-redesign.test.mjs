@@ -20,9 +20,9 @@ test("desktop sidebar keeps one clear collapse control and a spaced icon rail", 
   assert.match(app, /sidebar-panel-icon is-expanded/);
   assert.doesNotMatch(app, /desktop-sidebar-reopen/);
   assert.doesNotMatch(app, /desktop-sidebar-footer-toggle/);
-  assert.ok(sidebar.includes('className="desktop-sidebar-toggle"'));
-  assert.ok(sidebar.includes("sidebar-panel-icon is-expanded"));
-  assert.ok(sidebar.includes("<PanelLeftClose size={18}"));
+  assert.ok(app.includes('className="desktop-sidebar-toggle"'));
+  assert.ok(app.includes("sidebar-panel-icon is-expanded"));
+  assert.ok(app.includes("<PanelLeftClose size={18}"));
   assert.match(sidebarPolish, /\.nav-item\s*\{[\s\S]*?width:46px!important[\s\S]*?height:46px!important/s);
   assert.match(sidebarPolish, /\.nav-item>svg\s*\{[\s\S]*?width:20px!important[\s\S]*?height:20px!important/s);
   assert.match(sidebarPolish, /\.nav-group\s*\{[\s\S]*?gap:8px!important/s);
@@ -255,7 +255,9 @@ test("the brand stays in the desktop sidebar and moves to the mobile toolbar", (
   const end = app.indexOf("</aside>", start);
   const sidebar = app.slice(start, end);
   assert.match(sidebar, /brand-logo-image/);
-  assert.match(sidebar, /desktop-sidebar-toggle[\\s\\S]*?sidebar-panel-icon is-expanded[\\s\\S]*?PanelLeftClose/);
+  assert.ok(sidebar.includes('className="desktop-sidebar-toggle"'));
+  assert.ok(sidebar.includes("sidebar-panel-icon is-expanded"));
+  assert.ok(sidebar.includes("<PanelLeftClose size={18}"));
   assert.match(sidebar, /mobile-close[\s\S]*?<X size=\{18\}/);
   const headerStart = app.indexOf('<header className="topbar"');
   const headerEnd = app.indexOf("</header>", headerStart);
