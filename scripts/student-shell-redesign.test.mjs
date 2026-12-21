@@ -15,7 +15,7 @@ test("desktop sidebar keeps one clear collapse control and a spaced icon rail", 
   assert.match(app, /studyspace-sidebar-collapsed/);
   assert.match(app, /className="desktop-sidebar-toggle"/);
   assert.match(app, /aria-expanded=\{!sidebarCollapsed\}/);
-  assert.match(app, /sidebarCollapsed \? "Expand navigation" : "Collapse navigation"/);
+  assert.match(app, /sidebarCollapsed \\? "Expand left navigation" : "Collapse left navigation"/);
   assert.match(app, /setSidebarCollapsed\(value => !value\)/);
   assert.match(app, /PanelLeftOpen/);
   assert.match(app, /PanelLeftClose/);
@@ -274,9 +274,9 @@ test("the brand stays in the desktop sidebar and moves to the mobile toolbar", (
   const sidebar = app.slice(start, end);
   assert.match(sidebar, /brand-logo-image/);
   assert.ok(sidebar.includes('className="desktop-sidebar-toggle"'));
-  assert.ok(sidebar.includes("sidebar-panel-icon is-expanded"));
+  assert.ok(sidebar.includes("<PanelLeftOpen size={18}"));
   assert.ok(sidebar.includes("<PanelLeftClose size={18}"));
-  assert.match(sidebar, /mobile-close[\s\S]*?<X size=\{18\}/);
+  assert.match(sidebar, /mobile-close[\s\S]*?<ChevronLeft size=\{20\}/);
   const headerStart = app.indexOf('<header className="topbar"');
   const headerEnd = app.indexOf("</header>", headerStart);
   assert.match(app.slice(headerStart, headerEnd), /topbar-brand-home[\s\S]*?brand-logo-image/);
