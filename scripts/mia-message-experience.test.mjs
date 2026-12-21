@@ -29,7 +29,8 @@ test("MIΛ has a live thinking state and an auto-growing multi-line composer", (
   assert.match(chat, /mia-thinking-dots/);
   assert.match(chat, /aria-live="polite"/);
   assert.match(chat, /node\.style\.height = "auto"/);
-  assert.match(chat, /Math\.min\(node\.scrollHeight, 168\)/);
+  assert.match(chat, /text\.length === 0[\\s\\S]*node\.style\.height = "48px"/);
+  assert.match(chat, /Math\.min\(Math\.max\(node\.scrollHeight, 48\), 168\)/);
   assert.match(chat, /event\.key==="Enter"&&!event\.shiftKey/);
   assert.match(chat, /maxLength=\{3000\}/);
 });
