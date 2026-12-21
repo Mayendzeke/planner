@@ -360,3 +360,46 @@
 @media(prefers-reduced-motion:reduce){
   :root[data-theme="dark"] .app-shell :where(input,select,textarea,button){transition:none!important}
 }
+
+
+/* Crisp rendering pass for every Student page.
+   Keep the Monitor-style depth in gradients, borders and inset shadows, but
+   avoid frosted-glass compositing that can soften text and fine icon edges. */
+:root[data-theme="dark"] .app-shell :where(*){
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+:root[data-theme="dark"] .app-shell :where(.glass-panel,.student-access-card,.onboarding-card){
+  background:linear-gradient(145deg,#162D4C,#102440)!important;
+  border-color:rgba(217,225,239,.17)!important;
+  box-shadow:0 16px 34px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 3px rgba(0,0,0,.16)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.main-area>.topbar{
+  background:linear-gradient(180deg,#152F50,#0C203B)!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav{
+  background:linear-gradient(180deg,#172F4D,#0D203A)!important;
+  box-shadow:0 -10px 28px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .profile-setup-overlay{
+  background:rgba(4,12,25,.78)!important;
+}
+
+/* Page swaps fade cleanly without moving/clipping the full text layer.
+   Component-level card, icon, progress and success motion remains enabled. */
+@keyframes student-page-crisp-enter{
+  from{opacity:.9}
+  to{opacity:1}
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .page-content{
+  animation:student-page-crisp-enter 180ms ease-out both!important;
+  transform:none!important;
+  clip-path:none!important;
+  will-change:auto!important;
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .page-content{
+    animation:none!important;
+  }
+}
