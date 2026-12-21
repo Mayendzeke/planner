@@ -1645,6 +1645,7 @@ export default function App() {
       <div className="nav-label">STUDY</div>
       <div className="sidebar-nav-slot">
         <nav className="main-nav" aria-label="Main navigation">
+          <button type="button" className="nav-item student-sidebar-search" aria-label="Search Study Space" title="Search Study Space" onClick={()=>{setGlobalSearchQuery("");setGlobalSearchOpen(true);setMobileMenu(false);}}><Search size={18}/><span>Search Study Space</span></button>
           {[
             { label: "START HERE", names: ["Overview", "Today's Session"] },
             { label: "LEARN", names: ["Learning Studio", "MIΛ", "Subjects", "Labs", "Study Materials & Resources", "Reading Library", "Languages"] },
@@ -1680,23 +1681,16 @@ export default function App() {
         </div>
         <button type="button" className="profile-open-icon profile-card-open" onClick={()=>{navigateToPage("My profile");setMobileMenu(false);}} aria-label="Open profile"><UserRound size={15}/></button>
       </div>
-      <div className="sidebar-bottom">{!expiredAccess && <><button type="button" className="nav-item install-app-link" aria-label="Install StudySpace" title="Install StudySpace" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install StudySpace":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install StudySpace</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Account access paused":subscriptionExpired?"Subscription expired · saved work available":error?"Storage issue":syncStatus==="syncing"?"Syncing to Studyspace…":syncStatus==="synced"?"Synced to Studyspace":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to StudySpace":"Opening workspace"}</div></div>
+      <div className="sidebar-bottom">{!expiredAccess && <><button type="button" className="nav-item install-app-link" aria-label="Install StudySpace" title="Install StudySpace" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install StudySpace":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install StudySpace</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="student-sidebar-notifications"><span>Notifications</span><Suspense fallback={<span className="notification-loading" role="status">Loading…</span>}><StudentNotificationCenter onNavigate={destination=>{navigateToPage(destination as Page);setMobileMenu(false);}}/></Suspense></div><div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Account access paused":subscriptionExpired?"Subscription expired · saved work available":error?"Storage issue":syncStatus==="syncing"?"Syncing to Studyspace…":syncStatus==="synced"?"Synced to Studyspace":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to StudySpace":"Opening workspace"}</div></div>
     </aside>
     {mobileMenu&&<button className="mobile-scrim" aria-label="Close navigation overlay" onClick={()=>setMobileMenu(false)}/>}
     <main ref={mainAreaRef} className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
       {page !== "MIΛ" && (
       <header className="topbar" aria-label="Student workspace toolbar">
-        <button type="button" className="icon-button mobile-menu-button" aria-label="Open menu" aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={(event) => { mobileMenuTriggerRef.current = event.currentTarget; setMobileMenu(true); }}><Menu size={19}/></button>
         <button type="button" className="topbar-brand-home" onClick={() => navigateToPage("Overview")} aria-label="Study Space home" title="Study Space home">
           <img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space graduation cap"/>
         </button>
         <div className="topbar-actions">
-          <div className="search-box">
-            <button type="button" className="search-launch-button" aria-label="Search tasks and subjects across Study Space" title="Search Study Space" onClick={()=>{setGlobalSearchQuery("");setGlobalSearchOpen(true);}} disabled={expiredAccess}><Search size={16}/></button>
-            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Filter planner tasks…" aria-label="Filter planner tasks" disabled={expiredAccess}/>
-            <kbd>/</kbd>
-          </div>
-          <Suspense fallback={<span className="notification-loading" role="status">Loading notifications…</span>}><StudentNotificationCenter onNavigate={destination=>{navigateToPage(destination as Page);setMobileMenu(false);}}/></Suspense>
           <button type="button" className="top-avatar top-avatar-button" onClick={()=>navigateToPage("My profile")} aria-label="Open my profile">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</button>
         </div>
       </header>
