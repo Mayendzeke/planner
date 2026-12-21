@@ -1,0 +1,96 @@
+/* Study Space family visual system — Student.
+   Primary language: tactile 3D neumorphism. Glass is a restrained accent on
+   navigation and floating chrome only; text-heavy cards remain solid and sharp. */
+
+:root[data-theme="dark"]{
+  --ss-neo-raised:0 12px 26px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.075),inset 0 -1px 0 rgba(0,0,0,.18);
+  --ss-neo-raised-small:0 6px 14px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07);
+  --ss-neo-inset:inset 3px 3px 9px rgba(0,0,0,.27),inset -2px -2px 8px rgba(255,255,255,.025);
+  --ss-glass-fill:linear-gradient(145deg,rgba(25,52,83,.90),rgba(10,25,49,.84));
+  --ss-glass-edge:1px solid rgba(217,225,239,.17);
+  --ss-glass-blur:10px;
+  --ss-radius-control:13px;
+  --ss-radius-card:18px;
+  --ss-radius-shell:22px;
+}
+
+/* A soft glass layer belongs to the app chrome, never to the text canvas. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.main-area>.topbar{
+  background:var(--ss-glass-fill)!important;
+  background-color:rgba(12,32,59,.88)!important;
+  border:var(--ss-glass-edge)!important;
+  border-bottom:var(--ss-glass-edge)!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.12)!important;
+  -webkit-backdrop-filter:blur(var(--ss-glass-blur)) saturate(1.25)!important;
+  backdrop-filter:blur(var(--ss-glass-blur)) saturate(1.25)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.sidebar.glass-panel{
+  background:linear-gradient(155deg,rgba(19,48,80,.96),rgba(8,23,44,.94))!important;
+  border:var(--ss-glass-edge)!important;
+  box-shadow:10px 0 30px rgba(0,0,0,.23),inset 1px 1px 0 rgba(255,255,255,.06),inset -1px -1px 0 rgba(0,0,0,.16)!important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.12)!important;
+  backdrop-filter:blur(8px) saturate(1.12)!important;
+}
+
+/* Raised surfaces use a shared light rim, a soft lift and a darker lower edge. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .stat-card,.settings-card,.focus-panel,.week-panel,.planner-panel,
+  .progress-detail,.session-history,.subject-section,.subject-card,
+  .dashboard-shortcut-card,.profile-card,.sidebar-bottom,.task-modal
+){
+  border-color:rgba(217,225,239,.15);
+  box-shadow:var(--ss-neo-raised);
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .search-box,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,textarea
+){
+  box-shadow:var(--ss-neo-inset);
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .primary-button,.secondary-button,.icon-button,.desktop-sidebar-toggle,
+  .topbar-brand-home,.student-notification-trigger,.nav-item,.mobile-bottom-nav-item
+){
+  transition:transform .16s cubic-bezier(.2,.75,.25,1),box-shadow .16s ease,border-color .16s ease,background .16s ease;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .primary-button,.secondary-button,.icon-button,.desktop-sidebar-toggle,
+  .topbar-brand-home,.student-notification-trigger
+):active{
+  transform:translateY(1px) scale(.975);
+  box-shadow:inset 3px 3px 7px rgba(0,0,0,.24),inset -2px -2px 6px rgba(255,255,255,.025)!important;
+}
+
+/* MIΛ keeps the same material language while preserving its high-contrast chat. */
+:root[data-theme="dark"] .app-shell-mia .mia-header{
+  background:linear-gradient(145deg,rgba(25,52,83,.93),rgba(13,32,59,.88))!important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.15)!important;
+  backdrop-filter:blur(8px) saturate(1.15)!important;
+}
+:root[data-theme="dark"] .app-shell-mia .mia-history-drawer{
+  background:linear-gradient(160deg,rgba(20,43,73,.97),rgba(10,25,49,.94))!important;
+  -webkit-backdrop-filter:blur(7px) saturate(1.1)!important;
+  backdrop-filter:blur(7px) saturate(1.1)!important;
+}
+:root[data-theme="dark"] .app-shell-mia .mia-composer{
+  box-shadow:0 12px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08),inset 0 -2px 3px rgba(0,0,0,.18)!important;
+}
+:root[data-theme="dark"] .app-shell-mia .mia-composer textarea{
+  box-shadow:var(--ss-neo-inset)!important;
+}
+
+@media(prefers-reduced-transparency:reduce){
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.main-area>.topbar,
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.sidebar.glass-panel,
+  :root[data-theme="dark"] .app-shell-mia .mia-header,
+  :root[data-theme="dark"] .app-shell-mia .mia-history-drawer{
+    background:#102541!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-theme="dark"] .app-shell :where(button,.stat-card,.settings-card){
+    transition:none!important;
+  }
+}
