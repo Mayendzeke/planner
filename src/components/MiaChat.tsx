@@ -400,11 +400,19 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
 
   useEffect(() => {
     let alive = true;
-    async function restore() {
+    async function prepareFreshChat() {
       setRestoring(true);
       setRestoreNotice("");
+      // Every visit to MIΛ starts a new, empty conversation. Prior chats are
+      // loaded only when the learner explicitly chooses one from the history rail.
+      setConversationId(null);
+      setMessages([]);
+      setDraft([]);
+      setFlashcards([]);
+      setFlashcardIndex(0);
+      setFlashcardFlipped(false);
       if (!supabase) {
-        if (alive) setRestoreNotice("MIΛ cannot reach StudySpace right now. You can still retry or contact your administrator.");
+        if (alive) setRestoreNotice("MIΛ cannot reach StudySpace to verify your sign-in. Check your connection and retry.");
         if (alive) setRestoring(false);
         return;
       }
@@ -420,46 +428,23 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
         if (!session?.access_token) throw new Error("Your sign-in has expired. Sign in again to use MIΛ.");
         const { data: userData, error: userError } = await supabase.auth.getUser(session.access_token);
         if (userError) throw userError;
-        const userId = userData.user?.id;
-        if (!userId) throw new Error("Your sign-in has expired. Sign in again to use MIΛ.");
-
-        const { data: conv, error: conversationError } = await supabase.from("mia_conversations").select("id")
-          .eq("learner_id", userId).order("updated_at", { ascending: false }).limit(1).maybeSingle();
-        if (conversationError) throw conversationError;
+        if (!userData.user?.id) throw new Error("Your sign-in has expired. Sign in again to use MIΛ.");
         if (!alive) return;
-        if (!conv?.id) {
-          setConversationId(null);
-          setMessages([]);
-          return;
-        }
-        const { data, error: messagesError } = await supabase.from("mia_messages").select("id,role,content")
-          .eq("conversation_id", conv.id).eq("learner_id", userId)
-          .order("created_at", { ascending: false }).limit(20);
-        if (messagesError) throw messagesError;
-        if (!alive) return;
-        setConversationId(conv.id);
-        if (data?.length) {
-          // Fetch the newest messages first, then display them in chronological order.
-          const restored = [...data].reverse().map(row => ({ id: String(row.id), role: row.role as "user" | "assistant", content: row.content }));
-          setSiswatiMode(restored.slice(-4).some(row => isSiSwatiActivity(row.content)));
-          const latestCardReply = [...restored].reverse().find(row => row.role === "assistant" && extractFlashcards(row.content).length);
-          if (latestCardReply) {
-            setFlashcards(extractFlashcards(latestCardReply.content));
-            setFlashcardIndex(0);
-            setFlashcardFlipped(false);
-          }
-          setMessages(restored.filter(row => !(row.role === "assistant" && extractFlashcards(row.content).length)));
-        }
+        // Deliberately do not query the latest conversation or its messages.
+        // History remains available through refreshConversationHistory and
+        // openSavedConversation, which require an explicit learner action.
+        setConversationId(null);
+        setMessages([]);
       } catch (reason) {
         if (alive) {
-          const detail = reason instanceof Error ? reason.message : "Your previous chat could not be restored.";
-          setRestoreNotice("Your saved chat could not be loaded. Your learning space is still available; retry loading your history or start a new chat. " + detail);
+          const detail = reason instanceof Error ? reason.message : "Your sign-in could not be verified.";
+          setRestoreNotice("MIΛ could not verify your sign-in. Check your connection or sign in again, then retry. " + detail);
         }
       } finally {
         if (alive) setRestoring(false);
       }
     }
-    void restore();
+    void prepareFreshChat();
     return () => { alive = false; };
   }, [restoreAttempt]);
 
@@ -687,7 +672,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
           />}
         </div>
       </article>)}
-      {restoring && messages.length === 0 && <div className="mia-message-row is-assistant" role="status"><div className="mia-message-avatar"><img className="mia-company-logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Study Space"/></div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> {siswatiMode ? "Silungiselela indzawo yakho yekufundza…" : "Preparing your learning space…"}</div></div>}
+      {restoring && messages.length === 0 && <div className="mia-message-row is-assistant" role="status"><div className="mia-message-avatar"><img className="mia-company-logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Study Space"/></div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> {siswatiMode ? "Silungiselela incociswano lensha…" : "Preparing a new chat…"}</div></div>}
       {restoreNotice && <div className="mia-error mia-restore-notice" role="status"><span>{restoreNotice}</span><button type="button" onClick={() => setRestoreAttempt(value => value + 1)}>{siswatiMode ? "Phindza wetame" : "Retry"}</button><button type="button" onClick={() => setRestoreNotice("")} aria-label={siswatiMode ? "Vala umlayeto" : "Dismiss message"}>{siswatiMode ? "Vala" : "Dismiss"}</button></div>}
       {busy && <div className="mia-message-row is-assistant"><div className="mia-message-avatar"><img className="mia-company-logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Study Space"/></div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> {siswatiMode ? "MIΛ uyacabanga…" : "MIΛ is thinking…"}</div></div>}
       {draft.length > 0 && <section className="mia-timetable-review">
