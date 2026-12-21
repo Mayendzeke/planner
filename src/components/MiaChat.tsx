@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Search, Pencil, Trash2, Clock3, ArrowLeft, GraduationCap, ChevronDown, Copy, Check } from "lucide-react";
+import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Search, Pencil, Trash2, Clock3, ArrowLeft, GraduationCap, ChevronDown, Copy, Check, Volume2, VolumeX, Mic } from "lucide-react";
 import "./MiaFullscreen.css";
 import "./MiaEmbedded.css";
 import "./MiaViewportPolish.css";
@@ -24,6 +24,32 @@ type ChatMessage = {
 type Flashcard = { front: string; back: string; visualCue?: string };
 type MiaConversation = { id: string; title: string; updated_at: string };
 type MiaAttachment = { name: string; mimeType: string; data?: string; textContent?: string };
+type MiaTeachingMode = "adaptive" | "step_by_step" | "socratic" | "visual" | "revision";
+type MiaSpeechAlternative = { transcript: string };
+type MiaSpeechResult = ArrayLike<MiaSpeechAlternative>;
+type MiaSpeechEvent = { resultIndex: number; results: ArrayLike<MiaSpeechResult> };
+type MiaSpeechRecognition = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: MiaSpeechEvent) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+type MiaSpeechWindow = Window & {
+  SpeechRecognition?: new () => MiaSpeechRecognition;
+  webkitSpeechRecognition?: new () => MiaSpeechRecognition;
+};
+const miaTeachingModeValues: MiaTeachingMode[] = ["adaptive", "step_by_step", "socratic", "visual", "revision"];
+function initialMiaTeachingMode(): MiaTeachingMode {
+  try {
+    const saved = window.localStorage.getItem("studyspace-mia-teaching-mode");
+    return miaTeachingModeValues.includes(saved as MiaTeachingMode) ? saved as MiaTeachingMode : "adaptive";
+  } catch { return "adaptive"; }
+}
 function extractFlashcards(reply: string): Flashcard[] {
   const cards: Flashcard[] = [];
   let front = "";
@@ -318,6 +344,11 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
   const [siswatiMode, setSiswatiMode] = useState(() => subjects.length === 1 && /siswati/i.test(subjects[0]?.name || ""));
+  const [teachingMode, setTeachingMode] = useState<MiaTeachingMode>(initialMiaTeachingMode);
+  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
+  const [listening, setListening] = useState(false);
+  const [voiceNotice, setVoiceNotice] = useState("");
+  const recognitionRef = useRef<MiaSpeechRecognition | null>(null);
   const welcomeText = createWelcome(profile, subjects, siswatiMode);
   const [attachment, setAttachment] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -408,6 +439,17 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   }
 
   useEffect(() => { void refreshConversationHistory(); }, []);
+
+  useEffect(() => {
+    try { window.localStorage.setItem("studyspace-mia-teaching-mode", teachingMode); }
+    catch { /* The selected mode remains active for this session when storage is unavailable. */ }
+  }, [teachingMode]);
+
+  useEffect(() => () => {
+    window.speechSynthesis?.cancel();
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+  }, []);
 
   useEffect(() => {
     if (messages.length === 0 && subjects.length === 1 && /siswati/i.test(subjects[0]?.name || "")) {
@@ -520,6 +562,94 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   }
 
 
+  function speakAssistantReply(message: ChatMessage) {
+    if (speakingMessageId === message.id) {
+      window.speechSynthesis?.cancel();
+      setSpeakingMessageId(null);
+      return;
+    }
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      setVoiceNotice(siswatiMode ? "Kufundza ngemlomo akusekelwa yilesi siphequluli." : "Read aloud is not supported by this browser.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const spokenText = message.content
+      .replace(/\x60\x60\x60[\s\S]*?\x60\x60\x60/g, "Code block omitted.")
+      .replace(/https?:\/\/\S+/g, "link")
+      .replace(/[#*_\x60>|]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!spokenText) return;
+    const voices = window.speechSynthesis.getVoices();
+    const voice = siswatiMode
+      ? voices.find(item => /^ss(?:-|$)/i.test(item.lang))
+      : voices.find(item => /^en-GB/i.test(item.lang)) || voices.find(item => /^en-ZA/i.test(item.lang)) || voices.find(item => /^en/i.test(item.lang));
+    if (siswatiMode && !voice) {
+      setVoiceNotice("Ayikho livi leSiSwati lelifakiwe kule divayisi. Ungafundza umbhalo noma ufake livi leSiSwati kusethingi sedivayisi.");
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(spokenText);
+    utterance.lang = voice?.lang || (siswatiMode ? "ss-SZ" : "en-GB");
+    if (voice) utterance.voice = voice;
+    utterance.rate = 0.96;
+    utterance.pitch = 1;
+    utterance.onend = () => setSpeakingMessageId(current => current === message.id ? null : current);
+    utterance.onerror = () => {
+      setSpeakingMessageId(current => current === message.id ? null : current);
+      setVoiceNotice(siswatiMode ? "Kufundza ngemlomo kuyekiswe yilesi divayisi." : "Read aloud stopped. Try again or check your device audio settings.");
+    };
+    setVoiceNotice("");
+    setSpeakingMessageId(message.id);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function toggleVoiceInput() {
+    if (listening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+    const speechWindow = window as MiaSpeechWindow;
+    const Recognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
+    if (!Recognition) {
+      setVoiceNotice(siswatiMode
+        ? "Kufaka umbhalo ngelivi akusekelwa kulesi siphequluli. Ungabhala umlayeto wakho."
+        : "Voice typing is not supported in this browser. You can still type your message.");
+      return;
+    }
+    try {
+      const recognition = new Recognition();
+      recognitionRef.current = recognition;
+      recognition.lang = siswatiMode ? "ss-SZ" : "en-ZA";
+      recognition.interimResults = false;
+      recognition.continuous = false;
+      recognition.onresult = event => {
+        const transcript = Array.from({ length: event.results.length - event.resultIndex }, (_, index) =>
+          event.results[event.resultIndex + index]?.[0]?.transcript || ""
+        ).join(" ").trim();
+        if (transcript) setText(current => [current.trim(), transcript].filter(Boolean).join(current.trim() ? " " : ""));
+      };
+      recognition.onerror = event => {
+        const detail = event.error === "not-allowed"
+          ? (siswatiMode ? "Vumela imvume yemakrofoni ku-browser kute usebentise live." : "Allow microphone access in your browser to use voice typing.")
+          : event.error === "language-not-supported"
+            ? (siswatiMode ? "Lulwimi lweSiSwati alusekelwa nguloku kufaka live kule divayisi." : "This device does not support voice typing in the selected language.")
+            : (siswatiMode ? "Kufaka umbhalo ngelivi akukaphumeleli. Phindza wetame." : "Voice typing did not complete. Please try again.");
+        setVoiceNotice(detail);
+      };
+      recognition.onend = () => {
+        setListening(false);
+        recognitionRef.current = null;
+      };
+      setVoiceNotice("");
+      setListening(true);
+      recognition.start();
+    } catch {
+      setListening(false);
+      recognitionRef.current = null;
+      setVoiceNotice(siswatiMode ? "Makrofoni ayikakhoni kucala. Hlola imvume bese uphindza wetame." : "The microphone could not start. Check permissions and retry.");
+    }
+  }
+
   async function sendMessage(overrideText?: string) {
     const value = (overrideText ?? text).trim();
     if ((!value && !attachment) || busy) return;
@@ -542,7 +672,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       const uploaded = file ? await filePayload(file) : null;
       if (uploaded?.textContent && !value) setText("");
       const { data, error: invokeError } = await invokeMiaAssistant({
-        action: "chat", message: displayMessage + (uploaded?.textContent ? "\n\nATTACHED FILE (" + uploaded.name + "):\n" + uploaded.textContent : ""), attachment: uploaded?.data ? uploaded : null, conversationId, learningLanguage: nextSiswatiMode ? "SiSwati" : undefined,
+        action: "chat", message: displayMessage + (uploaded?.textContent ? "\n\nATTACHED FILE (" + uploaded.name + "):\n" + uploaded.textContent : ""), attachment: uploaded?.data ? uploaded : null, conversationId, learningLanguage: nextSiswatiMode ? "SiSwati" : undefined, learningMode: teachingMode,
       });
       if (invokeError) throw new Error(await functionErrorMessage(invokeError));
       if (!data?.success || typeof data.reply !== "string") throw new Error(data?.error || (nextSiswatiMode ? "MIΛ ayikakhoni kuphendvula. Phindza wetame." : "MIΛ could not reply. Please try again."));
@@ -707,6 +837,16 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       {learnerGrade && <span className="mia-context-chip">{learnerGrade}</span>}
       {learnerCurriculum && <span className="mia-context-chip">{learnerCurriculum}</span>}
       <span className="mia-context-subjects">{subjects.length} {siswatiMode ? "tifundvo letibhalisiwe" : "registered subjects"}</span>
+      <label className="mia-teaching-mode">
+        <span>{siswatiMode ? "INDLELA YEKUFUNDZISA" : "TEACHING STYLE"}</span>
+        <select className="mia-teaching-mode-select" value={teachingMode} onChange={event => setTeachingMode(event.target.value as MiaTeachingMode)} aria-label={siswatiMode ? "Khetsa indlela yekufundzisa" : "Choose teaching style"}>
+          <option value="adaptive">{siswatiMode ? "Kuhambisana nami" : "Adaptive tutor"}</option>
+          <option value="step_by_step">{siswatiMode ? "Tinyatselo ngelilodwa" : "Step by step"}</option>
+          <option value="socratic">{siswatiMode ? "Ngibute kancane" : "Guided questions"}</option>
+          <option value="visual">{siswatiMode ? "Kufundza ngetibonwa" : "Visual learning"}</option>
+          <option value="revision">{siswatiMode ? "Kubuyeketa" : "Revision focus"}</option>
+        </select>
+      </label>
     </div>
     {messages.length > 0 && <nav className="mia-quick-actions" aria-label={siswatiMode ? "Tindlela tekufundza teMIΛ" : "MIΛ learning actions"}>
       <span className="mia-quick-actions-label">{siswatiMode ? "LUSITO LOLWENGEZIWE" : "KEEP LEARNING"}</span>
@@ -743,6 +883,10 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
             <button type="button" className="mia-copy-answer" onClick={() => void copyAssistantReply(message)} aria-live="polite" aria-label={copiedMessageId === message.id ? (siswatiMode ? "Imphendvulo ikopishiwe" : "Answer copied") : (siswatiMode ? "Kopa imphendvulo" : "Copy answer")} title={copyFailedMessageId === message.id ? (siswatiMode ? "Kukopa akukavumeleki" : "Copy is unavailable") : (siswatiMode ? "Kopa imphendvulo" : "Copy answer")}>
               {copiedMessageId === message.id ? <Check size={14}/> : <Copy size={14}/>}
               <span>{copiedMessageId === message.id ? (siswatiMode ? "Ikopishiwe" : "Copied") : copyFailedMessageId === message.id ? (siswatiMode ? "Akukavumeleki" : "Unavailable") : (siswatiMode ? "Kopa imphendvulo" : "Copy answer")}</span>
+            </button>
+            <button type="button" className="mia-speak-answer" onClick={() => speakAssistantReply(message)} aria-label={speakingMessageId === message.id ? (siswatiMode ? "Yekelisa kufundza" : "Stop reading answer") : (siswatiMode ? "Fundza imphendvulo ngemlomo" : "Read answer aloud")} title={speakingMessageId === message.id ? (siswatiMode ? "Yekelisa kufundza" : "Stop reading") : (siswatiMode ? "Fundza ngemlomo" : "Read aloud")}>
+              {speakingMessageId === message.id ? <VolumeX size={14}/> : <Volume2 size={14}/>}
+              <span>{speakingMessageId === message.id ? (siswatiMode ? "Yekelisa" : "Stop") : (siswatiMode ? "Lalela" : "Read aloud")}</span>
             </button>
             {!busy && messages[messages.length - 1]?.id === message.id && <div className="mia-guided-followups" role="group" aria-label={siswatiMode ? "Tindlela tekuchubeka nekufundza" : "Continue learning"}>
               {miaGuidedFollowUps.map(option => {
@@ -848,10 +992,12 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     <form className="mia-composer" onSubmit={event=>{event.preventDefault(); void sendMessage();}}>
       <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json,application/xml,.txt,.md,.csv,.json,.xml,.html,.pdf,.docx,.pptx,.xlsx" hidden onChange={event=>{const file=event.target.files?.[0];if(file){const ext=file.name.split(".").pop()?.toLowerCase()||"";const allowed=file.type.startsWith("image/")&&["image/jpeg","image/png","image/webp"].includes(file.type)||["pdf","txt","md","csv","json","xml","html","docx","pptx","xlsx"].includes(ext);if(!allowed){setError(siswatiMode ? "Namatsisela sitfombe noma lifayela le-PDF, DOCX, PPTX, XLSX, TXT, Markdown, CSV, JSON noma XML." : "Attach an image, PDF, DOCX, PPTX, XLSX, TXT, Markdown, CSV, JSON or XML file.");}else if(file.size>4*1024*1024){setError(siswatiMode ? "Khetsa lifayela lelingaphansi kwa-4 MB." : "Choose a file smaller than 4 MB.");}else{setError("");setAttachment(file);}}event.currentTarget.value="";}}/>
       <button type="button" className="mia-attach-button" onClick={()=>fileRef.current?.click()} title={siswatiMode ? "Namatsisela sitfombe, PDF noma lifayela lombhalo" : "Attach an image, PDF or text file"} aria-label={siswatiMode ? "Namatsisela lifayela" : "Attach a file"}><Paperclip size={19}/></button>
+      <button type="button" className={"mia-mic-button" + (listening ? " is-listening" : "")} onClick={toggleVoiceInput} title={listening ? (siswatiMode ? "Yekelisa kufaka live" : "Stop voice typing") : (siswatiMode ? "Faka umlayeto ngelivi" : "Dictate a message")} aria-label={listening ? (siswatiMode ? "Yekelisa kufaka live" : "Stop voice typing") : (siswatiMode ? "Faka umlayeto ngelivi" : "Dictate a message")}><Mic size={18}/></button>
       <textarea ref={inputRef} value={text} onChange={event=>setText(event.target.value)} onKeyDown={event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();void sendMessage();}}} placeholder={siswatiMode ? "Bhalela MIΛ ngaloko lokufundzako…" : "Ask MIΛ about your studies…"} aria-label={siswatiMode ? "Bhala umlayeto kuMIΛ" : "Message MIΛ"} rows={1} maxLength={3000}/>
       <button type="submit" className="mia-send-button" disabled={busy || (!text.trim() && !attachment)} title={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")} aria-label={attachment ? (siswatiMode ? "Tfumela lifayela" : "Send attachment") : (siswatiMode ? "Tfumela umlayeto" : "Send message")}>{busy?<LoaderCircle size={18} className="mia-spin"/>:<Send size={18}/>}</button>
     </form>
-    <div className="mia-footnote"><span>{siswatiMode ? "Lusito lwekufundza kuphela · Ungabelani ngemininingwane yemuntfu" : "Study-focused support · Never share personal details"}</span><i/> <span>{siswatiMode ? "Enter kutfumela · Shift + Enter kwemugca lomusha" : "Enter to send · Shift + Enter for a new line"}</span></div>
+    {voiceNotice && <div className="mia-voice-notice" role="status">{voiceNotice}<button type="button" onClick={() => setVoiceNotice("")} aria-label={siswatiMode ? "Vala umlayeto welivi" : "Dismiss voice message"}>×</button></div>}
+    <div className="mia-footnote"><span>{listening ? (siswatiMode ? "Lalele live lakho…" : "Listening for your voice…") : (siswatiMode ? "Lusito lwekufundza kuphela · Ungabelani ngemininingwane yemuntfu" : "Study-focused support · Never share personal details")}</span><i/> <span>{siswatiMode ? "Enter kutfumela · Shift + Enter kwemugca lomusha" : "Enter to send · Shift + Enter for a new line"}</span></div>
     </div>
   </section>;
 }
