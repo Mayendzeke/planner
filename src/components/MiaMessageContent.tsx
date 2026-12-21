@@ -1,8 +1,6 @@
 import { createElement, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 
-type InlinePart = string | ReactNode;
-
 function inlineParts(value: string): ReactNode[] {
   const token = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\x60([^\x60]+)\x60|\*\*([^*]+)\*\*|__([^_]+)__|~~([^~]+)~~|\*([^*]+)\*|_([^_]+)_/g;
   const output: ReactNode[] = [];
