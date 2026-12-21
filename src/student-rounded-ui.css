@@ -1,0 +1,144 @@
+/* Study Space Student — rounded surface contract.
+   Keep the shared Monitor-inspired depth and colour system; remove sharp,
+   square corners from visible cards, fields, controls and conversation content. */
+:root[data-theme="dark"] .app-shell{
+  --ss-radius-control:13px;
+  --ss-radius-card:18px;
+  --ss-radius-shell:22px;
+}
+
+/* Primary page surfaces. Full-bleed page regions and separators remain flush;
+   every distinct card or floating panel receives a consistent rounded edge. */
+:root[data-theme="dark"] .app-shell :where(
+  .glass-panel:not(.sidebar),
+  .stat-card,
+  .settings-card,
+  .focus-panel,
+  .week-panel,
+  .planner-panel,
+  .progress-detail,
+  .session-history,
+  .subject-section,
+  .bottom-note,
+  .task-modal,
+  .profile-completion-card,
+  .subject-card,
+  .dashboard-shortcut-card,
+  .session-hero,
+  .library-viewer,
+  .global-search-dialog,
+  .student-access-card,
+  .onboarding-card,
+  .notification-panel,
+  .notification-popover,
+  .notification-dropdown,
+  .mia-studio-shell
+){
+  border-radius:var(--ss-radius-card)!important;
+}
+
+/* The global toolbar stays useful on normal tabs, but its lower edge is rounded.
+   MIΛ does not render this toolbar at all. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.main-area>.topbar{
+  border-radius:0 0 var(--ss-radius-card) var(--ss-radius-card)!important;
+}
+
+/* Consistent, comfortable corners for all common interactive controls. */
+:root[data-theme="dark"] .app-shell :where(
+  .primary-button,
+  .secondary-button,
+  .icon-button,
+  .desktop-sidebar-toggle,
+  .desktop-sidebar-reopen,
+  .mobile-menu-button,
+  .topbar-brand-home,
+  .search-launch-button,
+  .student-notification-trigger,
+  .breadcrumb-back,
+  .nav-item,
+  .mobile-bottom-nav-item,
+  .mia-navigation-menu,
+  .mia-sidebar-collapse,
+  .mia-history-new,
+  .mia-history-open,
+  .mia-history-item-actions button,
+  .mia-quick-actions button,
+  .mia-attach-button,
+  .mia-send-button,
+  .mia-featured-option,
+  .mia-additional-option,
+  .mia-help-option,
+  .mia-start-option,
+  .mia-more-tools-toggle
+){
+  border-radius:var(--ss-radius-control)!important;
+}
+
+/* Search, forms and editable controls share one radius across every page. */
+:root[data-theme="dark"] .app-shell :where(
+  .search-box,
+  .mia-history-search,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea
+){
+  border-radius:var(--ss-radius-control)!important;
+}
+:root[data-theme="dark"] .app-shell :where(input[type="checkbox"]){
+  border-radius:5px!important;
+}
+:root[data-theme="dark"] .app-shell :where(
+  .mobile-bottom-nav,
+  .global-search-dialog,
+  .task-modal,
+  .library-viewer
+){
+  border-radius:var(--ss-radius-shell)!important;
+}
+
+/* MIΛ remains one contained, rounded workspace.
+   Message bubbles are fully rounded rather than using sharp asymmetric corners. */
+:root[data-theme="dark"] .app-shell .mia-studio-shell{
+  border-radius:var(--ss-radius-shell)!important;
+}
+:root[data-theme="dark"] .app-shell .mia-message-bubble{
+  border-radius:16px!important;
+}
+:root[data-theme="dark"] .app-shell .mia-history-drawer{
+  border-radius:0 0 0 16px!important;
+}
+:root[data-theme="dark"] .app-shell :where(
+  .mia-history-item,
+  .mia-history-open,
+  .mia-history-item-actions button,
+  .mia-quick-actions button,
+  .mia-context-chip,
+  .mia-attachment-preview,
+  .mia-composer,
+  .mia-composer textarea,
+  .mia-history-error,
+  .mia-featured-option,
+  .mia-additional-option,
+  .mia-help-option,
+  .mia-start-option
+){
+  border-radius:14px!important;
+}
+:root[data-theme="dark"] .app-shell .mia-composer{
+  border-radius:18px!important;
+}
+:root[data-theme="dark"] .app-shell .mia-studio-shell>.mia-header{
+  border-top-left-radius:var(--ss-radius-shell)!important;
+  border-top-right-radius:var(--ss-radius-shell)!important;
+}
+
+@media(max-width:760px){
+  /* The off-canvas drawers keep their leading edge flush with the screen while
+     their exposed outer corners remain rounded. */
+  :root[data-theme="dark"] .app-shell>.sidebar.glass-panel{
+    border-radius:0 22px 22px 0!important;
+  }
+  :root[data-theme="dark"] .app-shell .mia-history-drawer{
+    border-radius:0 18px 18px 0!important;
+  }
+}
