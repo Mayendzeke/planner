@@ -1499,3 +1499,30 @@
     pointer-events:auto!important;
   }
 }
+
+
+/* Desktop placement belongs to the Student app grid. A fixed-position rule
+   here would pin MIΛ to viewport x=0 and cover the Student sidebar, even
+   though the parent grid correctly assigns MIΛ to column two. */
+@media(min-width:761px){
+  .app-shell-mia > .main-area.main-area-mia{
+    position:relative!important;
+    inset:auto!important;
+    top:auto!important;
+    right:auto!important;
+    bottom:auto!important;
+    left:auto!important;
+    grid-column:2!important;
+    grid-row:1!important;
+    align-self:stretch!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:100%!important;
+    min-height:100dvh!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+  }
+}
