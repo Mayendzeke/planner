@@ -3,7 +3,7 @@ import { pdfjs } from "../lib/pdfjsRuntime";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import {
-  ArrowLeft, ArrowRight, Check, ChevronDown, Download, FileSignature, Highlighter,
+  ArrowLeft, ArrowRight, Check, ChevronDown, Download, FileSignature, FileText, Highlighter,
   Pen, Save, Search, Type, Undo2, Upload, ZoomIn, ZoomOut,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
@@ -34,6 +34,9 @@ export default function PdfViewer({
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const drawingRef = useRef(false);
+  const [stageWidth, setStageWidth] = useState(0);
+  const [nativeViewer, setNativeViewer] = useState(false);
+  const [nativePdfUrl, setNativePdfUrl] = useState("");
   const [documentProxy, setDocumentProxy] = useState<PDFDocumentProxy | null>(null);
   const [page, setPage] = useState(1);
   const [pageCount, setPageCount] = useState(0);
@@ -65,6 +68,30 @@ export default function PdfViewer({
   const currentPageMarks = useMemo(() => marks.filter(mark => mark.page === page), [marks, page]);
 
   useEffect(() => {
+    const url = URL.createObjectURL(file);
+    setNativePdfUrl(url);
+    setNativeViewer(false);
+    return () => {
+      URL.revokeObjectURL(url);
+      setNativePdfUrl("");
+    };
+  }, [file]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const measure = () => setStageWidth(Math.max(0, Math.round(stage.getBoundingClientRect().width)));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    window.addEventListener("resize", measure, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     let loaded: PDFDocumentProxy | null = null;
     setLoading(true);
@@ -85,7 +112,19 @@ export default function PdfViewer({
         sourceBuffer = buffer;
         // PDF.js may transfer its typed-array buffer to the worker. Give it a copy so the
         // original bytes remain available for pdf-lib form inspection and PDF export.
-        const task = pdfjs.getDocument({ data: new Uint8Array(buffer.slice(0)) }) as unknown as { promise: Promise<PDFDocumentProxy> };
+        if (buffer.byteLength < 8) throw new Error("The saved PDF file is empty.");
+        const signature = new TextDecoder("latin1").decode(new Uint8Array(buffer.slice(0, 1024)));
+        if (!signature.includes("%PDF-")) throw new Error("The saved file does not contain a valid PDF header.");
+        const task = pdfjs.getDocument({
+          data: new Uint8Array(buffer.slice(0)),
+          useSystemFonts: true,
+          isEvalSupported: false,
+        });
+        task.onPassword = (updatePassword: (password: string) => void) => {
+          const password = window.prompt("This PDF is password-protected. Enter its document password to continue:");
+          if (password === null) return;
+          updatePassword(password);
+        };
         return task.promise;
       })
       .then(async pdf => {
@@ -226,7 +265,7 @@ export default function PdfViewer({
   }, [pdfPositionReady, page, pageCount, learnerId, resourceKey]);
 
   useEffect(() => {
-    if (!documentProxy) return;
+    if (!documentProxy || nativeViewer || stageWidth < 80) return;
     let cancelled = false;
     let task: RenderTask | null = null;
     setRendering(true);
@@ -238,7 +277,11 @@ export default function PdfViewer({
         const canvas = canvasRef.current;
         if (!canvas) throw new Error("PDF page canvas is unavailable.");
         const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-        const viewport = pdfPage.getViewport({ scale: zoom * pixelRatio, rotation });
+        const unscaledViewport = pdfPage.getViewport({ scale: 1, rotation });
+        // Treat 100% as fit-to-width. Zoom then scales from that reliable base,
+        // so narrow mobile viewports never receive a clipped off-screen canvas.
+        const fitScale = Math.min(1, Math.max(0.35, (stageWidth - 36) / unscaledViewport.width));
+        const viewport = pdfPage.getViewport({ scale: fitScale * zoom * pixelRatio, rotation });
         canvas.width = Math.max(1, Math.ceil(viewport.width));
         canvas.height = Math.max(1, Math.ceil(viewport.height));
         canvas.style.width = Math.ceil(viewport.width / pixelRatio) + "px";
@@ -255,9 +298,12 @@ export default function PdfViewer({
         if (!context) throw new Error("PDF page canvas context is unavailable.");
         context.fillStyle = "#ffffff";
         context.fillRect(0, 0, canvas.width, canvas.height);
-        task = pdfPage.render({ canvasContext: context, viewport });
+        task = pdfPage.render({ canvasContext: context, viewport, background: "#ffffff" });
         await task.promise;
-        if (!cancelled) setRendering(false);
+        if (!cancelled) {
+          setRendering(false);
+          setError("");
+        }
       } catch (reason) {
         if (cancelled || (reason as { name?: string })?.name === "RenderingCancelledException") return;
         console.error("StudySpace PDF page render failed.", reason);
@@ -267,7 +313,7 @@ export default function PdfViewer({
     };
     void renderPage();
     return () => { cancelled = true; task?.cancel(); };
-  }, [documentProxy, page, zoom, rotation]);
+  }, [documentProxy, page, zoom, rotation, stageWidth, nativeViewer]);
 
   useEffect(() => {
     const canvas = overlayRef.current;
@@ -475,10 +521,7 @@ export default function PdfViewer({
     window.setTimeout(()=>URL.revokeObjectURL(url),1500);
   }
   function fitWidth() {
-    const pageCanvas=canvasRef.current, stage=stageRef.current;
-    if(!pageCanvas||!stage) return;
-    const baseWidth=pageCanvas.clientWidth/zoom;
-    if(baseWidth>0) setZoom(Math.max(.5,Math.min(2.5,(stage.clientWidth-32)/baseWidth*zoom)));
+    setZoom(1);
   }
   async function submitToTeacher() {
     setSaveState("saving");
@@ -498,8 +541,14 @@ export default function PdfViewer({
           <button type="button" onClick={() => setZoom(value=>Math.max(.55,Math.round((value-.1)*10)/10))} disabled={zoom<=.55} aria-label="Zoom out"><ZoomOut size={15}/></button>
           <span>{Math.round(zoom*100)}%</span>
           <button type="button" onClick={() => setZoom(value=>Math.min(2.5,Math.round((value+.1)*10)/10))} disabled={zoom>=2.5} aria-label="Zoom in"><ZoomIn size={15}/></button>
-          <button type="button" onClick={fitWidth} aria-label="Fit width">Fit</button>
+          <button type="button" onClick={fitWidth} aria-label="Fit width">Fit width</button>
           <button type="button" onClick={()=>setRotation(value=>(value+90)%360)} aria-label="Rotate page">↻</button>
+          <button type="button" className={nativeViewer ? "active" : ""} aria-pressed={nativeViewer}
+            onClick={() => setNativeViewer(value => !value)}
+            disabled={!nativePdfUrl}
+            aria-label={nativeViewer ? "Return to Study Space reader" : "Use browser PDF view"}>
+            <FileText size={14}/><span>{nativeViewer ? "Study Space view" : "Browser view"}</span>
+          </button>
         </div>
         <div className="pdf-reader-save">
           <span className={"pdf-reader-save-state "+(saveState==="saved"||saveState==="submitted"?"is-saved":"")}>{saveState==="saving"?"Saving…":saveState==="offline"?"Offline copy":saveState==="submitted"?"Submitted":"Saved"}</span>
@@ -533,15 +582,23 @@ export default function PdfViewer({
       </aside>
       <div className="pdf-viewer-stage" ref={stageRef}>
         {loading&&<p className="pdf-viewer-message">Opening document…</p>}
-        {error&&<p className="pdf-viewer-message" role="alert">{error}</p>}
-        {!error&&<div className="pdf-page-shell">
-          <canvas ref={canvasRef} aria-label={"PDF page "+page}/>
-          <canvas ref={overlayRef} className={"pdf-annotation-layer "+(drawingTool?"is-drawing":"")} aria-label="PDF annotation layer"
-            style={{pointerEvents:drawingTool?"auto":tool==="text"?"auto":"none"}}
-            onPointerDown={event=>{if(tool==="text"){addTextMark("text",event);return;}onPointerDown(event);}}
-            onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}/>
-        </div>}
-        {rendering&&!loading&&<span className="pdf-render-status">Rendering page…</span>}
+        {nativeViewer && nativePdfUrl ? (
+          <iframe className="pdf-native-fallback" src={nativePdfUrl} title={"Browser PDF view: "+fileName}/>
+        ) : <>
+          {error&&<div className="pdf-viewer-message pdf-viewer-error" role="alert">
+            <strong>Study Space could not render this page.</strong>
+            <span>{error}</span>
+            <button type="button" onClick={() => setNativeViewer(true)}>Open in browser PDF view</button>
+          </div>}
+          {!error&&<div className="pdf-page-shell">
+            <canvas ref={canvasRef} aria-label={"PDF page "+page}/>
+            <canvas ref={overlayRef} className={"pdf-annotation-layer "+(drawingTool?"is-drawing":"")} aria-label="PDF annotation layer"
+              style={{pointerEvents:drawingTool?"auto":tool==="text"?"auto":"none"}}
+              onPointerDown={event=>{if(tool==="text"){addTextMark("text",event);return;}onPointerDown(event);}}
+              onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}/>
+          </div>}
+          {rendering&&!loading&&<span className="pdf-render-status">Rendering page…</span>}
+        </>}
         {notice&&<div className="pdf-reader-notice" role="status">{notice}</div>}
       </div>
       {showFillPanel&&<aside className="pdf-fill-panel">

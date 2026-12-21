@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { BookOpen, FileSpreadsheet, FileText, Image as ImageIcon, Presentation } from "lucide-react";
 import "./ViewerTools.css";
 
 type Theme = "paper" | "sepia" | "night";
-type Props = { resumeKey: string; kind: string; children: ReactNode };
+type Props = { resumeKey: string; kind: string; title?: string; children: ReactNode };
+
+const KIND_NAMES: Record<string, string> = { pdf: "PDF", word: "WORD DOCUMENT", powerpoint: "PRESENTATION", workbook: "WORKBOOK", table: "SPREADSHEET", slides: "SLIDE PREVIEW", image: "IMAGE", text: "TEXT DOCUMENT" };
+const kindName = (kind: string) => KIND_NAMES[kind] || "STUDY MATERIAL";
+const kindIcon = (kind: string) => kind === "powerpoint" || kind === "slides" ? Presentation : kind === "workbook" || kind === "table" ? FileSpreadsheet : kind === "image" ? ImageIcon : kind === "pdf" || kind === "word" ? FileText : BookOpen;
 const THEMES: Theme[] = ["paper", "sepia", "night"];
 const read = (key: string, fallback: string) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
 const write = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } };
 
 /** Shared reading tools for document previews, without replacing the native PDF or slide controls. */
-export default function ViewerTools({ resumeKey, kind, children }: Props) {
+export default function ViewerTools({ resumeKey, kind, title, children }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const savedTheme = read("studyspace-viewer-theme", "paper") as Theme;
   const [theme, setTheme] = useState<Theme>(THEMES.includes(savedTheme) ? savedTheme : "paper");
@@ -17,6 +22,7 @@ export default function ViewerTools({ resumeKey, kind, children }: Props) {
   const [resumed, setResumed] = useState(false);
   const canZoom = ["word", "image", "text", "table", "workbook", "slides"].includes(kind);
   const ownScroll = kind === "pdf" || kind === "powerpoint";
+  const KindIcon = kindIcon(kind);
   const storeKey = "studyspace-viewer-pos:" + resumeKey;
 
   useEffect(() => write("studyspace-viewer-theme", theme), [theme]);
@@ -58,6 +64,14 @@ export default function ViewerTools({ resumeKey, kind, children }: Props) {
   }, [canZoom]);
 
   return <div className={"viewer-tools viewer-tools-" + theme + (ownScroll ? " viewer-tools-own" : "")}>
+    <header className="viewer-tools-header">
+      <div className="viewer-tools-file-icon"><KindIcon size={19}/></div>
+      <div className="viewer-tools-file-copy">
+        <span>STUDY SPACE · READING ROOM</span>
+        <strong title={title || kindName(kind)}>{title || kindName(kind)}</strong>
+      </div>
+      <span className="viewer-tools-kind">{kindName(kind)}</span>
+    </header>
     <div className="viewer-tools-bar" role="toolbar" aria-label="Reading tools">
       <div className="viewer-tools-group" role="group" aria-label="Page colour">
         {THEMES.map(name => <button key={name} type="button" aria-pressed={theme === name} onClick={() => setTheme(name)}>{name[0].toUpperCase() + name.slice(1)}</button>)}

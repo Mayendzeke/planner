@@ -333,6 +333,19 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('.pdf-reader-page-controls input')?.value === "3", undefined, { timeout: 10_000 });
     await assertPdfPageRendered(3);
     assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "The preview must keep the library page from scrolling behind it.");
+    // Verify that the reader fits a narrow phone viewport, then exercise its native-browser fallback.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => {
+      const stage = document.querySelector(".pdf-viewer-stage");
+      const canvas = document.querySelector(".pdf-viewer canvas[aria-label='PDF page 3']");
+      return Boolean(stage && canvas && stage.clientWidth > 160 && canvas.clientWidth <= stage.clientWidth + 2);
+    }, undefined, { timeout: 20_000 });
+    await page.getByRole("button", { name: "Use browser PDF view", exact: true }).click();
+    await page.locator(".pdf-native-fallback").waitFor({ state: "visible", timeout: 10_000 });
+    assert.ok((await page.locator(".pdf-native-fallback").getAttribute("src"))?.startsWith("blob:"), "The alternate PDF view must use the original local file bytes.");
+    await page.getByRole("button", { name: "Return to Study Space reader", exact: true }).click();
+    await page.locator(".pdf-viewer canvas[aria-label='PDF page 3']").waitFor({ state: "visible" });
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.getByRole("button", { name: "Close preview", exact: true }).click();
     assert.equal(await page.evaluate(() => document.body.style.overflow), "", "Closing the preview must restore background scrolling.");
 
