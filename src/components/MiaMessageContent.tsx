@@ -1,4 +1,4 @@
-import { createElement, useState, type ReactNode } from "react";
+import { createElement, useId, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 
 function inlineParts(value: string): ReactNode[] {
@@ -60,8 +60,121 @@ function tableCells(line: string): string[] {
   return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(cell => cell.trim());
 }
 
+type MiaFlowNode = { id: string; label: string };
+
+function parseFlowchart(source: string): { nodes: MiaFlowNode[]; edges: Array<[string, string]> } | null {
+  const lines = source.replace(/\r\n?/g, "\n").split("\n").map(line => line.trim()).filter(Boolean);
+  if (!/^(?:flowchart|graph)\s+TD$/i.test(lines[0] || "")) return null;
+  const nodes = new Map<string, MiaFlowNode>();
+  const edges: Array<[string, string]> = [];
+  const addNode = (part: string): MiaFlowNode | null => {
+    const match = part.trim().match(/^([A-Za-z][\w-]*)(?:\[([^\]]+)\]|\{([^}]+)\})?$/);
+    if (!match) return null;
+    const node = { id: match[1], label: (match[2] ?? match[3] ?? match[1]).trim().slice(0, 90) };
+    if (!nodes.has(node.id) && nodes.size < 7) nodes.set(node.id, node);
+    return nodes.get(node.id) ?? null;
+  };
+
+  for (const line of lines.slice(1)) {
+    if (line.startsWith("%%") || line.startsWith("classDef ") || line.startsWith("style ")) continue;
+    const edge = line.match(/^(.+?)\s*-->\s*(.+)$/);
+    if (edge) {
+      const from = addNode(edge[1]);
+      const to = addNode(edge[2]);
+      if (from && to && from.id !== to.id && edges.length < 8) edges.push([from.id, to.id]);
+    } else {
+      addNode(line);
+    }
+  }
+  return nodes.size >= 2 && edges.length ? { nodes: [...nodes.values()], edges } : null;
+}
+
+function wrapFlowLabel(label: string): string[] {
+  const words = label.split(/\s+/);
+  const rows: string[] = [];
+  let current = "";
+  for (const word of words) {
+    const next = current ? current + " " + word : word;
+    if (next.length > 42 && current) {
+      rows.push(current);
+      current = word;
+    } else current = next;
+  }
+  if (current) rows.push(current);
+  return rows.slice(0, 2);
+}
+
+function MiaFlowchart({ nodes, edges }: { nodes: MiaFlowNode[]; edges: Array<[string, string]> }) {
+  const unique = useId().replace(/:/g, "");
+  const gradientId = "mia-flow-gradient-" + unique;
+  const arrowId = "mia-flow-arrow-" + unique;
+  const width = 640;
+  const nodeHeight = 64;
+  const rowGap = 42;
+  const top = 22;
+  const height = top * 2 + nodes.length * (nodeHeight + rowGap) - rowGap;
+  const indexById = new Map(nodes.map((node, index) => [node.id, index]));
+
+  return createElement("div", { className: "mia-flowchart-wrap" },
+    createElement("div", { className: "mia-flowchart-caption" }, "VISUAL LEARNING MAP"),
+    createElement("svg", {
+      className: "mia-flowchart",
+      role: "img",
+      "aria-label": "Visual flowchart explaining the learning concept",
+      viewBox: "0 0 " + width + " " + height,
+      width: "100%",
+      height,
+      preserveAspectRatio: "xMidYMin meet",
+    },
+      createElement("defs", null,
+        createElement("linearGradient", { id: gradientId, x1: "0", y1: "0", x2: "1", y2: "1" },
+          createElement("stop", { offset: "0%", stopColor: "#213B60" }),
+          createElement("stop", { offset: "100%", stopColor: "#122945" })
+        ),
+        createElement("marker", { id: arrowId, viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" },
+          createElement("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: "#B9AEFF" })
+        )
+      ),
+      ...edges.map(([from, to], edgeIndex) => {
+        const fromIndex = indexById.get(from);
+        const toIndex = indexById.get(to);
+        if (fromIndex === undefined || toIndex === undefined || toIndex <= fromIndex) return null;
+        const center = width / 2;
+        const y1 = top + fromIndex * (nodeHeight + rowGap) + nodeHeight;
+        const y2 = top + toIndex * (nodeHeight + rowGap) - 7;
+        return createElement("path", {
+          key: "edge-" + edgeIndex,
+          d: "M " + center + " " + y1 + " V " + y2,
+          fill: "none",
+          stroke: "#8F83DB",
+          strokeWidth: 2.5,
+          strokeLinecap: "round",
+          markerEnd: "url(#" + arrowId + ")",
+          opacity: .9,
+        });
+      }),
+      ...nodes.map((node, index) => {
+        const x = 50;
+        const y = top + index * (nodeHeight + rowGap);
+        const labelRows = wrapFlowLabel(node.label);
+        return createElement("g", { key: node.id },
+          createElement("rect", { x, y, width: width - 100, height: nodeHeight, rx: 15, fill: "url(#" + gradientId + ")", stroke: "#8F83DB", strokeOpacity: .62, strokeWidth: 1.4 }),
+          createElement("text", { x: width / 2, y: y + (labelRows.length === 1 ? 39 : 28), textAnchor: "middle", fill: "#F1F4FB", fontSize: 15, fontWeight: 650, fontFamily: "system-ui, sans-serif" },
+            ...labelRows.map((row, rowIndex) => createElement("tspan", { key: rowIndex, x: width / 2, dy: rowIndex === 0 ? 0 : 18 }, row))
+          ),
+          createElement("text", { x: x + 17, y: y + 20, fill: "#BDB4FF", fontSize: 9, fontWeight: 800, letterSpacing: 1.1 }, String(index + 1).padStart(2, "0"))
+        );
+      })
+    )
+  );
+}
+
 function MiaCodeBlock({ code, language }: { code: string; language: string }) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  if (language.toLowerCase() === "flowchart" || language.toLowerCase() === "mermaid") {
+    const visual = parseFlowchart(code);
+    if (visual) return createElement(MiaFlowchart, visual);
+  }
 
   async function copyCode() {
     try {
