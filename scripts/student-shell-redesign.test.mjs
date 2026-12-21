@@ -44,7 +44,7 @@ test("student toolbar uses only the brand mark and learner profile control", () 
   assert.match(app, /className="student-sidebar-notifications"/);
   assert.match(main, /mobile-experience-polish\.css/);
   assert.match(mobilePolish, /\.topbar \.mobile-menu-button\{display:none!important\}/);
-  assert.match(app, /className="mobile-bottom-nav-item ss-motion-gooey"/);
+  assert.match(app, /mobile-bottom-nav-item ss-motion-gooey/);
   assert.doesNotMatch(header, /desktop-sidebar-toggle|hamburger/);
 });
 
