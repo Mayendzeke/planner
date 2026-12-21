@@ -838,7 +838,7 @@ async function main() {
     assert.equal(await moreTools.getAttribute("aria-expanded"), "true", "The additional study tools should open accessibly.");
     assert.ok(await page.locator(".mia-additional-option").count() >= 8, "The expandable area should retain the full specialist learning toolkit.");
     assert.equal(await page.locator(".mia-composer").isVisible(), true, "The message composer must stay anchored and visible on mobile.");
-    assert.equal(await page.locator(".mia-footnote").isVisible(), true, "The composer guidance must remain visible below the input.");
+    assert.equal(await page.locator(".mia-footnote").isVisible(), false, "Mobile MIΛ should keep the composer free of extra helper text.");
     const miaInput = page.locator(".mia-composer textarea");
     const idleComposerHeight = await miaInput.evaluate(element => element.getBoundingClientRect().height);
     await miaInput.fill("First line of a study question\\nSecond line with more detail\\nThird line to exercise the expanding composer.");
