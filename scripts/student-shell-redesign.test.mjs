@@ -20,7 +20,9 @@ test("desktop sidebar keeps one clear collapse control and a spaced icon rail", 
   assert.match(app, /sidebar-panel-icon is-expanded/);
   assert.doesNotMatch(app, /desktop-sidebar-reopen/);
   assert.doesNotMatch(app, /desktop-sidebar-footer-toggle/);
-  assert.match(sidebarPolish, /app-shell-sidebar-collapsed:not\(\.app-shell-mia\).*?\.desktop-sidebar-toggle\s*\{[\s\S]*?display:grid!important/s);
+  assert.ok(sidebar.includes('className="desktop-sidebar-toggle"'));
+  assert.ok(sidebar.includes("sidebar-panel-icon is-expanded"));
+  assert.ok(sidebar.includes("<PanelLeftClose size={18}"));
   assert.match(sidebarPolish, /\.nav-item\s*\{[\s\S]*?width:46px!important[\s\S]*?height:46px!important/s);
   assert.match(sidebarPolish, /\.nav-item>svg\s*\{[\s\S]*?width:20px!important[\s\S]*?height:20px!important/s);
   assert.match(sidebarPolish, /\.nav-group\s*\{[\s\S]*?gap:8px!important/s);
