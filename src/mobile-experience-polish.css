@@ -167,3 +167,24 @@
   .app-shell-mia .mia-footnote.mia-mobile-hidden{display:none!important}
   .app-shell-mia .mia-history-empty{font-size:9px!important;line-height:1.25!important;padding:8px 10px!important}
 }
+
+
+/* MIΛ owns a later-loaded viewport stylesheet; use a stronger selector to keep the tiny history scrollbar visible. */
+@media(max-width:760px){
+  .app-shell-mia .mia-history-drawer .mia-history-list{
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    scrollbar-width:thin!important;
+    scrollbar-color:rgba(146,125,245,.48) transparent!important;
+  }
+  .app-shell-mia .mia-history-drawer .mia-history-list::-webkit-scrollbar{
+    display:block!important;
+    width:4px!important;
+    height:4px!important;
+  }
+  .app-shell-mia .mia-history-drawer .mia-history-list::-webkit-scrollbar-track{background:transparent!important}
+  .app-shell-mia .mia-history-drawer .mia-history-list::-webkit-scrollbar-thumb{
+    border-radius:9px!important;
+    background:rgba(146,125,245,.48)!important;
+  }
+}
