@@ -233,3 +233,173 @@
 :root[data-theme="dark"] .mia-render-error-mark .brand-logo-image{
   display:block;width:34px;height:34px;object-fit:contain;
 }
+
+
+
+/* Family-wide 3D control and icon finish — consistent across every Student area. */
+:root[data-theme="dark"] .app-shell :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,textarea
+){
+  color:#F3F6FC!important;
+  background:linear-gradient(145deg,#0B1E38,#112744)!important;
+  border:1px solid rgba(217,225,239,.2)!important;
+  border-radius:11px;
+  box-shadow:inset 3px 3px 9px rgba(0,0,0,.3),inset -2px -2px 8px rgba(255,255,255,.025)!important;
+  caret-color:#70D7B6;
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+:root[data-theme="dark"] .app-shell :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,textarea
+)::placeholder{color:#9EB0C9!important;opacity:1}
+:root[data-theme="dark"] .app-shell :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,textarea
+):focus{
+  outline:none!important;
+  border-color:rgba(169,154,251,.72)!important;
+  box-shadow:0 0 0 3px rgba(169,154,251,.12),inset 3px 3px 9px rgba(0,0,0,.23)!important;
+}
+:root[data-theme="dark"] .app-shell :where(input[type="checkbox"],input[type="radio"],input[type="range"]){accent-color:#A99AFB}
+:root[data-theme="dark"] .app-shell :where(option){background:#102343;color:#F3F6FC}
+:root[data-theme="dark"] .app-shell :where(button,a):focus-visible{outline:3px solid rgba(169,154,251,.82);outline-offset:2px}
+
+/* Tactile icon wells: icons read as real controls, not flat glyphs. */
+:root[data-theme="dark"] .app-shell :where(
+  .stat-icon,.session-icon,.note-icon,.empty-icon,.subject-icon,.dashboard-shortcut-icon,
+  .mia-help-option-icon,.mia-start-mark,.mia-message-avatar,.mia-brand-mark,.quick-icon,
+  .settings-symbol,.profile-avatar,.notification-icon
+){
+  border:1px solid rgba(217,225,239,.15);
+  background:linear-gradient(145deg,#1D3A5F,#112744)!important;
+  box-shadow:0 8px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.11),inset 0 -2px 3px rgba(0,0,0,.2)!important;
+}
+:root[data-theme="dark"] .app-shell :where(
+  .icon-button,.desktop-sidebar-toggle,.desktop-sidebar-reopen,.mobile-menu-button,
+  .mia-navigation-menu,.mia-sidebar-collapse,.mia-history-item-actions button,
+  .mia-attach-button,.mia-send-button,.mia-more-tools-toggle
+){
+  border:1px solid rgba(217,225,239,.17)!important;
+  border-radius:11px;
+  color:#E8EEF8;
+  background:linear-gradient(145deg,#1B385B,#102440)!important;
+  box-shadow:0 7px 16px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.085),inset 0 -2px 3px rgba(0,0,0,.17)!important;
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease;
+}
+:root[data-theme="dark"] .app-shell :where(
+  .icon-button,.desktop-sidebar-toggle,.desktop-sidebar-reopen,.mobile-menu-button,
+  .mia-navigation-menu,.mia-sidebar-collapse,.mia-history-item-actions button,
+  .mia-attach-button,.mia-send-button,.mia-more-tools-toggle
+):hover{
+  border-color:rgba(169,154,251,.44)!important;color:#DCD5FF;
+  box-shadow:0 10px 20px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+:root[data-theme="dark"] .app-shell :where(
+  .icon-button,.desktop-sidebar-toggle,.desktop-sidebar-reopen,.mobile-menu-button,
+  .mia-navigation-menu,.mia-sidebar-collapse,.mia-history-item-actions button,
+  .mia-attach-button,.mia-send-button,.mia-more-tools-toggle
+):active{
+  transform:translateY(1px) scale(.975);
+  box-shadow:inset 3px 3px 7px rgba(0,0,0,.3),inset -2px -2px 6px rgba(255,255,255,.025)!important;
+}
+:root[data-theme="dark"] .app-shell .primary-button{
+  color:#111C35!important;
+  background:linear-gradient(145deg,#B8ACFF,#8979EE)!important;
+  border:1px solid rgba(221,215,255,.38)!important;
+  box-shadow:0 10px 20px rgba(76,58,168,.25),inset 0 1px 0 rgba(255,255,255,.58),inset 0 -2px 3px rgba(55,43,123,.22)!important;
+}
+:root[data-theme="dark"] .app-shell .secondary-button{
+  color:#E9EEF8!important;
+  background:linear-gradient(145deg,#193456,#102440)!important;
+  border:1px solid rgba(217,225,239,.17)!important;
+  box-shadow:0 7px 16px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.075),inset 0 -2px 3px rgba(0,0,0,.15)!important;
+}
+:root[data-theme="dark"] .app-shell .primary-button:active,
+:root[data-theme="dark"] .app-shell .secondary-button:active{
+  transform:translateY(1px) scale(.985);
+  box-shadow:inset 3px 3px 8px rgba(0,0,0,.24),inset -2px -2px 6px rgba(255,255,255,.025)!important;
+}
+:root[data-theme="dark"] .app-shell :where(.stat-icon,.session-icon,.note-icon,.empty-icon,.subject-icon,.dashboard-shortcut-icon,.mia-help-option-icon) svg{
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.2));
+}
+:root[data-theme="dark"] .app-shell .mia-composer{
+  border:1px solid rgba(217,225,239,.19)!important;
+  border-radius:18px!important;
+  background:linear-gradient(145deg,#132B49,#0D203B)!important;
+  box-shadow:0 12px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 3px rgba(0,0,0,.2)!important;
+}
+:root[data-theme="dark"] .app-shell .mia-composer textarea{
+  background:linear-gradient(145deg,#091A32,#0F2340)!important;
+  border-color:rgba(217,225,239,.12)!important;
+  box-shadow:inset 3px 3px 9px rgba(0,0,0,.3),inset -2px -2px 8px rgba(255,255,255,.025)!important;
+}
+:root[data-theme="dark"] .app-shell :where(.mia-history-search,.search-box){
+  border:1px solid rgba(217,225,239,.17);
+  background:linear-gradient(145deg,#091B34,#102541);
+  box-shadow:inset 3px 3px 9px rgba(0,0,0,.26),inset -2px -2px 8px rgba(255,255,255,.02);
+}
+:root[data-theme="dark"] .app-shell .mia-featured-option,
+:root[data-theme="dark"] .app-shell .mia-additional-option,
+:root[data-theme="dark"] .app-shell .mia-more-tools-toggle{
+  border-color:rgba(217,225,239,.17)!important;
+  background:linear-gradient(145deg,#183454,#102541)!important;
+  box-shadow:0 10px 22px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.075),inset 0 -1px 0 rgba(0,0,0,.17)!important;
+}
+:root[data-theme="dark"] .app-shell .mia-history-item.is-current{
+  border-color:rgba(169,154,251,.34)!important;
+  background:linear-gradient(105deg,rgba(169,154,251,.18),rgba(112,215,182,.06))!important;
+  box-shadow:inset 3px 0 0 #A99AFB,0 7px 18px rgba(0,0,0,.18)!important;
+}
+@media(hover:hover) and (pointer:fine){
+  :root[data-theme="dark"] .app-shell :where(.stat-card,.settings-card,.focus-panel,.week-panel,.subject-card,.dashboard-shortcut-card):hover{
+    border-color:rgba(169,154,251,.3);
+    box-shadow:0 20px 42px rgba(0,0,0,.29),inset 0 1px 0 rgba(255,255,255,.09);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-theme="dark"] .app-shell :where(input,select,textarea,button){transition:none!important}
+}
+
+
+/* Crisp rendering pass for every Student page.
+   Keep the Monitor-style depth in gradients, borders and inset shadows, but
+   avoid frosted-glass compositing that can soften text and fine icon edges. */
+:root[data-theme="dark"] .app-shell :where(*){
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+:root[data-theme="dark"] .app-shell :where(.glass-panel,.student-access-card,.onboarding-card){
+  background:linear-gradient(145deg,#162D4C,#102440)!important;
+  border-color:rgba(217,225,239,.17)!important;
+  box-shadow:0 16px 34px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07),inset 0 -2px 3px rgba(0,0,0,.16)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.main-area>.topbar{
+  background:linear-gradient(180deg,#152F50,#0C203B)!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav{
+  background:linear-gradient(180deg,#172F4D,#0D203A)!important;
+  box-shadow:0 -10px 28px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .profile-setup-overlay{
+  background:rgba(4,12,25,.78)!important;
+}
+
+/* Page swaps fade cleanly without moving/clipping the full text layer.
+   Component-level card, icon, progress and success motion remains enabled. */
+@keyframes student-page-crisp-enter{
+  from{opacity:.9}
+  to{opacity:1}
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .page-content{
+  animation:student-page-crisp-enter 180ms ease-out both!important;
+  transform:none!important;
+  clip-path:none!important;
+  will-change:auto!important;
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .page-content{
+    animation:none!important;
+  }
+}

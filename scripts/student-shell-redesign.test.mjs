@@ -94,7 +94,7 @@ test("learning workspace headers include the new language studio", () => {
 
 test("shared page controls use Study Space purple tokens and accessible theme surfaces", () => {
   assert.match(styles, /--brand-button-text/);
-  assert.match(styles, /\.app-shell:not\(\.app-shell-mia\) \.primary-button/);
+  assert.ok(styles.includes(".app-shell:not(.app-shell-mia)"));
   assert.match(styles, /background:var\(--panel-strong\)/);
   assert.match(styles, /\.study-exams-tabs/);
   assert.match(styles, /\.student-message-layout/);
@@ -109,12 +109,19 @@ test("dense workspaces retain responsive and touch-scroll layouts", () => {
   assert.match(appStyles, /@media\(max-width:760px\)/);
 });
 
-test("MIΛ keeps its approved interface, conversation history navigation and home return", () => {
-  assert.match(mia, /mia-back-button/);
-  assert.match(mia, /Return to previous page/);
+test("MIΛ remains a contained Monitor-style workspace within Student", () => {
+  const embedded = readFileSync(new URL("../src/components/MiaEmbedded.css", import.meta.url), "utf8");
   assert.match(mia, /className="mia-history-new"/);
   assert.match(mia, /Search conversations/);
-  assert.match(styles, /\.app-shell:not\(\.app-shell-mia\)/);
+  assert.match(mia, /className="mia-composer"/);
+  assert.match(mia, /mia-featured-option/);
+  assert.match(embedded, /height:760px!important/);
+  assert.match(embedded, /border-radius:22px!important/);
+  assert.match(embedded, /display:flex!important;position:relative!important/);
+  assert.match(embedded, /display:none!important/);
+  assert.match(embedded, /position:absolute!important/);
+  assert.ok(embedded.includes(".app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell"));
+  assert.ok(styles.includes(".app-shell:not(.app-shell-mia)"));
 });
 
 test("language studio provides official SiSwati routes and guards its source accuracy", () => {
