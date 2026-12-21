@@ -15,7 +15,7 @@ test("desktop sidebar keeps one clear collapse control and a spaced icon rail", 
   assert.match(app, /studyspace-sidebar-collapsed/);
   assert.match(app, /className="desktop-sidebar-toggle"/);
   assert.match(app, /aria-expanded=\{!sidebarCollapsed\}/);
-  assert.match(app, /sidebarCollapsed \\? "Expand left navigation" : "Collapse left navigation"/);
+  assert.match(app, /sidebarCollapsed \? "Expand left navigation" : "Collapse left navigation"/);
   assert.match(app, /setSidebarCollapsed\(value => !value\)/);
   assert.match(app, /PanelLeftOpen/);
   assert.match(app, /PanelLeftClose/);
