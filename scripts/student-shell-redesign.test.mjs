@@ -128,8 +128,9 @@ test("MIΛ fills the viewport with a permanent companion rail and one system men
   assert.match(viewport, /font-size:14px!important/);
   assert.match(viewport, /overflow-y:auto!important/);
   assert.match(viewport, /\.app-shell-mia\.app-shell-sidebar-collapsed>\.sidebar \.desktop-sidebar-toggle\{[\s\S]*?display:grid!important/);
-  assert.match(viewport, /\.app-shell-mia>\.main-area\.main-area-mia\{[\s\S]*?left:284px!important/);
-  assert.match(viewport, /\.app-shell-mia\.app-shell-sidebar-collapsed>\.main-area\.main-area-mia\{[\s\S]*?left:112px!important/);
+  assert.match(viewport, /Desktop placement belongs to the Student app grid/);
+  assert.match(viewport, /\.app-shell-mia > \.main-area\.main-area-mia\{[\s\S]*?position:relative!important[\s\S]*?grid-column:2!important/);
+  assert.match(viewport, /\.app-shell-mia\.app-shell-sidebar-collapsed>\.main-area\.main-area-mia\{\s*left:auto!important/);
   assert.match(viewport, /transition:left 420ms/);
   assert.ok(app.includes('{page !== "MIΛ" && (\n      <header className="topbar"'));
   assert.match(viewport, /display:none!important/);
