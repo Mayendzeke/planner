@@ -6,6 +6,7 @@ const app = readFileSync("src/App.tsx", "utf8");
 const main = readFileSync("src/main.tsx", "utf8");
 const rounded = readFileSync("src/student-rounded-ui.css", "utf8");
 const embedded = readFileSync("src/components/MiaEmbedded.css", "utf8");
+const miaViewport = readFileSync("src/components/MiaViewportPolish.css", "utf8");
 const browserSmoke = readFileSync("scripts/student-browser-smoke.mjs", "utf8");
 
 test("MIΛ does not render the duplicate Student global toolbar", () => {
@@ -37,5 +38,8 @@ test("cards, controls, forms and MIΛ conversation bubbles use rounded corners",
   assert.match(rounded, /select/);
   assert.match(rounded, /\.mia-message-bubble\{\s*border-radius:16px!important/);
   assert.match(rounded, /\.mia-studio-shell\{\s*border-radius:var\(--ss-radius-shell\)!important/);
-  assert.match(rounded, /\.mia-history-drawer\{\s*border-radius:0 0 0 16px!important/);
+  assert.match(miaViewport, /\.mia-studio-shell\{[\s\S]*?border-radius:22px!important/);
+  assert.match(miaViewport, /\.mia-header\{[\s\S]*?border-radius:21px 21px 0 0!important/);
+  assert.match(miaViewport, /font-size:14px!important/);
+  assert.match(miaViewport, /overflow:hidden!important/);
 });
