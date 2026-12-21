@@ -1300,3 +1300,201 @@
   .app-shell-mia .mia-guided-followup{transition:none!important}
   .app-shell-mia .mia-guided-followup:hover{transform:none!important}
 }
+
+
+/* MIΛ teaching controls: discreet, tactile and readable on every viewport. */
+.app-shell-mia .mia-teaching-mode{
+  display:flex!important;
+  align-items:center!important;
+  flex:0 0 auto!important;
+  gap:8px!important;
+  margin-left:auto!important;
+  min-width:0!important;
+}
+.app-shell-mia .mia-teaching-mode>span{
+  color:#9DB2CD!important;
+  font-size:8px!important;
+  line-height:1!important;
+  font-weight:850!important;
+  letter-spacing:.1em!important;
+  white-space:nowrap!important;
+}
+.app-shell-mia .mia-teaching-mode-select{
+  min-width:136px!important;
+  min-height:30px!important;
+  padding:5px 27px 5px 10px!important;
+  border:1px solid rgba(185,174,255,.25)!important;
+  border-radius:10px!important;
+  color:#E8E4FF!important;
+  background:linear-gradient(145deg,#1A3455,#102541)!important;
+  box-shadow:0 5px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.06)!important;
+  font-size:9px!important;
+  font-weight:750!important;
+  outline:none!important;
+}
+.app-shell-mia .mia-teaching-mode-select:focus-visible{
+  outline:2px solid #B9AEFF!important;
+  outline-offset:2px!important;
+}
+.app-shell-mia .mia-mic-button,
+.app-shell-mia .mia-speak-answer{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:6px!important;
+  border:1px solid rgba(217,225,239,.16)!important;
+  border-radius:12px!important;
+  color:#D8E3F1!important;
+  background:linear-gradient(145deg,#1A3556,#102440)!important;
+  box-shadow:0 7px 15px rgba(0,0,0,.21),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  cursor:pointer!important;
+}
+.app-shell-mia .mia-mic-button{
+  flex:0 0 42px!important;
+  width:42px!important;
+  height:42px!important;
+}
+.app-shell-mia .mia-mic-button.is-listening{
+  color:#14273D!important;
+  border-color:rgba(112,215,182,.65)!important;
+  background:linear-gradient(145deg,#9AE5D0,#61BDA6)!important;
+  box-shadow:0 0 0 4px rgba(112,215,182,.12),0 8px 18px rgba(0,0,0,.2)!important;
+  animation:mia-mic-pulse 1.5s ease-in-out infinite!important;
+}
+.app-shell-mia .mia-speak-answer{
+  min-height:27px!important;
+  padding:4px 8px!important;
+  border-color:transparent!important;
+  color:#A9BCD4!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  font-size:9px!important;
+  font-weight:750!important;
+}
+.app-shell-mia .mia-speak-answer:hover,
+.app-shell-mia .mia-speak-answer:focus-visible{
+  border-color:rgba(217,225,239,.15)!important;
+  color:#E5DEFF!important;
+  background:linear-gradient(145deg,#193456,#102440)!important;
+}
+.app-shell-mia .mia-voice-notice{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:10px!important;
+  width:min(900px,calc(100% - 34px))!important;
+  margin:6px auto 0!important;
+  padding:8px 11px!important;
+  border:1px solid rgba(185,174,255,.2)!important;
+  border-radius:10px!important;
+  color:#D9DFF0!important;
+  background:rgba(169,154,251,.08)!important;
+  font-size:9px!important;
+  line-height:1.5!important;
+}
+.app-shell-mia .mia-voice-notice button{
+  display:grid!important;
+  flex:0 0 25px!important;
+  width:25px!important;
+  height:25px!important;
+  place-items:center!important;
+  border:1px solid rgba(217,225,239,.14)!important;
+  border-radius:8px!important;
+  color:#E8E4FF!important;
+  background:linear-gradient(145deg,#1A3556,#102440)!important;
+}
+@keyframes mia-mic-pulse{
+  0%,100%{box-shadow:0 0 0 3px rgba(112,215,182,.1),0 8px 18px rgba(0,0,0,.2)}
+  50%{box-shadow:0 0 0 7px rgba(112,215,182,.04),0 8px 18px rgba(0,0,0,.2)}
+}
+
+/* A small native SVG diagram is easier to read and cheaper than an image API. */
+.app-shell-mia .mia-flowchart-wrap{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:13px!important;
+  overflow:hidden!important;
+  border:1px solid rgba(169,154,251,.2)!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,#102744,#0A1B32)!important;
+  box-shadow:0 9px 20px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.05)!important;
+}
+.app-shell-mia .mia-flowchart-caption{
+  color:#B9AEFF!important;
+  font-size:8px!important;
+  line-height:1.2!important;
+  letter-spacing:.15em!important;
+  font-weight:850!important;
+}
+.app-shell-mia .mia-flowchart{
+  display:block!important;
+  width:100%!important;
+  max-width:640px!important;
+  height:auto!important;
+  max-height:560px!important;
+  margin:0 auto!important;
+  overflow:visible!important;
+}
+@media(max-width:760px){
+  .app-shell-mia .mia-teaching-mode{gap:0!important}
+  .app-shell-mia .mia-teaching-mode>span{display:none!important}
+  .app-shell-mia .mia-teaching-mode-select{
+    min-width:116px!important;
+    width:116px!important;
+    min-height:28px!important;
+    padding:4px 21px 4px 7px!important;
+    font-size:8px!important;
+  }
+  .app-shell-mia .mia-mic-button{
+    flex-basis:37px!important;
+    width:37px!important;
+    height:37px!important;
+    border-radius:11px!important;
+  }
+  .app-shell-mia .mia-voice-notice{
+    width:calc(100% - 20px)!important;
+    font-size:8px!important;
+  }
+  .app-shell-mia .mia-flowchart-wrap{padding:9px!important}
+  .app-shell-mia .mia-speak-answer{min-height:30px!important}
+}
+@media(max-width:420px){
+  .app-shell-mia .mia-teaching-mode-select{
+    min-width:104px!important;
+    width:104px!important;
+    font-size:7.5px!important;
+  }
+  .app-shell-mia .mia-speak-answer span{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell-mia .mia-mic-button.is-listening{animation:none!important}
+}
+
+/* Mobile stacking guard: the compact history strip must never cover the chat. */
+@media(max-width:760px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-history-drawer{
+    position:relative!important;
+    z-index:2!important;
+    grid-column:1!important;
+    grid-row:2!important;
+    pointer-events:auto!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-chat-main{
+    position:relative!important;
+    z-index:8!important;
+    grid-column:1!important;
+    grid-row:3!important;
+    min-width:0!important;
+    min-height:0!important;
+    pointer-events:auto!important;
+  }
+  .app-shell-mia .mia-more-tools-toggle,
+  .app-shell-mia .mia-more-tools-panel{
+    position:relative!important;
+    z-index:9!important;
+    pointer-events:auto!important;
+  }
+}
