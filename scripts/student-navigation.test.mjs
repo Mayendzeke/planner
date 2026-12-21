@@ -151,3 +151,12 @@ test("Student 3D styling reaches form fields, icon wells, pressed buttons and MI
   assert.ok(family3d.includes(".primary-button:active"));
   assert.ok(family3d.includes("prefers-reduced-motion:reduce"));
 });
+
+test("Student pages keep crisp text by avoiding frosted blur and full-page movement", () => {
+  assert.ok(family3d.includes("backdrop-filter:none!important"));
+  assert.ok(family3d.includes("-webkit-backdrop-filter:none!important"));
+  assert.ok(family3d.includes("animation:student-page-crisp-enter 180ms ease-out both!important"));
+  assert.ok(family3d.includes("transform:none!important"));
+  assert.ok(family3d.includes("clip-path:none!important"));
+  assert.ok(family3d.includes("will-change:auto!important"));
+});
