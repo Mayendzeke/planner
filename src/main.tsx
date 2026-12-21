@@ -13,6 +13,7 @@ import "./student-navigation-finish.css";
 import "./student-3d-theme.css";
 import "./student-rounded-ui.css";
 import "./student-navigation-polish.css";
+import "./studyspace-visual-system.css";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });
