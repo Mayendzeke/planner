@@ -738,7 +738,7 @@ async function main() {
       "The Student toolbar must not expose a theme toggle.",
     );
 
-    await sidebar.getByRole("button", { name: "View and edit my profile", exact: true }).click();
+    await sidebar.getByRole("button", { name: "Open student profile settings", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "My profile");
     await delay(220);
     const crispPageRendering = await page.evaluate(() => {
