@@ -9,6 +9,7 @@ const navStyles = readFileSync(new URL("../src/student-navigation-premium.css", 
 const sidebarPolish = readFileSync(new URL("../src/student-navigation-polish.css", import.meta.url), "utf8");
 const main = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
+const mobilePolish = readFileSync(new URL("../src/mobile-experience-polish.css", import.meta.url), "utf8");
 
 test("desktop sidebar keeps one clear collapse control and a spaced icon rail", () => {
   assert.match(app, /studyspace-sidebar-collapsed/);
@@ -30,28 +31,21 @@ test("desktop sidebar keeps one clear collapse control and a spaced icon rail", 
   assert.match(styles, /width:76px/);
   assert.match(styles, /left:112px/);
 });
-test("student toolbar is clean and keeps only essential controls", () => {
+test("student toolbar uses only the brand mark and learner profile control", () => {
   const start = app.indexOf('<header className="topbar"');
   const end = app.indexOf("</header>", start);
   assert.ok(start >= 0 && end > start, "Top toolbar is present.");
   const header = app.slice(start, end);
-  assert.doesNotMatch(header, /breadcrumb|Workspace|Dashboard/);
-  assert.doesNotMatch(header, /Open messages|theme-toggle|Switch theme/);
-  assert.match(header, /Search tasks and subjects/);
-  assert.match(header, /StudentNotificationCenter/);
+  assert.doesNotMatch(header, /breadcrumb|Workspace|Dashboard|Search tasks and subjects|StudentNotificationCenter|mobile-menu-button|Open menu/);
   assert.match(header, /top-avatar-button/);
   assert.match(header, /topbar-brand-home/);
   assert.match(header, /brand-logo-image/);
-  assert.match(navStyles, /@media \(min-width: 761px\)[\s\S]*?topbar-brand-home[\s\S]*?display: none !important/);
-  assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?topbar-brand-home[\s\S]*?display: inline-flex !important/);
-  assert.match(header, /className="icon-button mobile-menu-button"/);
-  assert.match(header, /aria-label="Open menu"/);
-  assert.match(appStyles, /\.mobile-menu-button\{display:none\}/);
-  assert.match(appStyles, /@media\(max-width:760px\)[\s\S]*?\.mobile-menu-button\{display:grid/);
+  assert.match(app, /className="nav-item student-sidebar-search"/);
+  assert.match(app, /className="student-sidebar-notifications"/);
+  assert.match(main, /mobile-experience-polish\.css/);
+  assert.match(mobilePolish, /\.topbar \.mobile-menu-button\{display:none!important\}/);
+  assert.match(app, /className="mobile-bottom-nav-item ss-motion-gooey"/);
   assert.doesNotMatch(header, /desktop-sidebar-toggle|hamburger/);
-  assert.match(sidebarPolish, /\.app-shell:not\(\.app-shell-mia\) > \.main-area > \.topbar\{[\s\S]*?top:12px!important/);
-  assert.match(sidebarPolish, /border-radius:19px!important/);
-  assert.match(sidebarPolish, /margin:0 0 0!important/);
 });
 
 test("route transitions are subtle and respect reduced motion", () => {
