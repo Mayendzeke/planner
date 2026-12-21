@@ -725,7 +725,7 @@ async function main() {
         pageClipPath: pageContent ? getComputedStyle(pageContent).clipPath : "missing",
       };
     });
-    assert.equal(crispPageRendering.topbarBackdrop, "none", "The Student toolbar must not use frosted blur.");
+    assert.match(crispPageRendering.topbarBackdrop, /blur\(10px\)/, "The Student toolbar should use only a light glass finish.");
     assert.equal(crispPageRendering.panelBackdrop, "none", "Student glass surfaces must stay sharp, using solid 3D depth instead of backdrop blur.");
     assert.equal(crispPageRendering.pageTransform, "none", "Page transitions must not transform the full text layer.");
     assert.equal(crispPageRendering.pageClipPath, "none", "Page transitions must not clip/re-rasterise the whole page.");
