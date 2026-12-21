@@ -74,17 +74,18 @@ test("MIΛ is mounted behind a recoverable render boundary and tolerates stale l
 });
 
 
-test("MIΛ has its own left-side history drawer without the blocking app-wide blur overlay", () => {
-  assert.match(mia, /aria-expanded=\{navigationOpenLocal\} aria-controls="mia-history-drawer"/);
-  assert.match(mia, /className=\{"mia-history-drawer "/);
-  assert.match(mia, /mia-history-drawer/);
-  assert.match(mia, /className="mia-mobile-sidebar-scrim"/);
+test("MIΛ keeps saved conversation history permanently visible without a second menu", () => {
+  assert.match(mia, /className="mia-history-drawer"/);
   assert.match(mia, /Search conversations/);
   assert.match(mia, /openSavedConversation/);
   assert.match(mia, /saveConversationTitle/);
   assert.match(mia, /deleteSavedConversation/);
-  assert.match(miaLayout, /grid-template-columns:272px minmax\(0,1fr\)/);
-  assert.match(miaLayout, /pointer-events:auto/);
-  assert.match(miaLayout, /\.mia-history-drawer/);
+  assert.doesNotMatch(mia, /navigationOpenLocal|setNavigationOpenLocal|mia-navigation-menu|mia-sidebar-collapse|mia-mobile-sidebar-scrim/);
+  const viewport = readFileSync(new URL("../src/components/MiaViewportPolish.css", import.meta.url), "utf8");
+  assert.match(viewport, /grid-template-columns:270px minmax\(0,1fr\)!important/);
+  assert.match(viewport, /\.mia-history-drawer\{[\s\S]*?display:flex!important/);
+  assert.match(viewport, /\.mia-history-list\{[\s\S]*?overflow-y:auto!important/);
+  assert.match(viewport, /overflow-y:auto!important/);
+  assert.match(viewport, /overflow:hidden!important/);
   assert.doesNotMatch(app, /navigationOpen=\{mobileMenu\} onMenuClick=/);
 });
