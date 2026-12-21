@@ -863,7 +863,42 @@ async function main() {
     const expandedMiaMain = await miaMainArea.boundingBox();
     const expandedMiaWorkspace = await miaShell.boundingBox();
     const expandedMiaSidebar = await sidebar.boundingBox();
-    assert.ok(expandedMiaMain && expandedMiaSidebar && expandedMiaMain.x >= expandedMiaSidebar.x + expandedMiaSidebar.width + 15, "Expanded MIΛ must begin to the right of the full system sidebar.");
+    const desktopLayoutDiagnostics = await page.evaluate(() => {
+      const root = document.querySelector(".app-shell-mia");
+      const systemSidebar = document.querySelector(".app-shell-mia > .sidebar");
+      const main = document.querySelector(".app-shell-mia > .main-area.main-area-mia");
+      const rect = (element) => {
+        const box = element?.getBoundingClientRect();
+        return box ? { x: box.x, y: box.y, width: box.width, height: box.height, right: box.right, bottom: box.bottom } : null;
+      };
+      const mainStyle = main ? getComputedStyle(main) : null;
+      const rootStyle = root ? getComputedStyle(root) : null;
+      return {
+        viewport: { width: window.innerWidth, height: window.innerHeight },
+        rootClass: root?.className ?? null,
+        rootRect: rect(root),
+        sidebarRect: rect(systemSidebar),
+        mainRect: rect(main),
+        mainStyle: mainStyle ? {
+          position: mainStyle.position, left: mainStyle.left, right: mainStyle.right,
+          width: mainStyle.width, marginLeft: mainStyle.marginLeft,
+          gridColumn: mainStyle.gridColumn, transform: mainStyle.transform,
+          display: mainStyle.display, zIndex: mainStyle.zIndex,
+        } : null,
+        rootStyle: rootStyle ? {
+          display: rootStyle.display, gridTemplateColumns: rootStyle.gridTemplateColumns,
+          position: rootStyle.position,
+        } : null,
+        parentClass: main?.parentElement?.className ?? null,
+      };
+    });
+    console.log("MIΛ desktop layout diagnostics:", JSON.stringify(desktopLayoutDiagnostics));
+    await page.screenshot({ path: `${miaScreenshotRoot}/student-mia-desktop-preflight.png`, fullPage: false, animations: "disabled" });
+    assert.ok(
+      expandedMiaMain && expandedMiaSidebar &&
+      expandedMiaMain.x >= expandedMiaSidebar.x + expandedMiaSidebar.width + 15,
+      "Expanded MIΛ must begin to the right of the full system sidebar: " + JSON.stringify(desktopLayoutDiagnostics),
+    );
     assert.ok(expandedMiaWorkspace && expandedMiaMain && expandedMiaWorkspace.x >= expandedMiaMain.x, "The MIΛ history and transcript must remain inside the resized main area.");
     await page.getByRole("button", { name: "Collapse navigation" }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
