@@ -13,8 +13,8 @@ function savePreferences(analytics: boolean, marketing: boolean): Preferences {
 }
 
 export default function CookieConsentBanner() {
-  const [choice, setChoice] = useState<Preferences | null>(null);
   const [visible, setVisible] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [manage, setManage] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
@@ -23,7 +23,6 @@ export default function CookieConsentBanner() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") as Preferences | null;
       if (saved?.version === VERSION && saved.necessary === true) {
-        setChoice(saved);
         setAnalytics(Boolean(saved.analytics));
         setMarketing(Boolean(saved.marketing));
         return;
@@ -33,15 +32,36 @@ export default function CookieConsentBanner() {
   }, []);
 
   const commit = (allowAnalytics: boolean, allowMarketing: boolean) => {
-    setChoice(savePreferences(allowAnalytics, allowMarketing));
-    setVisible(false);
+    savePreferences(allowAnalytics, allowMarketing);
+    setLeaving(true);
     setManage(false);
+    window.setTimeout(() => {
+      setVisible(false);
+      setLeaving(false);
+    }, 320);
   };
 
-  if (!visible && !choice) return null;
-  if (!visible && choice) return <button type="button" className="cookie-settings-reopen" onClick={() => { setAnalytics(choice.analytics); setMarketing(choice.marketing); setManage(true); setVisible(true); }}>Privacy choices</button>;
+  useEffect(() => {
+    const reopen = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") as Preferences | null;
+        setAnalytics(Boolean(saved?.analytics));
+        setMarketing(Boolean(saved?.marketing));
+      } catch {
+        setAnalytics(false);
+        setMarketing(false);
+      }
+      setLeaving(false);
+      setManage(true);
+      setVisible(true);
+    };
+    window.addEventListener("studyspace:open-privacy-choices", reopen);
+    return () => window.removeEventListener("studyspace:open-privacy-choices", reopen);
+  }, []);
 
-  return <aside className="cookie-consent" aria-label="Privacy and browser storage choices">
+  if (!visible) return null;
+
+  return <aside className={"cookie-consent" + (leaving ? " is-leaving" : "")} aria-label="Privacy and browser storage choices">
     <div className="cookie-consent-copy">
       <span className="cookie-consent-icon"><ShieldCheck size={19}/></span>
       <div>
