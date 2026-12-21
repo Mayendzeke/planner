@@ -49,6 +49,9 @@ test("student toolbar is clean and keeps only essential controls", () => {
   assert.match(appStyles, /\.mobile-menu-button\{display:none\}/);
   assert.match(appStyles, /@media\(max-width:760px\)[\s\S]*?\.mobile-menu-button\{display:grid/);
   assert.doesNotMatch(header, /desktop-sidebar-toggle|hamburger/);
+  assert.match(sidebarPolish, /\.app-shell:not\(\.app-shell-mia\) > \.main-area > \.topbar\{[\s\S]*?top:12px!important/);
+  assert.match(sidebarPolish, /border-radius:19px!important/);
+  assert.match(sidebarPolish, /margin:0 0 0!important/);
 });
 
 test("route transitions are subtle and respect reduced motion", () => {
@@ -125,6 +128,9 @@ test("MIΛ fills the viewport with a permanent companion rail and one system men
   assert.match(viewport, /font-size:14px!important/);
   assert.match(viewport, /overflow-y:auto!important/);
   assert.match(viewport, /\.app-shell-mia\.app-shell-sidebar-collapsed>\.sidebar \.desktop-sidebar-toggle\{[\s\S]*?display:grid!important/);
+  assert.match(viewport, /\.app-shell-mia>\.main-area\.main-area-mia\{[\s\S]*?left:284px!important/);
+  assert.match(viewport, /\.app-shell-mia\.app-shell-sidebar-collapsed>\.main-area\.main-area-mia\{[\s\S]*?left:112px!important/);
+  assert.match(viewport, /transition:left 420ms/);
   assert.ok(app.includes('{page !== "MIΛ" && (\n      <header className="topbar"'));
   assert.match(viewport, /display:none!important/);
 });
@@ -198,6 +204,13 @@ test("mobile drawer returns to its off-canvas position without shifting the page
   assert.match(appStyles, /\.app-shell > \.sidebar\.glass-panel\.sidebar-open\s*\{\s*transform:\s*translate3d\(0,\s*0,\s*0\)/);
   assert.match(appStyles, /transition:\s*transform 320ms cubic-bezier/);
   assert.match(appStyles, /\.app-shell > \.main-area\s*\{[^}]*width:\s*100%/s);
+});
+
+test("the install and sync footer is one rounded sidebar utility card", () => {
+  assert.match(sidebarPolish, /\.app-shell:not\(\.app-shell-mia\) > \.sidebar > \.sidebar-bottom\{[\s\S]*?border-radius:18px!important/);
+  assert.match(sidebarPolish, /\.sidebar-bottom > \.install-app-link\{[\s\S]*?border-radius:13px!important/);
+  assert.match(sidebarPolish, /\.sidebar-bottom > \.offline-status\{[\s\S]*?border-top:1px solid/);
+  assert.match(sidebarPolish, /\.app-shell-sidebar-collapsed:not\(\.app-shell-mia\) > \.sidebar > \.sidebar-bottom > \.install-app-link > span/);
 });
 
 test("mobile visual effects degrade gracefully for older or constrained browsers", () => {
