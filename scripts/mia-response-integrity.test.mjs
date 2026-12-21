@@ -46,3 +46,13 @@ test("MIΛ provider detects token-limited responses and tries the configured bac
   assert.ok(provider.includes("automatic backup will be tried"));
   assert.ok(provider.includes("[GEMMA_MODEL, SECONDARY_MODEL]"));
 });
+
+
+test("MIΛ coaching uses adaptive explanations, worked reasoning and one check question at a time", () => {
+  assert.match(assistant, /Use adaptive tutoring: answer directly/);
+  assert.match(assistant, /show the important working and units/);
+  assert.match(assistant, /Guide homework with hints and build on the learner's attempt/);
+  assert.match(assistant, /at most one focused understanding question/);
+  assert.match(assistant, /never turn chat into a formal assessment/);
+  assert.match(assistant, /Do not append generic questions mechanically/);
+});
