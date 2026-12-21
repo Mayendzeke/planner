@@ -850,7 +850,7 @@ async function main() {
     await page.waitForFunction(() => {
       const shell = document.querySelector(".mia-studio-shell");
       const firstTrack = shell ? Number.parseFloat(getComputedStyle(shell).gridTemplateColumns) : 0;
-      return firstTrack >= 278;
+      return firstTrack >= 268;
     }, null, { timeout: 5000 });
     const desktopColumns = await miaShell.evaluate(element => getComputedStyle(element).gridTemplateColumns);
     assert.match(desktopColumns, /^270px /, "MIΛ should reserve a fixed-width companion rail and use the rest of the viewport for chat.");
