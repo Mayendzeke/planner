@@ -441,3 +441,11 @@
   width:100%!important;max-width:100%!important;min-width:0!important;
   margin:0!important;box-sizing:border-box!important;
 }
+
+
+/* Explicit expanded desktop rail: the Student outer grid owns its own sidebar. */
+@media(min-width:1000px){
+  :root[data-theme="dark"] .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-expanded{
+    grid-template-columns:280px minmax(0,1fr)!important;
+  }
+}
