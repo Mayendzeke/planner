@@ -7,6 +7,7 @@ const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.ur
 const styles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 const miaStyles = readFileSync(new URL("../src/components/MiaFullscreen.css", import.meta.url), "utf8");
 const miaEmbeddedStyles = readFileSync(new URL("../src/components/MiaEmbedded.css", import.meta.url), "utf8");
+const miaViewport = readFileSync(new URL("../src/components/MiaViewportPolish.css", import.meta.url), "utf8");
 const family3d = readFileSync(new URL("../src/student-3d-theme.css", import.meta.url), "utf8");
 const navStyles = readFileSync(new URL("../src/navigation-experience.css", import.meta.url), "utf8");
 const mobileNav = app.slice(app.indexOf('<nav className="mobile-bottom-nav"'), app.indexOf("</nav>", app.indexOf('<nav className="mobile-bottom-nav"')));
@@ -18,10 +19,14 @@ test("MIΛ stays embedded inside the Student workspace like Monitor MIΛ", () =>
   assert.match(app, /main-area-mia/);
   assert.ok(mia.includes('import "./MiaEmbedded.css";'));
   assert.ok(miaEmbeddedStyles.includes(".app-shell-mia>.main-area.main-area-mia>.topbar{display:none!important}"));
-  assert.match(miaEmbeddedStyles, /grid-template-columns:280px minmax\(0,1fr\)!important/);
-  assert.match(miaEmbeddedStyles, /height:760px!important/);
-  assert.match(miaEmbeddedStyles, /\.page-footer\{display:flex!important/);
-  assert.match(miaEmbeddedStyles, /mia-studio-shell\.mia-sidebar-expanded/);
+  assert.ok(mia.includes('import "./MiaViewportPolish.css";'));
+  assert.match(miaViewport, /grid-template-columns:270px minmax\(0,1fr\)!important/);
+  assert.match(miaViewport, /height:100% !important/);
+  assert.match(miaViewport, /border-radius:22px!important/);
+  assert.match(miaViewport, /\.mia-messages\{[\s\S]*?overflow-y:auto!important/);
+  assert.match(miaViewport, /\.mia-history-drawer\{[\s\S]*?display:flex!important/);
+  assert.match(miaViewport, /\.page-footer/);
+  assert.match(miaViewport, /display:none!important/);
 });
 
 test("student sidebar navigation is grouped by learning task", () => {
@@ -48,13 +53,16 @@ test("mobile quick navigation exposes five clear destinations and leaves MIΛ in
   assert.match(mobileNav, /<Menu size=\{19\}\/>/);
 });
 
-test("embedded MIΛ preserves both Student and MIΛ navigation controls", () => {
+test("MIΛ history is always visible and only the Student system menu collapses", () => {
   assert.match(app, /aria-controls="student-navigation-drawer"/);
   assert.match(app, /aria-label="Quick navigation"/);
-  assert.match(mia, /aria-controls="mia-history-drawer"/);
-  assert.match(mia, /aria-expanded=\{navigationOpenLocal\}/);
-  assert.match(miaEmbeddedStyles, /\.app-shell-mia \.mia-navigation-menu/);
-  assert.match(miaEmbeddedStyles, /\.app-shell-mia>\.sidebar\.glass-panel\.sidebar-open/);
+  assert.match(mia, /className="mia-history-drawer"/);
+  assert.doesNotMatch(mia, /navigationOpenLocal|setNavigationOpenLocal/);
+  assert.doesNotMatch(mia, /mia-navigation-menu|mia-sidebar-collapse|mia-mobile-sidebar-scrim/);
+  assert.match(miaViewport, /\.mia-history-drawer\{[\s\S]*?display:flex!important/);
+  assert.match(miaViewport, /grid-template-columns:minmax\(0,1fr\) minmax\(112px,34%\)/);
+  assert.match(miaViewport, /\.mia-history-list\{[\s\S]*?overflow-x:auto!important/);
+  assert.match(miaViewport, /\.app-shell-mia\.app-shell-sidebar-collapsed>\.sidebar \.desktop-sidebar-toggle\{[\s\S]*?display:grid!important/);
 });
 
 test("Games are in Practise and levels and referrals are in Progress", () => {
@@ -99,10 +107,12 @@ test("Student account destinations are grouped in the main menu instead of being
   assert.match(app, /className="nav-item install-app-link"/);
 });
 
-test("MIA keeps a full-width history rail on desktop and a visible expand control when collapsed", () => {
-  assert.match(miaStyles, /mia-sidebar-expanded[\s\S]*?grid-template-columns:\s*280px minmax\(0,1fr\)/);
-  assert.match(miaStyles, /mia-sidebar-expanded[\s\S]*?mia-history-drawer[\s\S]*?min-width:280px/);
-  assert.match(miaStyles, /mia-sidebar-collapsed \.mia-sidebar-collapse\s*\{\s*display:inline-flex!important/);
+test("MIΛ history is a permanent companion rail with a responsive mobile strip", () => {
+  assert.match(mia, /className="mia-history-drawer"/);
+  assert.match(miaViewport, /grid-template-columns:270px minmax\(0,1fr\)!important/);
+  assert.match(miaViewport, /grid-template-rows:58px 112px minmax\(0,1fr\)!important/);
+  assert.match(miaViewport, /\.mia-history-item\{[\s\S]*?scroll-snap-align:start!important/);
+  assert.doesNotMatch(mia, /mia-sidebar-collapse|mia-navigation-menu/);
 });
 
 
@@ -127,16 +137,20 @@ test("Student loads the shared 3D skin after its layout and navigation styles", 
 });
 
 
-test("MIA fallback and normal assistant identity use the official Study Space logo asset", () => {
-  assert.match(app, /mia-render-error-mark"><img className="brand-logo-image" src=\{import\.meta\.env\.BASE_URL \+ "favicon\.svg"\}/);
-  assert.doesNotMatch(app, /mia-render-error-mark">Λ/);
-  assert.match(mia, /mia-company-logo/);
-  assert.match(mia, /favicon\.svg/);
+test("Study Space uses one official cap logo while MIΛ replies use a non-branded assistant mark", () => {
+  assert.match(app, /className="brand-logo-image" src=\{import\.meta\.env\.BASE_URL \+ "favicon\.svg"\}/);
+  assert.doesNotMatch(mia, /mia-company-logo|favicon\.svg/);
+  assert.match(mia, /<div className="mia-message-avatar" aria-hidden="true"><Sparkles size=\{16\}\/>/);
+  assert.match(mia, /<div className="mia-brand-copy">/);
+  assert.doesNotMatch(mia, /mia-history-brand/);
 });
 
 
-test("MIA compact navigation rail hides full-width empty-history copy", () => {
-  assert.match(miaStyles, /mia-sidebar-collapsed \.mia-history-empty,[\s\S]*?mia-history-section-label\s*\{\s*display:none!important/);
+test("MIΛ has no independent collapsible chat navigation", () => {
+  assert.doesNotMatch(mia, /mia-sidebar-collapsed|mia-sidebar-expanded|navigationOpenLocal/);
+  assert.doesNotMatch(miaStyles, /mia-navigation-menu/);
+  assert.doesNotMatch(miaStyles, /mia-sidebar-collapse/);
+  assert.match(miaViewport, /overflow:hidden!important/);
 });
 
 
