@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const mia = readFileSync("src/components/MiaChat.tsx", "utf8");
 const styles = readFileSync("src/components/MiaFullscreen.css", "utf8");
 const embedded = readFileSync("src/components/MiaEmbedded.css", "utf8");
+const viewport = readFileSync("src/components/MiaViewportPolish.css", "utf8");
 
 test("the MIΛ landing screen gives the learner a personalised, non-duplicated welcome", () => {
   assert.match(mia, /const welcomeText = createWelcome\(profile, subjects, siswatiMode\);/);
@@ -72,16 +73,19 @@ test("student-facing MIΛ does not reveal AI providers or model names", () => {
   assert.doesNotMatch(provider, /Gemma 4 was unavailable|Qwen 3\.8 completed it as the secondary/);
 });
 
-test("MIΛ resets a new conversation to the top and opens its full history rail at desktop widths", () => {
+test("MIΛ starts fresh and uses the full viewport with transcript-only vertical scrolling", () => {
+  assert.match(mia, /prepareFreshChat/);
   assert.match(mia, /transcriptResetToken/);
   assert.match(mia, /setTranscriptResetToken\(value => value \+ 1\)/);
   assert.match(mia, /scrollRef\.current\?\.scrollTo\(\{ top: 0, behavior: "auto" \}\)/);
-  assert.match(mia, /desktopLayout = window\.matchMedia\("\(min-width: 1000px\)"\)/);
-  assert.match(mia, /syncSidebarToViewport/);
-  assert.match(styles, /display:grid!important/);
-  assert.match(styles, /grid-template-columns:280px minmax\(0,1fr\)!important/);
-  assert.match(styles, /grid-template-rows:72px minmax\(0,1fr\) auto auto auto!important/);
-  assert.match(embedded, /height:760px!important/);
-  assert.match(embedded, /\.page-footer\{display:flex!important\}/);
-  assert.match(embedded, /mia-studio-shell.mia-sidebar-expanded/);
+  assert.doesNotMatch(mia, /navigationOpenLocal|mia-navigation-menu|mia-sidebar-collapse/);
+  assert.match(viewport, /height:100dvh!important/);
+  assert.match(viewport, /grid-template-columns:270px minmax\(0,1fr\)!important/);
+  assert.match(viewport, /grid-template-rows:66px minmax\(0,1fr\)!important/);
+  assert.match(viewport, /overflow-y:auto!important/);
+  assert.match(viewport, /font-size:14px!important/);
+  assert.match(viewport, /border-radius:22px!important/);
+  assert.match(viewport, /\.page-footer/);
+  assert.match(viewport, /display:none!important/);
+  assert.doesNotMatch(viewport, /height:760px/);
 });
