@@ -1684,6 +1684,7 @@ export default function App() {
     </aside>
     {mobileMenu&&<button className="mobile-scrim" aria-label="Close navigation overlay" onClick={()=>setMobileMenu(false)}/>}
     <main ref={mainAreaRef} className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
+      {page !== "MIΛ" && (
       <header className="topbar" aria-label="Student workspace toolbar">
         {sidebarCollapsed && <button type="button" className="desktop-sidebar-reopen" aria-label="Expand sidebar" aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title="Expand sidebar" onClick={() => setSidebarCollapsed(false)}><ArrowRight size={18}/></button>}
         <button type="button" className="icon-button mobile-menu-button" aria-label="Open menu" aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={(event) => { mobileMenuTriggerRef.current = event.currentTarget; setMobileMenu(true); }}><Menu size={19}/></button>
@@ -1700,6 +1701,7 @@ export default function App() {
           <button type="button" className="top-avatar top-avatar-button" onClick={()=>navigateToPage("My profile")} aria-label="Open my profile">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</button>
         </div>
       </header>
+      )}
       <StudentLiveSessionFocus userId={cloudUserId} onChange={handleLiveFocusChange}/>
       {liveFocusSession && <section className="live-session-focus-banner" role="status" aria-live="polite"><span className="live-session-focus-indicator"/><div><strong>Focus mode is active · {liveFocusSession.title}</strong><span>{liveFocusSession.subject_name} · Your tutor has started the live lesson. Games, rewards and social features are paused until the session ends.</span></div><button type="button" onClick={() => navigateToPage("Today's Session")}>Open session</button></section>}
       <div key={page} data-page={page} className={"page-content ss-motion-reveal "+(expiredAccess && page!=="Subscription" ? "access-locked-content" : "")} aria-disabled={expiredAccess && page!=="Subscription"}>
