@@ -60,6 +60,15 @@ test("MIΛ workspace styling has a considered responsive hierarchy", () => {
 test("the composer makes its keyboard behaviour and personal-data reminder clear", () => {
   assert.match(mia, /Study-focused support · Never share personal details/);
   assert.match(mia, /Enter to send · Shift \+ Enter for a new line/);
+  const renderer = readFileSync("src/components/MiaMessageContent.tsx", "utf8");
+  const conversationStyles = readFileSync("src/components/MiaViewportPolish.css", "utf8");
+  assert.match(mia, /<MiaMessageContent content=\{message\.content\} \/>/);
+  assert.match(conversationStyles, /\.mia-message-content/);
+  assert.match(conversationStyles, /\.mia-copy-answer/);
+  assert.match(conversationStyles, /\.mia-message-header/);
+  assert.match(renderer, /mia-code-block/);
+  assert.match(renderer, /mia-md-table-wrap/);
+
 });
 
 test("the student chat client does not display an artificial rolling daily allowance", () => {
