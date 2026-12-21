@@ -390,11 +390,6 @@
 .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-composer{grid-column:2!important;grid-row:4!important}
 .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell>.mia-footnote{grid-column:2!important;grid-row:5!important}
 .app-shell-mia > .main-area.main-area-mia > .page-content > .page-footer{display:flex!important}
-@media(min-width:761px) and (max-width:999px){
-  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell{
-    grid-template-columns:76px minmax(0,1fr)!important;
-  }
-}
 @media(max-width:760px){
   .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell,
   .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-sidebar-collapsed{
