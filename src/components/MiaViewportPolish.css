@@ -522,6 +522,66 @@
     display:none!important;
   }
 }
+/* The Student system menu keeps the same polished, touch-sized icon rail on MIΛ. */
+@media(min-width:761px){
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar>.sidebar-nav-slot{
+    display:flex!important;
+    flex:1 1 auto!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    min-height:0!important;
+    overflow:hidden!important;
+    padding:0!important;
+  }
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar>.sidebar-nav-slot>.main-nav{
+    display:grid!important;
+    flex:1 1 auto!important;
+    align-content:start!important;
+    justify-items:stretch!important;
+    width:100%!important;
+    min-height:0!important;
+    gap:10px!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    scrollbar-width:none!important;
+    padding:4px 0 12px!important;
+  }
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar>.sidebar-nav-slot>.main-nav::-webkit-scrollbar{display:none!important}
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .nav-group{
+    display:grid!important;
+    justify-items:center!important;
+    gap:8px!important;
+    width:100%!important;
+    margin:0!important;
+    padding:0 0 10px!important;
+    border:0!important;
+    border-bottom:1px solid rgba(217,225,239,.12)!important;
+  }
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .nav-group:last-child{
+    padding-bottom:0!important;border-bottom:0!important;
+  }
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .nav-item{
+    display:grid!important;
+    place-items:center!important;
+    flex:0 0 46px!important;
+    width:46px!important;
+    min-width:46px!important;
+    height:46px!important;
+    min-height:46px!important;
+    max-height:46px!important;
+    margin:0 auto!important;
+    padding:0!important;
+    gap:0!important;
+    border:1px solid rgba(217,225,239,.13)!important;
+    border-radius:15px!important;
+    background:linear-gradient(145deg,#152D4B,#102440)!important;
+    box-shadow:0 5px 12px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.055)!important;
+  }
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .nav-item>span{display:none!important}
+  .app-shell-mia.app-shell-sidebar-collapsed>.sidebar .nav-item>svg{
+    display:block!important;flex:0 0 20px!important;width:20px!important;height:20px!important;margin:0!important;
+  }
+}
 @media(max-width:760px){
   .app-shell-mia>.main-area.main-area-mia{
     left:0!important;
