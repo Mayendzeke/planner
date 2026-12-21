@@ -6,26 +6,28 @@ const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../src/student-experience.css", import.meta.url), "utf8");
 const appStyles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 const navStyles = readFileSync(new URL("../src/student-navigation-premium.css", import.meta.url), "utf8");
+const sidebarPolish = readFileSync(new URL("../src/student-navigation-polish.css", import.meta.url), "utf8");
 const main = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 
-test("desktop sidebar collapses to an icon rail and remembers the student's preference", () => {
+test("desktop sidebar keeps one clear collapse control and a spaced icon rail", () => {
   assert.match(app, /studyspace-sidebar-collapsed/);
-  assert.match(app, /desktop-sidebar-toggle/);
+  assert.match(app, /className="desktop-sidebar-toggle"/);
   assert.match(app, /aria-expanded=\{!sidebarCollapsed\}/);
-  assert.match(app, /setSidebarCollapsed\(true\)/);
-  assert.match(app, /desktop-sidebar-reopen/);
-  assert.match(app, /setSidebarCollapsed\(false\)/);
+  assert.match(app, /sidebarCollapsed \? "Expand navigation" : "Collapse navigation"/);
+  assert.match(app, /setSidebarCollapsed\(value => !value\)/);
+  assert.match(app, /PanelLeftClose/);
+  assert.match(app, /PanelLeftOpen/);
+  assert.doesNotMatch(app, /desktop-sidebar-reopen/);
   assert.doesNotMatch(app, /desktop-sidebar-footer-toggle/);
-  const collapsedToggle = navStyles.slice(navStyles.lastIndexOf(".app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar .desktop-sidebar-toggle"));
-  const collapsedReopen = navStyles.slice(navStyles.lastIndexOf(".app-shell-sidebar-collapsed:not(.app-shell-mia) .desktop-sidebar-reopen"));
-  assert.ok(collapsedToggle.includes("display: none !important"));
-  assert.ok(collapsedReopen.includes("display: grid !important"));
+  assert.match(sidebarPolish, /app-shell-sidebar-collapsed:not\(\.app-shell-mia\).*?\.desktop-sidebar-toggle\s*\{[\s\S]*?display:grid!important/s);
+  assert.match(sidebarPolish, /\.nav-item\s*\{[\s\S]*?width:46px!important[\s\S]*?height:46px!important/s);
+  assert.match(sidebarPolish, /\.nav-item>svg\s*\{[\s\S]*?width:20px!important[\s\S]*?height:20px!important/s);
+  assert.match(sidebarPolish, /\.nav-group\s*\{[\s\S]*?gap:8px!important/s);
   assert.match(styles, /app-shell-sidebar-collapsed/);
   assert.match(styles, /width:76px/);
   assert.match(styles, /left:112px/);
 });
-
 test("student toolbar is clean and keeps only essential controls", () => {
   const start = app.indexOf('<header className="topbar"');
   const end = app.indexOf("</header>", start);
