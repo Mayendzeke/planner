@@ -252,14 +252,15 @@ async function main() {
     await promotionNotice.getByRole("button", { name: "Continue learning", exact: true }).click();
     await promotionNotice.waitFor({ state: "detached", timeout: 5_000 });
 
-    // Consent choices must be visible, editable and persistent across reloads.
+    // Consent choices fade away after saving and can be reviewed later from Settings.
     const consentBanner = page.locator(".cookie-consent");
     await consentBanner.waitFor({ state: "visible", timeout: 10_000 });
     await consentBanner.getByRole("button", { name: "Manage preferences", exact: true }).click();
     const consentOptions = page.locator(".cookie-preference-panel input[type=checkbox]");
     await consentOptions.nth(1).check();
     await consentBanner.getByRole("button", { name: "Save choices", exact: true }).click();
-    await page.locator(".cookie-settings-reopen").waitFor({ state: "visible" });
+    await consentBanner.waitFor({ state: "detached", timeout: 5_000 });
+    assert.equal(await page.locator(".cookie-settings-reopen").count(), 0, "Saving privacy choices must not leave a floating privacy button.");
     const savedConsent = await page.evaluate(() => JSON.parse(localStorage.getItem("studyspace-student-storage-preferences-v1") || "null"));
     assert.equal(savedConsent?.necessary, true, "Essential storage must remain enabled.");
     assert.equal(savedConsent?.analytics, true, "The selected analytics preference must persist.");
@@ -267,16 +268,19 @@ async function main() {
 
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.locator(".app-shell").waitFor({ state: "visible", timeout: 45_000 });
-    const privacyChoices = page.getByRole("button", { name: "Privacy choices", exact: true });
-    await privacyChoices.waitFor({ state: "visible" });
-    await privacyChoices.click();
+    assert.equal(await page.locator(".cookie-consent").count(), 0, "A saved privacy choice must not reappear on reload.");
+    const sidebar = page.locator("#student-navigation-drawer");
+    await sidebar.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Settings");
+    await page.getByRole("button", { name: "Review privacy choices" }).click();
     await page.locator(".cookie-preference-panel").waitFor({ state: "visible" });
     const restoredConsent = page.locator(".cookie-preference-panel input[type=checkbox]");
     assert.equal(await restoredConsent.nth(1).isChecked(), true, "Analytics preference must be restored after reload.");
     assert.equal(await restoredConsent.nth(2).isChecked(), false, "Marketing preference must remain rejected after reload.");
     await page.locator(".cookie-consent").getByRole("button", { name: "Save choices", exact: true }).click();
-
-    const sidebar = page.locator("#student-navigation-drawer");
+    await page.locator(".cookie-consent").waitFor({ state: "detached" });
+    await sidebar.getByRole("button", { name: "Overview", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Overview");
 
     // Exercise the real Student Library upload, IndexedDB save, preview and PDF.js render path.
     await sidebar.getByRole("button", { name: "Study Materials & Resources", exact: true }).click();
@@ -517,10 +521,12 @@ async function main() {
         assert.equal(await page.locator(".topbar").count(), 0, "MIΛ must not render the duplicate Student global toolbar.");
         assert.equal(await page.locator(".mia-header").isVisible(), true, "MIΛ must retain its own workspace header and actions.");
         assert.equal(await sidebar.isVisible(), true, "The desktop Student navigation should remain visible while MIΛ is open.");
-        assert.equal(await page.locator(".page-footer").isVisible(), true, "The embedded MIΛ workspace should keep the Student footer in the app shell.");
+        assert.equal(await page.locator(".page-footer").isVisible(), false, "MIΛ should use its dedicated workspace without an extra page footer.");
+        assert.equal(await page.locator(".mia-history-drawer").isVisible(), true, "Saved conversations must remain visible without their own collapse menu.");
+        assert.equal(await page.locator(".mia-navigation-menu").count(), 0, "MIΛ must not render a second navigation toggle.");
         const embeddedBox = await page.locator(".mia-studio-shell").boundingBox();
         const viewportHeight = await page.evaluate(() => window.innerHeight);
-        assert.ok(embeddedBox && embeddedBox.height < viewportHeight, "MIΛ should be a contained workspace card, not a viewport-height takeover.");
+        assert.ok(embeddedBox && embeddedBox.height >= viewportHeight - 60 && embeddedBox.height <= viewportHeight - 10, "MIΛ should fill the available viewport with a small rounded screen inset.");
       }
     }
 
@@ -552,7 +558,10 @@ async function main() {
       if (destination === "MIΛ") {
         assert.equal(await page.locator(".topbar").count(), 0, "MIΛ must not render the duplicate Student global toolbar on mobile.");
         assert.equal(await page.locator(".mia-header").isVisible(), true, "MIΛ must retain its own mobile workspace header.");
-        assert.equal(await page.locator(".page-footer").isVisible(), true, "The embedded MIΛ page should retain the surrounding Student app layout.");
+        assert.equal(await page.locator(".page-footer").isVisible(), false, "MIΛ should not render a redundant outer page footer.");
+        assert.equal(await page.locator(".mia-history-drawer").isVisible(), true, "The saved chat strip must remain visible on mobile.");
+        assert.equal(await page.locator(".mia-navigation-menu").count(), 0, "Mobile MIΛ must not introduce a second collapsible menu.");
+        assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), "MIΛ should fit the visible mobile viewport without an outer page scrollbar.");
         await page.getByRole("button", { name: "More", exact: true }).click();
         await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
         await sidebar.getByRole("button", { name: "Languages", exact: true }).click();
@@ -732,19 +741,25 @@ async function main() {
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
     assert.ok(await page.locator(".app-shell-mia").count(), "MIΛ should open inside the existing Student app shell.");
     assert.equal(await page.locator(".topbar").count(), 0, "MIΛ must use its own header without the duplicate Student toolbar.");
-    assert.equal(await page.locator(".page-footer").isVisible(), true, "The Student app footer must remain part of the embedded page.");
-    assert.equal(await sidebar.isVisible(), false, "The Student navigation drawer should remain closed until requested on mobile.");
-    assert.equal(await page.locator(".mia-history-drawer").isVisible(), false, "The MIΛ conversation rail should start collapsed on mobile.");
-    await page.locator(".mia-navigation-menu").click();
-    assert.equal(await page.locator(".mia-history-drawer").isVisible(), true, "The MIΛ history drawer should open from its own header control.");
-    assert.equal(await page.locator(".mia-mobile-sidebar-scrim").isVisible(), true, "The MIΛ history drawer should have its own dismissible backdrop.");
-    const miaHistoryBox = await page.locator(".mia-history-drawer").boundingBox();
-    const miaScrimBox = await page.locator(".mia-mobile-sidebar-scrim").boundingBox();
-    assert.ok(miaHistoryBox && miaScrimBox && miaScrimBox.width > miaHistoryBox.width + 8, "The mobile history drawer should leave a visible backdrop area to dismiss it.");
-    const dismissX = Math.min(miaScrimBox.width - 3, miaHistoryBox.width + 12);
-    await page.locator(".mia-mobile-sidebar-scrim").click({ position: { x: dismissX, y: Math.max(10, Math.round(miaScrimBox.height / 2)) } });
-    assert.equal(await page.locator(".mia-history-drawer").isVisible(), false, "The MIΛ history drawer should close without leaving the workspace.");
-    
+    assert.equal(await page.locator(".page-footer").isVisible(), false, "The dedicated MIΛ workspace should hide the surrounding page footer.");
+    assert.equal(await sidebar.isVisible(), false, "The Student system menu should remain closed until the learner requests it.");
+    assert.equal(await page.locator(".mia-history-drawer").isVisible(), true, "Saved conversations should remain visible without a menu toggle.");
+    assert.equal(await page.locator(".mia-navigation-menu").count(), 0, "MIΛ must not render an independent collapse/expand button.");
+    assert.equal(await page.locator(".mia-sidebar-collapse").count(), 0, "The chat history rail must not have a collapse control.");
+    assert.equal(await page.locator(".mia-header-context strong").innerText(), "Your learning space", "MIΛ should open a fresh chat by default.");
+    assert.equal(await page.locator(".mia-message-row.is-user").count(), 0, "MIΛ must not restore the previous transcript automatically.");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), "The MIΛ page must not scroll as a whole on mobile.");
+    const mobileScrollSurfaces = await page.evaluate(() => ({
+      root: getComputedStyle(document.documentElement).overflowY,
+      main: getComputedStyle(document.querySelector(".main-area-mia")).overflowY,
+      page: getComputedStyle(document.querySelector(".main-area-mia .page-content")).overflowY,
+      transcript: getComputedStyle(document.querySelector(".mia-messages")).overflowY,
+      history: getComputedStyle(document.querySelector(".mia-history-list")).overflowX,
+    }));
+    assert.equal(mobileScrollSurfaces.main, "hidden", "The MIΛ outer workspace must not have vertical scrolling.");
+    assert.equal(mobileScrollSurfaces.page, "hidden", "The MIΛ page wrapper must not have vertical scrolling.");
+    assert.equal(mobileScrollSurfaces.transcript, "auto", "The conversation transcript is the vertical scroll surface.");
+    assert.equal(mobileScrollSurfaces.history, "auto", "The mobile conversation strip may scroll horizontally.");
     // Every visit to MIΛ starts on a fresh chat. Older conversations remain
     // in the history rail and are restored only when the learner selects one.
     await page.locator(".mia-start-hero").waitFor({ state: "visible" });
@@ -763,7 +778,7 @@ async function main() {
     });
     assert.equal(mobileHomePosition.scrollTop, 0, "Starting a new chat should return the transcript to its top.");
     assert.equal(mobileHomePosition.inView, true, "The learner greeting should be visible when a new chat opens.");
-    assert.equal(await page.locator(".page-footer").isVisible(), true, "The Student page footer should remain visible around embedded MIΛ.");
+    assert.equal(await page.locator(".page-footer").isVisible(), false, "MIΛ should not show the Student page footer.");
     assert.equal(await page.locator(".mia-featured-option").count(), 6, "MIΛ should present six focused starting actions.");
     assert.equal(await page.locator(".mia-more-tools-panel").count(), 0, "Specialist study tools should stay tucked away until requested.");
     const moreTools = page.locator(".mia-more-tools-toggle");
@@ -786,7 +801,7 @@ async function main() {
     assert.ok(await miaShell.isVisible(), "The MIΛ workspace should remain visible at desktop width.");
     assert.equal(await page.locator(".topbar").count(), 0, "MIΛ should keep the redundant Student toolbar out of the desktop workspace.");
     assert.equal(await sidebar.isVisible(), true, "The Student navigation should stay visible beside embedded MIΛ.");
-    assert.equal(await page.locator(".page-footer").isVisible(), true, "The Student footer should remain below the embedded workspace.");
+    assert.equal(await page.locator(".page-footer").isVisible(), false, "MIΛ should not show the outer Student footer.");
     await page.getByRole("button", { name: "Collapse navigation" }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
     assert.ok((await sidebar.boundingBox())?.width <= 82, "The Student navigation should collapse cleanly while MIΛ is open.");
@@ -795,12 +810,9 @@ async function main() {
     await page.getByRole("button", { name: "Expand navigation" }).click();
     await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
     const miaDesktopBox = await miaShell.boundingBox();
-    assert.ok(miaDesktopBox && miaDesktopBox.height <= 820 && miaDesktopBox.height >= 660, "Desktop MIΛ should use its contained, bounded workspace card.");
+    assert.ok(miaDesktopBox && miaDesktopBox.height >= 840 && miaDesktopBox.height <= 880, "Desktop MIΛ should use the available viewport height with a rounded inset.");
     assert.ok(miaDesktopBox && miaDesktopBox.x > 240, "The MIΛ workspace should sit inside the Student content area, to the right of the app sidebar.");
-    await page.waitForFunction(() => {
-      const shell = document.querySelector(".mia-studio-shell");
-      return Boolean(shell?.classList.contains("mia-sidebar-expanded") && !shell.classList.contains("mia-sidebar-collapsed"));
-    }, null, { timeout: 5000 });
+    await page.waitForFunction(() => document.querySelector(".mia-studio-shell")?.classList.contains("mia-history-fixed"), null, { timeout: 5000 });
     assert.equal(await miaShell.evaluate(element => getComputedStyle(element).display), "grid", "The desktop shell must remain a real CSS grid.");
     const desktopDiagnostics = await page.evaluate(() => {
       const shell = document.querySelector(".mia-studio-shell");
@@ -841,7 +853,7 @@ async function main() {
       return firstTrack >= 278;
     }, null, { timeout: 5000 });
     const desktopColumns = await miaShell.evaluate(element => getComputedStyle(element).gridTemplateColumns);
-    assert.match(desktopColumns, /^280px /, "After the responsive transition settles, the desktop workspace should use its full history rail and conversation canvas.");
+    assert.match(desktopColumns, /^270px /, "MIΛ should reserve a fixed-width companion rail and use the rest of the viewport for chat.");
     const desktopGeometry = await page.evaluate(() => {
       const rail = document.querySelector(".mia-history-drawer")?.getBoundingClientRect();
       const canvas = document.querySelector(".mia-chat-main")?.getBoundingClientRect();
@@ -849,14 +861,23 @@ async function main() {
       const note = document.querySelector(".mia-footnote")?.getBoundingClientRect();
       return { railWidth: rail?.width ?? 0, canvasLeft: canvas?.left ?? 0, railRight: rail?.right ?? 0, composerBottom: composer?.bottom ?? 0, noteTop: note?.top ?? 0 };
     });
-    assert.ok(Math.abs(desktopGeometry.railWidth - 280) < 2, "The desktop history rail should occupy its designed 280px column.");
+    assert.ok(Math.abs(desktopGeometry.railWidth - 270) < 2, "The desktop history rail should occupy its designed 270px column.");
     assert.ok(desktopGeometry.canvasLeft >= desktopGeometry.railRight - 1, "The desktop conversation must sit beside—not underneath—the history rail.");
     assert.ok(desktopGeometry.composerBottom <= desktopGeometry.noteTop + 1, "The composer and its guidance must have separate, non-overlapping rows.");
     assert.ok(await page.locator(".mia-history-drawer").isVisible(), "The desktop conversation history should remain visible.");
+    assert.equal(await page.locator(".mia-navigation-menu,.mia-sidebar-collapse").count(), 0, "MIΛ history must not expose a separate collapsible navigation system.");
     assert.equal(await page.locator(".mia-composer").isVisible(), true, "The message composer must stay anchored at the bottom on desktop.");
     assert.equal(await page.locator(".mia-footnote").isVisible(), true, "The composer guidance should remain visible on desktop.");
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "The MIΛ desktop workspace should not overflow horizontally.");
-    await page.locator(".mia-history-new").click();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth && document.documentElement.scrollHeight <= window.innerHeight + 1), "The MIΛ desktop surface must fit the viewport without page-level scrolling.");
+    const desktopScrollSurfaces = await page.evaluate(() => ({
+      main: getComputedStyle(document.querySelector(".main-area-mia")).overflowY,
+      page: getComputedStyle(document.querySelector(".main-area-mia .page-content")).overflowY,
+      transcript: getComputedStyle(document.querySelector(".mia-messages")).overflowY,
+    }));
+    assert.equal(desktopScrollSurfaces.main, "hidden");
+    assert.equal(desktopScrollSurfaces.page, "hidden");
+    assert.equal(desktopScrollSurfaces.transcript, "auto");
+    await page.locator(".mia-header-new-chat").click();
     await page.locator(".mia-start-hero").waitFor({ state: "visible" });
     await page.waitForFunction(() => document.querySelector(".mia-messages")?.scrollTop === 0);
     const desktopHeroPosition = await page.locator(".mia-start-hero").evaluate(element => {
@@ -874,7 +895,7 @@ async function main() {
 
     assert.equal(pageErrors.length, 0, `The browser reported uncaught runtime errors: ${pageErrors.join(" | ")}`);
     assert.equal(reactSuspenseErrors.length, 0, `React reported a synchronous Suspense transition error: ${reactSuspenseErrors.join(" | ")}`);
-    console.log("Student browser smoke passed: authenticated shell, all destinations including Games and My Level & Badges, game launch, responsive geometry at six widths in both themes, embedded MIΛ with independent mobile history drawer, bounded desktop workspace, six start actions and Student shell navigation. MIΛ visual audits saved to artifacts/mia-responsive.");
+    console.log("Student browser smoke passed: authenticated shell, compact system sidebar, viewport-fitted MIΛ, permanent saved-conversation rail, fresh-chat-first entry, transcript-only vertical scrolling, rounded surfaces, privacy dismissal and PWA offline reload. Visual audits saved to artifacts/mia-responsive.");
     await context.close();
   } finally {
     if (browser) await browser.close();
