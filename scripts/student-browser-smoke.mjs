@@ -811,6 +811,22 @@ async function main() {
     assert.ok(await page.locator(".mia-additional-option").count() >= 8, "The expandable area should retain the full specialist learning toolkit.");
     assert.equal(await page.locator(".mia-composer").isVisible(), true, "The message composer must stay anchored and visible on mobile.");
     assert.equal(await page.locator(".mia-footnote").isVisible(), true, "The composer guidance must remain visible below the input.");
+    const miaInput = page.locator(".mia-composer textarea");
+    const idleComposerHeight = await miaInput.evaluate(element => element.getBoundingClientRect().height);
+    await miaInput.fill("First line of a study question\\nSecond line with more detail\\nThird line to exercise the expanding composer.");
+    await page.waitForFunction(() => {
+      const input = document.querySelector(".mia-composer textarea");
+      return Boolean(input && input.getBoundingClientRect().height > 66);
+    }, null, { timeout: 3000 });
+    const expandedComposerHeight = await miaInput.evaluate(element => element.getBoundingClientRect().height);
+    assert.ok(expandedComposerHeight > idleComposerHeight + 12, "The MIΛ composer should grow to fit a multi-line draft.");
+    assert.equal((await miaInput.inputValue()).split("\\n").length, 3, "Shift+Enter-style line breaks should remain in the draft.");
+    await miaInput.fill("");
+    await page.waitForFunction(() => {
+      const input = document.querySelector(".mia-composer textarea");
+      return Boolean(input && input.getBoundingClientRect().height <= 56);
+    }, null, { timeout: 3000 });
+    assert.equal(await miaInput.inputValue(), "", "Clearing a draft should return the composer to its compact height.");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "The MIΛ mobile start screen should not overflow horizontally.");
     await page.screenshot({ path: `${miaScreenshotRoot}/student-mia-mobile-tools.png`, fullPage: false, animations: "disabled" });
 
