@@ -237,7 +237,14 @@ Deno.serve(async request => {
     .select("role,content").eq("conversation_id", conversationId).eq("learner_id", learnerId)
     .order("created_at", { ascending: false }).limit(8);
   if (historyError) return json(503, { error: "MIΛ could not load the recent conversation." });
-  const history = (recentRows ?? []).reverse().map(x => ({ role: x.role === "assistant" ? "assistant" : "user", content: String(x.content).slice(0, 2500) }));
+  const historyRows = (recentRows ?? []).reverse();
+  const latestDocumentHistoryIndex = historyRows.reduce((found, item, index) =>
+    item.role === "user" && String(item.content).includes(String.fromCharCode(10) + "ATTACHED FILE (") ? index : found, -1);
+  const history = historyRows.map((item, index) => {
+    const content = String(item.content);
+    const limit = index === latestDocumentHistoryIndex && !hasExtractedTextAttachment ? 24000 : 2500;
+    return { role: item.role === "assistant" ? "assistant" : "user", content: content.slice(0, limit) };
+  });
 
   // Load official SiSwati syllabus references only when relevant to the learner's request.
   // The registry stores source metadata, not full syllabus text; MIΛ must not claim otherwise.
