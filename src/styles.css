@@ -4722,3 +4722,19 @@ textarea:focus-visible {
 .institution-picker-field>.field-help{display:block;margin-top:6px;line-height:1.5}
 @media(max-width:520px){.institution-picker-count{font-size:7px}.institution-picker-input-wrap{gap:7px;padding-inline:10px}.institution-picker-menu{max-height:48vh}.institution-picker-option{padding:8px}}
 @media(prefers-reduced-motion:reduce){.institution-picker-input-wrap,.institution-picker-input-wrap>svg:last-child{transition:none}}
+
+
+/* Privacy choice panel dismisses after selection; preferences remain editable in Settings. */
+.app-shell .cookie-consent{
+  opacity:1;
+  transform:translateY(0) scale(1);
+  transition:opacity .28s ease,transform .28s cubic-bezier(.2,.75,.25,1);
+}
+.app-shell .cookie-consent.is-leaving{
+  opacity:0;
+  transform:translateY(12px) scale(.985);
+  pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell .cookie-consent{transition:none!important}
+}
