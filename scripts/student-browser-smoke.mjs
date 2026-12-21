@@ -385,18 +385,26 @@ async function main() {
     assert.ok(expandedShell.content.right <= expandedShell.main.right + 1, "Content must fit the workspace width.");
     assert.ok(expandedShell.documentWidth <= expandedShell.viewport + 1, "Expanded desktop shell must not overflow horizontally.");
 
-    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await page.getByRole("button", { name: "Collapse navigation" }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
     await delay(350);
     assert.equal(await page.evaluate(() => localStorage.getItem("studyspace-sidebar-collapsed")), "true", "Sidebar collapse preference should persist.");
     const collapsedShell = await readShellGeometry();
     assert.ok(collapsedShell.sidebar.width <= 82, "Collapsed sidebar should become a compact icon rail.");
+    assert.equal(await page.getByRole("button", { name: "Expand navigation" }).getAttribute("aria-expanded"), "false", "The compact rail control must expose its collapsed state.");
+    const collapsedIcons = await sidebar.locator(".sidebar-nav-slot .nav-item").evaluateAll(elements => elements.map(element => {
+      const button = element.getBoundingClientRect();
+      const icon = element.querySelector("svg")?.getBoundingClientRect();
+      return { width: button.width, height: button.height, iconCentered: Boolean(icon && Math.abs((button.left + button.width / 2) - (icon.left + icon.width / 2)) < 1 && Math.abs((button.top + button.height / 2) - (icon.top + icon.height / 2)) < 1) };
+    }));
+    assert.ok(collapsedIcons.length > 0 && collapsedIcons.every(item => item.width >= 44 && item.height >= 44 && item.iconCentered), "Collapsed navigation icons must have consistent 44px+ hit areas and centered glyphs.");
     assert.ok(collapsedShell.main.left < expandedShell.main.left - 120, "Workspace must reflow left when the sidebar collapses.");
     assert.ok(collapsedShell.main.width > expandedShell.main.width + 100, "Workspace must gain the released sidebar width.");
     assert.ok(collapsedShell.content.left >= collapsedShell.main.left - 1, "Collapsed content must not retain expanded-layout spacing.");
     assert.ok(collapsedShell.content.right <= collapsedShell.main.right + 1, "Collapsed content must fit the workspace width.");
     assert.ok(collapsedShell.documentWidth <= collapsedShell.viewport + 1, "Collapsed desktop shell must not overflow horizontally.");
-    await page.getByRole("button", { name: "Expand sidebar" }).click();
+    await page.getByRole("button", { name: "Expand navigation" }).click();
+    assert.equal(await page.getByRole("button", { name: "Collapse navigation" }).getAttribute("aria-expanded"), "true", "The expanded control must expose its expanded state.");
     await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
 
     // Verify the mobile drawer overlays the workspace and returns fully off-canvas.
@@ -723,7 +731,7 @@ async function main() {
     await sidebar.getByRole("button", { name: "MIΛ", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
     assert.ok(await page.locator(".app-shell-mia").count(), "MIΛ should open inside the existing Student app shell.");
-    assert.equal(await page.locator(".topbar").isVisible(), true, "The Student toolbar must remain visible while MIΛ is open.");
+    assert.equal(await page.locator(".topbar").count(), 0, "MIΛ must use its own header without the duplicate Student toolbar.");
     assert.equal(await page.locator(".page-footer").isVisible(), true, "The Student app footer must remain part of the embedded page.");
     assert.equal(await sidebar.isVisible(), false, "The Student navigation drawer should remain closed until requested on mobile.");
     assert.equal(await page.locator(".mia-history-drawer").isVisible(), false, "The MIΛ conversation rail should start collapsed on mobile.");
@@ -737,10 +745,11 @@ async function main() {
     await page.locator(".mia-mobile-sidebar-scrim").click({ position: { x: dismissX, y: Math.max(10, Math.round(miaScrimBox.height / 2)) } });
     assert.equal(await page.locator(".mia-history-drawer").isVisible(), false, "The MIΛ history drawer should close without leaving the workspace.");
     
-    // Exercise the embedded MIΛ start screen. The QA learner may have restored
-    // an older conversation, so explicitly start a fresh conversation here.
-    await page.locator(".mia-header-new-chat").click();
+    // Every visit to MIΛ starts on a fresh chat. Older conversations remain
+    // in the history rail and are restored only when the learner selects one.
     await page.locator(".mia-start-hero").waitFor({ state: "visible" });
+    assert.equal(await page.locator(".mia-message-row.is-user").count(), 0, "MIΛ must not automatically restore the previous transcript.");
+    assert.equal(await page.locator(".mia-header-context strong").innerText(), "Your learning space", "A fresh MIΛ entry should have the neutral new-chat title.");
     assert.equal(
       await page.locator(".mia-studio-shell").evaluate(element => getComputedStyle(element).display),
       "grid",
@@ -775,7 +784,7 @@ async function main() {
     await page.setViewportSize({ width: 1280, height: 900 });
     const miaShell = page.locator(".mia-studio-shell");
     assert.ok(await miaShell.isVisible(), "The MIΛ workspace should remain visible at desktop width.");
-    assert.equal(await page.locator(".topbar").isVisible(), true, "The Student toolbar should stay visible at desktop width.");
+    assert.equal(await page.locator(".topbar").count(), 0, "MIΛ should keep the redundant Student toolbar out of the desktop workspace.");
     assert.equal(await sidebar.isVisible(), true, "The Student navigation should stay visible beside embedded MIΛ.");
     assert.equal(await page.locator(".page-footer").isVisible(), true, "The Student footer should remain below the embedded workspace.");
     const miaDesktopBox = await miaShell.boundingBox();
