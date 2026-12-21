@@ -804,7 +804,7 @@ async function main() {
     const teachingMode = page.locator(".mia-teaching-mode-select");
     assert.equal(await teachingMode.isVisible(), true, "MIΛ should expose its teaching style selector on mobile.");
     await teachingMode.selectOption("visual");
-    await page.waitForFunction(() => localStorage.getItem("studyspace-mia-teaching-mode") === "visual");
+    await page.waitForFunction(() => localStorage.getItem("studyspace-mia-teaching-mode") === "visual", null, { timeout: 8000 });
     assert.equal(
       await page.evaluate(() => localStorage.getItem("studyspace-mia-teaching-mode")),
       "visual",
