@@ -468,6 +468,7 @@ async function main() {
         destination,
         `Navigation should open the ${destination} screen.`,
       );
+      assert.equal(await page.locator(".topbar").count(), destination === "MIΛ" ? 0 : 1, `${destination} should show the global toolbar only outside MIΛ.`);
       if (destination === "Languages") {
         await page.getByRole("heading", { name: "Language learning, guided by the syllabus" }).waitFor({ state: "visible" });
       }
@@ -505,7 +506,8 @@ async function main() {
         });
       }
       if (destination === "MIΛ") {
-        assert.equal(await page.locator(".topbar").isVisible(), true, "The Student toolbar should remain visible around embedded MIΛ.");
+        assert.equal(await page.locator(".topbar").count(), 0, "MIΛ must not render the duplicate Student global toolbar.");
+        assert.equal(await page.locator(".mia-header").isVisible(), true, "MIΛ must retain its own workspace header and actions.");
         assert.equal(await sidebar.isVisible(), true, "The desktop Student navigation should remain visible while MIΛ is open.");
         assert.equal(await page.locator(".page-footer").isVisible(), true, "The embedded MIΛ workspace should keep the Student footer in the app shell.");
         const embeddedBox = await page.locator(".mia-studio-shell").boundingBox();
@@ -533,8 +535,10 @@ async function main() {
         destination,
       );
       await page.waitForFunction(() => !document.querySelector('[data-route-chunk-loading="true"]'));
+      assert.equal(await page.locator(".topbar").count(), destination === "MIΛ" ? 0 : 1, `${destination} should show the global toolbar only outside MIΛ on mobile.`);
       if (destination === "MIΛ") {
-        assert.equal(await page.locator(".topbar").isVisible(), true, "The Student toolbar should remain visible around embedded MIΛ on mobile.");
+        assert.equal(await page.locator(".topbar").count(), 0, "MIΛ must not render the duplicate Student global toolbar on mobile.");
+        assert.equal(await page.locator(".mia-header").isVisible(), true, "MIΛ must retain its own mobile workspace header.");
         assert.equal(await page.locator(".page-footer").isVisible(), true, "The embedded MIΛ page should retain the surrounding Student app layout.");
         await page.getByRole("button", { name: "Open menu", exact: true }).click();
         await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
