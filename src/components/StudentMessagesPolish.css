@@ -1,0 +1,72 @@
+/* Compact, focused Student Messages workspace. Keep the thread in view and
+   let only the conversation list and message history scroll independently. */
+.student-messages-page{gap:9px!important;min-width:0!important}
+.student-messages-page .student-messages-intro{gap:8px!important;align-items:center!important}
+.student-messages-page .student-messages-intro h2{margin:2px 0 3px!important;font-size:17px!important}
+.student-messages-page .student-messages-intro p{max-width:560px!important;font-size:10px!important;line-height:1.4!important}
+.student-messages-page .student-message-head-actions{gap:6px!important}
+.student-messages-page .student-message-head-actions .secondary-button{min-height:32px!important;padding:7px 10px!important;font-size:9px!important}
+.student-messages-page .student-homework-quick-request{gap:8px!important;padding:12px!important;margin:0 0 8px!important}
+.student-messages-page .ss-mailbox-tabs{gap:4px!important;padding:3px!important;border-radius:10px!important}
+.student-messages-page .ss-mailbox-tabs button{min-height:31px!important;padding:6px 11px!important;font-size:9px!important}
+.student-messages-page .student-message-layout{
+  grid-template-columns:minmax(235px,.72fr) minmax(0,1.55fr)!important;
+  height:min(68vh,660px)!important;min-height:470px!important;
+  overflow:hidden!important;border-radius:15px!important;
+}
+.student-messages-page .student-message-contacts{min-height:0!important;overflow:hidden!important}
+.student-messages-page .student-message-contact-head{padding:10px 12px!important;font-size:10px!important}
+.student-messages-page .student-message-contacts>.monitor-contact-search{min-height:34px!important;margin:0 9px 7px!important;padding:6px 9px!important}
+.student-messages-page .ss-conversation-filters{gap:3px!important;margin:0 9px 7px!important;padding:3px!important}
+.student-messages-page .ss-conversation-filters button{min-height:28px!important;padding:5px 2px!important;font-size:8px!important}
+.student-messages-page .student-message-contact-list{min-height:0!important;max-height:none!important;gap:2px!important;padding:0 6px 8px!important}
+.student-messages-page .monitor-contact-item{gap:8px!important;padding:7px 8px!important}
+.student-messages-page .monitor-contact-avatar{width:32px!important;height:32px!important;flex-basis:32px!important}
+.student-messages-page .monitor-contact-copy{gap:2px!important}
+.student-messages-page .monitor-contact-copy small{font-size:8px!important}
+.student-messages-page .ss-contact-row-actions button{width:25px!important;height:25px!important}
+.student-messages-page .monitor-conversation{min-height:0!important;height:100%!important}
+.student-messages-page .monitor-conversation-head{min-height:54px!important;padding:8px 12px!important}
+.student-messages-page .monitor-conversation-head .monitor-contact-avatar{width:32px!important;height:32px!important;flex-basis:32px!important}
+.student-messages-page .monitor-conversation-head strong{font-size:10px!important}
+.student-messages-page .monitor-conversation-head small{font-size:8px!important}
+.student-messages-page .ss-thread-search{min-height:34px!important;padding:5px 11px!important}
+.student-messages-page .ss-thread-search input{padding:5px 0!important}
+.student-messages-page .monitor-message-list{
+  flex:1 1 0!important;min-height:0!important;max-height:none!important;
+  gap:8px!important;padding:11px!important;overscroll-behavior:contain!important;
+}
+.student-messages-page .monitor-message-bubble{max-width:min(84%,520px)!important;padding:8px 10px!important}
+.student-messages-page .monitor-message-bubble p{font-size:10px!important;line-height:1.48!important}
+.student-messages-page .monitor-message-composer{padding:8px 10px!important}
+.student-messages-page .monitor-message-compose-row{gap:6px!important}
+.student-messages-page .monitor-message-compose-row textarea{min-height:40px!important;max-height:96px!important;padding:8px 9px!important;font-size:10px!important}
+.student-messages-page .monitor-message-limits{margin:5px 2px 0!important;font-size:7px!important}
+.student-messages-page .monitor-message-file{margin-bottom:6px!important;padding:6px 8px!important}
+.student-messages-page .monitor-message-empty{min-height:100px!important;padding:12px!important;gap:5px!important}
+.student-messages-page .student-peer-safety-note{margin:0!important;padding:7px 10px!important;font-size:8px!important;line-height:1.4!important}
+@media(max-width:680px){
+  .student-messages-page{gap:8px!important}
+  .student-messages-page .student-message-layout{
+    grid-template-columns:minmax(0,1fr)!important;height:auto!important;min-height:0!important;
+  }
+  .student-messages-page .student-message-contacts{
+    max-height:270px!important;border-right:0!important;border-bottom:1px solid var(--border)!important;
+  }
+  .student-messages-page .student-message-contact-list{max-height:145px!important;overflow:auto!important}
+  .student-messages-page .student-peer-search,.student-messages-page .student-peer-invites{max-height:170px!important;overflow:auto!important}
+  .student-messages-page .monitor-conversation{height:440px!important;min-height:440px!important}
+  .student-messages-page .monitor-message-list{min-height:0!important;max-height:none!important}
+  .student-messages-page .monitor-message-bubble{max-width:91%!important}
+  .student-messages-page .monitor-message-limits span:first-child{display:none!important}
+}
+@media(max-width:420px){
+  .student-messages-page .student-messages-intro h2{font-size:16px!important}
+  .student-messages-page .student-message-head-actions>*{flex:1 1 auto!important}
+  .student-messages-page .monitor-conversation{height:420px!important;min-height:420px!important}
+  .student-messages-page .monitor-secure-label{font-size:8px!important}
+  .student-messages-page .monitor-message-compose-row .primary-button{padding:8px!important;font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .student-messages-page *{scroll-behavior:auto!important;transition:none!important}
+}
