@@ -908,7 +908,31 @@ async function main() {
     assert.equal(await page.getByRole("button", { name: "Expand navigation" }).isVisible(), true, "The MIΛ route must retain the Student sidebar expand control.");
     const collapsedMiaMain = await miaMainArea.boundingBox();
     const collapsedMiaWorkspace = await miaShell.boundingBox();
-    assert.ok(collapsedMiaMain && expandedMiaMain && collapsedMiaMain.x < expandedMiaMain.x - 120, "MIΛ must move left when the system sidebar collapses.");
+    const collapsedLayoutDiagnostics = await page.evaluate(() => {
+      const root = document.querySelector(".app-shell-mia");
+      const systemSidebar = document.querySelector(".app-shell-mia > .sidebar");
+      const main = document.querySelector(".app-shell-mia > .main-area.main-area-mia");
+      const rect = (element) => {
+        const box = element?.getBoundingClientRect();
+        return box ? { x: box.x, y: box.y, width: box.width, height: box.height, right: box.right, bottom: box.bottom } : null;
+      };
+      const rootStyle = root ? getComputedStyle(root) : null;
+      const mainStyle = main ? getComputedStyle(main) : null;
+      return {
+        rootClass: root?.className ?? null,
+        rootRect: rect(root),
+        rootGrid: rootStyle ? { columns: rootStyle.gridTemplateColumns, columnGap: rootStyle.columnGap, paddingLeft: rootStyle.paddingLeft, paddingRight: rootStyle.paddingRight } : null,
+        sidebarRect: rect(systemSidebar),
+        mainRect: rect(main),
+        mainPosition: mainStyle ? { position: mainStyle.position, left: mainStyle.left, gridColumn: mainStyle.gridColumn, width: mainStyle.width } : null,
+      };
+    });
+    console.log("MIΛ collapsed layout diagnostics:", JSON.stringify(collapsedLayoutDiagnostics));
+    await page.screenshot({ path: `${miaScreenshotRoot}/student-mia-desktop-collapsed.png`, fullPage: false, animations: "disabled" });
+    assert.ok(
+      collapsedMiaMain && expandedMiaMain && collapsedMiaMain.x < expandedMiaMain.x - 120,
+      "MIΛ must move left when the system sidebar collapses: " + JSON.stringify(collapsedLayoutDiagnostics),
+    );
     assert.ok(collapsedMiaMain && expandedMiaMain && collapsedMiaMain.width > expandedMiaMain.width + 120, "MIΛ must gain the space released by the collapsed system sidebar.");
     assert.ok(collapsedMiaWorkspace && expandedMiaWorkspace && collapsedMiaWorkspace.width > expandedMiaWorkspace.width + 120, "The history and chat grid must widen with the available workspace.");
     const collapsedHistoryAndChat = await page.evaluate(() => {
