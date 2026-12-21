@@ -850,7 +850,12 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       <span className="mia-context-subjects">{subjects.length} {siswatiMode ? "tifundvo letibhalisiwe" : "registered subjects"}</span>
       <label className="mia-teaching-mode">
         <span>{siswatiMode ? "INDLELA YEKUFUNDZISA" : "TEACHING STYLE"}</span>
-        <select className="mia-teaching-mode-select" value={teachingMode} onChange={event => setTeachingMode(event.target.value as MiaTeachingMode)} aria-label={siswatiMode ? "Khetsa indlela yekufundzisa" : "Choose teaching style"}>
+        <select className="mia-teaching-mode-select" value={teachingMode} onChange={event => {
+          const selectedMode = event.target.value as MiaTeachingMode;
+          setTeachingMode(selectedMode);
+          try { window.localStorage.setItem("studyspace-mia-teaching-mode", selectedMode); }
+          catch { /* The selection remains active for this chat session when storage is unavailable. */ }
+        }} aria-label={siswatiMode ? "Khetsa indlela yekufundzisa" : "Choose teaching style"}>
           <option value="adaptive">{siswatiMode ? "Kuhambisana nami" : "Adaptive tutor"}</option>
           <option value="step_by_step">{siswatiMode ? "Tinyatselo ngelilodwa" : "Step by step"}</option>
           <option value="socratic">{siswatiMode ? "Ngibute kancane" : "Guided questions"}</option>
