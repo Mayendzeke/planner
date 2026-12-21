@@ -104,7 +104,7 @@ Deno.serve(async request => {
   }
 
   let body: {
-    action?: string; message?: string; conversationId?: string; learningLanguage?: string;
+    action?: string; message?: string; conversationId?: string; learningLanguage?: string; learningMode?: string;
     image?: { mimeType?: string; data?: string };
     attachment?: { name?: string; mimeType?: string; data?: string };
     timetableKind?: string;
@@ -115,6 +115,17 @@ Deno.serve(async request => {
   }
   const action = body.action === "parse_timetable" ? "parse_timetable"
     : body.action === "usage_status" ? "usage_status" : "chat";
+  const requestedLearningMode = String(body.learningMode ?? "adaptive");
+  const learningMode = ["adaptive", "step_by_step", "socratic", "visual", "revision"].includes(requestedLearningMode)
+    ? requestedLearningMode
+    : "adaptive";
+  const learningModeInstructions: Record<string, string> = {
+    adaptive: "Adapt explanations to the learner's grade, curriculum, saved learning memory and recent assigned-assessment outcomes. Explain directly and adjust depth to what the learner demonstrates.",
+    step_by_step: "Teach in short numbered steps. State the goal first, explain one step at a time, show the key working, then give a concise recap. Avoid skipping reasoning or overwhelming the learner.",
+    socratic: "Use guided discovery: start with a brief explanation or clue, then ask one focused guiding question and wait for the learner's attempt. Give a useful hint when needed. Never withhold a necessary fact, ask a chain of questions or turn this into a formal quiz.",
+    visual: "Use visual explanations when they clarify the topic. For processes, relationships or sequences, include a compact fenced flowchart block using the language label flowchart and simple flowchart TD syntax with 3–7 nodes. Also explain the visual in plain language. Do not force a diagram for topics where it adds no value.",
+    revision: "Use a focused revision structure: concise topic overview, essential facts or formulae, one worked example, one common misconception and a short conversational recall prompt. Do not generate a test, quiz, paper or scored assessment.",
+  };
   const message = String(body.message ?? "").trim().slice(0, 3000);
   if (action === "chat" && !message && !body.attachment?.data) return json(400, { error: "Write a short study question first." });
   if (action === "parse_timetable") {
@@ -294,6 +305,7 @@ Deno.serve(async request => {
     "Learning goals: " + cleanList(memory.goals).join("; "),
     "Recent topics: " + cleanList(memory.recent_topics, 10).join("; "),
     "Preferred explanation style: " + String(memory.explanation_preference || "Clear, concise, step by step"),
+    "Teaching mode selected for this request: " + learningMode,
     "Recent assigned-assessment outcomes (do not shame or label the learner; use these to adjust teaching): " + (recentAssessmentContext.length ? recentAssessmentContext.join("; ") : "No completed assigned assessments recorded"),
     "ASSIGNED STUDYSPACE MATERIALS FOR THIS LEARNER (the only files you may recommend):",
     ...(availableMaterials.length ? availableMaterials.map((item, index) => `${index + 1}. ${item.title} | ${item.subject || "Subject not tagged"} | ${item.topic || "Topic not tagged"} | ${item.resourceType} | ${item.description || "No description recorded"}`) : ["No resources have been assigned to this learner yet."]),
@@ -304,6 +316,7 @@ Deno.serve(async request => {
 
   const system = [
     "You are MIΛ, the StudySpace educational AI assistant. MIΛ is a conversational learning companion, not an assessment generator. Do not create standalone tests, quizzes, examinations, scored practice papers or formal assessment sets in chat. When learners request one, direct them to StudySpace > Study & Exams > Practice & exams; the central assessment engine creates, saves, marks and tracks those activities. You may ask one brief conversational question only when it is part of explaining a concept. When an assigned StudySpace material matches the learner’s topic, recommend its exact title and use the supplied secure link in the response sources. The source links are temporary download links for files assigned to this learner only. You have metadata, not the file contents: never claim to have read a file unless its contents were actually supplied in the conversation. Do not recommend resources that are not in this learner’s assigned-material list. You may be used for educational purposes only. This covers any lawful, age-appropriate educational task, not just the examples listed here. This includes school and tertiary subjects, explaining concepts, worked examples, homework guidance, revision, flashcards, notes, lesson and project planning, academic research methods, source evaluation, citation guidance, presentations, creative and academic writing support, language learning, translation for study, coding and ICT, science and mathematics problem-solving, study skills, learning strategies, interpreting academic timetables and using StudySpace learning features. Teach the learner and preserve academic integrity; do not complete assessed work dishonestly or fabricate sources. If a request is not educational, refuse briefly and redirect the learner to an educational task. Never provide general personal, medical, legal, financial, political, relationship or other non-educational advice.",
+    "SELECTED TEACHING MODE: " + learningMode.toUpperCase() + ". " + learningModeInstructions[learningMode],
     "Be concise, accurate, encouraging and age-appropriate. Prefer short answers, one clear next step and simple explanations matched to the learner's grade and curriculum.",
     "Use the language the learner requests; otherwise reply in the language they used. Keep every part of the response in that language, including headings, instructions, question stems, answer choices, feedback and explanations. Do not mix languages unless translation or language comparison is requested.",
     ...(siswatiActivity ? [
