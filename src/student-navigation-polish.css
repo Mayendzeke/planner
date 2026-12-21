@@ -457,6 +457,7 @@
     border-radius:16px!important;
   }
   .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar > .sidebar-bottom > .install-app-link{
+    display:grid!important;
     justify-content:center!important;
     width:44px!important;
     min-width:44px!important;
@@ -464,6 +465,10 @@
     min-height:44px!important;
     padding:0!important;
     border-radius:13px!important;
+  }
+  .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar > .sidebar-bottom > .install-app-link > span,
+  .app-shell-sidebar-collapsed:not(.app-shell-mia) > .sidebar > .sidebar-bottom > .offline-status{
+    display:none!important;
   }
 }
 @media(max-width:760px){
