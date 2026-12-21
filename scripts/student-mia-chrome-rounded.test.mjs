@@ -15,6 +15,7 @@ test("MIΛ does not render the duplicate Student global toolbar", () => {
   assert.match(browserSmoke, /locator\("\.topbar"\)\.count\(\), 0/);
   assert.match(browserSmoke, /destination === "MIΛ" \? 0 : 1/);
   assert.match(browserSmoke, /locator\("\.mia-header"\)\.isVisible\(\)/);
+  assert.match(browserSmoke, /getByRole\("button", \{ name: "More", exact: true \}\)\.click\(\)/);
 });
 
 test("the global toolbar remains available outside MIΛ on desktop and mobile", () => {
