@@ -43,3 +43,24 @@ test("MIΛ Markdown blocks remain readable, responsive and independently scrolla
   assert.match(styles, /@media\(max-width:760px\)/);
   assert.match(styles, /prefers-reduced-motion:reduce/);
 });
+
+
+test("MIΛ offers three contextual next steps only after the latest assistant answer", () => {
+  assert.match(chat, /miaGuidedFollowUps/);
+  assert.match(chat, /Explain more simply/);
+  assert.match(chat, /Show a worked example/);
+  assert.match(chat, /Check my understanding/);
+  assert.match(chat, /messages\[messages\.length - 1\]\?\.id === message\.id/);
+  assert.match(chat, /onClick=\{\(\) => \{ void sendMessage\(option\.prompt\); \}\}/);
+  assert.match(chat, /siswatiGuidedFollowUpTitles/);
+  assert.match(styles, /\.mia-guided-followups/);
+  assert.match(styles, /\.mia-guided-followup:focus-visible/);
+  assert.match(styles, /@media\(max-width:420px\)/);
+  assert.match(chat, /This is one conversational learning check, not a quiz or formal assessment/);
+});
+
+test("MIΛ keeps the tutor flow conversational rather than presenting formal quizzes in chat", () => {
+  assert.match(chat, /Ask me one short, age-appropriate question/);
+  assert.match(chat, /Wait for my attempt before revealing the answer/);
+  assert.match(chat, /not a quiz or formal assessment/);
+});
