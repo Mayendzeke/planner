@@ -120,7 +120,7 @@ export default function PdfViewer({
           useSystemFonts: true,
           isEvalSupported: false,
         });
-        task.onPassword = (updatePassword) => {
+        task.onPassword = (updatePassword: (password: string) => void) => {
           const password = window.prompt("This PDF is password-protected. Enter its document password to continue:");
           if (password === null) return;
           updatePassword(password);
