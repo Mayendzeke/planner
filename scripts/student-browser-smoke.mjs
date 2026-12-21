@@ -809,8 +809,13 @@ async function main() {
       };
     });
     console.log("Embedded MIΛ desktop diagnostics:", JSON.stringify(desktopDiagnostics));
+    await page.waitForFunction(() => {
+      const shell = document.querySelector(".mia-studio-shell");
+      const firstTrack = shell ? Number.parseFloat(getComputedStyle(shell).gridTemplateColumns) : 0;
+      return firstTrack >= 278;
+    }, null, { timeout: 5000 });
     const desktopColumns = await miaShell.evaluate(element => getComputedStyle(element).gridTemplateColumns);
-    assert.match(desktopColumns, /^280px /, "The desktop workspace should expand into a full history rail and conversation canvas.");
+    assert.match(desktopColumns, /^280px /, "After the responsive transition settles, the desktop workspace should use its full history rail and conversation canvas.");
     const desktopGeometry = await page.evaluate(() => {
       const rail = document.querySelector(".mia-history-drawer")?.getBoundingClientRect();
       const canvas = document.querySelector(".mia-chat-main")?.getBoundingClientRect();
