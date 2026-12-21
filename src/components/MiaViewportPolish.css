@@ -14,7 +14,10 @@
   top:0!important;
   right:0!important;
   bottom:0!important;
+  left:284px!important;
+  width:auto!important;
   height:100dvh!important;
+  min-width:0!important;
   min-height:0!important;
   max-height:100dvh!important;
   margin:0!important;
@@ -22,6 +25,7 @@
   overflow:hidden!important;
   padding:0 18px 0 0!important;
   background:#08182D!important;
+  transition:left 420ms cubic-bezier(.22,.78,.22,1)!important;
 }
 .app-shell-mia>.main-area.main-area-mia>.page-content{
   display:flex!important;
@@ -473,6 +477,23 @@
   border-radius:12px!important;
 }
 
+/* The MIΛ canvas must occupy only the space released by the system sidebar.
+   Expanded: 248px sidebar + 18px gutter. Collapsed: 76px rail + 18px gutter.
+   This makes the history/chat grid resize instead of being covered. */
+@media(min-width:761px){
+  .app-shell-mia>.main-area.main-area-mia{
+    left:284px!important;
+    right:0!important;
+    width:auto!important;
+    margin:0!important;
+  }
+  .app-shell-mia.app-shell-sidebar-collapsed>.main-area.main-area-mia{
+    left:112px!important;
+    right:0!important;
+    width:auto!important;
+    margin:0!important;
+  }
+}
 /* The only system collapse/expand control is the one in the Student sidebar.
    This final rule is imported after the legacy MIΛ styles, which previously
    hid it on the MIΛ route's collapsed state. */
