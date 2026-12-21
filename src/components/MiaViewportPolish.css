@@ -798,3 +798,22 @@
     animation:none!important;
   }
 }
+
+
+/* Defeat legacy 760px/820px workspace caps after the older MIΛ styles load. */
+@media(min-width:761px){
+  :root[data-theme="dark"] .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell{
+    height:calc(100dvh - 32px)!important;
+    min-height:0!important;
+    max-height:none!important;
+    flex:0 0 auto!important;
+  }
+}
+@media(max-width:760px){
+  :root[data-theme="dark"] .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell{
+    height:calc(100dvh - 96px - env(safe-area-inset-bottom))!important;
+    min-height:0!important;
+    max-height:none!important;
+    flex:0 0 auto!important;
+  }
+}
