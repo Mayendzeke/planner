@@ -668,6 +668,23 @@ async function main() {
 
     await sidebar.getByRole("button", { name: "View and edit my profile", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "My profile");
+    await delay(220);
+    const crispPageRendering = await page.evaluate(() => {
+      const topbar = document.querySelector(".topbar");
+      const glassPanel = document.querySelector(".glass-panel");
+      const pageContent = document.querySelector(".page-content");
+      return {
+        topbarBackdrop: topbar ? getComputedStyle(topbar).backdropFilter : "missing",
+        panelBackdrop: glassPanel ? getComputedStyle(glassPanel).backdropFilter : "missing",
+        pageTransform: pageContent ? getComputedStyle(pageContent).transform : "missing",
+        pageClipPath: pageContent ? getComputedStyle(pageContent).clipPath : "missing",
+      };
+    });
+    assert.equal(crispPageRendering.topbarBackdrop, "none", "The Student toolbar must not use frosted blur.");
+    assert.equal(crispPageRendering.panelBackdrop, "none", "Student glass surfaces must stay sharp, using solid 3D depth instead of backdrop blur.");
+    assert.equal(crispPageRendering.pageTransform, "none", "Page transitions must not transform the full text layer.");
+    assert.equal(crispPageRendering.pageClipPath, "none", "Page transitions must not clip/re-rasterise the whole page.");
+
 
     await page.setViewportSize({ width: 1024, height: 768 });
     assert.equal(await page.getByRole("navigation", { name: "Quick navigation" }).isVisible(), false, "Tablet layout should use the desktop navigation.");
