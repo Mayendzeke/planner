@@ -40,7 +40,7 @@
 /* The global toolbar stays useful on normal tabs, but its lower edge is rounded.
    MIΛ does not render this toolbar at all. */
 :root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.main-area>.topbar{
-  border-radius:0 0 var(--ss-radius-card) var(--ss-radius-card)!important;
+  border-radius:var(--ss-radius-card)!important;
 }
 
 /* Consistent, comfortable corners for all common interactive controls. */
