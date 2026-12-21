@@ -113,20 +113,20 @@ test("dense workspaces retain responsive and touch-scroll layouts", () => {
   assert.match(appStyles, /@media\(max-width:760px\)/);
 });
 
-test("MIΛ remains a contained Monitor-style workspace within Student", () => {
-  const embedded = readFileSync(new URL("../src/components/MiaEmbedded.css", import.meta.url), "utf8");
-  assert.match(mia, /className="mia-history-new"/);
+test("MIΛ fills the viewport with a permanent companion rail and one system menu", () => {
+  const viewport = readFileSync(new URL("../src/components/MiaViewportPolish.css", import.meta.url), "utf8");
+  assert.match(mia, /className="mia-history-drawer"/);
   assert.match(mia, /Search conversations/);
-  assert.match(mia, /className="mia-composer"/);
-  assert.match(mia, /mia-featured-option/);
-  assert.match(embedded, /height:760px!important/);
-  assert.match(embedded, /border-radius:22px!important/);
-  assert.ok(embedded.includes(".app-shell-mia>.main-area.main-area-mia>.topbar{display:none!important}"));
+  assert.match(mia, /className="mia-header-new-chat"/);
+  assert.doesNotMatch(mia, /mia-history-new|mia-navigation-menu|mia-sidebar-collapse|navigationOpenLocal/);
+  assert.match(viewport, /height:100dvh!important/);
+  assert.match(viewport, /grid-template-columns:270px minmax\(0,1fr\)!important/);
+  assert.match(viewport, /border-radius:22px!important/);
+  assert.match(viewport, /font-size:14px!important/);
+  assert.match(viewport, /overflow-y:auto!important/);
+  assert.match(viewport, /\.app-shell-mia\.app-shell-sidebar-collapsed>\.sidebar \.desktop-sidebar-toggle\{[\s\S]*?display:grid!important/);
   assert.ok(app.includes('{page !== "MIΛ" && (\n      <header className="topbar"'));
-  assert.match(embedded, /display:none!important/);
-  assert.match(embedded, /position:absolute!important/);
-  assert.ok(embedded.includes(".app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell"));
-  assert.ok(styles.includes(".app-shell:not(.app-shell-mia)"));
+  assert.match(viewport, /display:none!important/);
 });
 
 test("language studio provides official SiSwati routes and guards its source accuracy", () => {
