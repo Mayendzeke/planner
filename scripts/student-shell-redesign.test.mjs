@@ -253,7 +253,7 @@ test("the brand stays in the desktop sidebar and moves to the mobile toolbar", (
   const end = app.indexOf("</aside>", start);
   const sidebar = app.slice(start, end);
   assert.match(sidebar, /brand-logo-image/);
-  assert.match(sidebar, /desktop-sidebar-toggle[\s\S]*?<X size=\{17\}/);
+  assert.match(sidebar, /desktop-sidebar-toggle[\\s\\S]*?PanelLeftOpen[\\s\\S]*?PanelLeftClose/);
   assert.match(sidebar, /mobile-close[\s\S]*?<X size=\{18\}/);
   const headerStart = app.indexOf('<header className="topbar"');
   const headerEnd = app.indexOf("</header>", headerStart);
