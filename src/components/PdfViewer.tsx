@@ -113,8 +113,8 @@ export default function PdfViewer({
         // PDF.js may transfer its typed-array buffer to the worker. Give it a copy so the
         // original bytes remain available for pdf-lib form inspection and PDF export.
         if (buffer.byteLength < 8) throw new Error("The saved PDF file is empty.");
-        const signature = new TextDecoder("latin1").decode(new Uint8Array(buffer.slice(0, 8)));
-        if (!signature.startsWith("%PDF-")) throw new Error("The saved file does not contain a valid PDF header.");
+        const signature = new TextDecoder("latin1").decode(new Uint8Array(buffer.slice(0, 1024)));
+        if (!signature.includes("%PDF-")) throw new Error("The saved file does not contain a valid PDF header.");
         const task = pdfjs.getDocument({
           data: new Uint8Array(buffer.slice(0)),
           useSystemFonts: true,
