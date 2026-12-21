@@ -17,7 +17,7 @@ test("MIΛ stays embedded inside the Student workspace like Monitor MIΛ", () =>
   assert.match(app, /app-shell-mia/);
   assert.match(app, /main-area-mia/);
   assert.ok(mia.includes('import "./MiaEmbedded.css";'));
-  assert.match(miaEmbeddedStyles, /\.app-shell-mia>\.main-area\.main-area-mia>\.topbar\s*\{[\s\S]*?display:flex!important/);
+  assert.ok(miaEmbeddedStyles.includes(".app-shell-mia>.main-area.main-area-mia>.topbar{display:none!important}"));
   assert.match(miaEmbeddedStyles, /grid-template-columns:280px minmax\(0,1fr\)!important/);
   assert.match(miaEmbeddedStyles, /height:760px!important/);
   assert.match(miaEmbeddedStyles, /\.page-footer\{display:flex!important/);
