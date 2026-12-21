@@ -677,7 +677,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       const uploaded = file ? await filePayload(file) : null;
       if (uploaded?.textContent && !value) setText("");
       const { data, error: invokeError } = await invokeMiaAssistant({
-        action: "chat", message: displayMessage + (uploaded?.textContent ? "\n\nATTACHED FILE (" + uploaded.name + "):\n" + uploaded.textContent : ""), attachment: uploaded?.data ? uploaded : null, conversationId, learningLanguage: nextSiswatiMode ? "SiSwati" : undefined, learningMode: teachingMode,
+        action: "chat", message: displayMessage + (uploaded?.textContent ? "\n\nATTACHED FILE (" + uploaded.name + "):\n" + uploaded.textContent.slice(0, 20000) + (uploaded.textContent.length > 20000 ? "\n\n[STUDYSPACE EXTRACTION NOTICE: Only the first 20,000 characters were extracted. This may not include the entire file. Ask for a specific section or provide a shorter extract for complete review.]" : "") : ""), attachment: uploaded?.data ? uploaded : null, conversationId, learningLanguage: nextSiswatiMode ? "SiSwati" : undefined, learningMode: teachingMode,
       });
       if (invokeError) throw new Error(await functionErrorMessage(invokeError));
       if (!data?.success || typeof data.reply !== "string") throw new Error(data?.error || (nextSiswatiMode ? "MIΛ ayikakhoni kuphendvula. Phindza wetame." : "MIΛ could not reply. Please try again."));
