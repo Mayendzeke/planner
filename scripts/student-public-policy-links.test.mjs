@@ -35,7 +35,7 @@ test("browser smoke verifies consent choices persist after a reload", () => {
 
 test("mobile navigation exposes explicit open and close accessible names", () => {
   assert.match(app, /aria-label=\{mobileMenu \? "Close More menu" : "More"\}/);
-  assert.match(app, /aria-label="Close menu panel"/);
+  assert.match(app, /aria-label="Close navigation"/);
 });
 
 test("privacy request controls provide safe email and WhatsApp handoff without collecting credentials", () => {
