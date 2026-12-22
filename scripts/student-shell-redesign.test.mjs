@@ -33,15 +33,9 @@ test("desktop sidebar keeps one clear collapse control and a spaced icon rail", 
   assert.match(styles, /width:76px/);
   assert.match(styles, /left:112px/);
 });
-test("student toolbar uses only the brand mark and learner profile control", () => {
-  const start = app.indexOf('<header className="topbar"');
-  const end = app.indexOf("</header>", start);
-  assert.ok(start >= 0 && end > start, "Top toolbar is present.");
-  const header = app.slice(start, end);
-  assert.doesNotMatch(header, /breadcrumb|Workspace|Dashboard|Search tasks and subjects|StudentNotificationCenter|mobile-menu-button|Open menu/);
-  assert.match(header, /top-avatar-button/);
-  assert.match(header, /topbar-brand-home/);
-  assert.match(header, /brand-logo-image/);
+test("Student keeps identity and account access in the sidebar without a top toolbar", () => {
+  assert.doesNotMatch(app, /<header className="topbar"/);
+  assert.doesNotMatch(app, /topbar-brand-home|top-avatar-button/);
   assert.match(app, /className="nav-item student-sidebar-search"/);
   assert.doesNotMatch(app, /student-sidebar-notifications/);
   assert.match(app, /className="profile-card-main"/);
@@ -49,16 +43,8 @@ test("student toolbar uses only the brand mark and learner profile control", () 
   assert.match(app, /className="[^"]*student-notifications-settings"/);
   assert.match(app, /<NotificationPreferencesPanel\/>/);
   assert.match(main, /mobile-experience-polish\.css/);
-  assert.match(mobilePolish, /\.topbar \.mobile-menu-button\{display:none!important\}/);
-  assert.match(mobilePolish, /box-sizing:border-box!important/);
-  assert.match(mobilePolish, /\.app-shell:not\(\.app-shell-mia\)>#student-navigation-drawer\.sidebar\{[\s\S]*?width:76vw!important/);
-  assert.match(mobilePolish, /max-width:270px!important/);
-  assert.match(mobilePolish, /padding:15px 13px 12px!important/);
-  assert.match(mobilePolish, /padding-bottom:calc\(84px \+ env\(safe-area-inset-bottom\)\)!important/);
-  assert.match(mobilePolish, /border-radius:14px!important/);
-  assert.match(mobilePolish, /padding:0 7px 10px!important/);
-  assert.match(app, /mobile-bottom-nav-item ss-motion-gooey/);
-  assert.doesNotMatch(header, /desktop-sidebar-toggle|hamburger/);
+  assert.match(app, /className="mobile-bottom-nav"/);
+  assert.match(app, /name: "More"/);
 });
 
 test("route transitions are subtle and respect reduced motion", () => {
@@ -139,7 +125,7 @@ test("MIΛ fills the viewport with a permanent companion rail and one system men
   assert.match(viewport, /\.app-shell-mia > \.main-area\.main-area-mia\{[\s\S]*?position:relative!important[\s\S]*?grid-column:2!important/);
   assert.match(viewport, /\.app-shell-mia\.app-shell-sidebar-collapsed>\.main-area\.main-area-mia\{\s*left:auto!important/);
   assert.match(viewport, /transition:left 420ms/);
-  assert.ok(app.includes('{page !== "MIΛ" && (\n      <header className="topbar"'));
+  assert.doesNotMatch(app, /<header className="topbar"/);
   assert.match(viewport, /display:none!important/);
 });
 
@@ -266,12 +252,12 @@ test("mobile glass rendering limits backdrop blur to navigation surfaces", () =>
   assert.match(appStyles, /\.onboarding-glow,[\s\S]*?display:\s*none !important/);
 });
 
-test("the brand stays in the desktop sidebar and moves to the mobile toolbar", () => {
+test("the brand and account identity stay in the sidebar on desktop and mobile", () => {
   assert.match(main, /import "\.\/student-navigation-premium\.css"/);
   assert.match(app, /className="nav-label">STUDY/);
   assert.match(navStyles, /nav-label::after/);
   assert.match(navStyles, /brand-home-link > div:last-child[\s\S]*?transition:/);
-  assert.match(navStyles, /topbar[\s\S]*?backdrop-filter: blur\(22px\) saturate\(145%\)/);
+  assert.doesNotMatch(app, /<header className="topbar"/);
   const start = app.indexOf('<aside id="student-navigation-drawer"');
   const end = app.indexOf("</aside>", start);
   const sidebar = app.slice(start, end);
@@ -280,22 +266,24 @@ test("the brand stays in the desktop sidebar and moves to the mobile toolbar", (
   assert.ok(sidebar.includes("sidebar-panel-icon is-expanded"));
   assert.ok(sidebar.includes("<PanelLeftClose size={18}"));
   assert.match(sidebar, /mobile-close[\s\S]*?<ChevronLeft size=\{20\}/);
-  const headerStart = app.indexOf('<header className="topbar"');
-  const headerEnd = app.indexOf("</header>", headerStart);
-  assert.match(app.slice(headerStart, headerEnd), /topbar-brand-home[\s\S]*?brand-logo-image/);
-  assert.match(navStyles, /@media \(min-width: 761px\)[\s\S]*?topbar-brand-home[\s\S]*?display: none !important/);
-  assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?topbar-brand-home[\s\S]*?display: inline-flex !important/);
+  assert.match(sidebar, /className="profile-card-main"/);
+  assert.match(app, /className="mobile-bottom-nav"/);
+  assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?mobile-bottom-nav/);
 });
 
 
-test("the workspace uses one responsive grid and the toolbar belongs to the main surface", () => {
+test("the workspace uses one responsive grid without a redundant toolbar", () => {
   assert.match(navStyles, /grid-template-columns: minmax\(0, 264px\) minmax\(0, 1fr\)/);
   assert.match(navStyles, /grid-template-columns: 76px minmax\(0, 1fr\)/);
   assert.match(navStyles, /\.app-shell:not\(\.app-shell-mia\) > \.main-area[\s\S]*?margin: 0 !important/);
-  assert.match(navStyles, /\.app-shell:not\(\.app-shell-mia\) > \.main-area > \.topbar[\s\S]*?border-radius: 0 !important/);
+  assert.match(navStyles, /\.app-shell:not\(\.app-shell-mia\) > \.main-area > \.page-content/);
+  assert.match(app, /className="mobile-bottom-nav"/);
+  assert.doesNotMatch(app, /<header className="topbar"/);
   assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?display: block !important/);
   assert.match(navStyles, /safe-area-inset-bottom/);
 });
+
+
 
 
 
