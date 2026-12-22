@@ -9,20 +9,19 @@ const embedded = readFileSync("src/components/MiaEmbedded.css", "utf8");
 const miaViewport = readFileSync("src/components/MiaViewportPolish.css", "utf8");
 const browserSmoke = readFileSync("scripts/student-browser-smoke.mjs", "utf8");
 
-test("MIΛ does not render the duplicate Student global toolbar", () => {
-  assert.match(app, /\{page !== "MIΛ" && \(\s*<header className="topbar"/);
-  assert.match(app, /<\/header>\s*\)\}/);
+test("Student removes the redundant global toolbar on every route", () => {
+  assert.doesNotMatch(app, /<header className="topbar"/);
+  assert.doesNotMatch(app, /topbar-brand-home|top-avatar-button/);
   assert.match(embedded, /\.app-shell-mia>\.main-area\.main-area-mia>\.topbar\{display:none!important\}/);
   assert.match(browserSmoke, /locator\("\.topbar"\)\.count\(\), 0/);
-  assert.match(browserSmoke, /destination === "MIΛ" \? 0 : 1/);
   assert.match(browserSmoke, /locator\("\.mia-header"\)\.isVisible\(\)/);
   assert.match(browserSmoke, /getByRole\("button", \{ name: "More", exact: true \}\)\.click\(\)/);
 });
 
-test("the global toolbar remains available outside MIΛ on desktop and mobile", () => {
-  assert.match(browserSmoke, /destination === "MIΛ" \? 0 : 1/);
-  assert.match(browserSmoke, /global toolbar only outside MIΛ/);
-  assert.match(browserSmoke, /global toolbar only outside MIΛ on mobile/);
+test("the sidebar and mobile More dock are the only navigation chrome", () => {
+  assert.match(browserSmoke, /locator\("\.topbar"\)\.count\(\), 0/);
+  assert.match(browserSmoke, /mobile-bottom-nav/);
+  assert.match(browserSmoke, /global toolbar must not render/);
 });
 
 test("the rounded surface contract is loaded after the base Student and 3D styles", () => {
