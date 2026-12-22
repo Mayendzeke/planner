@@ -1683,16 +1683,7 @@ export default function App() {
     </aside>
     {mobileMenu&&<button className="mobile-scrim" aria-label="Close navigation overlay" onClick={()=>setMobileMenu(false)}/>}
     <main ref={mainAreaRef} className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
-      {page !== "MIΛ" && (
-      <header className="topbar" aria-label="Student workspace toolbar">
-        <button type="button" className="topbar-brand-home" onClick={() => navigateToPage("Overview")} aria-label="Study Space home" title="Study Space home">
-          <img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space graduation cap"/>
-        </button>
-        <div className="topbar-actions">
-          <button type="button" className="top-avatar top-avatar-button" onClick={()=>navigateToPage("My profile")} aria-label="Open my profile">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</button>
-        </div>
-      </header>
-      )}
+
       <StudentLiveSessionFocus userId={cloudUserId} onChange={handleLiveFocusChange}/>
       {liveFocusSession && <section className="live-session-focus-banner" role="status" aria-live="polite"><span className="live-session-focus-indicator"/><div><strong>Focus mode is active · {liveFocusSession.title}</strong><span>{liveFocusSession.subject_name} · Your tutor has started the live lesson. Games, rewards and social features are paused until the session ends.</span></div><button type="button" onClick={() => navigateToPage("Today's Session")}>Open session</button></section>}
       <div key={page} data-page={page} className={"page-content ss-motion-reveal "+(expiredAccess && page!=="Subscription" ? "access-locked-content" : "")} aria-disabled={expiredAccess && page!=="Subscription"}>
