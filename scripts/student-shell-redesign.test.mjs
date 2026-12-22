@@ -44,7 +44,7 @@ test("Student keeps identity and account access in the sidebar without a top too
   assert.match(app, /<NotificationPreferencesPanel\/>/);
   assert.match(main, /mobile-experience-polish\.css/);
   assert.match(app, /className="mobile-bottom-nav"/);
-  assert.match(app, /name: "More"/);
+  assert.match(app, /aria-label=\{mobileMenu \? "Close More menu" : "More"\}/);
 });
 
 test("route transitions are subtle and respect reduced motion", () => {
