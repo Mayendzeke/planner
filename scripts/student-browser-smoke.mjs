@@ -445,11 +445,10 @@ async function main() {
     // Verify the mobile drawer overlays the workspace and returns fully off-canvas.
     await page.setViewportSize({ width: 390, height: 844 });
     const mainWidthBeforeDrawer = await page.locator(".main-area").evaluate((element) => element.getBoundingClientRect().width);
-    const mobileToolbar = page.locator(".main-area > .topbar");
-    assert.equal(await mobileToolbar.locator(".topbar-brand-home").count(), 1, "Mobile toolbar should show one Study Space logo.");
-    assert.equal(await mobileToolbar.locator(".top-avatar-button").count(), 1, "Mobile toolbar should show one learner profile control.");
-    assert.equal(await mobileToolbar.locator(".search-box,.student-notification-center,.mobile-menu-button").count(), 0, "Mobile toolbar should not contain duplicate search, notification or menu controls.");
-    assert.equal(await mobileToolbar.getByRole("button").count(), 2, "Mobile toolbar should contain only the logo and profile buttons.");
+    assert.equal(await page.locator(".topbar").count(), 0, "Student should not render a persistent top toolbar on mobile.");
+    const mobileQuickNav = page.locator(".mobile-bottom-nav");
+    assert.equal(await mobileQuickNav.isVisible(), true, "Mobile quick navigation should remain visible without the toolbar.");
+    assert.equal(await mobileQuickNav.getByRole("button", { name: "More", exact: true }).count(), 1, "The More control should be the drawer entry point.");
     await page.getByRole("button", { name: "More", exact: true }).click();
     await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
     await delay(400);
@@ -535,7 +534,7 @@ async function main() {
         destination,
         `Navigation should open the ${destination} screen.`,
       );
-      assert.equal(await page.locator(".topbar").count(), destination === "MIΛ" ? 0 : 1, `${destination} should show the global toolbar only outside MIΛ.`);
+      assert.equal(await page.locator(".topbar").count(), 0, `${destination} must not render a redundant global toolbar.`);
       if (destination === "Languages") {
         await page.getByRole("heading", { name: "Language learning, guided by the syllabus" }).waitFor({ state: "visible" });
       }
@@ -609,7 +608,7 @@ async function main() {
         destination,
       );
       await page.waitForFunction(() => !document.querySelector('[data-route-chunk-loading="true"]'));
-      assert.equal(await page.locator(".topbar").count(), destination === "MIΛ" ? 0 : 1, `${destination} should show the global toolbar only outside MIΛ on mobile.`);
+      assert.equal(await page.locator(".topbar").count(), 0, `${destination} must not render a redundant global toolbar on mobile.`);
       if (destination === "Settings") {
         assert.equal(await page.locator(".student-notifications-settings").isVisible(), true, "Notifications should be available inside Settings.");
       }
@@ -624,31 +623,27 @@ async function main() {
         await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
         await sidebar.getByRole("button", { name: "Languages", exact: true }).click();
         await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Languages");
-        assert.equal(await page.locator(".topbar").count(), 1, "The global toolbar should return after leaving MIΛ.");
+        assert.equal(await page.locator(".topbar").count(), 0, "Leaving MIΛ should not restore a redundant global toolbar.");
       } else {
         await delay(350);
         const geometry = await page.locator(".main-area").evaluate((element) => ({
           width: element.clientWidth,
           scrollWidth: element.scrollWidth,
         }));
-        const toolbarGeometry = await page.locator(".topbar").evaluate((element) => ({ width: element.clientWidth, scrollWidth: element.scrollWidth }));
         assert.ok(
           geometry.scrollWidth <= geometry.width + 1,
           `${destination} should not overflow horizontally at a 390px viewport (scrollWidth ${geometry.scrollWidth}, width ${geometry.width}).`,
         );
-        assert.ok(toolbarGeometry.scrollWidth <= toolbarGeometry.width + 1, `${destination} toolbar should fit at 390px.`);
         await page.setViewportSize({ width: 320, height: 720 });
         await delay(100);
         const narrowGeometry = await page.locator(".main-area").evaluate((element) => ({
           width: element.clientWidth,
           scrollWidth: element.scrollWidth,
         }));
-        const narrowToolbarGeometry = await page.locator(".topbar").evaluate((element) => ({ width: element.clientWidth, scrollWidth: element.scrollWidth }));
         assert.ok(
           narrowGeometry.scrollWidth <= narrowGeometry.width + 1,
           `${destination} should not overflow horizontally at a 320px viewport (scrollWidth ${narrowGeometry.scrollWidth}, width ${narrowGeometry.width}).`,
         );
-        assert.ok(narrowToolbarGeometry.scrollWidth <= narrowToolbarGeometry.width + 1, `${destination} toolbar should fit at 320px.`);
         await page.setViewportSize({ width: 390, height: 844 });
       }
     }
@@ -765,7 +760,7 @@ async function main() {
         pageClipPath: pageContent ? getComputedStyle(pageContent).clipPath : "missing",
       };
     });
-    assert.match(crispPageRendering.topbarBackdrop, /blur\(10px\)/, "The Student toolbar should use only a light glass finish.");
+    assert.equal(crispPageRendering.topbarBackdrop, "missing", "The Student shell should not render a redundant global toolbar.");
     assert.match(crispPageRendering.panelBackdrop, /blur\(8px\)/, "The Student sidebar may use a restrained glass blur while text-heavy page content remains sharp.");
     assert.equal(crispPageRendering.pageTransform, "none", "Page transitions must not transform the full text layer.");
     assert.equal(crispPageRendering.pageClipPath, "none", "Page transitions must not clip/re-rasterise the whole page.");
@@ -1076,7 +1071,7 @@ async function main() {
 
     await sidebar.getByRole("button", { name: "Study & Exams", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Study & Exams");
-    assert.equal(await page.locator(".topbar").isVisible(), true, "The app shell should navigate to another Student page without an MIΛ exit screen.");
+    assert.equal(await page.locator(".topbar").count(), 0, "The app shell should not restore a redundant toolbar after leaving MIΛ.");
 
     assert.equal(pageErrors.length, 0, `The browser reported uncaught runtime errors: ${pageErrors.join(" | ")}`);
     assert.equal(reactSuspenseErrors.length, 0, `React reported a synchronous Suspense transition error: ${reactSuspenseErrors.join(" | ")}`);
