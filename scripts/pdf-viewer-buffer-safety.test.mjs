@@ -22,3 +22,22 @@ assert.match(source, /PDFDocument\.load\(sourceBuffer\.slice\(0\)\)/);
 assert.match(source, /const bytes = await pdf\.save\(\)/);
 
 console.log("PDF source-buffer preservation checks passed.");
+
+
+// PDF.js renders with a CSS-pixel viewport and a separate HiDPI backing store.
+// Keep this contract explicit: mixing outputScale into the viewport changes
+// layout dimensions and can clip or mis-size the canvas in embedded webviews.
+assert.match(source, /const outputScale = Math\.min\(window\.devicePixelRatio \|\| 1, 2\)/);
+assert.match(source, /const viewport = pdfPage\.getViewport\(\{ scale: fitScale \* zoom, rotation \}\)/);
+assert.match(source, /canvas\.width = Math\.max\(1, Math\.floor\(viewport\.width \* outputScale\)\)/);
+assert.match(source, /canvas\.style\.width = Math\.ceil\(viewport\.width\) \+ "px"/);
+assert.match(source, /transform, background: "#ffffff", intent: "display"/);
+assert.match(source, /pdfPage\.getOperatorList\(\)/);
+assert.match(source, /canvasHasVisiblePdfContent\(canvas\)/);
+assert.match(source, /setNativeViewer\(true\)/);
+assert.match(source, /setStageHeight/);
+assert.match(source, /fitMode === "page"/);
+assert.match(source, /studyspace:pdf-bookmarks:/);
+assert.match(source, /aria-label="Bookmark this page"/);
+
+console.log("PDF canvas scaling, blank-page recovery, fit and bookmark checks passed.");
