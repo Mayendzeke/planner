@@ -3,7 +3,7 @@ import { pdfjs } from "../lib/pdfjsRuntime";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import {
-  ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Brain, Check, Download, FileSignature, FileText, Highlighter,
+  ArrowLeft, ArrowRight, Bookmark, Brain, Check, Download, FileSignature, FileText, Highlighter,
   Minimize2, Pen, Save, Search, Send, Sparkles, Type, Undo2, Upload, X, ZoomIn, ZoomOut,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
@@ -770,7 +770,7 @@ export default function PdfViewer({
         </div>
         <div className="pdf-reader-save">
           <button type="button" className={"pdf-reader-bookmark "+(bookmarkedPages.includes(page)?"active":"")} onClick={togglePageBookmark} aria-pressed={bookmarkedPages.includes(page)} aria-label={bookmarkedPages.includes(page)?"Remove page bookmark":"Bookmark this page"} title={bookmarkedPages.includes(page)?"Remove bookmark":"Bookmark this page"}>
-            {bookmarkedPages.includes(page)?<BookmarkCheck size={14}/>:<Bookmark size={14}/>}<span>{bookmarkedPages.includes(page)?"Bookmarked":"Bookmark"}</span>
+            {bookmarkedPages.includes(page)?<Bookmark size={14}/>:<Bookmark size={14}/>}<span>{bookmarkedPages.includes(page)?"Bookmarked":"Bookmark"}</span>
           </button>
           <span className={"pdf-reader-save-state "+(saveState==="saved"||saveState==="submitted"?"is-saved":"")}>{saveState==="saving"?"Saving…":saveState==="offline"?"Offline copy":saveState==="submitted"?"Submitted":"Saved"}</span>
           <button type="button" onClick={()=>void exportAnnotatedPdf()}><Download size={14}/><span>Export copy</span></button>
@@ -799,7 +799,7 @@ export default function PdfViewer({
       <aside className="pdf-reader-thumbnails" aria-label="Page navigation">
         <span>Pages</span>
         {Array.from({length:Math.min(pageCount,80)},(_,index)=>index+1).map(number=><button type="button" key={number} className={page===number?"active":""} aria-label={"Go to PDF page "+number+(bookmarkedPages.includes(number)?", bookmarked":"")} onClick={()=>changePage(number)}><span>{number}</span>{bookmarkedPages.includes(number)&&<Bookmark size={9} aria-hidden="true"/>}</button>)}
-        {bookmarkedPages.length>0&&<div className="pdf-reader-bookmark-list" aria-label="Bookmarked pages"><strong>Saved</strong>{bookmarkedPages.map(number=><button type="button" key={number} onClick={()=>changePage(number)} aria-label={"Go to bookmarked page "+number}><BookmarkCheck size={10}/> {number}</button>)}</div>}
+        {bookmarkedPages.length>0&&<div className="pdf-reader-bookmark-list" aria-label="Bookmarked pages"><strong>Saved</strong>{bookmarkedPages.map(number=><button type="button" key={number} onClick={()=>changePage(number)} aria-label={"Go to bookmarked page "+number}><Bookmark size={10}/> {number}</button>)}</div>}
         {pageCount>80&&<small>Showing first 80 pages. Use the page control to go further.</small>}
       </aside>
       <div className="pdf-viewer-stage" ref={stageRef}>
