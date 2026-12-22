@@ -21,7 +21,7 @@ test("Student removes the redundant global toolbar on every route", () => {
 test("the sidebar and mobile More dock are the only navigation chrome", () => {
   assert.match(browserSmoke, /locator\("\.topbar"\)\.count\(\), 0/);
   assert.match(browserSmoke, /mobile-bottom-nav/);
-  assert.match(browserSmoke, /global toolbar must not render/);
+  assert.match(browserSmoke, /must not render a redundant global toolbar/);
 });
 
 test("the rounded surface contract is loaded after the base Student and 3D styles", () => {
