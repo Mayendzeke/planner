@@ -302,6 +302,29 @@ async function main() {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.getByRole("button", { name: "Preview qa-material.pdf", exact: true }).click();
     await page.locator(".pdf-viewer").waitFor({ state: "visible", timeout: 15_000 });
+    const readerLayout = await page.evaluate(() => {
+      const modalHeader = document.querySelector(".library-viewer-header");
+      const actionGroup = document.querySelector(".library-viewer-header-actions");
+      const toolsHeader = document.querySelector(".viewer-tools-own > .viewer-tools-header");
+      const reader = document.querySelector(".pdf-viewer");
+      const stage = document.querySelector(".pdf-viewer-stage");
+      const rect = (element) => {
+        const box = element?.getBoundingClientRect();
+        return box ? { width: box.width, height: box.height } : null;
+      };
+      return {
+        modalHeader: rect(modalHeader),
+        actionDirection: actionGroup ? getComputedStyle(actionGroup).flexDirection : "missing",
+        actionWrap: actionGroup ? getComputedStyle(actionGroup).flexWrap : "missing",
+        duplicateReaderHeader: toolsHeader ? getComputedStyle(toolsHeader).display : "missing",
+        reader: rect(reader),
+        stage: rect(stage),
+      };
+    });
+    assert.equal(readerLayout.actionDirection, "row", "Preview actions should be inline, not stacked vertically.");
+    assert.equal(readerLayout.actionWrap, "nowrap", "Preview actions should remain in one compact toolbar.");
+    assert.equal(readerLayout.duplicateReaderHeader, "none", "The Reading Room should not repeat the file title in a second header.");
+    assert.ok(readerLayout.stage?.height && readerLayout.stage.height >= 240, "The PDF canvas should receive a substantial reading area: " + JSON.stringify(readerLayout));
     const viewerGeometry = await page.locator(".library-viewer-backdrop").evaluate((element) => {
       const rect = element.getBoundingClientRect();
       return { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
@@ -326,6 +349,15 @@ async function main() {
       }, pageNumber, { timeout: 25_000 });
     };
     await assertPdfPageRendered(1);
+    await page.getByRole("button", { name: "Bookmark this page", exact: true }).click();
+    await page.getByRole("button", { name: "Remove page bookmark", exact: true }).waitFor({ state: "visible" });
+    await page.getByRole("button", { name: "Go to bookmarked page 1", exact: true }).waitFor({ state: "visible" });
+    await page.getByRole("button", { name: "Fit page", exact: true }).click();
+    await page.waitForFunction(() => {
+      const stage = document.querySelector(".pdf-viewer-stage");
+      const canvas = document.querySelector(".pdf-viewer canvas[aria-label='PDF page 1']");
+      return Boolean(stage && canvas && canvas.clientHeight <= stage.clientHeight + 2);
+    }, undefined, { timeout: 10_000 });
     await page.getByRole("button", { name: "Next page", exact: true }).click();
     await page.waitForFunction(() => document.querySelector('.pdf-reader-page-controls input')?.value === "2", undefined, { timeout: 10_000 });
     await assertPdfPageRendered(2);
