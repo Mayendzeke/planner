@@ -399,7 +399,6 @@ async function main() {
         documentWidth: document.documentElement.scrollWidth,
         sidebar: rect("#student-navigation-drawer"),
         main: rect(".main-area"),
-        toolbar: rect(".topbar"),
         utilityFooter: rect(".sidebar-bottom"),
         content: rect(".page-content"),
       };
@@ -407,9 +406,8 @@ async function main() {
     const expandedShell = await readShellGeometry();
     assert.ok(expandedShell.main.left >= expandedShell.sidebar.right - 1, "Expanded workspace must start after the sidebar.");
     assert.ok(expandedShell.main.left - expandedShell.sidebar.right < 28, "Expanded sidebar gutter should remain compact.");
-    assert.ok(expandedShell.toolbar.width <= expandedShell.main.width + 1, "Toolbar must remain inside the main workspace.");
-    assert.ok(expandedShell.toolbar.top >= 10, "The desktop toolbar must sit below the top viewport edge instead of being clipped against it.");
-    assert.ok(Number.parseFloat(expandedShell.toolbar.borderTopLeftRadius) >= 16 && Number.parseFloat(expandedShell.toolbar.borderTopRightRadius) >= 16, "The top toolbar must have visibly rounded top corners.");
+    assert.equal(await page.locator(".topbar").count(), 0, "The desktop workspace must not render a redundant top toolbar.");
+    assert.ok(expandedShell.content.top < 100, "Page content should begin near the top of the workspace without a reserved toolbar row.");
     assert.ok(Number.parseFloat(expandedShell.utilityFooter.borderTopLeftRadius) >= 16 && Number.parseFloat(expandedShell.utilityFooter.borderTopRightRadius) >= 16, "The sidebar install/sync area must have a rounded outer card.");
     const footerUtility = await page.locator(".sidebar-bottom").evaluate(element => ({
       buttonRadius: getComputedStyle(element.querySelector(".install-app-link")).borderTopLeftRadius,
