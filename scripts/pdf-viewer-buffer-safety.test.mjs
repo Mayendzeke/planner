@@ -38,6 +38,6 @@ assert.match(source, /setNativeViewer\(true\)/);
 assert.match(source, /setStageHeight/);
 assert.match(source, /fitMode === "page"/);
 assert.match(source, /studyspace:pdf-bookmarks:/);
-assert.match(source, /aria-label="Bookmark this page"/);
+assert.match(source, /aria-label=\{bookmarkedPages\.includes\(page\)\?"Remove page bookmark":"Bookmark this page"\}/);
 
 console.log("PDF canvas scaling, blank-page recovery, fit and bookmark checks passed.");
