@@ -4994,3 +4994,11 @@ textarea:focus-visible {
   .pdf-mia-thinking span{animation:none}
   .pdf-mia-launcher:hover,.pdf-mia-reopen:hover{transform:none}
 }
+
+.pdf-mia-citation{
+  display:inline;margin:0;padding:0 2px;border:0;border-bottom:1px solid rgba(196,184,255,.72);
+  border-radius:3px;background:transparent;color:#D6CBFF;
+  font:800 11px 'DM Sans',system-ui,sans-serif;text-decoration:none;cursor:pointer;
+}
+.pdf-mia-citation:hover{color:#fff;background:rgba(146,125,245,.19);border-bottom-color:#fff}
+.pdf-mia-citation:focus-visible{outline:2px solid #C4B8FF;outline-offset:2px}
