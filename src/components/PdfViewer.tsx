@@ -3,10 +3,11 @@ import { pdfjs } from "../lib/pdfjsRuntime";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import {
-  ArrowLeft, ArrowRight, Brain, Check, ChevronDown, Download, FileSignature, FileText, Highlighter,
+  ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Brain, Check, Download, FileSignature, FileText, Highlighter,
   Minimize2, Pen, Save, Search, Send, Sparkles, Type, Undo2, Upload, X, ZoomIn, ZoomOut,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import "./PdfViewer.css";
 
 type MarkTool = "pen" | "highlight" | "text" | "signature";
 type Point = { x: number; y: number };
@@ -22,6 +23,36 @@ type PdfMark = {
 type FormField = { name: string; kind: string; options?: string[] };
 type PdfMiaMessage = { id: string; role: "user" | "assistant"; content: string };
 type PdfMiaPanelState = "open" | "minimized" | "hidden";
+type PdfFitMode = "width" | "page";
+
+function canvasHasVisiblePdfContent(canvas: HTMLCanvasElement): boolean {
+  try {
+    const probe = document.createElement("canvas");
+    probe.width = 120;
+    probe.height = 160;
+    const context = probe.getContext("2d", { willReadFrequently: true });
+    if (!context) return true;
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, probe.width, probe.height);
+    context.drawImage(canvas, 0, 0, probe.width, probe.height);
+    const pixels = context.getImageData(0, 0, probe.width, probe.height).data;
+    let visible = 0;
+    for (let index = 0; index < pixels.length; index += 4) {
+      const red = pixels[index];
+      const green = pixels[index + 1];
+      const blue = pixels[index + 2];
+      if (Math.min(red, green, blue) < 246 || Math.max(red, green, blue) - Math.min(red, green, blue) > 12) {
+        visible++;
+        if (visible > 3) return true;
+      }
+    }
+    return false;
+  } catch {
+    // Some PDFs contain protected or cross-origin image content; do not
+    // mistake a canvas that cannot be inspected for an actually blank page.
+    return true;
+  }
+}
 
 export default function PdfViewer({
   file,
@@ -37,6 +68,9 @@ export default function PdfViewer({
   const stageRef = useRef<HTMLDivElement>(null);
   const drawingRef = useRef(false);
   const [stageWidth, setStageWidth] = useState(0);
+  const [stageHeight, setStageHeight] = useState(0);
+  const [fitMode, setFitMode] = useState<PdfFitMode>("width");
+  const [bookmarkedPages, setBookmarkedPages] = useState<number[]>([]);
   const [nativeViewer, setNativeViewer] = useState(false);
   const [nativePdfUrl, setNativePdfUrl] = useState("");
   const [documentProxy, setDocumentProxy] = useState<PDFDocumentProxy | null>(null);
@@ -109,7 +143,11 @@ export default function PdfViewer({
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
-    const measure = () => setStageWidth(Math.max(0, Math.round(stage.getBoundingClientRect().width)));
+    const measure = () => {
+      const bounds = stage.getBoundingClientRect();
+      setStageWidth(Math.max(0, Math.round(bounds.width)));
+      setStageHeight(Math.max(0, Math.round(bounds.height)));
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(stage);
@@ -127,6 +165,8 @@ export default function PdfViewer({
     setError("");
     setDocumentProxy(null);
     setPage(1);
+    setFitMode("width");
+    setNativeViewer(false);
     setWorkspaceReady(false);
     setWorkspaceResourceKey("");
     setPdfPositionReady(false);
@@ -260,6 +300,27 @@ export default function PdfViewer({
     return () => { active = false; if (channel && supabase) void supabase.removeChannel(channel); };
   }, [resourceKey]);
 
+  useEffect(() => {
+    const key = "studyspace:pdf-bookmarks:" + (learnerId || "guest") + ":" + resourceKey;
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+      setBookmarkedPages(Array.isArray(parsed)
+        ? [...new Set(parsed.map(Number).filter(value => Number.isInteger(value) && value >= 1))].sort((a,b) => a-b)
+        : []);
+    } catch {
+      setBookmarkedPages([]);
+    }
+  }, [learnerId, resourceKey]);
+
+  function togglePageBookmark() {
+    const key = "studyspace:pdf-bookmarks:" + (learnerId || "guest") + ":" + resourceKey;
+    setBookmarkedPages(current => {
+      const next = current.includes(page) ? current.filter(value => value !== page) : [...current, page].sort((a,b) => a-b);
+      try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Bookmarks remain active for this session. */ }
+      return next;
+    });
+  }
+
   // Restore a separate, device-local reading position only after both the PDF and
   // the learner identity/workspace lookup are ready. This never touches annotations.
   useEffect(() => {
@@ -294,7 +355,7 @@ export default function PdfViewer({
   }, [pdfPositionReady, page, pageCount, learnerId, resourceKey]);
 
   useEffect(() => {
-    if (!documentProxy || nativeViewer || stageWidth < 80) return;
+    if (!documentProxy || nativeViewer || stageWidth < 80 || stageHeight < 80) return;
     let cancelled = false;
     let task: RenderTask | null = null;
     setRendering(true);
@@ -305,16 +366,22 @@ export default function PdfViewer({
         if (cancelled) return;
         const canvas = canvasRef.current;
         if (!canvas) throw new Error("PDF page canvas is unavailable.");
-        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-        const unscaledViewport = pdfPage.getViewport({ scale: 1, rotation });
-        // Treat 100% as fit-to-width. Zoom then scales from that reliable base,
-        // so narrow mobile viewports never receive a clipped off-screen canvas.
-        const fitScale = Math.min(1, Math.max(0.35, (stageWidth - 36) / unscaledViewport.width));
-        const viewport = pdfPage.getViewport({ scale: fitScale * zoom * pixelRatio, rotation });
-        canvas.width = Math.max(1, Math.ceil(viewport.width));
-        canvas.height = Math.max(1, Math.ceil(viewport.height));
-        canvas.style.width = Math.ceil(viewport.width / pixelRatio) + "px";
-        canvas.style.height = Math.ceil(viewport.height / pixelRatio) + "px";
+
+        // Keep the PDF.js viewport in CSS pixels and scale the backing canvas
+        // with the documented HiDPI transform. This avoids treating device
+        // pixels as layout pixels in desktop/webview and mobile renderers.
+        const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+        const baseViewport = pdfPage.getViewport({ scale: 1, rotation });
+        const widthFit = Math.min(1, Math.max(0.2, (stageWidth - 44) / baseViewport.width));
+        const heightFit = Math.min(1, Math.max(0.2, (stageHeight - 44) / baseViewport.height));
+        const fitScale = fitMode === "page" ? Math.min(widthFit, heightFit) : widthFit;
+        const viewport = pdfPage.getViewport({ scale: fitScale * zoom, rotation });
+
+        canvas.width = Math.max(1, Math.floor(viewport.width * outputScale));
+        canvas.height = Math.max(1, Math.floor(viewport.height * outputScale));
+        canvas.style.width = Math.ceil(viewport.width) + "px";
+        canvas.style.height = Math.ceil(viewport.height) + "px";
+
         const overlay = overlayRef.current;
         if (overlay) {
           overlay.width = canvas.width;
@@ -322,13 +389,32 @@ export default function PdfViewer({
           overlay.style.width = canvas.style.width;
           overlay.style.height = canvas.style.height;
         }
-        // Resizing a canvas resets its drawing state; acquire the context afterwards.
+
+        // Resizing a canvas resets its context and transform, so acquire it afterwards.
         const context = canvas.getContext("2d", { alpha: false });
         if (!context) throw new Error("PDF page canvas context is unavailable.");
+        context.setTransform(1, 0, 0, 1, 0, 0);
         context.fillStyle = "#ffffff";
         context.fillRect(0, 0, canvas.width, canvas.height);
-        task = pdfPage.render({ canvasContext: context, viewport, background: "#ffffff" });
+
+        const transform = outputScale !== 1
+          ? [outputScale, 0, 0, outputScale, 0, 0] as [number, number, number, number, number, number]
+          : undefined;
+        task = pdfPage.render({ canvasContext: context, viewport, transform, background: "#ffffff", intent: "display" });
         await task.promise;
+        if (cancelled) return;
+
+        // Some valid PDFs contain content streams that this WebView canvas
+        // renderer can fail to paint. Detect that case and recover using the
+        // browser's native PDF renderer instead of presenting a white page.
+        const operators = await pdfPage.getOperatorList();
+        if (!cancelled && operators.fnArray.length > 0 && !canvasHasVisiblePdfContent(canvas)) {
+          setNotice("This page contains PDF artwork that the in-app renderer could not display. Switched to the browser PDF reader.");
+          setNativeViewer(true);
+          setRendering(false);
+          return;
+        }
+
         if (!cancelled) {
           setRendering(false);
           setError("");
@@ -336,13 +422,13 @@ export default function PdfViewer({
       } catch (reason) {
         if (cancelled || (reason as { name?: string })?.name === "RenderingCancelledException") return;
         console.error("StudySpace PDF page render failed.", reason);
-        setError("This PDF page could not be rendered. Try reopening the file or downloading the original.");
+        setError("This PDF page could not be rendered. Try the browser PDF reader or download the original.");
         setRendering(false);
       }
     };
     void renderPage();
     return () => { cancelled = true; task?.cancel(); };
-  }, [documentProxy, page, zoom, rotation, stageWidth, nativeViewer]);
+  }, [documentProxy, page, zoom, rotation, stageWidth, stageHeight, nativeViewer, fitMode]);
 
   useEffect(() => {
     const canvas = overlayRef.current;
@@ -647,6 +733,11 @@ export default function PdfViewer({
     window.setTimeout(()=>URL.revokeObjectURL(url),1500);
   }
   function fitWidth() {
+    setFitMode("width");
+    setZoom(1);
+  }
+  function fitPage() {
+    setFitMode("page");
     setZoom(1);
   }
   async function submitToTeacher() {
@@ -667,7 +758,8 @@ export default function PdfViewer({
           <button type="button" onClick={() => setZoom(value=>Math.max(.55,Math.round((value-.1)*10)/10))} disabled={zoom<=.55} aria-label="Zoom out"><ZoomOut size={15}/></button>
           <span>{Math.round(zoom*100)}%</span>
           <button type="button" onClick={() => setZoom(value=>Math.min(2.5,Math.round((value+.1)*10)/10))} disabled={zoom>=2.5} aria-label="Zoom in"><ZoomIn size={15}/></button>
-          <button type="button" onClick={fitWidth} aria-label="Fit width">Fit width</button>
+          <button type="button" className={fitMode==="width"?"active":""} onClick={fitWidth} aria-label="Fit width">Fit width</button>
+          <button type="button" className={fitMode==="page"?"active":""} onClick={fitPage} aria-label="Fit page">Fit page</button>
           <button type="button" onClick={()=>setRotation(value=>(value+90)%360)} aria-label="Rotate page">↻</button>
           <button type="button" className={nativeViewer ? "active" : ""} aria-pressed={nativeViewer}
             onClick={() => setNativeViewer(value => !value)}
@@ -677,6 +769,9 @@ export default function PdfViewer({
           </button>
         </div>
         <div className="pdf-reader-save">
+          <button type="button" className={"pdf-reader-bookmark "+(bookmarkedPages.includes(page)?"active":"")} onClick={togglePageBookmark} aria-pressed={bookmarkedPages.includes(page)} aria-label={bookmarkedPages.includes(page)?"Remove page bookmark":"Bookmark this page"} title={bookmarkedPages.includes(page)?"Remove bookmark":"Bookmark this page"}>
+            {bookmarkedPages.includes(page)?<BookmarkCheck size={14}/>:<Bookmark size={14}/>}<span>{bookmarkedPages.includes(page)?"Bookmarked":"Bookmark"}</span>
+          </button>
           <span className={"pdf-reader-save-state "+(saveState==="saved"||saveState==="submitted"?"is-saved":"")}>{saveState==="saving"?"Saving…":saveState==="offline"?"Offline copy":saveState==="submitted"?"Submitted":"Saved"}</span>
           <button type="button" onClick={()=>void exportAnnotatedPdf()}><Download size={14}/><span>Export copy</span></button>
         </div>
@@ -690,21 +785,21 @@ export default function PdfViewer({
         <button type="button" className={tool==="fill"?"active":""} onClick={()=>{setTool("fill");setShowFillPanel(value=>!value);}}><Check size={14}/><span>Fill</span>{formFields.length>0&&<small>{formFields.length}</small>}</button>
         <label className="pdf-reader-color" title="Pen colour"><span>Ink</span><input type="color" value={penColor} onChange={event=>setPenColor(event.target.value)}/></label>
         <button type="button" disabled={!marks.length} onClick={()=>setMarks(current=>current.slice(0,-1))}><Undo2 size={14}/><span>Undo</span></button>
-        <button type="button" onClick={()=>setShowFillPanel(value=>!value)}><ChevronDown size={14}/><span>Form fields</span></button>
         <button type="button" className={miaPanelState === "open" ? "active" : ""} onClick={()=>setMiaPanelState("open")} aria-label="Open MIΛ PDF assistant" title="Ask MIΛ about this PDF"><Brain size={14}/><span>Ask MIΛ</span></button>
-      </div>
-      <div className="pdf-reader-search">
+        <div className="pdf-reader-search">
         <Search size={14}/>
         <input value={searchTerm} onChange={event=>setSearchTerm(event.target.value)} placeholder="Find text in this PDF…" aria-label="Search PDF text"/>
         <span>{searching?"Searching…":searchTerm?(searchMatches.length+" pages"):""}</span>
-        {searchMatches.map(match=><button type="button" key={match} onClick={()=>changePage(match)}>p. {match}</button>)}
+          {searchMatches.map(match=><button type="button" key={match} onClick={()=>changePage(match)}>p. {match}</button>)}
+        </div>
       </div>
     </div>
 
     <div className="pdf-reader-body">
       <aside className="pdf-reader-thumbnails" aria-label="Page navigation">
         <span>Pages</span>
-        {Array.from({length:Math.min(pageCount,80)},(_,index)=>index+1).map(number=><button type="button" key={number} className={page===number?"active":""} onClick={()=>changePage(number)}><span>{number}</span></button>)}
+        {Array.from({length:Math.min(pageCount,80)},(_,index)=>index+1).map(number=><button type="button" key={number} className={page===number?"active":""} aria-label={"Go to PDF page "+number+(bookmarkedPages.includes(number)?", bookmarked":"")} onClick={()=>changePage(number)}><span>{number}</span>{bookmarkedPages.includes(number)&&<Bookmark size={9} aria-hidden="true"/>}</button>)}
+        {bookmarkedPages.length>0&&<div className="pdf-reader-bookmark-list" aria-label="Bookmarked pages"><strong>Saved</strong>{bookmarkedPages.map(number=><button type="button" key={number} onClick={()=>changePage(number)} aria-label={"Go to bookmarked page "+number}><BookmarkCheck size={10}/> {number}</button>)}</div>}
         {pageCount>80&&<small>Showing first 80 pages. Use the page control to go further.</small>}
       </aside>
       <div className="pdf-viewer-stage" ref={stageRef}>
