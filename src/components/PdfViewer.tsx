@@ -3,8 +3,8 @@ import { pdfjs } from "../lib/pdfjsRuntime";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import {
-  ArrowLeft, ArrowRight, Check, ChevronDown, Download, FileSignature, FileText, Highlighter,
-  Pen, Save, Search, Type, Undo2, Upload, ZoomIn, ZoomOut,
+  ArrowLeft, ArrowRight, Brain, Check, ChevronDown, Download, FileSignature, FileText, Highlighter,
+  Minimize2, Pen, Save, Search, Send, Sparkles, Type, Undo2, Upload, X, ZoomIn, ZoomOut,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
@@ -20,6 +20,8 @@ type PdfMark = {
   width?: number;
 };
 type FormField = { name: string; kind: string; options?: string[] };
+type PdfMiaMessage = { id: string; role: "user" | "assistant"; content: string };
+type PdfMiaPanelState = "open" | "minimized" | "hidden";
 
 export default function PdfViewer({
   file,
@@ -60,9 +62,25 @@ export default function PdfViewer({
   const [workspaceReady, setWorkspaceReady] = useState(false);
   const [workspaceResourceKey, setWorkspaceResourceKey] = useState("");
   const [learnerId, setLearnerId] = useState("");
+  const [miaPanelState, setMiaPanelState] = useState<PdfMiaPanelState>(() => {
+    try {
+      const saved = localStorage.getItem("studyspace:pdf-mia-panel:" + resourceKey);
+      return saved === "open" || saved === "hidden" || saved === "minimized" ? saved : "minimized";
+    } catch { return "minimized"; }
+  });
+  const [miaMessages, setMiaMessages] = useState<PdfMiaMessage[]>([]);
+  const [miaInput, setMiaInput] = useState("");
+  const [miaSending, setMiaSending] = useState(false);
+  const [miaError, setMiaError] = useState("");
+  const [miaConversationId, setMiaConversationId] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [pdfPositionReady, setPdfPositionReady] = useState(false);
   const restoredPdfPositionRef = useRef("");
+
+  useEffect(() => {
+    try { localStorage.setItem("studyspace:pdf-mia-panel:" + resourceKey, miaPanelState); }
+    catch { /* Keep MIΛ visibility available for this session if storage is unavailable. */ }
+  }, [miaPanelState, resourceKey]);
 
   const drawingTool = tool === "pen" || tool === "highlight" || tool === "signature";
   const currentPageMarks = useMemo(() => marks.filter(mark => mark.page === page), [marks, page]);
@@ -419,6 +437,102 @@ export default function PdfViewer({
     return () => window.removeEventListener("online", retry);
   }, [workspaceReady, persistWorkspace]);
 
+  const extractPdfMiaContext = useCallback(async (question: string) => {
+    if (!documentProxy) throw new Error("Wait for the PDF to finish opening before asking MIΛ.");
+    const requestedPages = [...question.matchAll(/\bpages?\s*(\d{1,4})\b/gi)]
+      .map(match => Number(match[1]))
+      .filter(number => Number.isInteger(number) && number >= 1 && number <= documentProxy.numPages);
+    const targetPages = [...new Set([page - 1, page, page + 1, ...requestedPages])]
+      .filter(number => number >= 1 && number <= documentProxy.numPages)
+      .slice(0, 4);
+    const excerpts: string[] = [];
+    let remaining = 2260;
+    for (const pageNumber of targetPages) {
+      if (remaining <= 0) break;
+      const sourcePage = await documentProxy.getPage(pageNumber);
+      const textContent = await sourcePage.getTextContent();
+      const pageText = textContent.items
+        .map(item => "str" in item && typeof item.str === "string" ? item.str : "")
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!pageText) continue;
+      const allowance = Math.min(760, remaining);
+      const excerpt = pageText.slice(0, allowance);
+      excerpts.push("[PDF page " + pageNumber + "] " + excerpt);
+      remaining -= excerpt.length;
+    }
+    if (!excerpts.length) {
+      throw new Error("This PDF has no selectable text on the selected pages. It may be a scanned image-only document. Open an OCR-readable copy or select text from the PDF before asking MIΛ.");
+    }
+    const instruction = [
+      "You are MIΛ, the Study Space learning companion.",
+      "Answer the learner's question using only the supplied excerpts from this PDF.",
+      "For factual points, cite the page label exactly as [PDF page N].",
+      "Do not invent facts or claim to have read pages that are not included.",
+      "If the answer is not supported by these excerpts, say so and ask the learner to navigate to or name the relevant page.",
+      "Explain concepts at the learner's level and guide understanding rather than simply doing assessed work.",
+      "Document: " + fileName,
+      "Current reader page: " + page,
+      "PDF excerpts:",
+      ...excerpts,
+      "Learner's question: " + question.trim().slice(0, 520),
+    ].join("\n");
+    return instruction.slice(0, 2940);
+  }, [documentProxy, fileName, page]);
+
+  async function sendPdfMiaQuestion(question = miaInput) {
+    const prompt = question.trim();
+    if (!prompt || miaSending) return;
+    if (!supabase || !navigator.onLine) {
+      setMiaError("MIΛ needs an internet connection. Your PDF and saved annotations remain available offline.");
+      return;
+    }
+    setMiaSending(true);
+    setMiaError("");
+    setMiaInput("");
+    setMiaPanelState("open");
+    const userMessage: PdfMiaMessage = { id: crypto.randomUUID(), role: "user", content: prompt };
+    setMiaMessages(current => [...current, userMessage]);
+    try {
+      const message = await extractPdfMiaContext(prompt);
+      const current = await supabase.auth.getSession();
+      if (current.error) throw current.error;
+      let session = current.data.session;
+      if (!session || (session.expires_at && session.expires_at * 1000 <= Date.now() + 120_000)) {
+        const refreshed = await supabase.auth.refreshSession();
+        if (refreshed.error) throw refreshed.error;
+        session = refreshed.data.session;
+      }
+      if (!session?.access_token) throw new Error("Your Study Space session has expired. Sign in again to use MIΛ.");
+      const invoke = (accessToken: string) => supabase!.functions.invoke("mia-assistant", {
+        body: { action: "chat", message, conversationId: miaConversationId || undefined },
+        headers: { Authorization: "Bearer " + accessToken },
+      });
+      let result = await invoke(session.access_token);
+      const status = (result.error as { context?: Response } | null)?.context?.status;
+      if (status === 401) {
+        const refreshed = await supabase.auth.refreshSession();
+        if (refreshed.error || !refreshed.data.session?.access_token) throw result.error || new Error("Your sign-in needs refreshing.");
+        result = await invoke(refreshed.data.session.access_token);
+      }
+      if (result.error) throw result.error;
+      if (!result.data?.success || typeof result.data.reply !== "string") {
+        throw new Error(result.data?.error || "MIΛ could not answer from this PDF. Please try again.");
+      }
+      setMiaConversationId(typeof result.data.conversationId === "string" ? result.data.conversationId : null);
+      setMiaMessages(current => [...current, {
+        id: crypto.randomUUID(),
+        role: "assistant",
+        content: result.data.reply,
+      }]);
+    } catch (reason) {
+      setMiaError(reason instanceof Error ? reason.message : "MIΛ could not read this PDF excerpt. Please try again.");
+    } finally {
+      setMiaSending(false);
+    }
+  }
+
   function changePage(next: number) { setPage(Math.max(1, Math.min(pageCount, next))); }
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); changePage(page - 1); }
@@ -607,6 +721,40 @@ export default function PdfViewer({
         <button type="button" className="pdf-fill-save" onClick={()=>void persistWorkspace(false)}><Save size={14}/> Save filled fields</button>
         <button type="button" className="pdf-fill-submit" onClick={()=>void submitToTeacher()}><Upload size={14}/> Submit paper to teacher</button>
       </aside>}
+    </div>
+    <div className="pdf-mia-floating" data-state={miaPanelState}>
+      {miaPanelState === "open" ? (
+        <aside className="pdf-mia-panel" aria-label="MIΛ PDF study assistant">
+          <header className="pdf-mia-panel-header">
+            <div className="pdf-mia-panel-identity"><span className="pdf-mia-avatar"><Brain size={17}/></span><span><strong>MIΛ · Ask about this PDF</strong><small>Page-aware study support · references included</small></span></div>
+            <div className="pdf-mia-panel-controls">
+              <button type="button" onClick={() => setMiaPanelState("minimized")} aria-label="Minimise MIΛ panel" title="Minimise"><Minimize2 size={16}/></button>
+              <button type="button" onClick={() => setMiaPanelState("hidden")} aria-label="Hide MIΛ from this reader" title="Hide MIΛ"><X size={17}/></button>
+            </div>
+          </header>
+          <div className="pdf-mia-messages" aria-live="polite" aria-label="MIΛ conversation">
+            {!miaMessages.length && <div className="pdf-mia-welcome"><Sparkles size={18}/><strong>Let's learn from this document.</strong><p>Ask about the current page, a named page, or a concept. MIΛ will cite the PDF pages included with your question.</p>
+              <div className="pdf-mia-suggestions">
+                <button type="button" disabled={miaSending || !documentProxy} onClick={() => void sendPdfMiaQuestion("Summarise the most important ideas on page " + page + ".")}>Summarise this page</button>
+                <button type="button" disabled={miaSending || !documentProxy} onClick={() => void sendPdfMiaQuestion("Explain the hardest concept on page " + page + " in simple steps.")}>Explain this page</button>
+                <button type="button" disabled={miaSending || !documentProxy} onClick={() => void sendPdfMiaQuestion("Create three short revision questions from page " + page + " and show them one at a time.")}>Test my understanding</button>
+              </div>
+            </div>}
+            {miaMessages.map(message => <article key={message.id} className={"pdf-mia-message pdf-mia-message-"+message.role}><span>{message.role === "user" ? "You" : "MIΛ"}</span><p>{message.content}</p></article>)}
+            {miaSending && <div className="pdf-mia-thinking" role="status"><span/><span/><span/> MIΛ is reading the selected pages…</div>}
+          </div>
+          {miaError && <p className="pdf-mia-error" role="alert">{miaError}</p>}
+          <form className="pdf-mia-composer" onSubmit={event => {event.preventDefault();void sendPdfMiaQuestion();}}>
+            <input value={miaInput} onChange={event => setMiaInput(event.target.value)} placeholder={"Ask about page " + page + "…"} aria-label="Ask MIΛ about this PDF" maxLength={520} disabled={miaSending || !documentProxy}/>
+            <button type="submit" disabled={miaSending || !miaInput.trim() || !documentProxy} aria-label="Send question to MIΛ"><Send size={16}/></button>
+          </form>
+          <p className="pdf-mia-disclaimer">MIΛ can make mistakes. Check explanations against your course materials.</p>
+        </aside>
+      ) : miaPanelState === "minimized" ? (
+        <button type="button" className="pdf-mia-launcher" onClick={() => setMiaPanelState("open")} aria-label="Open MIΛ PDF assistant"><Brain size={17}/><span>Ask MIΛ</span><span className="pdf-mia-launcher-page">p. {page}</span></button>
+      ) : (
+        <button type="button" className="pdf-mia-reopen" onClick={() => setMiaPanelState("open")} aria-label="Show MIΛ in this PDF reader"><Brain size={15}/>Show MIΛ</button>
+      )}
     </div>
     <footer className="pdf-viewer-footnote">Autosaved work is linked to this document on your StudySpace account. Export a completed copy to preserve your answers in the PDF. Your original stays unchanged.</footer>
   </section>;
