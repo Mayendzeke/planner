@@ -78,6 +78,17 @@ export default function PdfViewer({
   const restoredPdfPositionRef = useRef("");
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("studyspace:pdf-mia-panel:" + resourceKey);
+      setMiaPanelState(saved === "open" || saved === "hidden" || saved === "minimized" ? saved : "minimized");
+    } catch { setMiaPanelState("minimized"); }
+    setMiaMessages([]);
+    setMiaConversationId(null);
+    setMiaInput("");
+    setMiaError("");
+  }, [resourceKey]);
+
+  useEffect(() => {
     try { localStorage.setItem("studyspace:pdf-mia-panel:" + resourceKey, miaPanelState); }
     catch { /* Keep MIΛ visibility available for this session if storage is unavailable. */ }
   }, [miaPanelState, resourceKey]);
@@ -679,6 +690,7 @@ export default function PdfViewer({
         <label className="pdf-reader-color" title="Pen colour"><span>Ink</span><input type="color" value={penColor} onChange={event=>setPenColor(event.target.value)}/></label>
         <button type="button" disabled={!marks.length} onClick={()=>setMarks(current=>current.slice(0,-1))}><Undo2 size={14}/><span>Undo</span></button>
         <button type="button" onClick={()=>setShowFillPanel(value=>!value)}><ChevronDown size={14}/><span>Form fields</span></button>
+        <button type="button" className={miaPanelState === "open" ? "active" : ""} onClick={()=>setMiaPanelState("open")} aria-label="Open MIΛ PDF assistant" title="Ask MIΛ about this PDF"><Brain size={14}/><span>Ask MIΛ</span></button>
       </div>
       <div className="pdf-reader-search">
         <Search size={14}/>
@@ -752,9 +764,7 @@ export default function PdfViewer({
         </aside>
       ) : miaPanelState === "minimized" ? (
         <button type="button" className="pdf-mia-launcher" onClick={() => setMiaPanelState("open")} aria-label="Open MIΛ PDF assistant"><Brain size={17}/><span>Ask MIΛ</span><span className="pdf-mia-launcher-page">p. {page}</span></button>
-      ) : (
-        <button type="button" className="pdf-mia-reopen" onClick={() => setMiaPanelState("open")} aria-label="Show MIΛ in this PDF reader"><Brain size={15}/>Show MIΛ</button>
-      )}
+      ) : null}
     </div>
     <footer className="pdf-viewer-footnote">Autosaved work is linked to this document on your StudySpace account. Export a completed copy to preserve your answers in the PDF. Your original stays unchanged.</footer>
   </section>;
