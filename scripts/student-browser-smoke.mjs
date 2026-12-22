@@ -334,25 +334,55 @@ async function main() {
     await page.waitForFunction(() => document.querySelector(".pdf-reader-page-controls span")?.textContent?.trim() === "/ 3", undefined, { timeout: 20_000 });
     const assertPdfPageRendered = async (pageNumber) => {
       await page.locator(".pdf-render-status").waitFor({ state: "detached", timeout: 25_000 });
-      await page.waitForFunction((number) => {
-        const canvas = document.querySelector(".pdf-viewer canvas[aria-label='PDF page " + number + "']");
-        if (!canvas || canvas.width < 500 || canvas.height < 500) return false;
-        const context = canvas.getContext("2d");
-        if (!context) return false;
-        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-        let nonWhitePixels = 0;
-        // The fixture is intentionally sparse (a single line of text on each
-        // page). Sampling every 16th pixel can step over the entire glyph
-        // region and report a false blank page. Scan every pixel so this
-        // browser acceptance test measures rendered content, not sample luck.
-        for (let index = 0; index < pixels.length; index += 4) {
-          if (pixels[index] < 245 || pixels[index + 1] < 245 || pixels[index + 2] < 245) {
-            nonWhitePixels++;
-            if (nonWhitePixels > 10) return true;
+      try {
+        await page.waitForFunction((number) => {
+          const canvas = document.querySelector(".pdf-viewer canvas[aria-label='PDF page " + number + "']");
+          if (!canvas || canvas.width < 500 || canvas.height < 500) return false;
+          const context = canvas.getContext("2d");
+          if (!context) return false;
+          const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+          let nonWhitePixels = 0;
+          // The fixture is intentionally sparse (a single line of text on each
+          // page). Scan every pixel so this check cannot step over its glyphs.
+          for (let index = 0; index < pixels.length; index += 4) {
+            if (pixels[index] < 245 || pixels[index + 1] < 245 || pixels[index + 2] < 245) {
+              nonWhitePixels++;
+              if (nonWhitePixels > 10) return true;
+            }
           }
-        }
-        return false;
-      }, pageNumber, { timeout: 25_000 });
+          return false;
+        }, pageNumber, { timeout: 25_000 });
+      } catch (reason) {
+        const diagnostics = await page.evaluate((number) => {
+          const canvas = document.querySelector(".pdf-viewer canvas[aria-label='PDF page " + number + "']");
+          let nonWhitePixels = 0;
+          if (canvas instanceof HTMLCanvasElement && canvas.width && canvas.height) {
+            const context = canvas.getContext("2d");
+            if (context) {
+              const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+              for (let index = 0; index < pixels.length; index += 4) {
+                if (pixels[index] < 245 || pixels[index + 1] < 245 || pixels[index + 2] < 245) nonWhitePixels++;
+              }
+            }
+          }
+          return {
+            expectedPage: number,
+            currentPageInput: document.querySelector(".pdf-reader-page-controls input")?.value ?? null,
+            canvasPresent: Boolean(canvas),
+            canvasWidth: canvas?.width ?? null,
+            canvasHeight: canvas?.height ?? null,
+            nonWhitePixels,
+            renderStatus: document.querySelector(".pdf-render-status")?.textContent ?? null,
+            readerError: document.querySelector(".pdf-viewer-error")?.textContent ?? null,
+            stageText: document.querySelector(".pdf-viewer-stage")?.textContent?.slice(0, 400) ?? null,
+            nativeViewer: Boolean(document.querySelector(".pdf-native-fallback")),
+            readerNotice: document.querySelector(".pdf-reader-notice")?.textContent ?? null,
+          };
+        }, pageNumber);
+        await mkdir("artifacts/mia-responsive", { recursive: true });
+        await page.screenshot({ path: "artifacts/mia-responsive/pdf-page-" + pageNumber + "-failure.png", fullPage: false }).catch(() => undefined);
+        throw new Error("PDF page render acceptance failed: " + JSON.stringify(diagnostics) + "; original: " + String(reason));
+      }
     };
     await assertPdfPageRendered(1);
     await page.getByRole("button", { name: "Bookmark this page", exact: true }).click();
