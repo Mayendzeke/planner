@@ -4855,3 +4855,142 @@ textarea:focus-visible {
   .pdf-reader-tools{padding-bottom:4px}
   .pdf-viewer-stage{align-items:flex-start}
 }
+
+
+/* ---------- Floating MIΛ study companion inside the PDF reader ---------- */
+.pdf-viewer{position:relative;isolation:isolate}
+.pdf-mia-floating{position:absolute;z-index:18;right:18px;bottom:40px;pointer-events:none}
+.pdf-mia-panel{
+  display:flex;flex-direction:column;gap:0;
+  width:min(390px,calc(100vw - 38px));
+  max-height:min(620px,68vh);
+  min-height:300px;
+  overflow:hidden;
+  pointer-events:auto;
+  border:1px solid rgba(196,184,255,.36);
+  border-radius:22px;
+  color:#F4F0EC;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(146,125,245,.24),transparent 58%),
+    linear-gradient(155deg,rgba(22,39,66,.98),rgba(10,25,49,.99));
+  box-shadow:
+    inset 1px 1px 0 rgba(255,255,255,.14),
+    inset -1px -1px 0 rgba(0,0,0,.18),
+    0 24px 64px rgba(5,13,29,.36),
+    0 0 0 1px rgba(10,25,49,.12);
+  -webkit-backdrop-filter:blur(22px);
+  backdrop-filter:blur(22px);
+}
+.pdf-mia-panel-header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  flex:0 0 auto;padding:13px 14px;
+  border-bottom:1px solid rgba(217,217,217,.13);
+  background:linear-gradient(135deg,rgba(146,125,245,.16),rgba(217,217,217,.045));
+}
+.pdf-mia-panel-identity{display:flex;align-items:center;gap:10px;min-width:0}
+.pdf-mia-avatar{
+  display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;
+  border:1px solid rgba(217,217,217,.25);border-radius:13px;
+  background:linear-gradient(145deg,#927DF5,#5D45C8);
+  color:#fff;box-shadow:inset 1px 1px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.2);
+}
+.pdf-mia-panel-identity>span:last-child{display:grid;gap:3px;min-width:0}
+.pdf-mia-panel-identity strong{font-size:12px;line-height:1.25;color:#fff;overflow-wrap:anywhere}
+.pdf-mia-panel-identity small{font-size:9px;line-height:1.35;color:#BEC9DC}
+.pdf-mia-panel-controls{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.pdf-mia-panel-controls button{
+  display:grid;place-items:center;width:31px;height:31px;
+  border:1px solid rgba(217,217,217,.17);border-radius:10px;
+  background:rgba(217,217,217,.075);color:#EAE5FF;cursor:pointer;
+}
+.pdf-mia-panel-controls button:hover{background:rgba(146,125,245,.24);border-color:rgba(196,184,255,.4)}
+.pdf-mia-messages{
+  display:flex;flex:1 1 auto;flex-direction:column;gap:10px;
+  min-height:0;overflow:auto;padding:13px 13px 8px;
+  overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:rgba(196,184,255,.35) transparent;
+}
+.pdf-mia-welcome{display:grid;gap:8px;padding:9px 2px;color:#F4F0EC}
+.pdf-mia-welcome>svg{color:#C4B8FF}
+.pdf-mia-welcome strong{font-size:13px;line-height:1.35}
+.pdf-mia-welcome p{margin:0;color:#C5D0E0;font-size:11px;line-height:1.55}
+.pdf-mia-suggestions{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pdf-mia-suggestions button{
+  min-height:29px;padding:6px 9px;border:1px solid rgba(196,184,255,.28);
+  border-radius:999px;background:rgba(146,125,245,.13);color:#E6E0FF;
+  font:650 9px 'DM Sans',system-ui,sans-serif;cursor:pointer;
+}
+.pdf-mia-suggestions button:hover:not(:disabled){background:rgba(146,125,245,.25)}
+.pdf-mia-suggestions button:disabled{opacity:.5;cursor:not-allowed}
+.pdf-mia-message{
+  display:grid;gap:4px;max-width:94%;padding:9px 11px;
+  border:1px solid rgba(217,217,217,.12);border-radius:13px;
+  background:rgba(217,217,217,.08);align-self:flex-start;
+}
+.pdf-mia-message-user{
+  align-self:flex-end;
+  border-color:rgba(196,184,255,.25);
+  background:linear-gradient(145deg,rgba(93,69,200,.30),rgba(146,125,245,.16));
+}
+.pdf-mia-message>span{font-size:9px;font-weight:850;letter-spacing:.06em;color:#C4B8FF}
+.pdf-mia-message p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:#F4F0EC;font-size:11px;line-height:1.6}
+.pdf-mia-thinking{display:flex;align-items:center;gap:5px;color:#C5D0E0;font-size:10px;padding:6px}
+.pdf-mia-thinking span{width:5px;height:5px;border-radius:50%;background:#B7A9FF;animation:pdf-mia-pulse 900ms ease-in-out infinite alternate}
+.pdf-mia-thinking span:nth-child(2){animation-delay:150ms}
+.pdf-mia-thinking span:nth-child(3){animation-delay:300ms}
+@keyframes pdf-mia-pulse{from{opacity:.35;transform:translateY(0)}to{opacity:1;transform:translateY(-3px)}}
+.pdf-mia-error{flex:0 0 auto;margin:0 12px 8px;padding:7px 9px;border:1px solid rgba(255,152,152,.27);border-radius:10px;background:rgba(145,39,57,.18);color:#FFD4D4;font-size:10px;line-height:1.45}
+.pdf-mia-composer{
+  display:flex;align-items:center;gap:7px;flex:0 0 auto;
+  margin:0 11px;padding:7px;
+  border:1px solid rgba(196,184,255,.28);border-radius:14px;
+  background:rgba(4,13,27,.62);
+  box-shadow:inset 2px 2px 7px rgba(0,0,0,.22),inset -1px -1px 4px rgba(255,255,255,.045);
+}
+.pdf-mia-composer input{
+  flex:1 1 auto;width:100%;min-width:0;height:34px;padding:6px 8px;
+  border:0;outline:0;background:transparent;color:#fff;font:500 11px 'DM Sans',system-ui,sans-serif;
+}
+.pdf-mia-composer input::placeholder{color:#AEBBD0;opacity:1}
+.pdf-mia-composer input:focus-visible{outline:2px solid rgba(196,184,255,.6);outline-offset:2px;border-radius:6px}
+.pdf-mia-composer button{
+  display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;
+  border:1px solid rgba(255,255,255,.18);border-radius:11px;
+  background:linear-gradient(145deg,#927DF5,#5D45C8);color:#fff;cursor:pointer;
+  box-shadow:0 5px 14px rgba(93,69,200,.3);
+}
+.pdf-mia-composer button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.pdf-mia-disclaimer{flex:0 0 auto;margin:7px 13px 10px;color:#AEBBD0;font-size:8px;line-height:1.35;text-align:center}
+.pdf-mia-launcher,.pdf-mia-reopen{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:0 15px;pointer-events:auto;
+  border:1px solid rgba(196,184,255,.43);border-radius:999px;
+  background:linear-gradient(145deg,rgba(31,48,78,.98),rgba(10,25,49,.99));
+  color:#F4F0EC;font:750 11px 'DM Sans',system-ui,sans-serif;
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.16),0 10px 28px rgba(5,13,29,.29);
+  cursor:pointer;
+}
+.pdf-mia-launcher>svg,.pdf-mia-reopen>svg{color:#C4B8FF}
+.pdf-mia-launcher:hover,.pdf-mia-reopen:hover{border-color:#C4B8FF;transform:translateY(-1px)}
+.pdf-mia-launcher-page{margin-left:3px;padding:4px 7px;border-radius:999px;background:rgba(217,217,217,.11);color:#C5D0E0;font-size:9px}
+.pdf-mia-reopen{min-height:34px;padding:0 11px;font-size:9px}
+@media(max-width:720px){
+  .pdf-mia-floating{right:9px;bottom:33px}
+  .pdf-mia-panel{
+    width:min(380px,calc(100vw - 24px));
+    max-height:min(540px,63dvh);
+    min-height:270px;border-radius:19px;
+  }
+  .pdf-mia-panel-header{padding:10px 11px}
+  .pdf-mia-messages{padding:10px}
+  .pdf-mia-launcher{min-height:42px}
+}
+@media(max-width:400px){
+  .pdf-mia-floating{right:7px;bottom:29px}
+  .pdf-mia-panel{width:calc(100vw - 18px);max-height:59dvh;min-height:250px}
+  .pdf-mia-launcher{min-height:39px;padding:0 12px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .pdf-mia-thinking span{animation:none}
+  .pdf-mia-launcher:hover,.pdf-mia-reopen:hover{transform:none}
+}
