@@ -341,9 +341,15 @@ async function main() {
         if (!context) return false;
         const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
         let nonWhitePixels = 0;
-        for (let index = 0; index < pixels.length; index += 4 * 16) {
-          if (pixels[index] < 245 || pixels[index + 1] < 245 || pixels[index + 2] < 245) nonWhitePixels++;
-          if (nonWhitePixels > 10) return true;
+        // The fixture is intentionally sparse (a single line of text on each
+        // page). Sampling every 16th pixel can step over the entire glyph
+        // region and report a false blank page. Scan every pixel so this
+        // browser acceptance test measures rendered content, not sample luck.
+        for (let index = 0; index < pixels.length; index += 4) {
+          if (pixels[index] < 245 || pixels[index + 1] < 245 || pixels[index + 2] < 245) {
+            nonWhitePixels++;
+            if (nonWhitePixels > 10) return true;
+          }
         }
         return false;
       }, pageNumber, { timeout: 25_000 });
