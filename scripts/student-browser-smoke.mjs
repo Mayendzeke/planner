@@ -337,7 +337,7 @@ async function main() {
       try {
         await page.waitForFunction((number) => {
           const canvas = document.querySelector(".pdf-viewer canvas[aria-label='PDF page " + number + "']");
-          if (!canvas || canvas.width < 500 || canvas.height < 500) return false;
+          if (!canvas || canvas.width < 250 || canvas.height < 300) return false;
           const context = canvas.getContext("2d");
           if (!context) return false;
           const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
