@@ -7,8 +7,9 @@ const entry = readFileSync("src/main.tsx", "utf8");
 
 test("Student loads the final depth layer after every established visual layer", () => {
   const imports = [...entry.matchAll(/import ["']\.\/([^"']+\.css)["'];?/g)].map(match => match[1]);
-  assert.equal(imports.at(-2), "depth-experience.css");
-  assert.equal(imports.at(-1), "responsive-shell-audit.css");
+  assert.equal(imports.at(-3), "depth-experience.css");
+  assert.equal(imports.at(-2), "responsive-shell-audit.css");
+  assert.equal(imports.at(-1), "components/MiaExperienceRefresh.css");
   assert.match(source, /--ss-depth-card:/);
   assert.match(source, /--ss-depth-control:/);
   assert.match(source, /--ss-depth-inset:/);
