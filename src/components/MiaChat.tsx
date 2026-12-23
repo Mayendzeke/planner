@@ -337,6 +337,14 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<MiaConversation[]>([]);
   const [historyCollapsed, setHistoryCollapsed] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width:760px)").matches);
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width:760px)");
+    const syncHistoryForViewport = () => setHistoryCollapsed(mobile.matches);
+    mobile.addEventListener("change", syncHistoryForViewport);
+    syncHistoryForViewport();
+    return () => mobile.removeEventListener("change", syncHistoryForViewport);
+  }, []);
+
   const [historySearch, setHistorySearch] = useState("");
   const [historyLoading, setHistoryLoading] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
