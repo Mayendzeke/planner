@@ -7,7 +7,8 @@ const css = readFileSync(new URL("../src/components/MiaViewportPolish.css", impo
 const embedded = readFileSync(new URL("../src/components/MiaEmbedded.css", import.meta.url), "utf8");
 
 test("MIΛ study panel uses the learner's real flashcards, profile and assigned material sources", () => {
-  assert.match(chat, /className="mia-study-panel"/);\n  assert.match(chat, /<\\/div>\\s*\\{!isFloating && <aside className="mia-study-panel"/);
+  assert.match(chat, /className="mia-study-panel"/);
+  assert.match(chat, /<\/div>\s*\{!isFloating && <aside className="mia-study-panel"/);
   assert.match(chat, /studyPanelMaterials = \[\.\.\.messages\]\.reverse\(\)/);
   assert.match(chat, /source\.kind === "studyspace_material"/);
   assert.match(chat, /href=\{source\.uri\}/);
@@ -18,9 +19,10 @@ test("MIΛ study panel uses the learner's real flashcards, profile and assigned 
 
 test("wide desktop uses three columns and keeps the chat centre usable", () => {
   assert.match(css, /@media\(min-width:1280px\)/);
-  assert.match(css, /grid-template-columns:minmax\(218px,248px\) minmax\(380px,1fr\) minmax\(230px,260px\)/);
+  assert.match(css, /grid-template-columns:270px minmax\(380px,1fr\) 240px/);
   assert.match(css, /\.mia-study-panel\{\s*display:flex!important;grid-column:3!important;grid-row:2\/6!important;/);
   assert.match(css, /\.mia-chat-main\{\s*grid-column:2!important;grid-row:2!important;min-width:0!important;/);
+  assert.doesNotMatch(css, /app-shell-sidebar-collapsed > \.main-area\.main-area-mia > \.page-content > \.mia-studio-shell\{\s*grid-template-columns:76px/);
 });
 
 test("study panel stays hidden on tablets and phones", () => {
