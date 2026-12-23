@@ -723,7 +723,7 @@ async function main() {
         document.documentElement.dataset.theme = nextTheme;
         localStorage.setItem("studyspace-theme", nextTheme);
       }, theme);
-      for (const width of [320, 360, 375, 390, 430, 768, 820, 1024, 1280, 1440, 1920]) {
+      for (const width of [280, 300, 320, 360, 375, 390, 430, 768, 820, 1024, 1280, 1440, 1920]) {
         await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
         for (const destination of ["Games", "My Level & Badges"]) {
           const moreButton = page.getByRole("button", { name: "More", exact: true });
