@@ -683,6 +683,7 @@ async function main() {
         assert.equal(await page.locator(".mia-header").isVisible(), true, "MIΛ must retain its own mobile workspace header.");
         assert.equal(await page.locator(".page-footer").isVisible(), false, "MIΛ should not render a redundant outer page footer.");
         assert.equal(await page.locator(".mia-history-toggle").isVisible(), true, "Mobile MIΛ should expose one conversation-history control in its own header.");
+        await page.waitForFunction(() => document.querySelector(".mia-studio-shell")?.classList.contains("mia-history-collapsed"), null, { timeout: 3000 });
         assert.equal(await page.locator(".mia-history-drawer").isVisible(), false, "Mobile history should start tucked away so the conversation gets the full screen.");
         assert.equal(await page.locator(".mia-navigation-menu").count(), 0, "MIΛ must not introduce a second system navigation menu.");
         await page.getByRole("button", { name: "Show conversation history" }).click();
