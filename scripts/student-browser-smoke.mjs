@@ -723,7 +723,7 @@ async function main() {
         document.documentElement.dataset.theme = nextTheme;
         localStorage.setItem("studyspace-theme", nextTheme);
       }, theme);
-      for (const width of [320, 375, 390, 768, 1024, 1440]) {
+      for (const width of [320, 360, 375, 390, 430, 768, 820, 1024, 1280, 1440, 1920]) {
         await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
         for (const destination of ["Games", "My Level & Badges"]) {
           const moreButton = page.getByRole("button", { name: "More", exact: true });
@@ -745,6 +745,7 @@ async function main() {
           await delay(180);
           const geometry = await page.evaluate(() => ({
             viewport: window.innerWidth,
+            topbarCount: document.querySelectorAll(".main-area > .topbar").length,
             documentWidth: document.documentElement.scrollWidth,
             bodyWidth: document.body.scrollWidth,
             mainWidth: document.querySelector(".main-area")?.clientWidth ?? 0,
@@ -758,6 +759,7 @@ async function main() {
             assert.equal(geometry.sidebarPosition, "fixed", `Mobile navigation drawer must stay out of document flow at ${width}px: ${JSON.stringify(geometry)}`);
             assert.ok(geometry.mainTop <= 1, `${destination} workspace must begin at the top of the mobile viewport at ${width}px: ${JSON.stringify(geometry)}`);
           }
+          assert.equal(geometry.topbarCount, 0, `${destination} must not reserve or render a redundant top toolbar at ${width}px.`);
           assert.ok(geometry.documentWidth <= width + 1, `${destination} document overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
           assert.ok(geometry.bodyWidth <= width + 1, `${destination} body overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
           assert.ok(geometry.mainScrollWidth <= geometry.mainWidth + 1, `${destination} workspace overflows at ${width}px in ${theme} theme: ${JSON.stringify(geometry)}`);
