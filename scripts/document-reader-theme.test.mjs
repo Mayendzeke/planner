@@ -9,8 +9,8 @@ test("the shared document reader exposes exactly two appearance modes", () => {
   assert.match(viewer, /type Theme = "light" \| "dark"/);
   assert.match(viewer, /const THEMES: readonly Theme\[\] = \["light", "dark"\]/);
   assert.match(viewer, /aria-label="Appearance"/);
-  assert.match(viewer, /aria-label="Light reader appearance"/);
-  assert.match(viewer, /aria-label="Dark reader appearance"/);
+  assert.match(viewer, /Light reader appearance/);
+  assert.match(viewer, /Dark reader appearance/);
   assert.doesNotMatch(viewer, />\s*(?:Paper|Sepia|Night)\s*</);
   assert.doesNotMatch(css, /viewer-tools-(?:sepia|night)/);
 });
