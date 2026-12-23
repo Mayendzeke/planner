@@ -294,6 +294,9 @@ async function main() {
     samplePageTwo.drawRectangle({ x: 48, y: 500, width: 460, height: 250, color: rgb(0.18, 0.32, 0.58), borderColor: rgb(0.05, 0.12, 0.25), borderWidth: 8 });
     samplePageTwo.drawLine({ start: { x: 54, y: 450 }, end: { x: 500, y: 350 }, color: rgb(0.95, 0.38, 0.2), thickness: 12 });
     samplePageTwo.drawRectangle({ x: 90, y: 120, width: 360, height: 120, color: rgb(0.2, 0.62, 0.48) });
+    const scannedPixel = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC", "base64");
+    const scannedImage = await samplePdf.embedPng(scannedPixel);
+    samplePageTwo.drawImage(scannedImage, { x: 170, y: 260, width: 260, height: 170 });
 
     const samplePageThree = samplePdf.addPage([595, 842]);
     samplePageThree.drawText("Study Space PDF page three render test", { x: 48, y: 780, size: 18 });
