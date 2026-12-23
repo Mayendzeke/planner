@@ -682,8 +682,14 @@ async function main() {
         assert.equal(await page.locator(".topbar").count(), 0, "MIΛ must not render the duplicate Student global toolbar on mobile.");
         assert.equal(await page.locator(".mia-header").isVisible(), true, "MIΛ must retain its own mobile workspace header.");
         assert.equal(await page.locator(".page-footer").isVisible(), false, "MIΛ should not render a redundant outer page footer.");
-        assert.equal(await page.locator(".mia-history-drawer").isVisible(), true, "The saved chat strip must remain visible on mobile.");
-        assert.equal(await page.locator(".mia-navigation-menu").count(), 0, "Mobile MIΛ must not introduce a second collapsible menu.");
+        assert.equal(await page.locator(".mia-history-toggle").isVisible(), true, "Mobile MIΛ should expose one conversation-history control in its own header.");
+        assert.equal(await page.locator(".mia-history-drawer").isVisible(), false, "Mobile history should start tucked away so the conversation gets the full screen.");
+        assert.equal(await page.locator(".mia-navigation-menu").count(), 0, "MIΛ must not introduce a second system navigation menu.");
+        await page.getByRole("button", { name: "Show conversation history" }).click();
+        await page.locator(".mia-history-drawer").waitFor({ state: "visible" });
+        assert.equal(await page.locator(".mia-history-scrim").isVisible(), true, "Opening history should provide a dismissible drawer scrim.");
+        await page.locator(".mia-history-scrim").click({ position: { x: 330, y: 420 } });
+        await page.locator(".mia-history-drawer").waitFor({ state: "hidden" });
         assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), "MIΛ should fit the visible mobile viewport without an outer page scrollbar.");
         await page.getByRole("button", { name: "More", exact: true }).click();
         await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
@@ -864,9 +870,15 @@ async function main() {
     assert.equal(await page.locator(".topbar").count(), 0, "MIΛ must use its own header without the duplicate Student toolbar.");
     assert.equal(await page.locator(".page-footer").isVisible(), false, "The dedicated MIΛ workspace should hide the surrounding page footer.");
     assert.equal(await sidebar.isVisible(), false, "The Student system menu should remain closed until the learner requests it.");
-    assert.equal(await page.locator(".mia-history-drawer").isVisible(), true, "Saved conversations should remain visible without a menu toggle.");
-    assert.equal(await page.locator(".mia-navigation-menu").count(), 0, "MIΛ must not render an independent collapse/expand button.");
-    assert.equal(await page.locator(".mia-sidebar-collapse").count(), 0, "The chat history rail must not have a collapse control.");
+    assert.equal(await page.locator(".mia-history-toggle").isVisible(), true, "MIΛ should have one explicit history toggle.");
+    assert.equal(await page.locator(".mia-history-drawer").isVisible(), false, "Mobile history should start closed by default.");
+    assert.equal(await page.locator(".mia-navigation-menu").count(), 0, "MIΛ must not render an independent system-navigation menu.");
+    await page.getByRole("button", { name: "Show conversation history" }).click();
+    await page.locator(".mia-history-drawer").waitFor({ state: "visible" });
+    const historyDrawerBox = await page.locator(".mia-history-drawer").boundingBox();
+    assert.ok(historyDrawerBox && historyDrawerBox.x >= -1 && historyDrawerBox.width <= 310, "The mobile history drawer must open within the viewport.");
+    await page.locator(".mia-history-scrim").click({ position: { x: 330, y: 420 } });
+    await page.locator(".mia-history-drawer").waitFor({ state: "hidden" });
     assert.equal(await page.locator(".mia-header-context strong").innerText(), "Your learning space", "MIΛ should open a fresh chat by default.");
     assert.equal(await page.locator(".mia-message-row.is-user").count(), 0, "MIΛ must not restore the previous transcript automatically.");
     assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), "The MIΛ page must not scroll as a whole on mobile.");
@@ -875,12 +887,12 @@ async function main() {
       main: getComputedStyle(document.querySelector(".main-area-mia")).overflowY,
       page: getComputedStyle(document.querySelector(".main-area-mia .page-content")).overflowY,
       transcript: getComputedStyle(document.querySelector(".mia-messages")).overflowY,
-      history: getComputedStyle(document.querySelector(".mia-history-list")).overflowX,
+      history: getComputedStyle(document.querySelector(".mia-history-list")).overflowY,
     }));
     assert.equal(mobileScrollSurfaces.main, "hidden", "The MIΛ outer workspace must not have vertical scrolling.");
     assert.equal(mobileScrollSurfaces.page, "hidden", "The MIΛ page wrapper must not have vertical scrolling.");
     assert.equal(mobileScrollSurfaces.transcript, "auto", "The conversation transcript is the vertical scroll surface.");
-    assert.equal(mobileScrollSurfaces.history, "auto", "The mobile conversation strip may scroll horizontally.");
+    assert.equal(mobileScrollSurfaces.history, "auto", "The conversation list must scroll vertically inside its drawer.");
     // Every visit to MIΛ starts on a fresh chat. Older conversations remain
     // in the history rail and are restored only when the learner selects one.
     await page.locator(".mia-start-hero").waitFor({ state: "visible" });
@@ -914,19 +926,20 @@ async function main() {
       "The learner's selected teaching mode should persist locally between fresh chats.",
     );
     const mobileMiaLayering = await page.evaluate(() => {
-      const rail = document.querySelector(".mia-history-drawer");
+      const shell = document.querySelector(".mia-studio-shell");
+      const history = document.querySelector(".mia-history-drawer");
       const chat = document.querySelector(".mia-chat-main");
-      const railRect = rail?.getBoundingClientRect();
       const chatRect = chat?.getBoundingClientRect();
       return {
-        railBottom: railRect?.bottom ?? -1,
-        chatTop: chatRect?.top ?? -1,
-        railZ: Number.parseInt(getComputedStyle(rail).zIndex || "0", 10),
-        chatZ: Number.parseInt(getComputedStyle(chat).zIndex || "0", 10),
+        shellColumns: getComputedStyle(shell).gridTemplateColumns,
+        historyPosition: getComputedStyle(history).position,
+        chatWidth: chatRect?.width ?? 0,
+        viewportWidth: window.innerWidth,
       };
     });
-    assert.ok(mobileMiaLayering.chatTop >= mobileMiaLayering.railBottom - 1, "The mobile conversation history strip must not overlap the chat content.");
-    assert.ok(mobileMiaLayering.chatZ > mobileMiaLayering.railZ, "The MIΛ chat controls must remain above the history strip in the stacking order.");
+    assert.match(mobileMiaLayering.shellColumns, /^\d+(\.\d+)?px?$/ , "Mobile MIΛ should use one chat column, not reserve width for an always-visible history rail.");
+    assert.equal(mobileMiaLayering.historyPosition, "fixed", "History must be an overlay drawer on mobile.");
+    assert.ok(mobileMiaLayering.chatWidth >= mobileMiaLayering.viewportWidth - 30, "The conversation should receive nearly the full mobile width.");
 
     const miaScreenshotRoot = "artifacts/mia-responsive";
     await mkdir(miaScreenshotRoot, { recursive: true });
@@ -937,12 +950,16 @@ async function main() {
     assert.ok(await page.locator(".mia-additional-option").count() >= 8, "The expandable area should retain the full specialist learning toolkit.");
     assert.equal(await page.locator(".mia-composer").isVisible(), true, "The message composer must stay anchored and visible on mobile.");
     assert.equal(await page.locator(".mia-footnote").isVisible(), false, "Mobile MIΛ should keep the composer free of extra helper text.");
+    await page.getByRole("button", { name: "Show conversation history" }).click();
+    await page.locator(".mia-history-drawer").waitFor({ state: "visible" });
     const historyScrollStyle = await page.locator(".mia-history-list").evaluate(element => ({
       scrollbar: getComputedStyle(element).scrollbarWidth,
-      overflowX: getComputedStyle(element).overflowX,
+      overflowY: getComputedStyle(element).overflowY,
     }));
-    assert.equal(historyScrollStyle.scrollbar, "thin", "Mobile MIΛ history should expose a small visible scrollbar.");
-    assert.equal(historyScrollStyle.overflowX, "auto", "Mobile MIΛ history should remain horizontally scrollable.");
+    assert.equal(historyScrollStyle.scrollbar, "thin", "MIΛ history should use a discreet scrollbar.");
+    assert.equal(historyScrollStyle.overflowY, "auto", "MIΛ history should scroll vertically inside its drawer.");
+    await page.locator(".mia-history-scrim").click({ position: { x: 330, y: 420 } });
+    await page.locator(".mia-history-drawer").waitFor({ state: "hidden" });
     const miaInput = page.locator(".mia-composer textarea");
     const idleComposerHeight = await miaInput.evaluate(element => element.getBoundingClientRect().height);
     await miaInput.fill("First line of a study question\\nSecond line with more detail\\nThird line to exercise the expanding composer.");
