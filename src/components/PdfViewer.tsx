@@ -4,7 +4,7 @@ import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import {
   ArrowLeft, ArrowRight, Bookmark, Brain, Check, Download, FileSignature, FileText, Highlighter,
-  Minimize2, Pen, Save, Search, Send, Sparkles, Type, Undo2, Upload, X, ZoomIn, ZoomOut,
+  Minimize2, Pen, RefreshCw, Save, Search, Send, Sparkles, Type, Undo2, Upload, X, ZoomIn, ZoomOut,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import "./PdfViewer.css";
@@ -81,6 +81,7 @@ export default function PdfViewer({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [rendering, setRendering] = useState(false);
+  const [renderRetry, setRenderRetry] = useState(0);
   const [tool, setTool] = useState<"hand" | MarkTool | "fill">("hand");
   const [marks, setMarks] = useState<PdfMark[]>([]);
   const [draftPoints, setDraftPoints] = useState<Point[]>([]);
@@ -428,7 +429,7 @@ export default function PdfViewer({
     };
     void renderPage();
     return () => { cancelled = true; task?.cancel(); };
-  }, [documentProxy, page, zoom, rotation, stageWidth, stageHeight, nativeViewer, fitMode]);
+  }, [documentProxy, page, zoom, rotation, stageWidth, stageHeight, nativeViewer, fitMode, renderRetry]);
 
   useEffect(() => {
     const canvas = overlayRef.current;
@@ -740,6 +741,12 @@ export default function PdfViewer({
     setFitMode("page");
     setZoom(1);
   }
+  function retryPageRender() {
+    setError("");
+    setNotice("Retrying this page in the Study Space reader…");
+    setNativeViewer(false);
+    setRenderRetry(value => value + 1);
+  }
   async function submitToTeacher() {
     setSaveState("saving");
     await persistWorkspace(true);
@@ -761,6 +768,7 @@ export default function PdfViewer({
           <button type="button" className={fitMode==="width"?"active":""} onClick={fitWidth} aria-label="Fit width">Fit width</button>
           <button type="button" className={fitMode==="page"?"active":""} onClick={fitPage} aria-label="Fit page">Fit page</button>
           <button type="button" onClick={()=>setRotation(value=>(value+90)%360)} aria-label="Rotate page">↻</button>
+          <button type="button" onClick={retryPageRender} disabled={!documentProxy || loading || rendering} aria-label="Retry page rendering" title="Retry rendering this PDF page"><RefreshCw size={14}/><span>Retry page</span></button>
           <button type="button" className={nativeViewer ? "active" : ""} aria-pressed={nativeViewer}
             onClick={() => setNativeViewer(value => !value)}
             disabled={!nativePdfUrl}
