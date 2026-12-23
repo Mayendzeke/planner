@@ -176,18 +176,12 @@
 .viewer-tools-page :is(canvas,.studyspace-docx-wrapper section,img){
   box-shadow:0 16px 38px rgba(10,25,49,.16);
 }
-.viewer-tools-sepia .viewer-tools-stage{
-  background:linear-gradient(145deg,#F2E6D1,#E8D8BC);
-}
-.viewer-tools-sepia .viewer-tools-page{filter:sepia(.16) brightness(1)}
-.viewer-tools-night .viewer-tools-stage{
+.viewer-tools-dark .viewer-tools-stage{
   background:
     radial-gradient(ellipse at 50% 0%,rgba(146,125,245,.12),transparent 56%),
     linear-gradient(150deg,#101B2D,#0A1931);
   color:#F0F4FC;
 }
-.viewer-tools-night .viewer-tools-page{filter:invert(.92) hue-rotate(180deg)}
-.viewer-tools-night .viewer-tools-page :is(img,video,canvas){filter:invert(1) hue-rotate(180deg)}
 .viewer-tools-own .viewer-tools-stage{
   display:flex;
   flex-direction:column;
@@ -252,7 +246,7 @@
   max-width:100%;
   box-shadow:0 16px 40px rgba(10,25,49,.16);
 }
-.viewer-tools-night .studyspace-docx-pages .docx-wrapper{background:transparent!important}
+.viewer-tools-dark .studyspace-docx-pages .docx-wrapper{background:transparent!important}
 .library-powerpoint-viewer{display:flex;flex-direction:column;min-width:0;min-height:0;width:100%;height:100%}
 .library-powerpoint-viewer-stage{flex:1 1 auto;min-height:0;min-width:0;overflow:hidden}
 .library-powerpoint-viewer .library-preview-note,
@@ -360,4 +354,280 @@
 @media(max-width:700px){
   .studyspace-docx-status{margin:8px;padding:10px 11px}
   .studyspace-docx-note{font-size:.65rem;padding:8px}
+}
+
+
+/* Two appearance modes shared by PDF, Office, tabular, text and image previews.
+   Reader chrome changes; original document pixels and page colours never invert. */
+.viewer-tools-light { color-scheme:light; }
+.viewer-tools-dark { color-scheme:dark; }
+
+.viewer-tools-light .viewer-tools-bar{
+  color:#0A1931;
+  background:linear-gradient(145deg,#FAF8F5,#E3DFDA);
+  border-color:rgba(10,25,49,.12);
+}
+.viewer-tools-dark .viewer-tools-bar{
+  color:#EAF0FB;
+  background:linear-gradient(145deg,#172B48,#10213B);
+  border-color:rgba(217,225,239,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 5px 15px rgba(0,0,0,.18);
+}
+.viewer-tools-dark .viewer-tools-group{
+  border-color:rgba(217,225,239,.15);
+  background:linear-gradient(145deg,#152A47,#0D1D34);
+  box-shadow:inset 2px 2px 5px rgba(0,0,0,.25),inset -2px -2px 5px rgba(255,255,255,.035);
+}
+.viewer-tools-dark .viewer-tools-group button{color:#C5D0E2}
+.viewer-tools-dark .viewer-tools-group button:hover{background:rgba(146,125,245,.17);color:#fff}
+.viewer-tools-dark .viewer-tools-progress{color:#B7C3D8}
+.viewer-tools-dark .viewer-tools-track{background:rgba(217,225,239,.14)}
+.viewer-tools-light .viewer-tools-stage{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(146,125,245,.08),transparent 55%),
+    linear-gradient(150deg,#F1EEEA,#E2DED9);
+  color:#0A1931;
+}
+.viewer-tools-dark .viewer-tools-stage{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(146,125,245,.13),transparent 56%),
+    linear-gradient(150deg,#111F34,#091629);
+  color:#EDF2FA;
+}
+.viewer-tools-dark .viewer-tools-resume{
+  border-color:rgba(217,225,239,.18);
+  background:rgba(8,21,39,.98);
+}
+
+/* PDF reader controls and thumbnail rail follow the selected appearance. */
+.viewer-tools-light .pdf-viewer{
+  background:#EAE6E1!important;
+  color:#0A1931!important;
+}
+.viewer-tools-light .pdf-reader-toolbar{
+  border-bottom:1px solid rgba(10,25,49,.13)!important;
+  background:linear-gradient(145deg,#F4F0EC,#E4E0DB)!important;
+  color:#0A1931!important;
+}
+.viewer-tools-light .pdf-reader-toolbar button,
+.viewer-tools-light .pdf-reader-page-controls input,
+.viewer-tools-light .pdf-reader-tools>button{
+  border-color:rgba(10,25,49,.15)!important;
+  background:linear-gradient(145deg,#F8F6F2,#E7E3DE)!important;
+  color:#243650!important;
+}
+.viewer-tools-light .pdf-reader-page-controls span,
+.viewer-tools-light .pdf-reader-zoom span,
+.viewer-tools-light .pdf-reader-thumbnails>span,
+.viewer-tools-light .pdf-reader-thumbnails small,
+.viewer-tools-light .pdf-reader-bookmark-list>strong{
+  color:#45556D!important;
+}
+.viewer-tools-light .pdf-reader-body{background:#E4E0DB!important}
+.viewer-tools-light .pdf-reader-thumbnails{
+  border-right:1px solid rgba(10,25,49,.13)!important;
+  background:linear-gradient(145deg,#EAE6E1,#DCD8D3)!important;
+}
+.viewer-tools-light .pdf-reader-thumbnails>button{
+  border:1px solid rgba(10,25,49,.11)!important;
+  border-radius:9px!important;
+  background:linear-gradient(145deg,#F8F6F2,#E6E2DD)!important;
+  color:#34445D!important;
+}
+.viewer-tools-light .pdf-reader-thumbnails>button.active{
+  border-color:rgba(93,69,200,.4)!important;
+  background:linear-gradient(145deg,#725DDB,#5D45C8)!important;
+  color:#fff!important;
+}
+.viewer-tools-light .pdf-reader-bookmark-list{border-color:rgba(10,25,49,.14)!important}
+.viewer-tools-light .pdf-viewer-stage{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(146,125,245,.09),transparent 54%),
+    linear-gradient(145deg,#E6E2DD,#D3D4DA)!important;
+}
+.viewer-tools-light .pdf-page-shell{background:#fff!important;filter:none!important}
+.viewer-tools-light .pdf-page-shell>canvas{filter:none!important}
+.viewer-tools-dark .pdf-viewer{
+  background:#0A1931!important;
+  color:#EDF2FA!important;
+}
+.viewer-tools-dark .pdf-reader-toolbar{
+  border-bottom:1px solid rgba(217,225,239,.13)!important;
+  background:linear-gradient(145deg,#142944,#0D1E35)!important;
+  color:#EAF0FB!important;
+}
+.viewer-tools-dark .pdf-reader-toolbar button,
+.viewer-tools-dark .pdf-reader-page-controls input,
+.viewer-tools-dark .pdf-reader-tools>button{
+  border-color:rgba(217,225,239,.16)!important;
+  background:linear-gradient(145deg,#1A3556,#102440)!important;
+  color:#EAF0FB!important;
+}
+.viewer-tools-dark .pdf-reader-page-controls span,
+.viewer-tools-dark .pdf-reader-zoom span,
+.viewer-tools-dark .pdf-reader-thumbnails>span,
+.viewer-tools-dark .pdf-reader-thumbnails small,
+.viewer-tools-dark .pdf-reader-bookmark-list>strong{
+  color:#B7C3D8!important;
+}
+.viewer-tools-dark .pdf-reader-body{background:#0B1B31!important}
+.viewer-tools-dark .pdf-reader-thumbnails{
+  border-right:1px solid rgba(217,225,239,.13)!important;
+  background:linear-gradient(145deg,#132A47,#0B1B31)!important;
+}
+.viewer-tools-dark .pdf-reader-thumbnails>button{
+  border:1px solid rgba(217,225,239,.12)!important;
+  border-radius:9px!important;
+  background:linear-gradient(145deg,#1A3556,#102440)!important;
+  color:#D7E1F0!important;
+}
+.viewer-tools-dark .pdf-reader-thumbnails>button.active{
+  border-color:rgba(181,165,255,.55)!important;
+  background:linear-gradient(145deg,#725DDB,#5D45C8)!important;
+  color:#fff!important;
+}
+.viewer-tools-dark .pdf-reader-bookmark-list{border-color:rgba(217,225,239,.15)!important}
+.viewer-tools-dark .pdf-viewer-stage{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(146,125,245,.13),transparent 55%),
+    linear-gradient(145deg,#142944,#091629)!important;
+}
+.viewer-tools-dark .pdf-page-shell{background:#fff!important;filter:none!important}
+.viewer-tools-dark .pdf-page-shell>canvas{filter:none!important}
+.viewer-tools-dark .pdf-reader-search{
+  border-color:rgba(217,225,239,.16)!important;
+  background:#1D3555!important;
+}
+
+/* Word pages stay faithful to the file. Only the surrounding reading workspace changes. */
+.viewer-tools-light .studyspace-docx-viewer{background:transparent;color:#0A1931}
+.viewer-tools-dark .studyspace-docx-viewer{background:transparent;color:#EAF0FB}
+.viewer-tools-light .studyspace-docx-pages .docx{
+  background:#fff!important;
+  color:#111!important;
+  filter:none!important;
+}
+.viewer-tools-dark .studyspace-docx-pages .docx{
+  background:#fff!important;
+  color:#111!important;
+  filter:none!important;
+}
+.viewer-tools-dark .studyspace-docx-status{
+  border-color:rgba(181,165,255,.2);
+  background:linear-gradient(145deg,#172B48,#10213B);
+  color:#DCE5F2;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 22px rgba(0,0,0,.2);
+}
+.viewer-tools-dark .studyspace-docx-note{
+  border-color:rgba(217,225,239,.12);
+  background:#10213B;
+  color:#B7C3D8;
+}
+
+/* Presentation canvases and images are kept intact in either mode. */
+.viewer-tools-light .library-powerpoint-viewer,
+.viewer-tools-light .library-powerpoint-viewer-stage{background:#E6E2DD}
+.viewer-tools-dark .library-powerpoint-viewer,
+.viewer-tools-dark .library-powerpoint-viewer-stage{background:#091629}
+.viewer-tools-light .viewer-tools-page>img{background:#fff}
+.viewer-tools-dark .viewer-tools-page>img{background:#fff}
+
+/* Plain text, CSV previews, slide-text fallbacks and XLSX worksheets use the same palette. */
+.viewer-tools-light .library-preview-text,
+.viewer-tools-light .library-preview-table-wrap,
+.viewer-tools-light .library-preview-slide,
+.viewer-tools-light .library-preview-note{
+  border-color:rgba(10,25,49,.13);
+  background:#F8F6F2;
+  color:#0A1931;
+}
+.viewer-tools-light .library-preview-table td{color:#243650}
+.viewer-tools-light .library-preview-table tr:first-child td{background:#E9E4F7}
+.viewer-tools-light .library-preview-slide-head,
+.viewer-tools-light .library-preview-slide p{color:#45556D}
+
+.viewer-tools-dark .library-preview-text,
+.viewer-tools-dark .library-preview-table-wrap,
+.viewer-tools-dark .library-preview-slide,
+.viewer-tools-dark .library-preview-note{
+  border-color:rgba(217,225,239,.14);
+  background:#122640;
+  color:#EAF0FB;
+}
+.viewer-tools-dark .library-preview-table td{
+  border-color:rgba(217,225,239,.12);
+  color:#DCE5F2;
+}
+.viewer-tools-dark .library-preview-table tr:first-child td{background:#20395B;color:#fff}
+.viewer-tools-dark .library-preview-slide-head,
+.viewer-tools-dark .library-preview-slide p{color:#B7C3D8}
+
+.viewer-tools-light .studyspace-sheet-viewer{background:#F4F0EC;color:#0A1931}
+.viewer-tools-light .studyspace-sheet-toolbar,
+.viewer-tools-light .studyspace-sheet-tabs,
+.viewer-tools-light .studyspace-sheet-note{background:#EAE6E1;color:#34445D}
+.viewer-tools-light .studyspace-sheet-formula,
+.viewer-tools-light .studyspace-sheet-grid-wrap{background:#F8F6F2;color:#34445D}
+.viewer-tools-light .studyspace-sheet-grid th{background:#E8E4DF;color:#45556D}
+.viewer-tools-light .studyspace-sheet-grid td button{color:#243650}
+.viewer-tools-light .studyspace-sheet-tabs button{
+  border-color:rgba(10,25,49,.14);
+  background:#F8F6F2;
+  color:#45556D;
+}
+
+.viewer-tools-dark .studyspace-sheet-viewer{background:#0D1E35;color:#EAF0FB}
+.viewer-tools-dark .studyspace-sheet-toolbar,
+.viewer-tools-dark .studyspace-sheet-tabs,
+.viewer-tools-dark .studyspace-sheet-note{
+  border-color:rgba(217,225,239,.13);
+  background:#122640;
+  color:#B7C3D8;
+}
+.viewer-tools-dark .studyspace-sheet-toolbar strong{color:#EAF0FB}
+.viewer-tools-dark .studyspace-sheet-toolbar input{
+  border-color:rgba(217,225,239,.16);
+  background:#091629;
+  color:#EAF0FB;
+}
+.viewer-tools-dark .studyspace-sheet-formula,
+.viewer-tools-dark .studyspace-sheet-grid-wrap{
+  border-color:rgba(217,225,239,.13);
+  background:#0D1E35;
+  color:#DCE5F2;
+}
+.viewer-tools-dark .studyspace-sheet-formula b{
+  border-color:rgba(217,225,239,.15);
+  background:#1A3556;
+  color:#C2B7FF;
+}
+.viewer-tools-dark .studyspace-sheet-grid th{
+  border-color:rgba(217,225,239,.13);
+  background:#172B48;
+  color:#B7C3D8;
+}
+.viewer-tools-dark .studyspace-sheet-grid td{
+  border-color:rgba(217,225,239,.1);
+}
+.viewer-tools-dark .studyspace-sheet-grid td button{color:#EAF0FB}
+.viewer-tools-dark .studyspace-sheet-grid td button.selected{
+  background:rgba(146,125,245,.18);
+}
+.viewer-tools-dark .studyspace-sheet-tabs button{
+  border-color:rgba(217,225,239,.15);
+  background:#1A3556;
+  color:#DCE5F2;
+}
+.viewer-tools-dark .studyspace-sheet-tabs button.active{
+  border-color:#A99AFB;
+  background:rgba(146,125,245,.18);
+  color:#D4CBFF;
+}
+.viewer-tools-dark .studyspace-sheet-empty{color:#B7C3D8}
+
+@media(max-width:700px){
+  .viewer-tools-bar{align-items:stretch}
+  .viewer-tools-light .viewer-tools-group,
+  .viewer-tools-dark .viewer-tools-group{max-width:100%}
+  .viewer-tools-kind{max-width:104px;overflow:hidden;text-overflow:ellipsis}
 }
