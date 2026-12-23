@@ -675,3 +675,18 @@
 @media(prefers-reduced-transparency:reduce){
   .app-shell-mia .mia-history-scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
+
+
+/* The base desktop rail is always visible; on mobile the closed state must override it. */
+@media(max-width:760px){
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed > .mia-history-drawer{
+    transform:translateX(-105%)!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  .app-shell-mia .mia-studio-shell:not(.mia-history-collapsed) > .mia-history-drawer{
+    transform:translateX(0)!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+}
