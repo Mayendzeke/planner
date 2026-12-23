@@ -434,11 +434,7 @@ export default function PdfViewer({
           ? [outputScale, 0, 0, outputScale, 0, 0] as [number, number, number, number, number, number]
           : undefined;
         task = pdfPage.render({ canvasContext: context, viewport, transform, background: "#ffffff", intent: "display" });
-        let renderTimedOut = false;
-        const renderTimeout = window.setTimeout(() => {
-          renderTimedOut = true;
-          task?.cancel();
-        }, 45_000);
+        const renderTimeout = window.setTimeout(() => task?.cancel(), 45_000);
         try {
           await task.promise;
         } finally {
