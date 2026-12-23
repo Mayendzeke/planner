@@ -1,0 +1,204 @@
+/* Study Space Student — final tactile depth layer.
+   This is a material pass, not a blur pass: raised solids, bevelled rims,
+   inset work surfaces and restrained interaction lift. Text stays crisp. */
+
+:root[data-theme="dark"]{
+  --ss-depth-card:0 18px 34px rgba(0,0,0,.30),0 4px 9px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.085),inset 0 -2px 3px rgba(0,0,0,.22);
+  --ss-depth-card-hover:0 24px 44px rgba(0,0,0,.34),0 8px 16px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.11),inset 0 -2px 3px rgba(0,0,0,.2);
+  --ss-depth-control:0 8px 16px rgba(0,0,0,.25),0 2px 4px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.11),inset 0 -2px 3px rgba(0,0,0,.18);
+  --ss-depth-control-hover:0 11px 21px rgba(0,0,0,.30),0 3px 6px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 3px rgba(0,0,0,.18);
+  --ss-depth-pressed:inset 3px 3px 8px rgba(0,0,0,.31),inset -2px -2px 6px rgba(255,255,255,.035),0 1px 2px rgba(0,0,0,.14);
+  --ss-depth-inset:inset 4px 4px 10px rgba(0,0,0,.31),inset -2px -2px 7px rgba(255,255,255,.035),0 1px 0 rgba(255,255,255,.025);
+  --ss-depth-icon:0 10px 20px rgba(0,0,0,.30),0 2px 4px rgba(0,0,0,.16),inset 1px 1px 0 rgba(255,255,255,.13),inset -2px -2px 4px rgba(0,0,0,.2);
+  --ss-depth-rim:rgba(217,225,239,.19);
+  --ss-depth-rim-low:rgba(0,0,0,.24);
+  --ss-depth-accent:0 9px 22px rgba(123,103,230,.17);
+}
+
+/* Distinct page surfaces sit above the dark canvas instead of blending into it. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .glass-panel:not(.sidebar),.panel,.stat-card,.settings-card,.content-card,
+  .dashboard-card,.metric-card,.activity-panel,.quick-panel,.help-card,
+  .focus-panel,.week-panel,.planner-panel,.progress-detail,.session-history,
+  .subject-section,.subject-card,.dashboard-shortcut-card,.task-card,
+  .task-modal,.profile-card,.profile-completion-card,.setup-banner,
+  .warning-banner,.security-note,.notification-panel,.notification-popover,
+  .notification-dropdown,.library-viewer,.study-pack-viewer,.reading-card,
+  .book-card,.library-book-card,.empty-state-card,.quick-action-card,
+  .assignment-card,.resource-card,.lab-card,.lesson-card,.course-card,
+  .assessment-card,.achievement-card,.friend-card,.leaderboard-card
+){
+  border-color:var(--ss-depth-rim)!important;
+  box-shadow:var(--ss-depth-card)!important;
+  isolation:isolate;
+}
+
+/* A second, smaller elevation is reserved for nested feature tiles. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .stat-icon,.settings-symbol,.quick-icon,.large-empty-icon,.setup-banner-icon,
+  .help-icon,.session-icon,.note-icon,.empty-icon,.avatar,.profile-avatar,
+  .notification-icon,.achievement-icon,.subject-icon,.lab-icon,.resource-icon,
+  .mia-message-avatar,.mia-prompt-card>span
+){
+  border:1px solid rgba(217,225,239,.17)!important;
+  box-shadow:var(--ss-depth-icon)!important;
+}
+
+/* Primary actions have a bright upper bevel and a grounded lower edge. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .primary-button,.mia-send-button,.mia-history-new,.mia-header-new-chat,
+  .pdf-mia-composer button,.pdf-mia-launcher
+){
+  border:1px solid rgba(220,213,255,.37)!important;
+  box-shadow:0 11px 22px rgba(76,58,168,.28),0 2px 4px rgba(0,0,0,.18),inset 1px 1px 0 rgba(255,255,255,.43),inset -1px -2px 3px rgba(48,35,120,.25)!important;
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .secondary-button,.icon-button,.subtle-button,.desktop-sidebar-toggle,
+  .desktop-sidebar-reopen,.mobile-menu-button,.search-launch-button,
+  .student-notification-trigger,.breadcrumb-back,.mia-attach-button,
+  .mia-quick-actions button,.mia-history-toggle,.mia-navigation-menu,
+  .mia-sidebar-collapse,.mia-history-item-actions button,.mia-more-tools-toggle,
+  .mia-featured-option,.mia-additional-option,.mia-help-option,.mia-start-option
+){
+  border:1px solid rgba(217,225,239,.17)!important;
+  box-shadow:var(--ss-depth-control)!important;
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+
+/* Navigation is tactile too: resting items are subtly recessed, the current
+   destination is visibly raised, and pressed destinations sink into the rail. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .sidebar .nav-item{
+  border:1px solid rgba(217,225,239,.055)!important;
+  background:linear-gradient(145deg,rgba(29,55,87,.48),rgba(12,30,53,.58))!important;
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.045),inset -1px -2px 3px rgba(0,0,0,.12)!important;
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .sidebar .nav-item.active,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .sidebar .nav-item[aria-current="page"]{
+  border-color:rgba(169,154,251,.29)!important;
+  background:linear-gradient(145deg,rgba(62,69,112,.88),rgba(28,43,76,.96))!important;
+  box-shadow:0 8px 18px rgba(0,0,0,.24),inset 1px 1px 0 rgba(255,255,255,.12),inset 0 -2px 3px rgba(0,0,0,.2),inset 3px 0 0 #A99AFB!important;
+}
+
+/* Editable fields feel recessed into the desk, rather than sitting on top of it. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .search-box,.mia-history-search,.mia-chat-history-search,.mia-compose textarea,
+  .mia-guided-dialog input,.mia-guided-dialog select,.mia-guided-dialog textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,textarea
+){
+  border-color:rgba(217,225,239,.19)!important;
+  box-shadow:var(--ss-depth-inset)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,textarea
+):focus{
+  border-color:rgba(169,154,251,.72)!important;
+  box-shadow:0 0 0 3px rgba(169,154,251,.14),var(--ss-depth-inset)!important;
+}
+
+/* MIΛ is a workspace of its own: message surfaces, prompt tiles and composer
+   receive distinct relief without fogging the conversation text. */
+:root[data-theme="dark"] .app-shell-mia :where(
+  .mia-studio-shell,.mia-header,.mia-history-drawer,.mia-history-item,
+  .mia-message-bubble,.mia-prompt-card,.mia-featured-option,.mia-additional-option,
+  .mia-more-tools-toggle,.mia-attachment-preview,.mia-context-chip
+){
+  border-color:rgba(217,225,239,.16)!important;
+  box-shadow:var(--ss-depth-card)!important;
+}
+:root[data-theme="dark"] .app-shell-mia .mia-history-item.is-current{
+  border-color:rgba(169,154,251,.42)!important;
+  box-shadow:0 10px 22px rgba(0,0,0,.27),inset 1px 1px 0 rgba(255,255,255,.09),inset 3px 0 0 #A99AFB!important;
+}
+:root[data-theme="dark"] .app-shell-mia .mia-composer,
+:root[data-theme="dark"] .app-shell-mia .mia-compose textarea{
+  border-color:rgba(217,225,239,.2)!important;
+  box-shadow:var(--ss-depth-inset)!important;
+}
+:root[data-theme="dark"] .app-shell-mia .mia-message-bubble-user{
+  box-shadow:0 10px 22px rgba(0,0,0,.24),inset 1px 1px 0 rgba(255,255,255,.12),inset 0 -2px 3px rgba(0,0,0,.15)!important;
+}
+
+/* Compact chips and selected controls have a small physical rim, not a flat fill. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .status-chip,.badge,.pill,.filter-chip,.nav-count,.notification-count,
+  .mia-context-chip,.mia-attachment-preview,.tab-button,[role="tab"],
+  button[aria-pressed="true"],button[aria-selected="true"]
+){
+  border-color:rgba(217,225,239,.16);
+  box-shadow:0 3px 8px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08);
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  button[aria-pressed="true"],button[aria-selected="true"],[role="tab"][aria-selected="true"]
+){
+  box-shadow:0 5px 12px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.13),inset 0 -2px 3px rgba(0,0,0,.2)!important;
+}
+
+/* Floating mobile controls should look like one coherent raised instrument. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav-item{
+  border-color:rgba(217,225,239,.17)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav{
+  box-shadow:0 18px 38px rgba(0,0,0,.36),0 3px 8px rgba(0,0,0,.18),inset 1px 1px 0 rgba(255,255,255,.12),inset -1px -2px 4px rgba(0,0,0,.22)!important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav-item.active{
+  box-shadow:0 5px 12px rgba(0,0,0,.2),inset 1px 1px 0 rgba(255,255,255,.1),inset -1px -2px 3px rgba(0,0,0,.18)!important;
+}
+
+/* Desktop hover lift is restrained; touch users get a clear pressed response. */
+@media(hover:hover) and (pointer:fine){
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+    .primary-button,.secondary-button,.icon-button,.subtle-button,
+    .desktop-sidebar-toggle,.desktop-sidebar-reopen,.mia-quick-actions button,
+    .mia-featured-option,.mia-additional-option,.mia-history-new
+  ):hover:not(:disabled){
+    transform:translateY(-2px);
+    box-shadow:var(--ss-depth-control-hover)!important;
+  }
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+    .stat-card,.settings-card,.subject-card,.dashboard-shortcut-card,
+    .quick-action-card,.resource-card,.lab-card,.lesson-card,.course-card
+  ):hover{
+    border-color:rgba(169,154,251,.34)!important;
+    box-shadow:var(--ss-depth-card-hover)!important;
+  }
+  :root[data-theme="dark"] .app-shell-mia :where(
+    .mia-history-item,.mia-prompt-card,.mia-featured-option,.mia-additional-option
+  ):hover{
+    transform:translateY(-2px);
+    box-shadow:var(--ss-depth-card-hover)!important;
+  }
+}
+:root[data-theme="dark"] .app-shell :where(
+  .primary-button,.secondary-button,.icon-button,.subtle-button,
+  .desktop-sidebar-toggle,.desktop-sidebar-reopen,.nav-item,
+  .mobile-bottom-nav-item,.mia-quick-actions button,.mia-history-new,
+  .mia-featured-option,.mia-additional-option
+):active:not(:disabled){
+  transform:translateY(1px) scale(.985);
+  box-shadow:var(--ss-depth-pressed)!important;
+}
+:root[data-theme="dark"] .app-shell :where(button:disabled,input:disabled,select:disabled,textarea:disabled){
+  box-shadow:none!important;
+}
+:root[data-theme="dark"] .app-shell :where(button,a):focus-visible{
+  outline:2px solid rgba(169,154,251,.9);
+  outline-offset:3px;
+}
+
+@media(max-width:760px){
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav{
+    box-shadow:0 14px 30px rgba(0,0,0,.34),inset 1px 1px 0 rgba(255,255,255,.1),inset -1px -2px 4px rgba(0,0,0,.2)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-theme="dark"] .app-shell :where(button,.stat-card,.settings-card,.subject-card,.mia-history-item,.mia-prompt-card){
+    transition:none!important;
+    animation:none!important;
+    transform:none!important;
+  }
+}
