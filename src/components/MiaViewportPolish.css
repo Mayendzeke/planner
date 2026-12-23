@@ -1526,3 +1526,193 @@
     overflow:hidden!important;
   }
 }
+
+
+/* MIΛ wide workspace: a dedicated learning rail without squeezing tablet/phone chat. */
+.mia-study-panel{display:none}
+@media(min-width:1280px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell{
+    grid-template-columns:minmax(218px,248px) minmax(380px,1fr) minmax(230px,260px)!important;
+  }
+  .app-shell-mia.app-shell-sidebar-collapsed > .main-area.main-area-mia > .page-content > .mia-studio-shell{
+    grid-template-columns:76px minmax(380px,1fr) minmax(230px,260px)!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-history-drawer{
+    grid-column:1!important;grid-row:2/6!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-chat-main{
+    grid-column:2!important;grid-row:2!important;min-width:0!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-study-panel{
+    display:flex!important;grid-column:3!important;grid-row:2/6!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-chat-main .mia-visual-flashcards{
+    display:none!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-attachment-preview{
+    grid-column:2!important;grid-row:3!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-composer{
+    grid-column:2!important;grid-row:4!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-footnote{
+    grid-column:2!important;grid-row:5!important;
+  }
+}
+
+.app-shell-mia .mia-study-panel{
+  min-width:0!important;min-height:0!important;max-height:100%!important;
+  flex-direction:column!important;gap:15px!important;
+  padding:19px 15px 13px!important;overflow-x:hidden!important;overflow-y:auto!important;
+  border:0!important;border-left:1px solid rgba(217,225,239,.13)!important;
+  border-radius:0!important;
+  background:linear-gradient(180deg,#122641 0%,#0B1C32 100%)!important;
+  color:#EAF0FB!important;
+  box-shadow:inset 8px 0 20px rgba(0,0,0,.09)!important;
+  scrollbar-width:thin!important;scrollbar-color:#354A68 transparent!important;
+}
+.app-shell-mia .mia-study-panel-heading{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+  min-width:0!important;padding:0 1px 11px!important;
+  border-bottom:1px solid rgba(217,225,239,.12)!important;
+}
+.app-shell-mia .mia-study-panel-heading>div{display:grid!important;gap:4px!important;min-width:0!important}
+.app-shell-mia .mia-study-panel-heading>div>span,
+.app-shell-mia .mia-study-card-eyebrow,
+.app-shell-mia .mia-study-section-heading{
+  color:#9FB3CD!important;font-size:8px!important;font-weight:850!important;letter-spacing:.11em!important;
+}
+.app-shell-mia .mia-study-panel-heading strong{color:#F3F6FC!important;font-size:13px!important}
+.app-shell-mia .mia-study-panel-status{
+  display:inline-flex!important;align-items:center!important;gap:5px!important;flex:0 0 auto!important;
+  color:#A8DDC9!important;font-size:8px!important;
+}
+.app-shell-mia .mia-study-panel-status i,
+.app-shell-mia .mia-study-panel-dot{
+  width:6px!important;height:6px!important;border-radius:50%!important;
+  background:#70D7B6!important;box-shadow:0 0 0 3px rgba(112,215,182,.1)!important;
+}
+.app-shell-mia .mia-study-profile-card{
+  display:grid!important;gap:7px!important;min-width:0!important;padding:13px!important;
+  border:1px solid rgba(169,154,251,.2)!important;border-radius:14px!important;
+  background:linear-gradient(145deg,rgba(35,57,91,.95),rgba(21,43,71,.98))!important;
+  box-shadow:0 9px 20px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+.app-shell-mia .mia-study-profile-card>strong{color:#F3F6FC!important;font-size:13px!important}
+.app-shell-mia .mia-study-profile-meta{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+.app-shell-mia .mia-study-profile-meta span{
+  max-width:100%!important;padding:4px 7px!important;overflow-wrap:anywhere!important;
+  border:1px solid rgba(217,225,239,.11)!important;border-radius:7px!important;
+  background:rgba(7,20,39,.28)!important;color:#B9C8DC!important;font-size:8px!important;
+}
+.app-shell-mia .mia-study-panel-section{display:grid!important;gap:9px!important;min-width:0!important}
+.app-shell-mia .mia-study-section-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+.app-shell-mia .mia-study-section-heading small{color:#B5C4D9!important;font-size:9px!important;font-weight:700!important}
+.app-shell-mia .mia-study-flashcard{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:15px!important;
+  width:100%!important;min-height:174px!important;padding:15px!important;text-align:left!important;
+  border:1px solid rgba(169,154,251,.3)!important;border-radius:15px!important;
+  background:linear-gradient(145deg,#283C68 0%,#1B2F55 55%,#122744 100%)!important;
+  color:#F6F7FD!important;
+  box-shadow:0 13px 25px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 4px rgba(0,0,0,.18)!important;
+  cursor:pointer!important;
+}
+.app-shell-mia .mia-study-flashcard-top{display:flex!important;align-items:center!important;gap:7px!important;color:#C3B9FF!important}
+.app-shell-mia .mia-study-flashcard-top span{font-size:8px!important;font-weight:850!important;letter-spacing:.12em!important}
+.app-shell-mia .mia-study-flashcard>strong{
+  display:-webkit-box!important;min-width:0!important;overflow:hidden!important;
+  color:#fff!important;font-size:14px!important;font-weight:800!important;line-height:1.45!important;
+  -webkit-box-orient:vertical!important;-webkit-line-clamp:5!important;
+}
+.app-shell-mia .mia-study-flashcard>small{color:#B7C7DF!important;font-size:8px!important;line-height:1.4!important}
+.app-shell-mia .mia-study-flashcard.is-flipped{background:linear-gradient(145deg,#184F58,#143C4C 60%,#10283E)!important;border-color:rgba(112,215,182,.3)!important}
+.app-shell-mia .mia-study-flashcard-controls{display:grid!important;grid-template-columns:40px minmax(0,1fr) 40px!important;gap:6px!important}
+.app-shell-mia .mia-study-flashcard-controls button{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+  min-width:0!important;min-height:34px!important;padding:5px!important;
+  border:1px solid rgba(217,225,239,.14)!important;border-radius:9px!important;
+  background:linear-gradient(145deg,#1C3657,#102541)!important;color:#DCE5F2!important;
+  font-size:8px!important;font-weight:750!important;
+}
+.app-shell-mia .mia-study-empty-card{
+  display:grid!important;justify-items:start!important;gap:9px!important;padding:14px!important;
+  border:1px solid rgba(217,225,239,.12)!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#172E4D,#10223B)!important;
+}
+.app-shell-mia .mia-study-empty-icon{
+  display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
+  border:1px solid rgba(169,154,251,.2)!important;border-radius:11px!important;
+  background:rgba(146,125,245,.12)!important;color:#C3B9FF!important;
+}
+.app-shell-mia .mia-study-empty-card>strong{color:#F3F6FC!important;font-size:11px!important;line-height:1.45!important}
+.app-shell-mia .mia-study-empty-card p{margin:0!important;color:#AFC0D7!important;font-size:9px!important;line-height:1.55!important}
+.app-shell-mia .mia-study-empty-card>button{
+  display:flex!important;align-items:center!important;gap:6px!important;min-height:34px!important;
+  padding:0 10px!important;border:1px solid rgba(221,215,255,.3)!important;border-radius:9px!important;
+  background:linear-gradient(145deg,#A99AFB,#8979EE)!important;color:#101D36!important;
+  font-size:9px!important;font-weight:850!important;
+}
+.app-shell-mia .mia-study-material-list{display:grid!important;gap:6px!important;min-width:0!important}
+.app-shell-mia .mia-study-material-link{
+  display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;
+  padding:9px 8px!important;border:1px solid rgba(217,225,239,.1)!important;border-radius:10px!important;
+  background:rgba(255,255,255,.035)!important;color:#DCE5F2!important;text-decoration:none!important;
+}
+.app-shell-mia .mia-study-material-icon{
+  display:grid!important;place-items:center!important;flex:0 0 31px!important;width:31px!important;height:33px!important;
+  border:1px solid rgba(169,154,251,.17)!important;border-radius:9px!important;
+  background:rgba(146,125,245,.1)!important;color:#C3B9FF!important;
+}
+.app-shell-mia .mia-study-material-link>span:nth-child(2){display:grid!important;gap:4px!important;min-width:0!important;flex:1 1 auto!important}
+.app-shell-mia .mia-study-material-link strong{
+  display:-webkit-box!important;overflow:hidden!important;overflow-wrap:anywhere!important;
+  color:#EAF0FB!important;font-size:9px!important;line-height:1.35!important;
+  -webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+}
+.app-shell-mia .mia-study-material-link small{
+  overflow:hidden!important;color:#9FB3CD!important;font-size:7.5px!important;
+  text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+.app-shell-mia .mia-study-material-link>svg{flex:0 0 auto!important;color:#94A9C4!important}
+.app-shell-mia .mia-study-material-empty{
+  display:flex!important;align-items:flex-start!important;gap:8px!important;padding:12px!important;
+  border:1px dashed rgba(217,225,239,.17)!important;border-radius:11px!important;
+  background:rgba(255,255,255,.02)!important;color:#AFC0D7!important;font-size:9px!important;line-height:1.5!important;
+}
+.app-shell-mia .mia-study-material-empty svg{flex:0 0 auto!important;color:#B9AEFF!important}
+.app-shell-mia .mia-study-panel-footer{
+  display:flex!important;align-items:center!important;gap:8px!important;margin-top:auto!important;
+  padding-top:12px!important;border-top:1px solid rgba(217,225,239,.1)!important;
+  color:#91A6C2!important;font-size:8px!important;line-height:1.45!important;
+}
+
+/* The compact navigation keeps the profile action accessible instead of hiding it. */
+@media(min-width:761px){
+  .app-shell-mia.app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .profile-card{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;margin:5px 0 0!important;padding:3px!important;gap:0!important;
+    border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;
+  }
+  .app-shell-mia.app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .profile-card-main{
+    display:grid!important;place-items:center!important;flex:0 0 46px!important;
+    width:46px!important;height:46px!important;margin:0!important;padding:3px!important;
+    border:1px solid rgba(169,154,251,.2)!important;border-radius:14px!important;
+    background:linear-gradient(145deg,#1D385A,#10243E)!important;
+    box-shadow:0 7px 16px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  }
+  .app-shell-mia.app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .profile-card-main .avatar{
+    width:36px!important;height:36px!important;margin:0!important;border-radius:11px!important;
+  }
+  .app-shell-mia.app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .profile-card-main .profile-copy,
+  .app-shell-mia.app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .profile-card-id-copy{
+    display:none!important;
+  }
+}
+
+/* Keep the companion rail out of narrow and mid-size layouts: chat keeps its measure. */
+@media(max-width:1279px){
+  .app-shell-mia .mia-study-panel{display:none!important}
+}
+@media(max-width:760px){
+  .app-shell-mia .mia-study-panel{display:none!important}
+}
