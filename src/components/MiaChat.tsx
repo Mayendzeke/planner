@@ -809,6 +809,11 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
 
   const learnerName = (typeof profile?.preferredName === "string" && profile.preferredName.trim()) || (typeof profile?.fullName === "string" ? profile.fullName.trim().split(/\s+/)[0] : "");
   const activeConversationTitle = conversations.find(item => item.id === conversationId)?.title || (siswatiMode ? "Incociswano lensha" : "New chat");
+  const studyPanelMaterials = [...messages].reverse()
+    .find(message => message.role === "assistant" && message.sources?.some(source => source.kind === "studyspace_material"))
+    ?.sources?.filter(source => source.kind === "studyspace_material") || [];
+  const flashcardsPrompt = helpOptions.find(option => option.id === "flashcards")?.prompt
+    || "Create a short set of revision flashcards from the most recent explanation in this chat.";
 
   return <section className={"mia-shell " + (isFloating ? "mia-floating-shell" : "mia-studio-shell mia-history-fixed")} aria-label={siswatiMode ? "Umsiti wekufundza weMIΛ" : "MIΛ learning assistant"}>
     <header className="mia-header">
@@ -1008,6 +1013,58 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       </div>}
       <div className="mia-start-footnote"><span className="mia-start-footnote-dot"/>{siswatiMode ? "MIΛ igcila ekuchazeni nasekutfutfukiseni kufundza kwakho." : "MIΛ focuses on understanding, confidence and steady progress."}</div>
     </section>}
+    {!isFloating && <aside className="mia-study-panel" aria-label={siswatiMode ? "Iphaneli yekufundza" : "Study panel"}>
+      <div className="mia-study-panel-heading">
+        <div><span>{siswatiMode ? "SIFUNDVO SAMANJE" : "YOUR STUDY SPACE"}</span><strong>{siswatiMode ? "Iphaneli yekufundza" : "Study panel"}</strong></div>
+        <span className="mia-study-panel-status"><i/> {siswatiMode ? "Ilungele wena" : "Ready"}</span>
+      </div>
+      <section className="mia-study-profile-card" aria-label={siswatiMode ? "Iphrofayela yekufundza" : "Learning profile"}>
+        <span className="mia-study-card-eyebrow">{siswatiMode ? "IPHROFAYELA YAKHO" : "LEARNING PROFILE"}</span>
+        <strong>{learnerGrade || learnerLevel || (siswatiMode ? "Umfundzi" : "Your learning level")}</strong>
+        <div className="mia-study-profile-meta">
+          {learnerCurriculum && <span>{learnerCurriculum}</span>}
+          <span>{subjects.length} {siswatiMode ? "tifundvo" : "subjects"}</span>
+        </div>
+      </section>
+      <section className="mia-study-panel-section" aria-label={siswatiMode ? "Emakhadi ekukhumbula" : "Flashcard practice"}>
+        <div className="mia-study-section-heading">
+          <span>{siswatiMode ? "KHUMBULA" : "FLASHCARDS"}</span>
+          {flashcards.length > 0 && <small>{flashcardIndex + 1} / {flashcards.length}</small>}
+        </div>
+        {flashcards.length > 0 ? <>
+          <button type="button" className={"mia-study-flashcard" + (flashcardFlipped ? " is-flipped" : "")} onClick={() => setFlashcardFlipped(value => !value)} aria-label={siswatiMode ? "Phendvula likhadi" : "Flip study flashcard"}>
+            <span className="mia-study-flashcard-top"><Brain size={14}/><span>{flashcardFlipped ? (siswatiMode ? "IMPHENDVULO" : "ANSWER") : (siswatiMode ? "UMBUTO" : "QUESTION")}</span></span>
+            <strong>{flashcardFlipped ? flashcards[flashcardIndex].back : flashcards[flashcardIndex].front}</strong>
+            <small>{flashcardFlipped ? (siswatiMode ? "Cindzetela ubuyele embutweni" : "Tap to return to the question") : (siswatiMode ? "Cindzetela ubone imphendvulo" : "Tap to reveal the answer")}</small>
+          </button>
+          <div className="mia-study-flashcard-controls">
+            <button type="button" onClick={() => {setFlashcardIndex(value => (value - 1 + flashcards.length) % flashcards.length);setFlashcardFlipped(false);}} aria-label={siswatiMode ? "Likhadi lelendlulile" : "Previous flashcard"}><ChevronLeft size={15}/></button>
+            <button type="button" onClick={() => setFlashcardFlipped(value => !value)}><RotateCw size={13}/>{siswatiMode ? "Phendvula" : "Flip"}</button>
+            <button type="button" onClick={() => {setFlashcardIndex(value => (value + 1) % flashcards.length);setFlashcardFlipped(false);}} aria-label={siswatiMode ? "Likhadi lelitako" : "Next flashcard"}><ChevronRight size={15}/></button>
+          </div>
+        </> : <div className="mia-study-empty-card">
+          <span className="mia-study-empty-icon"><Brain size={18}/></span>
+          <strong>{siswatiMode ? "Yakha emakhadi ekukhumbula" : "Turn this lesson into recall practice"}</strong>
+          <p>{siswatiMode ? "Sebentisa imphendvulo yaMIΛ kwakha emakhadi ekubuyeketa." : "Create a focused set of flashcards from your MIΛ lesson."}</p>
+          <button type="button" disabled={busy} onClick={() => {void sendMessage(flashcardsPrompt);}}>{siswatiMode ? "Yakha emakhadi" : "Create flashcards"} <ChevronRight size={14}/></button>
+        </div>}
+      </section>
+      <section className="mia-study-panel-section mia-study-materials" aria-label={siswatiMode ? "Tintfo teStudySpace" : "Study materials"}>
+        <div className="mia-study-section-heading"><span>{siswatiMode ? "TINTFO TAKHO" : "FROM YOUR MATERIALS"}</span><small>{studyPanelMaterials.length}</small></div>
+        {studyPanelMaterials.length > 0 ? <div className="mia-study-material-list">
+          {studyPanelMaterials.slice(0, 5).map((source, index) => <a key={source.uri + index} href={source.uri} target="_blank" rel="noopener noreferrer" className="mia-study-material-link">
+            <span className="mia-study-material-icon"><FileText size={15}/></span>
+            <span><strong>{source.title}</strong><small>{[source.subject, source.topic].filter(Boolean).join(" · ") || (siswatiMode ? "Tintfo teStudySpace" : "StudySpace resource")}</small></span>
+            <ChevronRight size={14}/>
+          </a>)}
+        </div> : <div className="mia-study-material-empty">
+          <BookOpen size={17}/>
+          <span>{siswatiMode ? "Tintfo lotabelwe wena titawuvela lapha." : "Materials used in this chat will appear here."}</span>
+        </div>}
+      </section>
+      <div className="mia-study-panel-footer"><span className="mia-study-panel-dot"/>{siswatiMode ? "Kufundza kwakho, ngendlela yakho." : "Your learning. Your progress. Your pace."}</div>
+    </aside>}
+
     </div>
     {attachment && <div className="mia-attachment-preview"><Paperclip size={15}/><span>{attachment.name}</span>{attachment.type.startsWith("image/") && <button type="button" onClick={()=>void reviewTimetable()} title={siswatiMode ? "Sebentisa lesitfombe njengeluhlelo" : "Import this image as a timetable"}>{siswatiMode ? "Funda luhlelo" : "Read timetable"}</button>}<button type="button" onClick={()=>setAttachment(null)} aria-label={siswatiMode ? "Susa lifayela" : "Remove attachment"}><X size={14}/></button></div>}
     <form className="mia-composer" onSubmit={event=>{event.preventDefault(); void sendMessage();}}>
