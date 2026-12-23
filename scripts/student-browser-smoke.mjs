@@ -684,6 +684,22 @@ async function main() {
         assert.equal(await page.locator(".page-footer").isVisible(), false, "MIΛ should not render a redundant outer page footer.");
         assert.equal(await page.locator(".mia-history-toggle").isVisible(), true, "Mobile MIΛ should expose one conversation-history control in its own header.");
         await page.waitForFunction(() => document.querySelector(".mia-studio-shell")?.classList.contains("mia-history-collapsed"), null, { timeout: 3000 });
+        const mobileHistoryState = await page.locator(".mia-history-drawer").evaluate(drawer => {
+          const shell = drawer.closest(".mia-studio-shell");
+          const style = getComputedStyle(drawer);
+          const rect = drawer.getBoundingClientRect();
+          return {
+            shellClass: shell?.className || "",
+            appShellClass: drawer.closest(".app-shell")?.className || "",
+            mobileMatch: matchMedia("(max-width:760px)").matches,
+            visibility: style.visibility,
+            display: style.display,
+            transform: style.transform,
+            left: rect.left,
+            width: rect.width
+          };
+        });
+        console.log("Student MIΛ mobile history state:", JSON.stringify(mobileHistoryState));
         assert.equal(await page.locator(".mia-history-drawer").isVisible(), false, "Mobile history should start tucked away so the conversation gets the full screen.");
         assert.equal(await page.locator(".mia-navigation-menu").count(), 0, "MIΛ must not introduce a second system navigation menu.");
         await page.getByRole("button", { name: "Show conversation history" }).click();
