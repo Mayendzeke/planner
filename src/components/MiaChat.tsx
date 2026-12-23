@@ -1013,6 +1013,9 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       </div>}
       <div className="mia-start-footnote"><span className="mia-start-footnote-dot"/>{siswatiMode ? "MIΛ igcila ekuchazeni nasekutfutfukiseni kufundza kwakho." : "MIΛ focuses on understanding, confidence and steady progress."}</div>
     </section>}
+
+
+    </div>
     {!isFloating && <aside className="mia-study-panel" aria-label={siswatiMode ? "Iphaneli yekufundza" : "Study panel"}>
       <div className="mia-study-panel-heading">
         <div><span>{siswatiMode ? "SIFUNDVO SAMANJE" : "YOUR STUDY SPACE"}</span><strong>{siswatiMode ? "Iphaneli yekufundza" : "Study panel"}</strong></div>
@@ -1064,8 +1067,6 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       </section>
       <div className="mia-study-panel-footer"><span className="mia-study-panel-dot"/>{siswatiMode ? "Kufundza kwakho, ngendlela yakho." : "Your learning. Your progress. Your pace."}</div>
     </aside>}
-
-    </div>
     {attachment && <div className="mia-attachment-preview"><Paperclip size={15}/><span>{attachment.name}</span>{attachment.type.startsWith("image/") && <button type="button" onClick={()=>void reviewTimetable()} title={siswatiMode ? "Sebentisa lesitfombe njengeluhlelo" : "Import this image as a timetable"}>{siswatiMode ? "Funda luhlelo" : "Read timetable"}</button>}<button type="button" onClick={()=>setAttachment(null)} aria-label={siswatiMode ? "Susa lifayela" : "Remove attachment"}><X size={14}/></button></div>}
     <form className="mia-composer" onSubmit={event=>{event.preventDefault(); void sendMessage();}}>
       <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,text/markdown,text/csv,application/json,application/xml,.txt,.md,.csv,.json,.xml,.html,.pdf,.docx,.pptx,.xlsx" hidden onChange={event=>{const file=event.target.files?.[0];if(file){const ext=file.name.split(".").pop()?.toLowerCase()||"";const allowed=file.type.startsWith("image/")&&["image/jpeg","image/png","image/webp"].includes(file.type)||["pdf","txt","md","csv","json","xml","html","docx","pptx","xlsx"].includes(ext);if(!allowed){setError(siswatiMode ? "Namatsisela sitfombe noma lifayela le-PDF, DOCX, PPTX, XLSX, TXT, Markdown, CSV, JSON noma XML." : "Attach an image, PDF, DOCX, PPTX, XLSX, TXT, Markdown, CSV, JSON or XML file.");}else if(file.size>4*1024*1024){setError(siswatiMode ? "Khetsa lifayela lelingaphansi kwa-4 MB." : "Choose a file smaller than 4 MB.");}else{setError("");setAttachment(file);}}event.currentTarget.value="";}}/>
