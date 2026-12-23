@@ -172,7 +172,6 @@ export default function PdfViewer({
     setDocumentProxy(null);
     setPage(1);
     setFitMode("width");
-    setNativeViewer(false);
     setWorkspaceReady(false);
     setWorkspaceResourceKey("");
     setPdfPositionReady(false);
@@ -400,15 +399,15 @@ export default function PdfViewer({
         // independently. Large posters, scans and high-DPI mobile screens must
         // not allocate hundreds of megabytes and crash the installed app.
         const baseViewport = pdfPage.getViewport({ scale: 1, rotation });
-        const widthFit = Math.min(1, Math.max(0.05, (stageWidth - 32) / baseViewport.width));
-        const heightFit = Math.min(1, Math.max(0.05, (stageHeight - 32) / baseViewport.height));
+        const widthFit = Math.min(1, Math.max(0.000001, (stageWidth - 32) / baseViewport.width));
+        const heightFit = Math.min(1, Math.max(0.000001, (stageHeight - 32) / baseViewport.height));
         const fitScale = fitMode === "page" ? Math.min(widthFit, heightFit) : widthFit;
         const viewport = pdfPage.getViewport({ scale: fitScale * zoom, rotation });
         const deviceScale = Math.min(window.devicePixelRatio || 1, 2);
         const pageArea = Math.max(1, viewport.width * viewport.height);
         const areaScale = Math.sqrt(12_000_000 / pageArea);
         const edgeScale = 8192 / Math.max(viewport.width, viewport.height, 1);
-        const outputScale = Math.max(0.05, Math.min(deviceScale, areaScale, edgeScale));
+        const outputScale = Math.min(deviceScale, areaScale, edgeScale);
 
         canvas.width = Math.max(1, Math.floor(viewport.width * outputScale));
         canvas.height = Math.max(1, Math.floor(viewport.height * outputScale));
@@ -459,10 +458,8 @@ export default function PdfViewer({
         }
       } catch (reason) {
         if (cancelled) return;
-        const cancelledRender = (reason as { name?: string })?.name === "RenderingCancelledException";
-        // A normal page change cancels its previous render. A timed-out render
-        // or any other failure switches to the independent browser PDF engine.
-        if (cancelledRender && !task) return;
+        // A normal page change is already handled by the cancelled guard above.
+        // A timed-out render or any other failure switches to the independent browser engine.
         console.error("StudySpace PDF page render failed.", { fileName, page, reason });
         setError("");
         setNotice("The Study Space renderer could not paint this page. Switched to your browser's built-in PDF reader so you can continue reading.");
