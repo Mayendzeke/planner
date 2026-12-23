@@ -1,0 +1,87 @@
+/* Student shell resize safeguards.
+   Student already uses the tested two-track desktop grid and a mobile drawer.
+   This final layer removes stale toolbar geometry and protects narrow content. */
+.app-shell:not(.app-shell-mia) > .main-area > .topbar {
+  display:none!important;
+  min-height:0!important;
+  height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  overflow:hidden!important;
+}
+.app-shell:not(.app-shell-mia) > .main-area {
+  min-width:0!important;
+  max-width:100%!important;
+}
+.app-shell:not(.app-shell-mia) > .main-area > .page-content {
+  min-width:0!important;
+  max-width:100%!important;
+}
+.app-shell:not(.app-shell-mia) .page-content > *,
+.app-shell:not(.app-shell-mia) .page-content [class*="grid"] > *,
+.app-shell:not(.app-shell-mia) .page-content [class*="row"] > *,
+.app-shell:not(.app-shell-mia) .page-content .panel,
+.app-shell:not(.app-shell-mia) .page-content .glass-panel {
+  min-width:0!important;
+  max-width:100%;
+}
+.app-shell:not(.app-shell-mia) .page-content :where(h1,h2,h3,h4,p,strong,label,small) {
+  overflow-wrap:anywhere;
+}
+.app-shell:not(.app-shell-mia) .page-content :where(img,video,canvas) {
+  max-width:100%;
+}
+.app-shell:not(.app-shell-mia) :where(.table-wrap,.table-scroll,.table-responsive,.data-table-scroll) {
+  max-width:100%;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+}
+@media (max-width:760px) {
+  html,body,#root {
+    width:100%!important;
+    min-width:320px!important;
+    max-width:100%!important;
+  }
+  body { overflow-x:clip!important; }
+  .app-shell:not(.app-shell-mia) {
+    width:100%!important;
+    min-width:320px!important;
+    max-width:100%!important;
+    overflow-x:clip!important;
+  }
+  .app-shell:not(.app-shell-mia) > .main-area {
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    margin:0!important;
+  }
+  .app-shell:not(.app-shell-mia) > .main-area > .page-content {
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+  }
+  .app-shell:not(.app-shell-mia) .mobile-bottom-nav {
+    max-width:calc(100vw - 16px)!important;
+    padding-left:7px!important;
+    padding-right:7px!important;
+  }
+}
+@media (max-width:380px) {
+  .app-shell:not(.app-shell-mia) > .main-area > .page-content {
+    padding-left:10px!important;
+    padding-right:10px!important;
+  }
+  .app-shell:not(.app-shell-mia) .mobile-bottom-nav-item {
+    min-width:0!important;
+    padding-left:2px!important;
+    padding-right:2px!important;
+    font-size:7.5px!important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-shell :where(button,.stat-card,.settings-card,.panel) {
+    transition:none!important;
+  }
+}
