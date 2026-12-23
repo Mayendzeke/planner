@@ -1532,10 +1532,7 @@
 .mia-study-panel{display:none}
 @media(min-width:1280px){
   .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell{
-    grid-template-columns:minmax(218px,248px) minmax(380px,1fr) minmax(230px,260px)!important;
-  }
-  .app-shell-mia.app-shell-sidebar-collapsed > .main-area.main-area-mia > .page-content > .mia-studio-shell{
-    grid-template-columns:76px minmax(380px,1fr) minmax(230px,260px)!important;
+    grid-template-columns:270px minmax(380px,1fr) 240px!important;
   }
   .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-history-drawer{
     grid-column:1!important;grid-row:2/6!important;
