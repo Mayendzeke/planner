@@ -2,21 +2,25 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { BookOpen, FileSpreadsheet, FileText, Image as ImageIcon, Presentation } from "lucide-react";
 import "./ViewerTools.css";
 
-type Theme = "paper" | "sepia" | "night";
+type Theme = "light" | "dark";
 type Props = { resumeKey: string; kind: string; title?: string; children: ReactNode };
 
 const KIND_NAMES: Record<string, string> = { pdf: "PDF", word: "WORD DOCUMENT", powerpoint: "PRESENTATION", workbook: "WORKBOOK", table: "SPREADSHEET", slides: "SLIDE PREVIEW", image: "IMAGE", text: "TEXT DOCUMENT" };
 const kindName = (kind: string) => KIND_NAMES[kind] || "STUDY MATERIAL";
 const kindIcon = (kind: string) => kind === "powerpoint" || kind === "slides" ? Presentation : kind === "workbook" || kind === "table" ? FileSpreadsheet : kind === "image" ? ImageIcon : kind === "pdf" || kind === "word" ? FileText : BookOpen;
-const THEMES: Theme[] = ["paper", "sepia", "night"];
+const THEMES: readonly Theme[] = ["light", "dark"];
+
+/** Map saved preferences from the former three-mode reader to the new two-mode reader. */
+export function normalizeViewerTheme(value: string): Theme {
+  return value === "dark" || value === "night" ? "dark" : "light";
+}
 const read = (key: string, fallback: string) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
 const write = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* storage unavailable */ } };
 
 /** Shared reading tools for document previews, without replacing the native PDF or slide controls. */
 export default function ViewerTools({ resumeKey, kind, title, children }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
-  const savedTheme = read("studyspace-viewer-theme", "paper") as Theme;
-  const [theme, setTheme] = useState<Theme>(THEMES.includes(savedTheme) ? savedTheme : "paper");
+  const [theme, setTheme] = useState<Theme>(() => normalizeViewerTheme(read("studyspace-viewer-theme", "light")));
   const [zoom, setZoom] = useState(100);
   const [progress, setProgress] = useState(0);
   const [resumed, setResumed] = useState(false);
@@ -73,8 +77,8 @@ export default function ViewerTools({ resumeKey, kind, title, children }: Props)
       <span className="viewer-tools-kind">{kindName(kind)}</span>
     </header>
     <div className="viewer-tools-bar" role="toolbar" aria-label="Reading tools">
-      <div className="viewer-tools-group" role="group" aria-label="Page colour">
-        {THEMES.map(name => <button key={name} type="button" aria-pressed={theme === name} onClick={() => setTheme(name)}>{name[0].toUpperCase() + name.slice(1)}</button>)}
+      <div className="viewer-tools-group" role="group" aria-label="Appearance">
+        {THEMES.map(name => <button key={name} type="button" aria-label={name === "light" ? "Light reader appearance" : "Dark reader appearance"} title={name === "light" ? "Light" : "Dark"} aria-pressed={theme === name} onClick={() => setTheme(name)}>{name[0].toUpperCase() + name.slice(1)}</button>)}
       </div>
       {canZoom && <div className="viewer-tools-group" role="group" aria-label="Zoom">
         <button type="button" aria-label="Zoom out" onClick={() => setZoom(value => Math.max(60, value - 10))}>−</button>
