@@ -11,7 +11,8 @@ test("MIΛ keeps study context and learning sources inside the conversation inst
   assert.match(chat, /message\.sources\.map\(\(source, index\)/);
   assert.match(chat, /className="mia-visual-flashcards"/);
   assert.match(chat, /learnerLevel, learnerGrade, learnerCurriculum/);
-  assert.match(chat, /className="mia-message-content"/);
+  assert.match(chat, /import MiaMessageContent from "\.\/MiaMessageContent"/);
+  assert.match(chat, /<MiaMessageContent content=\{message\.content\}\/\s*>/);
   assert.match(messages, /mia-md-table-wrap/);
   assert.match(messages, /mia-flowchart-wrap/);
 });
