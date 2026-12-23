@@ -1,0 +1,677 @@
+/* MIΛ experience refresh — one focused learning conversation, one optional history rail.
+   Loaded after legacy MIΛ styles so this is the single layout authority. */
+
+.app-shell-mia .mia-study-panel{display:none!important}
+.app-shell-mia .mia-studio-shell{
+  display:grid!important;
+  grid-template-columns:270px minmax(0,1fr)!important;
+  grid-template-rows:66px minmax(0,1fr)!important;
+  align-items:stretch!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-height:100%!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+}
+.app-shell-mia .mia-studio-shell>.mia-header{
+  grid-column:1/-1!important;
+  grid-row:1!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:14px!important;
+  min-width:0!important;
+  min-height:66px!important;
+  height:66px!important;
+  padding:0 19px!important;
+  border:0!important;
+  border-bottom:1px solid rgba(217,225,239,.13)!important;
+  border-radius:21px 21px 0 0!important;
+  background:linear-gradient(180deg,#183451 0%,#122945 100%)!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+.app-shell-mia .mia-header-leading{
+  display:flex!important;
+  align-items:center!important;
+  flex:0 0 auto!important;
+  min-width:0!important;
+  gap:11px!important;
+}
+.app-shell-mia .mia-history-toggle{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 36px!important;
+  width:36px!important;
+  height:36px!important;
+  padding:0!important;
+  border:1px solid rgba(217,225,239,.15)!important;
+  border-radius:11px!important;
+  background:linear-gradient(145deg,#203E62,#112844)!important;
+  color:#D7E2F0!important;
+  box-shadow:0 6px 13px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  cursor:pointer!important;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease!important;
+}
+.app-shell-mia .mia-history-toggle:hover{
+  transform:translateY(-1px)!important;
+  border-color:rgba(169,154,251,.52)!important;
+  color:#D6CEFF!important;
+}
+.app-shell-mia .mia-history-toggle:focus-visible,
+.app-shell-mia .mia-header-new-chat:focus-visible,
+.app-shell-mia .mia-active-tools-toggle:focus-visible{
+  outline:2px solid #BDB2FF!important;
+  outline-offset:3px!important;
+}
+.app-shell-mia .mia-brand-copy{display:grid!important;gap:3px!important;min-width:0!important}
+.app-shell-mia .mia-brand-copy strong{
+  color:#F3F6FC!important;
+  font-size:17px!important;
+  line-height:1.05!important;
+  letter-spacing:.1em!important;
+  font-weight:850!important;
+}
+.app-shell-mia .mia-brand-copy span{
+  color:#AFC2D9!important;
+  font-size:7px!important;
+  line-height:1.2!important;
+  letter-spacing:.13em!important;
+  font-weight:800!important;
+}
+.app-shell-mia .mia-header-context{
+  display:grid!important;
+  flex:1 1 auto!important;
+  gap:4px!important;
+  min-width:0!important;
+  padding:0 12px!important;
+}
+.app-shell-mia .mia-header-context strong{
+  max-width:100%!important;
+  overflow:hidden!important;
+  color:#F0F4FB!important;
+  font-size:12px!important;
+  line-height:1.25!important;
+  font-weight:800!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+.app-shell-mia .mia-header-context span{
+  max-width:100%!important;
+  overflow:hidden!important;
+  color:#A9BCD5!important;
+  font-size:9px!important;
+  line-height:1.3!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+.app-shell-mia .mia-header-actions{
+  display:flex!important;
+  align-items:center!important;
+  flex:0 0 auto!important;
+  min-width:0!important;
+  gap:8px!important;
+}
+.app-shell-mia .mia-header-teaching-mode{
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+.app-shell-mia .mia-header-teaching-mode>span{
+  color:#91A8C5!important;
+  font-size:7px!important;
+  font-weight:850!important;
+  letter-spacing:.09em!important;
+}
+.app-shell-mia .mia-header-teaching-mode .mia-teaching-mode-select{
+  min-width:122px!important;
+  width:122px!important;
+  min-height:35px!important;
+  padding:6px 26px 6px 9px!important;
+  border:1px solid rgba(217,225,239,.16)!important;
+  border-radius:10px!important;
+  outline:0!important;
+  background:linear-gradient(145deg,#102744,#0C203A)!important;
+  color:#DDE7F4!important;
+  box-shadow:inset 2px 2px 5px rgba(0,0,0,.2),inset -1px -1px 4px rgba(255,255,255,.025)!important;
+  font-size:9px!important;
+  font-weight:700!important;
+}
+.app-shell-mia .mia-header-new-chat{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  min-width:102px!important;
+  min-height:37px!important;
+  padding:0 12px!important;
+  border:1px solid rgba(221,215,255,.36)!important;
+  border-radius:11px!important;
+  color:#101D36!important;
+  background:linear-gradient(145deg,#BDB2FF,#8879EC)!important;
+  box-shadow:0 7px 16px rgba(76,58,168,.2),inset 0 1px 0 rgba(255,255,255,.58),inset 0 -2px 3px rgba(55,43,123,.18)!important;
+  font-size:9px!important;
+  font-weight:850!important;
+  white-space:nowrap!important;
+}
+.app-shell-mia .mia-history-drawer{
+  position:relative!important;
+  inset:auto!important;
+  z-index:4!important;
+  grid-column:1!important;
+  grid-row:2!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  height:100%!important;
+  max-height:none!important;
+  padding:17px 13px 12px!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-right:1px solid rgba(217,225,239,.13)!important;
+  border-radius:0 0 0 21px!important;
+  background:linear-gradient(180deg,#142B49 0%,#0C203A 100%)!important;
+  color:#F3F6FC!important;
+  box-shadow:7px 0 20px rgba(0,0,0,.12)!important;
+  transform:none!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+.app-shell-mia .mia-history-top{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  flex:0 0 auto!important;
+  min-height:35px!important;
+  margin:0 3px 10px!important;
+}
+.app-shell-mia .mia-history-heading{display:grid!important;gap:3px!important;min-width:0!important}
+.app-shell-mia .mia-history-heading strong{
+  color:#F0F4FB!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+  font-weight:820!important;
+  letter-spacing:.02em!important;
+}
+.app-shell-mia .mia-history-heading span{
+  color:#92A9C6!important;
+  font-size:8px!important;
+  line-height:1.4!important;
+}
+.app-shell-mia .mia-history-caption{
+  flex:0 0 auto!important;
+  margin:0 4px 11px!important;
+  color:#91A8C5!important;
+  font-size:8px!important;
+  line-height:1.4!important;
+}
+.app-shell-mia .mia-history-search{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-width:0!important;
+  min-height:38px!important;
+  margin:0 0 14px!important;
+  padding:0 10px!important;
+  border:1px solid rgba(217,225,239,.15)!important;
+  border-radius:11px!important;
+  background:linear-gradient(145deg,#0A1B34,#102541)!important;
+  color:#A9BCD5!important;
+  box-shadow:inset 2px 2px 6px rgba(0,0,0,.22),inset -1px -1px 4px rgba(255,255,255,.02)!important;
+}
+.app-shell-mia .mia-history-search input{
+  width:100%!important;
+  min-width:0!important;
+  padding:8px 0!important;
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#F3F6FC!important;
+  font-size:10px!important;
+}
+.app-shell-mia .mia-history-search input::placeholder{color:#849AB6!important}
+.app-shell-mia .mia-history-section-label{
+  display:flex!important;
+  flex:0 0 auto!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  padding:0 4px 7px!important;
+  color:#9FB3CD!important;
+  font-size:8px!important;
+  font-weight:850!important;
+  letter-spacing:.12em!important;
+}
+.app-shell-mia .mia-history-list{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  align-content:flex-start!important;
+  min-width:0!important;
+  min-height:0!important;
+  gap:5px!important;
+  padding:2px 2px 8px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:#354A68 transparent!important;
+}
+.app-shell-mia .mia-history-item{
+  display:flex!important;
+  align-items:center!important;
+  min-width:0!important;
+  gap:4px!important;
+  padding:3px!important;
+  border:1px solid transparent!important;
+  border-radius:11px!important;
+}
+.app-shell-mia .mia-history-item.is-current{
+  border-color:rgba(169,154,251,.22)!important;
+  background:linear-gradient(100deg,rgba(169,154,251,.1),rgba(255,255,255,.025))!important;
+}
+.app-shell-mia .mia-history-open{
+  display:flex!important;
+  flex:1 1 auto!important;
+  align-items:center!important;
+  min-width:0!important;
+  min-height:48px!important;
+  gap:9px!important;
+  padding:7px 8px!important;
+  border:0!important;
+  border-radius:9px!important;
+  background:transparent!important;
+  color:#E7EEF8!important;
+  text-align:left!important;
+}
+.app-shell-mia .mia-history-open>svg{flex:0 0 16px!important;color:#B9AEFF!important}
+.app-shell-mia .mia-history-copy{display:grid!important;flex:1 1 auto!important;gap:4px!important;min-width:0!important}
+.app-shell-mia .mia-history-title{
+  display:block!important;
+  overflow:hidden!important;
+  color:#EAF0F8!important;
+  font-size:10px!important;
+  font-weight:740!important;
+  line-height:1.35!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+.app-shell-mia .mia-history-open small{display:flex!important;align-items:center!important;gap:5px!important;color:#8FA6C4!important;font-size:8px!important}
+.app-shell-mia .mia-history-item-actions{display:flex!important;flex:0 0 auto!important;gap:2px!important}
+.app-shell-mia .mia-history-item-actions button{
+  display:grid!important;
+  place-items:center!important;
+  width:25px!important;
+  height:25px!important;
+  border:1px solid transparent!important;
+  border-radius:8px!important;
+  background:transparent!important;
+  color:#94A9C6!important;
+}
+.app-shell-mia .mia-history-item-actions button:hover{border-color:rgba(169,154,251,.24)!important;background:rgba(169,154,251,.1)!important;color:#E7E2FF!important}
+.app-shell-mia .mia-history-empty{padding:15px 9px!important;color:#93A8C3!important;font-size:9px!important;line-height:1.55!important}
+.app-shell-mia .mia-history-error{flex:0 0 auto!important;margin:6px 0!important;padding:8px!important;border-radius:9px!important;background:rgba(239,68,68,.1)!important;color:#F5C1C1!important;font-size:9px!important}
+.app-shell-mia .mia-history-footer{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  gap:7px!important;
+  padding:10px 4px 3px!important;
+  border-top:1px solid rgba(217,225,239,.1)!important;
+  color:#91A6C2!important;
+  font-size:8px!important;
+  line-height:1.4!important;
+}
+.app-shell-mia .mia-history-footer>span:first-child{flex:0 0 6px!important;width:6px!important;height:6px!important}
+.app-shell-mia .mia-history-scrim{display:none!important}
+.app-shell-mia .mia-chat-main{
+  grid-column:2!important;
+  grid-row:2!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  min-width:0!important;
+  min-height:0!important;
+  width:100%!important;
+  height:100%!important;
+  overflow:hidden!important;
+  background:radial-gradient(ellipse at 48% -18%,rgba(169,154,251,.065),transparent 48%),#0A1B34!important;
+}
+.app-shell-mia .mia-chat-main>.mia-context-strip{display:none!important}
+.app-shell-mia .mia-chat-main>.mia-quick-actions{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  min-width:0!important;
+  gap:6px!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:8px 18px 6px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  border-bottom:1px solid rgba(217,225,239,.08)!important;
+  background:rgba(12,31,54,.44)!important;
+  scrollbar-width:none!important;
+}
+.app-shell-mia .mia-chat-main>.mia-quick-actions::-webkit-scrollbar{display:none!important}
+.app-shell-mia .mia-quick-actions-label{
+  flex:0 0 auto!important;
+  margin-right:2px!important;
+  color:#8097B4!important;
+  font-size:7px!important;
+  font-weight:850!important;
+  letter-spacing:.12em!important;
+}
+.app-shell-mia .mia-chat-main>.mia-quick-actions button{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 auto!important;
+  min-height:30px!important;
+  padding:6px 10px!important;
+  border:1px solid rgba(217,225,239,.13)!important;
+  border-radius:999px!important;
+  background:linear-gradient(145deg,#193757,#102540)!important;
+  color:#C6D3E4!important;
+  font-size:8px!important;
+  font-weight:750!important;
+  white-space:nowrap!important;
+}
+.app-shell-mia .mia-chat-main>.mia-quick-actions button:hover{
+  border-color:rgba(169,154,251,.38)!important;
+  background:linear-gradient(145deg,#263C65,#172D4A)!important;
+  color:#F1EDFF!important;
+}
+.app-shell-mia .mia-active-tools-toggle{gap:5px!important;color:#D1C8FF!important;border-color:rgba(169,154,251,.27)!important}
+.app-shell-mia .mia-active-tools-panel{
+  display:grid!important;
+  flex:0 0 auto!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))!important;
+  gap:7px!important;
+  max-height:150px!important;
+  padding:9px 15px!important;
+  overflow-y:auto!important;
+  border-bottom:1px solid rgba(217,225,239,.08)!important;
+  background:#0C2039!important;
+}
+.app-shell-mia .mia-active-tools-panel button{
+  display:flex!important;
+  align-items:center!important;
+  min-width:0!important;
+  gap:7px!important;
+  min-height:32px!important;
+  padding:6px 8px!important;
+  border:1px solid rgba(217,225,239,.1)!important;
+  border-radius:9px!important;
+  background:rgba(255,255,255,.025)!important;
+  color:#D5E0EF!important;
+  font-size:8px!important;
+  text-align:left!important;
+}
+.app-shell-mia .mia-active-tools-panel button svg{flex:0 0 14px!important;color:#B9AEFF!important}
+.app-shell-mia .mia-active-tools-panel button span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.app-shell-mia .mia-chat-main>.mia-messages{
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  min-width:0!important;
+  min-height:0!important;
+  width:100%!important;
+  max-height:none!important;
+  padding:16px clamp(12px,2.6vw,28px) 18px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:#354A68 transparent!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+.app-shell-mia .mia-messages>.mia-message-row{width:min(100%,900px)!important;max-width:100%!important;margin-inline:auto!important}
+.app-shell-mia .mia-chat-main>.mia-messages>.mia-help-options{
+  width:min(100%,960px)!important;
+  margin:auto!important;
+  padding:15px 10px 22px!important;
+}
+.app-shell-mia .mia-start-hero{
+  margin:0 0 18px!important;
+  padding:24px clamp(17px,3vw,32px)!important;
+  border:1px solid rgba(217,225,239,.1)!important;
+  border-radius:19px!important;
+  background:radial-gradient(ellipse at 88% 12%,rgba(169,154,251,.12),transparent 38%),linear-gradient(145deg,#142E4D,#0F223D)!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.055)!important;
+}
+.app-shell-mia .mia-start-hero h1{margin:16px 0 9px!important;font-size:clamp(24px,2.6vw,34px)!important}
+.app-shell-mia .mia-start-hero>p{max-width:700px!important;font-size:11px!important;line-height:1.62!important}
+.app-shell-mia .mia-start-context{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px!important;margin-top:12px!important}
+.app-shell-mia .mia-start-context>span{
+  display:inline-flex!important;align-items:center!important;gap:5px!important;
+  min-height:25px!important;padding:5px 8px!important;
+  border:1px solid rgba(217,225,239,.12)!important;border-radius:999px!important;
+  background:rgba(8,24,45,.35)!important;color:#B7C9E0!important;font-size:8px!important;
+}
+.app-shell-mia .mia-start-section-heading{align-items:flex-end!important;margin:0 0 11px!important}
+.app-shell-mia .mia-start-section-heading>div{display:grid!important;gap:4px!important}
+.app-shell-mia .mia-start-section-heading>div>strong{color:#F0F4FB!important;font-size:15px!important}
+.app-shell-mia .mia-start-section-heading>div>small{color:#9FB3CD!important;font-size:9px!important}
+.app-shell-mia .mia-help-options-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+.app-shell-mia .mia-help-option{
+  min-width:0!important;
+  min-height:76px!important;
+  padding:11px!important;
+  border-radius:14px!important;
+  background:linear-gradient(145deg,#173452,#102640)!important;
+}
+.app-shell-mia .mia-help-option-copy strong{font-size:10px!important}
+.app-shell-mia .mia-help-option-copy small{font-size:8px!important;line-height:1.45!important}
+.app-shell-mia .mia-more-tools-toggle{
+  min-height:51px!important;
+  margin-top:11px!important;
+  padding:8px 11px!important;
+  border-radius:13px!important;
+  background:linear-gradient(100deg,rgba(169,154,251,.09),rgba(17,38,66,.72))!important;
+}
+.app-shell-mia .mia-more-tools-panel{padding:11px!important;gap:9px!important}
+.app-shell-mia .mia-additional-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+.app-shell-mia .mia-start-footnote{margin-top:12px!important;padding:0 2px!important;color:#91A7C3!important;font-size:8px!important}
+.app-shell-mia .mia-chat-main>.mia-composer{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:flex-end!important;
+  gap:8px!important;
+  width:min(980px,calc(100% - 36px))!important;
+  min-width:0!important;
+  min-height:60px!important;
+  margin:9px auto 0!important;
+  padding:9px 10px!important;
+  border:1px solid rgba(217,225,239,.16)!important;
+  border-radius:18px!important;
+  background:linear-gradient(145deg,#152F4D,#0F233D)!important;
+  box-shadow:0 12px 26px rgba(0,0,0,.21),inset 0 1px 0 rgba(255,255,255,.055)!important;
+}
+.app-shell-mia .mia-chat-main>.mia-composer textarea{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  min-height:40px!important;
+  max-height:168px!important;
+  padding:9px 10px!important;
+  border:0!important;
+  border-radius:10px!important;
+  outline:0!important;
+  background:rgba(6,19,37,.48)!important;
+  color:#F0F4FB!important;
+  font-size:13px!important;
+  line-height:1.5!important;
+  box-shadow:inset 2px 2px 5px rgba(0,0,0,.18)!important;
+}
+.app-shell-mia .mia-chat-main>.mia-composer textarea::placeholder{color:#8198B6!important}
+.app-shell-mia .mia-chat-main>.mia-composer .mia-attach-button,
+.app-shell-mia .mia-chat-main>.mia-composer .mia-mic-button,
+.app-shell-mia .mia-chat-main>.mia-composer .mia-send-button{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 40px!important;
+  width:40px!important;
+  height:40px!important;
+  min-width:40px!important;
+  border-radius:12px!important;
+}
+.app-shell-mia .mia-chat-main>.mia-composer .mia-attach-button,
+.app-shell-mia .mia-chat-main>.mia-composer .mia-mic-button{
+  border:1px solid rgba(217,225,239,.13)!important;
+  background:linear-gradient(145deg,#203E60,#112944)!important;
+  color:#B9C9DD!important;
+  box-shadow:0 5px 12px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+.app-shell-mia .mia-chat-main>.mia-composer .mia-send-button{
+  border:1px solid rgba(221,215,255,.35)!important;
+  background:linear-gradient(145deg,#BDB2FF,#8879EC)!important;
+  color:#101D36!important;
+  box-shadow:0 6px 14px rgba(76,58,168,.19),inset 0 1px 0 rgba(255,255,255,.58)!important;
+}
+.app-shell-mia .mia-chat-main>.mia-attachment-preview{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  width:min(980px,calc(100% - 36px))!important;
+  min-width:0!important;
+  margin:8px auto 0!important;
+  padding:8px 10px!important;
+  border:1px solid rgba(169,154,251,.2)!important;
+  border-radius:10px!important;
+  background:rgba(169,154,251,.075)!important;
+  color:#D7E2EF!important;
+  font-size:9px!important;
+}
+.app-shell-mia .mia-attachment-preview>span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.app-shell-mia .mia-chat-main>.mia-voice-notice{
+  width:min(980px,calc(100% - 36px))!important;
+  margin:7px auto 0!important;
+}
+.app-shell-mia .mia-chat-main>.mia-footnote{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  width:100%!important;
+  min-height:25px!important;
+  padding:5px 10px 7px!important;
+  color:#7F96B3!important;
+  font-size:7px!important;
+  text-align:center!important;
+}
+.app-shell-mia .mia-chat-main>.mia-footnote i{flex:0 0 3px!important;width:3px!important;height:3px!important}
+
+/* Desktop history can collapse to a compact, fully labelled icon rail. */
+@media(min-width:761px){
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed{grid-template-columns:76px minmax(0,1fr)!important}
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed>.mia-history-drawer{
+    align-items:center!important;padding:13px 7px 10px!important;
+  }
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-top{justify-content:center!important;width:100%!important;margin:0 0 10px!important}
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-heading,
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-caption,
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-search input,
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-section-label>span:first-child,
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-copy,
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-item-actions,
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-footer>span:last-child{display:none!important}
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-search{
+    justify-content:center!important;width:42px!important;height:40px!important;min-height:40px!important;margin:0 auto 11px!important;padding:0!important;
+  }
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-section-label{justify-content:center!important;width:100%!important;padding:0 0 6px!important}
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-item{justify-content:center!important;width:100%!important;padding:2px!important}
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-open{
+    flex:0 0 44px!important;justify-content:center!important;width:44px!important;min-height:44px!important;height:44px!important;padding:0!important;
+  }
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-footer{justify-content:center!important;width:100%!important;padding:9px 0 2px!important;border:0!important}
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed .mia-history-toggle svg{transform:rotate(180deg)!important}
+}
+
+/* Mobile history becomes a proper drawer; it does not consume conversation height. */
+@media(max-width:760px){
+  .app-shell-mia .mia-studio-shell,
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:60px minmax(0,1fr)!important;
+    border-radius:17px!important;
+  }
+  .app-shell-mia .mia-studio-shell>.mia-header{
+    grid-column:1!important;grid-row:1!important;
+    min-height:60px!important;height:60px!important;
+    padding:0 10px!important;gap:7px!important;border-radius:16px 16px 0 0!important;
+  }
+  .app-shell-mia .mia-history-toggle{flex-basis:34px!important;width:34px!important;height:34px!important}
+  .app-shell-mia .mia-brand-copy strong{font-size:15px!important}
+  .app-shell-mia .mia-brand-copy span{font-size:6px!important;letter-spacing:.08em!important}
+  .app-shell-mia .mia-header-context{padding:0 4px!important}
+  .app-shell-mia .mia-header-context strong{font-size:10px!important}
+  .app-shell-mia .mia-header-context span{display:none!important}
+  .app-shell-mia .mia-header-actions{gap:5px!important}
+  .app-shell-mia .mia-header-teaching-mode>span{display:none!important}
+  .app-shell-mia .mia-header-teaching-mode .mia-teaching-mode-select{
+    width:108px!important;min-width:108px!important;min-height:32px!important;padding:4px 21px 4px 7px!important;font-size:8px!important;
+  }
+  .app-shell-mia .mia-header-new-chat{width:35px!important;min-width:35px!important;height:35px!important;min-height:35px!important;padding:0!important}
+  .app-shell-mia .mia-header-new-chat span{display:none!important}
+  .app-shell-mia .mia-history-scrim{
+    display:block!important;position:fixed!important;inset:0!important;z-index:180!important;
+    width:100%!important;height:100%!important;border:0!important;border-radius:0!important;
+    background:rgba(3,8,20,.57)!important;-webkit-backdrop-filter:blur(2px)!important;backdrop-filter:blur(2px)!important;
+  }
+  .app-shell-mia .mia-history-drawer{
+    position:fixed!important;inset:0 auto 0 0!important;z-index:190!important;
+    display:flex!important;width:min(310px,88vw)!important;height:100dvh!important;max-height:100dvh!important;
+    padding:max(13px,env(safe-area-inset-top)) 13px max(12px,env(safe-area-inset-bottom))!important;
+    border:0!important;border-right:1px solid rgba(217,225,239,.16)!important;border-radius:0 19px 19px 0!important;
+    box-shadow:18px 0 50px rgba(0,0,0,.32)!important;
+    transform:translateX(-105%)!important;visibility:hidden!important;pointer-events:none!important;
+    transition:transform .23s cubic-bezier(.2,.75,.25,1),visibility .23s ease!important;
+  }
+  .app-shell-mia .mia-studio-shell:not(.mia-history-collapsed)>.mia-history-drawer{
+    transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important;
+  }
+  .app-shell-mia .mia-chat-main{grid-column:1!important;grid-row:2!important}
+  .app-shell-mia .mia-chat-main>.mia-messages{padding:12px 10px 15px!important}
+  .app-shell-mia .mia-chat-main>.mia-quick-actions{padding:7px 9px 5px!important;gap:5px!important}
+  .app-shell-mia .mia-quick-actions-label{display:none!important}
+  .app-shell-mia .mia-chat-main>.mia-quick-actions button{min-height:29px!important;padding:5px 8px!important;font-size:8px!important}
+  .app-shell-mia .mia-active-tools-panel{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-height:120px!important;padding:8px!important}
+  .app-shell-mia .mia-chat-main>.mia-composer{width:calc(100% - 16px)!important;min-height:58px!important;margin-top:7px!important;padding:6px!important;gap:6px!important}
+  .app-shell-mia .mia-chat-main>.mia-composer textarea{min-height:40px!important;padding:8px!important;font-size:12px!important}
+  .app-shell-mia .mia-chat-main>.mia-composer .mia-attach-button,
+  .app-shell-mia .mia-chat-main>.mia-composer .mia-mic-button,
+  .app-shell-mia .mia-chat-main>.mia-composer .mia-send-button{flex-basis:36px!important;width:36px!important;height:36px!important;min-width:36px!important;border-radius:10px!important}
+  .app-shell-mia .mia-chat-main>.mia-attachment-preview,
+  .app-shell-mia .mia-chat-main>.mia-voice-notice{width:calc(100% - 16px)!important}
+  .app-shell-mia .mia-chat-main>.mia-footnote{display:none!important}
+  .app-shell-mia .mia-chat-main>.mia-messages>.mia-help-options{padding:7px 0 15px!important}
+  .app-shell-mia .mia-start-hero{padding:17px 13px!important}
+  .app-shell-mia .mia-help-options-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  .app-shell-mia .mia-help-option{min-height:74px!important;padding:9px!important}
+}
+@media(max-width:420px){
+  .app-shell-mia .mia-header-context{display:none!important}
+  .app-shell-mia .mia-header-teaching-mode .mia-teaching-mode-select{width:101px!important;min-width:101px!important}
+  .app-shell-mia .mia-help-options-grid,.app-shell-mia .mia-additional-grid{grid-template-columns:minmax(0,1fr)!important}
+  .app-shell-mia .mia-message-bubble{font-size:12.5px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell-mia .mia-history-toggle,.app-shell-mia .mia-history-drawer,
+  .app-shell-mia .mia-help-option,.app-shell-mia .mia-chat-main :where(button,input,select,textarea){
+    transition:none!important;scroll-behavior:auto!important;
+  }
+}
+@media(prefers-reduced-transparency:reduce){
+  .app-shell-mia .mia-history-scrim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
