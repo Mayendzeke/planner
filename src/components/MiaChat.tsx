@@ -339,10 +339,14 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   const [historyCollapsed, setHistoryCollapsed] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width:760px)").matches);
   useEffect(() => {
     const mobile = window.matchMedia("(max-width:760px)");
-    const syncHistoryForViewport = () => setHistoryCollapsed(mobile.matches);
+    const syncHistoryForViewport = () => setHistoryCollapsed(window.innerWidth <= 760);
     mobile.addEventListener("change", syncHistoryForViewport);
+    window.addEventListener("resize", syncHistoryForViewport, { passive: true });
     syncHistoryForViewport();
-    return () => mobile.removeEventListener("change", syncHistoryForViewport);
+    return () => {
+      mobile.removeEventListener("change", syncHistoryForViewport);
+      window.removeEventListener("resize", syncHistoryForViewport);
+    };
   }, []);
 
   const [historySearch, setHistorySearch] = useState("");
