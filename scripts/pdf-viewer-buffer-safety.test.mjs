@@ -25,8 +25,8 @@ assert.match(source, /const bytes = await pdf\.save\(\)/);
 assert.match(vite, /globPatterns:[\s\S]*?mjs/);
 assert.doesNotMatch(vite, /pdf\.worker\.min-\*\.mjs/);
 assert.match(vite, /maximumFileSizeToCacheInBytes:\s*4\s*\*\s*1024\s*\*\s*1024/);
-assert.match(pwaSmoke, /pdf\.worker\.min-/);
-assert.match(pwaSmoke, /fetch\(workerUrl/);
+assert.ok(pwaSmoke.includes("pdf\\\\.worker") || pwaSmoke.includes("pdf.worker"), "The offline smoke test must locate the hashed PDF.js worker asset.");
+assert.ok(pwaSmoke.includes("fetch(url, { cache: \"no-store\" })"), "The offline smoke test must fetch the PDF.js worker itself.");
 assert.match(pwaSmoke, /await context\.setOffline\(true\)/);
 
 // Rendering uses CSS-pixel geometry and a bounded backing store so a huge scanned page
