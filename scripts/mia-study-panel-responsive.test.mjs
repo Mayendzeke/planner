@@ -3,36 +3,53 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const chat = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
-const css = readFileSync(new URL("../src/components/MiaViewportPolish.css", import.meta.url), "utf8");
-const embedded = readFileSync(new URL("../src/components/MiaEmbedded.css", import.meta.url), "utf8");
+const css = readFileSync(new URL("../src/components/MiaExperienceRefresh.css", import.meta.url), "utf8");
+const messages = readFileSync(new URL("../src/components/MiaMessageContent.tsx", import.meta.url), "utf8");
 
-test("MIΛ study panel uses the learner's real flashcards, profile and assigned material sources", () => {
-  assert.match(chat, /className="mia-study-panel"/);
-  assert.match(chat, /<\/div>\s*\{!isFloating && <aside className="mia-study-panel"/);
-  assert.match(chat, /studyPanelMaterials = \[\.\.\.messages\]\.reverse\(\)/);
-  assert.match(chat, /source\.kind === "studyspace_material"/);
-  assert.match(chat, /href=\{source\.uri\}/);
-  assert.match(chat, /flashcards\[flashcardIndex\]\.front/);
-  assert.match(chat, /flashcards\[flashcardIndex\]\.back/);
-  assert.match(chat, /learnerGrade \|\| learnerLevel/);
+test("MIΛ keeps study context and learning sources inside the conversation instead of a duplicated side panel", () => {
+  assert.doesNotMatch(chat, /className="mia-study-panel"/);
+  assert.match(chat, /message\.sources\.map\(\(source, index\)/);
+  assert.match(chat, /className="mia-visual-flashcards"/);
+  assert.match(chat, /learnerLevel, learnerGrade, learnerCurriculum/);
+  assert.match(chat, /className="mia-message-content"/);
+  assert.match(messages, /mia-md-table-wrap/);
+  assert.match(messages, /mia-flowchart-wrap/);
 });
 
-test("wide desktop uses three columns and keeps the chat centre usable", () => {
-  assert.match(css, /@media\(min-width:1280px\)/);
-  assert.match(css, /grid-template-columns:270px minmax\(380px,1fr\) 240px/);
-  assert.match(css, /\.mia-study-panel\{\s*display:flex!important;grid-column:3!important;grid-row:2\/6!important;/);
-  assert.match(css, /\.mia-chat-main\{\s*grid-column:2!important;grid-row:2!important;min-width:0!important;/);
-  assert.doesNotMatch(css, /app-shell-sidebar-collapsed > \.main-area\.main-area-mia > \.page-content > \.mia-studio-shell\{\s*grid-template-columns:76px/);
+test("desktop MIΛ uses one collapsible conversation rail and a single full-width chat column", () => {
+  assert.match(chat, /className="mia-history-toggle"/);
+  assert.match(chat, /historyCollapsed/);
+  assert.match(css, /grid-template-columns:270px minmax\(0,1fr\)!important/);
+  assert.match(css, /mia-studio-shell\.mia-history-collapsed\{grid-template-columns:76px minmax\(0,1fr\)!important/);
+  assert.match(css, /\.mia-chat-main\{[\s\S]*?grid-column:2!important/);
+  assert.doesNotMatch(css, /grid-template-columns:270px minmax\(380px,1fr\) 240px/);
 });
 
-test("study panel stays hidden on tablets and phones", () => {
-  assert.match(css, /@media\(max-width:1279px\)[\s\S]*?\.mia-study-panel\{display:none!important\}/);
-  assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.mia-study-panel\{display:none!important\}/);
+test("mobile MIΛ starts with history tucked away and opens it as an accessible drawer", () => {
+  assert.match(chat, /typeof window !== "undefined" && window\.matchMedia\("\(max-width:760px\)"\)\.matches/);
+  assert.match(chat, /className="mia-history-scrim"/);
+  assert.match(css, /\.mia-history-drawer\{[\s\S]*?position:fixed!important;inset:0 auto 0 0!important/);
+  assert.match(css, /\.mia-studio-shell:not\(\.mia-history-collapsed\)>\.mia-history-drawer/);
+  assert.match(css, /\.mia-history-scrim\{[\s\S]*?z-index:180!important/);
+  assert.match(css, /@media\(max-width:420px\)/);
 });
 
-test("collapsing the Student sidebar keeps an accessible profile destination visible", () => {
-  assert.match(embedded, /\.app-shell-mia\.app-shell-sidebar-collapsed[^\n]*\.profile-card,/);
-  assert.match(css, /app-shell-mia\.app-shell-sidebar-collapsed > \.sidebar \.sidebar-bottom \.profile-card\{\s*display:flex!important/);
-  assert.match(css, /sidebar-bottom \.profile-card-main \.profile-copy/);
-  assert.match(css, /sidebar-bottom \.profile-card-id-copy/);
+test("MIΛ retains the full learner toolkit and moves teaching style into the main header", () => {
+  assert.match(chat, /mia-header-teaching-mode/);
+  assert.match(chat, /className="mia-active-tools-panel"/);
+  assert.match(chat, /additionalHelpIds\.has\(option\.id\)/);
+  for (const feature of ["flashcards", "language", "writing", "coding", "exam-materials", "research"]) {
+    assert.ok(chat.includes('"' + feature + '"') || chat.includes('id: "' + feature + '"'), "Expected supported tool " + feature);
+  }
+  assert.match(css, /\.mia-chat-main>\.mia-quick-actions/);
+  assert.match(css, /\.mia-active-tools-panel/);
+});
+
+test("MIΛ composer remains docked below the only transcript scroller and adapts to small screens", () => {
+  assert.match(css, /\.mia-chat-main>\.mia-messages\{[\s\S]*?flex:1 1 0!important/);
+  assert.match(css, /\.mia-chat-main>\.mia-composer\{[\s\S]*?flex:0 0 auto!important/);
+  assert.match(css, /\.mia-chat-main>\.mia-composer textarea/);
+  assert.match(css, /@media\(max-width:760px\)/);
+  assert.match(css, /@media\(max-width:420px\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
 });
