@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const viewer = readFileSync(new URL("../src/components/ViewerTools.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("../src/components/ViewerTools.css", import.meta.url), "utf8");
+const pdf = readFileSync(new URL("../src/components/PdfViewer.tsx", import.meta.url), "utf8");
 
 test("the shared document reader exposes exactly two appearance modes", () => {
   assert.match(viewer, /type Theme = "light" \| "dark"/);
@@ -50,4 +51,13 @@ test("reader zoom and resume behaviour remain available", () => {
   assert.match(viewer, /studyspace-viewer-pos:/);
   assert.match(viewer, /setZoom\(value => Math\.min\(250, value \+ 10\)\)/);
   assert.match(viewer, /Resumed where you left off/);
+});
+
+test("PDF reading has both automatic blank-canvas recovery and a manual retry action", () => {
+  assert.match(pdf, /function canvasHasVisiblePdfContent/);
+  assert.match(pdf, /operators\.fnArray\.length > 0 && !canvasHasVisiblePdfContent\(canvas\)/);
+  assert.match(pdf, /setNativeViewer\(true\)/);
+  assert.match(pdf, /function retryPageRender\(\)/);
+  assert.match(pdf, /setRenderRetry\(value => value \+ 1\)/);
+  assert.match(pdf, /aria-label="Retry page rendering"/);
 });
