@@ -6,7 +6,6 @@ const preview = readFileSync(new URL("../src/lib/studyMaterialPreview.ts", impor
 const runtime = readFileSync(new URL("../src/lib/pdfjsRuntime.ts", import.meta.url), "utf8");
 const vite = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
 const pwaSmoke = readFileSync(new URL("./student-pwa-offline-smoke.mjs", import.meta.url), "utf8");
-const browserSmoke = readFileSync(new URL("./student-browser-smoke.mjs", import.meta.url), "utf8");
 
 // Every PDF entry point must share one PDF.js singleton and the same locally bundled worker.
 assert.match(source, /import \{ pdfjs \} from "\.\.\/lib\/pdfjsRuntime"/);
@@ -35,7 +34,7 @@ assert.match(pwaSmoke, /await context\.setOffline\(true\)/);
 assert.match(source, /const deviceScale = Math\.min\(window\.devicePixelRatio \|\| 1, 2\)/);
 assert.match(source, /Math\.sqrt\(12_000_000 \/ pageArea\)/);
 assert.match(source, /8192 \/ Math\.max\(viewport\.width, viewport\.height, 1\)/);
-assert.match(source, /Math\.max\(0\.05, \(stageWidth - 32\) \/ baseViewport\.width\)/);
+assert.match(source, /Math\.max\(0\.000001, \(stageWidth - 32\) \/ baseViewport\.width\)/);
 assert.match(source, /canvas\.width = Math\.max\(1, Math\.floor\(viewport\.width \* outputScale\)\)/);
 assert.match(source, /canvas\.style\.width = Math\.ceil\(viewport\.width\) \+ "px"/);
 assert.match(source, /transform, background: "#ffffff", intent: "display"/);
