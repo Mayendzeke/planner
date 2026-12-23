@@ -41,13 +41,13 @@
 @media (max-width:760px) {
   html,body,#root {
     width:100%!important;
-    min-width:320px!important;
+    min-width:280px!important;
     max-width:100%!important;
   }
   body { overflow-x:clip!important; }
   .app-shell:not(.app-shell-mia) {
     width:100%!important;
-    min-width:320px!important;
+    min-width:280px!important;
     max-width:100%!important;
     overflow-x:clip!important;
   }
