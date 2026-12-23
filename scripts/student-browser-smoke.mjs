@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, rgb } from "pdf-lib";
 import { zipSync, strToU8 } from "fflate";
 
 const previewUrl = "http://127.0.0.1:4173/planner/";
@@ -113,7 +113,7 @@ async function main() {
     browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
-      serviceWorkers: "block",
+      serviceWorkers: "allow",
       reducedMotion: "reduce",
     });
 
@@ -245,6 +245,7 @@ async function main() {
 
     await page.goto(previewUrl, { waitUntil: "domcontentloaded" });
     await page.locator(".app-shell").waitFor({ state: "visible", timeout: 45_000 });
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), undefined, { timeout: 20_000 });
     assert.equal(await page.locator(".page-content").getAttribute("data-page"), "Overview", "The authenticated learner should land on Overview.");
     const promotionNotice = page.locator(".access-promotion-dialog");
     await promotionNotice.waitFor({ state: "visible", timeout: 10_000 });
@@ -288,10 +289,20 @@ async function main() {
     const samplePdf = await PDFDocument.create();
     const samplePage = samplePdf.addPage([595, 842]);
     samplePage.drawText("Study Space PDF page one render test", { x: 48, y: 780, size: 18 });
+    // Page 2 is graphics-only, like a scanned worksheet or image-heavy handout.
     const samplePageTwo = samplePdf.addPage([595, 842]);
-    samplePageTwo.drawText("Study Space PDF page two render test", { x: 48, y: 780, size: 18 });
+    samplePageTwo.drawRectangle({ x: 48, y: 500, width: 460, height: 250, color: rgb(0.18, 0.32, 0.58), borderColor: rgb(0.05, 0.12, 0.25), borderWidth: 8 });
+    samplePageTwo.drawLine({ start: { x: 54, y: 450 }, end: { x: 500, y: 350 }, color: rgb(0.95, 0.38, 0.2), thickness: 12 });
+    samplePageTwo.drawRectangle({ x: 90, y: 120, width: 360, height: 120, color: rgb(0.2, 0.62, 0.48) });
+
     const samplePageThree = samplePdf.addPage([595, 842]);
     samplePageThree.drawText("Study Space PDF page three render test", { x: 48, y: 780, size: 18 });
+    samplePageThree.drawRectangle({ x: 48, y: 500, width: 460, height: 180, borderColor: rgb(0.38, 0.26, 0.78), borderWidth: 3 });
+
+    // Page 4 uses landscape geometry to exercise rotation and fit-width calculations.
+    const samplePageFour = samplePdf.addPage([842, 595]);
+    samplePageFour.drawText("Study Space landscape PDF page four render test", { x: 48, y: 540, size: 18 });
+    samplePageFour.drawRectangle({ x: 48, y: 80, width: 730, height: 360, color: rgb(0.9, 0.88, 0.78) });
     const samplePdfBytes = Buffer.from(await samplePdf.save());
     await page.locator('input[type="file"]').setInputFiles({
       name: "qa-material.pdf",
@@ -331,7 +342,7 @@ async function main() {
     });
     assert.ok(Math.abs(viewerGeometry.top) <= 1 && Math.abs(viewerGeometry.left) <= 1, "File preview must be fixed to the viewport even when the library page was scrolled.");
     assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "Opening a file preview must lock background scrolling.");
-    await page.waitForFunction(() => document.querySelector(".pdf-reader-page-controls span")?.textContent?.trim() === "/ 3", undefined, { timeout: 20_000 });
+    await page.waitForFunction(() => document.querySelector(".pdf-reader-page-controls span")?.textContent?.trim() === "/ 4", undefined, { timeout: 20_000 });
     const assertPdfPageRendered = async (pageNumber) => {
       await page.locator(".pdf-render-status").waitFor({ state: "detached", timeout: 25_000 });
       try {
@@ -400,19 +411,22 @@ async function main() {
     await page.getByRole("button", { name: "Next page", exact: true }).click();
     await page.waitForFunction(() => document.querySelector('.pdf-reader-page-controls input')?.value === "3", undefined, { timeout: 10_000 });
     await assertPdfPageRendered(3);
+    await page.getByRole("button", { name: "Next page", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('.pdf-reader-page-controls input')?.value === "4", undefined, { timeout: 10_000 });
+    await assertPdfPageRendered(4);
     assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "The preview must keep the library page from scrolling behind it.");
     // Verify that the reader fits a narrow phone viewport, then exercise its native-browser fallback.
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForFunction(() => {
       const stage = document.querySelector(".pdf-viewer-stage");
-      const canvas = document.querySelector(".pdf-viewer canvas[aria-label='PDF page 3']");
+      const canvas = document.querySelector(".pdf-viewer canvas[aria-label='PDF page 4']");
       return Boolean(stage && canvas && stage.clientWidth > 160 && canvas.clientWidth <= stage.clientWidth + 2);
     }, undefined, { timeout: 20_000 });
     await page.getByRole("button", { name: "Use browser PDF view", exact: true }).click();
     await page.locator(".pdf-native-fallback").waitFor({ state: "visible", timeout: 10_000 });
     assert.ok((await page.locator(".pdf-native-fallback").getAttribute("src"))?.startsWith("blob:"), "The alternate PDF view must use the original local file bytes.");
     await page.getByRole("button", { name: "Return to Study Space reader", exact: true }).click();
-    await page.locator(".pdf-viewer canvas[aria-label='PDF page 3']").waitFor({ state: "visible" });
+    await page.locator(".pdf-viewer canvas[aria-label='PDF page 4']").waitFor({ state: "visible" });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.getByRole("button", { name: "Close preview", exact: true }).click();
     assert.equal(await page.evaluate(() => document.body.style.overflow), "", "Closing the preview must restore background scrolling.");
