@@ -15,6 +15,7 @@ import "./student-rounded-ui.css";
 import "./student-navigation-polish.css";
 import "./studyspace-visual-system.css";
 import "./mobile-experience-polish.css";
+import "./depth-experience.css";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });
