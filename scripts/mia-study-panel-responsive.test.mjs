@@ -7,7 +7,7 @@ const css = readFileSync(new URL("../src/components/MiaViewportPolish.css", impo
 const embedded = readFileSync(new URL("../src/components/MiaEmbedded.css", import.meta.url), "utf8");
 
 test("MIΛ study panel uses the learner's real flashcards, profile and assigned material sources", () => {
-  assert.match(chat, /className="mia-study-panel"/);
+  assert.match(chat, /className="mia-study-panel"/);\n  assert.match(chat, /<\\/div>\\s*\\{!isFloating && <aside className="mia-study-panel"/);
   assert.match(chat, /studyPanelMaterials = \[\.\.\.messages\]\.reverse\(\)/);
   assert.match(chat, /source\.kind === "studyspace_material"/);
   assert.match(chat, /href=\{source\.uri\}/);
