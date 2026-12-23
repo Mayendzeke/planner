@@ -873,12 +873,12 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     {messages.length > 0 && <nav className="mia-quick-actions" aria-label={siswatiMode ? "Tindlela tekufundza teMIΛ" : "MIΛ learning actions"}>
       <span className="mia-quick-actions-label">{siswatiMode ? "CHUBEKA NEKUFUNDZA" : "KEEP LEARNING"}</span>
       {helpOptions.filter(option => ["topic", "revision", "summary", "flashcards"].includes(option.id)).map(option => (
-        <button type="button" key={option.id} disabled={busy} title={siswatiMode ? (siswatiHelpCopy[option.id]?.description || option.description) : option.description} onClick={() => { void sendMessage(option.prompt); }}>{siswatiMode ? (siswatiHelpCopy[option.id]?.title || option.title) : option.title}</button>
+        <button type="button" key={option.id} disabled={busy} title={siswatiMode ? (siswatiHelpCopy[option.id]?.description || option.description) : option.description} onClick={() => { setMoreToolsOpen(false); void sendMessage(option.prompt); }}>{siswatiMode ? (siswatiHelpCopy[option.id]?.title || option.title) : option.title}</button>
       ))}
       <button type="button" className="mia-active-tools-toggle" aria-expanded={moreToolsOpen} onClick={() => setMoreToolsOpen(value => !value)}><Sparkles size={13}/>{siswatiMode ? "Lamanye" : "More tools"} <ChevronDown size={13}/></button>
     </nav>}
     {messages.length > 0 && moreToolsOpen && <div className="mia-active-tools-panel" role="group" aria-label={siswatiMode ? "Onkhe emathuluzi ekufundza" : "All study tools"}>
-      {helpOptions.filter(option => additionalHelpIds.has(option.id) && (!option.tertiaryOnly || isTertiaryLearner)).map(option => {
+      {helpOptions.filter(option => !["topic", "revision", "summary", "flashcards"].includes(option.id) && (!option.tertiaryOnly || isTertiaryLearner)).map(option => {
         const Icon = option.icon;
         return <button type="button" key={option.id} disabled={busy} onClick={() => {setMoreToolsOpen(false); void sendMessage(option.prompt);}}><Icon size={14}/><span>{siswatiMode ? (siswatiHelpCopy[option.id]?.title || option.title) : option.title}</span></button>;
       })}
