@@ -37,6 +37,7 @@ export default function OfflineReadinessCard({ userId, displayName, theme }: Pro
   const [results, setResults] = useState<ModuleResult[]>(() => CORE_MODULES.map(module => ({ id: module.id, label: module.label, status: "pending" })));
   const [running, setRunning] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [persistentStorage, setPersistentStorage] = useState<boolean | null>(null);
   const runningRef = useRef(false);
 
   useEffect(() => {
@@ -55,6 +56,12 @@ export default function OfflineReadinessCard({ userId, displayName, theme }: Pro
     setRunning(true);
     setChecked(false);
     setResults(CORE_MODULES.map(module => ({ id: module.id, label: module.label, status: "pending" })));
+    if (navigator.onLine && navigator.storage?.persist) {
+      try { setPersistentStorage(await navigator.storage.persist()); }
+      catch { setPersistentStorage(false); }
+    } else if (navigator.onLine) {
+      setPersistentStorage(false);
+    }
     try {
       for (const module of CORE_MODULES) {
         setResults(current => current.map(item => item.id === module.id ? { ...item, status: "loading" } : item));
@@ -110,6 +117,7 @@ export default function OfflineReadinessCard({ userId, displayName, theme }: Pro
         <small>{item.status === "available" ? <><CheckCircle2 size={13} aria-hidden="true"/> Available</> : item.status === "unavailable" ? <><AlertCircle size={13} aria-hidden="true"/> Not cached</> : item.status === "loading" ? <><RefreshCw size={13} aria-hidden="true"/> Checking</> : <><LoaderCircle size={13} aria-hidden="true"/> Not checked</>}</small>
       </li>)}
     </ul>
+    {persistentStorage !== null && <p className="offline-readiness-note" role="status">{persistentStorage ? "This browser has granted persistent storage for this app. The operating system may still clear data if the user clears browser storage." : "This browser has not granted persistent storage. Keep important work synced when you are online and maintain local backups."}</p>}
     <p className="offline-readiness-note">This prepares offline-capable app code, including document readers and practice tools. It does not download books, teacher files or assessment content; save those separately in the Reading Library or Study Materials. MIΛ and AI-dependent features are intentionally not included. Cloud sync and new downloads still require internet access; live classes, server marking, messages, publishing and account/payment changes also need a connection.</p>
   </section>;
 }
