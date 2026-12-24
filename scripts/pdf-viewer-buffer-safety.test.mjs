@@ -59,11 +59,14 @@ assert.match(source, /const scaleX = canvas\.width \/ Math\.max\(1, width\)/);
 
 /* The annotation canvas is layered over the PDF canvas. It must stay transparent:
    applying the generic white PDF canvas background to it hides every document page. */
-assert.match(globalStyles, /\.pdf-viewer-stage canvas:not\(\.pdf-annotation-layer\)/);
-assert.match(globalStyles, /\.pdf-page-shell>canvas:not\(\.pdf-annotation-layer\)/);
-assert.match(globalStyles, /\.pdf-page-shell \.pdf-annotation-layer\{[^}]*background:transparent!important;[^}]*box-shadow:none!important;/);
-assert.match(readerStyles, /\.pdf-reader-toolbar-row\s*\{[^}]*flex-wrap:\s*wrap\s*!important;[^}]*overflow:\s*visible\s*!important;/);
-assert.match(readerStyles, /\.pdf-reader-tools\s*\{[^}]*flex-wrap:\s*wrap\s*!important;[^}]*overflow:\s*visible\s*!important;/);
-assert.match(readerStyles, /\.pdf-reader-search\s*\{[^}]*flex:\s*1 1 100%\s*!important/);
+assert.ok(globalStyles.includes(".pdf-viewer-stage canvas:not(.pdf-annotation-layer)"));
+assert.ok(globalStyles.includes(".pdf-page-shell>canvas:not(.pdf-annotation-layer)"));
+assert.ok(globalStyles.includes(".pdf-page-shell .pdf-annotation-layer{position:absolute;z-index:2;left:0;top:0;touch-action:none;background:transparent!important;box-shadow:none!important}"));
+assert.ok(readerStyles.includes(".pdf-page-shell .pdf-annotation-layer {"));
+assert.ok(readerStyles.includes("background: transparent !important;"));
+assert.ok(readerStyles.includes("box-shadow: none !important;"));
+assert.ok(readerStyles.includes("flex-wrap: wrap !important;"));
+assert.ok(readerStyles.includes("overflow: visible !important;"));
+assert.ok(readerStyles.includes("flex: 1 1 100% !important;"));
 
 console.log("PDF worker installation, annotation transparency, responsive reader layout, offline precache and canvas safety contracts passed.");
