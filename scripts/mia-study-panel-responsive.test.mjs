@@ -72,3 +72,10 @@ test("opened mobile MIΛ history uses its own vertical scroll surface", () => {
   assert.match(css, /#mia-history-drawer:not\(\[hidden\]\) \.mia-history-list\{[\s\S]*?flex-direction:column!important;[\s\S]*?overflow-y:auto!important/);
   assert.match(css, /#mia-history-drawer:not\(\[hidden\]\) \.mia-history-item\{[\s\S]*?flex:0 0 auto!important;[\s\S]*?width:100%!important/);
 });
+
+
+test("mobile MIΛ uses the available viewport width for the conversation", () => {
+  const css = read("src/components/MiaExperienceRefresh.css");
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.app-shell-mia>\.main-area\.main-area-mia\{[\s\S]*?width:100%!important/);
+  assert.match(css, /\.app-shell-mia \.mia-chat-main\{[\s\S]*?width:100%!important/);
+});
