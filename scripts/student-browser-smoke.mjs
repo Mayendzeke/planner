@@ -722,7 +722,18 @@ async function main() {
         await page.getByRole("button", { name: "Show conversation history" }).click();
         await page.locator(".mia-history-drawer").waitFor({ state: "visible" });
         assert.equal(await page.locator(".mia-history-scrim").isVisible(), true, "Opening history should provide a dismissible drawer scrim.");
-        await page.locator(".mia-history-scrim").click({ position: { x: 330, y: 420 } });
+        const mobileScrollSurfaces = await page.evaluate(() => ({
+      root: getComputedStyle(document.documentElement).overflowY,
+      main: getComputedStyle(document.querySelector(".main-area-mia")).overflowY,
+      page: getComputedStyle(document.querySelector(".main-area-mia .page-content")).overflowY,
+      transcript: getComputedStyle(document.querySelector(".mia-messages")).overflowY,
+      history: getComputedStyle(document.querySelector(".mia-history-list")).overflowY,
+    }));
+    assert.equal(mobileScrollSurfaces.main, "hidden", "The MIΛ outer workspace must not have vertical scrolling.");
+    assert.equal(mobileScrollSurfaces.page, "hidden", "The MIΛ page wrapper must not have vertical scrolling.");
+    assert.equal(mobileScrollSurfaces.transcript, "auto", "The conversation transcript is the vertical scroll surface.");
+    assert.equal(mobileScrollSurfaces.history, "auto", "The conversation list must scroll vertically inside its drawer.");
+    await page.locator(".mia-history-scrim").click({ position: { x: 330, y: 420 } });
         await page.locator(".mia-history-drawer").waitFor({ state: "hidden" });
         assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), "MIΛ should fit the visible mobile viewport without an outer page scrollbar.");
         await page.getByRole("button", { name: "More", exact: true }).click();
@@ -916,17 +927,7 @@ async function main() {
     assert.equal(await page.locator(".mia-header-context strong").innerText(), "Your learning space", "MIΛ should open a fresh chat by default.");
     assert.equal(await page.locator(".mia-message-row.is-user").count(), 0, "MIΛ must not restore the previous transcript automatically.");
     assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), "The MIΛ page must not scroll as a whole on mobile.");
-    const mobileScrollSurfaces = await page.evaluate(() => ({
-      root: getComputedStyle(document.documentElement).overflowY,
-      main: getComputedStyle(document.querySelector(".main-area-mia")).overflowY,
-      page: getComputedStyle(document.querySelector(".main-area-mia .page-content")).overflowY,
-      transcript: getComputedStyle(document.querySelector(".mia-messages")).overflowY,
-      history: getComputedStyle(document.querySelector(".mia-history-list")).overflowY,
-    }));
-    assert.equal(mobileScrollSurfaces.main, "hidden", "The MIΛ outer workspace must not have vertical scrolling.");
-    assert.equal(mobileScrollSurfaces.page, "hidden", "The MIΛ page wrapper must not have vertical scrolling.");
-    assert.equal(mobileScrollSurfaces.transcript, "auto", "The conversation transcript is the vertical scroll surface.");
-    assert.equal(mobileScrollSurfaces.history, "auto", "The conversation list must scroll vertically inside its drawer.");
+
     // Every visit to MIΛ starts on a fresh chat. Older conversations remain
     // in the history rail and are restored only when the learner selects one.
     await page.locator(".mia-start-hero").waitFor({ state: "visible" });
