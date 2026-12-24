@@ -826,6 +826,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
 
   const learnerName = (typeof profile?.preferredName === "string" && profile.preferredName.trim()) || (typeof profile?.fullName === "string" ? profile.fullName.trim().split(/\s+/)[0] : "");
   const activeConversationTitle = conversations.find(item => item.id === conversationId)?.title || (siswatiMode ? "Incociswano lensha" : "New chat");
+  const hideMobileHistoryDrawer = !isFloating && historyCollapsed && typeof window !== "undefined" && window.matchMedia("(max-width:760px)").matches;
 
   return <section className={"mia-shell " + (isFloating ? "mia-floating-shell" : "mia-studio-shell mia-history-fixed" + (historyCollapsed ? " mia-history-collapsed" : ""))} aria-label={siswatiMode ? "Umsiti wekufundza weMIΛ" : "MIΛ learning assistant"}>
     <header className="mia-header">
@@ -858,7 +859,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       </div>
     </header>
     {!isFloating && !historyCollapsed && <button type="button" className="mia-history-scrim" aria-label={siswatiMode ? "Vala umlando wetincociswano" : "Close conversation history"} onClick={() => setHistoryCollapsed(true)}/>}
-    <aside id="mia-history-drawer" className="mia-history-drawer" aria-label={siswatiMode ? "Tincociswano letigcinwe kuMIΛ" : "Saved MIΛ conversations"}>
+    <aside id="mia-history-drawer" className="mia-history-drawer" aria-label={siswatiMode ? "Tincociswano letigcinwe kuMIΛ" : "Saved MIΛ conversations"} hidden={hideMobileHistoryDrawer}>
       <div className="mia-history-top">
         <div className="mia-history-heading">
           <strong>{siswatiMode ? "TINCocisWANO" : "Your conversations"}</strong>
