@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, RefreshCw, Cloud, WifiOff, CheckCircle2, AlertCircle, LoaderCircle } from "lucide-react";
 import { prepareOfflineGameModules } from "../games/registry";
+import { OfflineDeviceLockSetup } from "./OfflineDeviceLock";
 
 type ModuleStatus = "pending" | "loading" | "available" | "unavailable";
 type ModuleResult = { id: string; label: string; status: ModuleStatus };
@@ -10,13 +11,28 @@ const CORE_MODULES = [
   { id: "reading-library", label: "Reading Library", load: () => import("./ReadingLibrary") },
   { id: "study-materials", label: "Study Materials & Resources", load: () => import("./StudentLibrary") },
   { id: "subject-labs", label: "Subject Labs", load: () => import("./SubjectLabs") },
+  { id: "lab-learning-hub", label: "Lab Learning Hub", load: () => import("./LabLearningHub") },
   { id: "today-session", label: "Today's Session", load: () => import("./TodaySession") },
+  { id: "study-exams", label: "Study & Exams practice tools", load: () => import("./StudyExamsPage") },
+  { id: "student-progress", label: "Student progress", load: () => import("./StudentProgressPage") },
+  { id: "student-games", label: "Games page", load: () => import("./StudentGamesPage") },
+  { id: "language-learning", label: "Language learning tools", load: () => import("./LanguageLearningHub") },
   { id: "timetable", label: "Timetable", load: () => import("./StudentTimetable") },
   { id: "academic-calendar", label: "Academic Calendar", load: () => import("./AcademicCalendar") },
+  { id: "study-reminders", label: "Study reminders", load: () => import("./StudyReminders") },
+  { id: "subject-manager", label: "Subject manager", load: () => import("./SubjectManager") },
+  { id: "math-equation-studio", label: "Mathematics Equation Studio", load: () => import("./MathEquationStudio") },
+  { id: "past-papers", label: "Past paper library", load: () => import("./PastPaperLibrary") },
+  { id: "pdf-viewer", label: "PDF reader", load: () => import("./PdfViewer") },
+  { id: "word-viewer", label: "Word document reader", load: () => import("./DocxViewer") },
+  { id: "powerpoint-viewer", label: "PowerPoint reader", load: () => import("./PowerPointDocumentViewer") },
+  { id: "spreadsheet-viewer", label: "Spreadsheet reader", load: () => import("./SpreadsheetViewer") },
   { id: "games", label: "Games Hub and all 14 practice games", load: async () => { await import("../games/GamesHub"); await prepareOfflineGameModules(); } },
 ] as const;
 
-export default function OfflineReadinessCard() {
+type Props = { userId: string | null; displayName: string; theme: "dark" | "light" };
+
+export default function OfflineReadinessCard({ userId, displayName, theme }: Props) {
   const [online, setOnline] = useState(() => typeof navigator === "undefined" ? true : navigator.onLine);
   const [results, setResults] = useState<ModuleResult[]>(() => CORE_MODULES.map(module => ({ id: module.id, label: module.label, status: "pending" })));
   const [running, setRunning] = useState(false);
@@ -68,10 +84,11 @@ export default function OfflineReadinessCard() {
   return <section className="glass-panel settings-card" aria-labelledby="offline-readiness-title">
     <div className="section-heading">
       <div><h2 id="offline-readiness-title">Offline learning availability</h2>
-        <p>Prepare core learning sections on this device and check them again after restarting offline.</p>
+        <p>Prepare your learning tools and document readers for this device before you disconnect.</p>
       </div>
       {online ? <Cloud size={20}/> : <WifiOff size={20}/>}
     </div>
+    <OfflineDeviceLockSetup appId="student" userId={userId} displayName={displayName} theme={theme} />
     <div className="setting-row">
       <div><strong>{running ? "Checking learning sections…" : online ? "Internet connection available" : "Device is offline"}</strong>
         <span>{checked
@@ -93,6 +110,6 @@ export default function OfflineReadinessCard() {
         <small>{item.status === "available" ? <><CheckCircle2 size={13} aria-hidden="true"/> Available</> : item.status === "unavailable" ? <><AlertCircle size={13} aria-hidden="true"/> Not cached</> : item.status === "loading" ? <><RefreshCw size={13} aria-hidden="true"/> Checking</> : <><LoaderCircle size={13} aria-hidden="true"/> Not checked</>}</small>
       </li>)}
     </ul>
-    <p className="offline-readiness-note">This checks learning-section code only. Downloaded books, assigned files and assessment content have separate storage requirements. Online services, cloud sync and new downloads still require internet access. Prepare sections online, close or reload Study Space, turn off the internet, then open Settings again for a genuine offline-startup check.</p>
+    <p className="offline-readiness-note">This prepares offline-capable app code, including document readers and practice tools. It does not download books, teacher files or assessment content; save those separately in the Reading Library or Study Materials. MIΛ and AI-dependent features are intentionally not included. Live classes, cloud sync, new downloads, server marking, messages, publishing and account/payment changes still need a connection.</p>
   </section>;
 }
