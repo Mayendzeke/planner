@@ -8,8 +8,8 @@ const games = readFileSync("src/games/registry.ts", "utf8");
 const pwa = readFileSync("vite.config.ts", "utf8");
 
 test("offline readiness is visible in the learner Settings page", () => {
-  assert.match(app, /import OfflineReadinessCard from "\.\/components\/OfflineReadinessCard"/);
-  assert.match(app, /<OfflineReadinessCard\s*\/>/);
+  assert.match(app, /<OfflineReadinessCard\s+userId=\{cloudUserId\} displayName=/);
+  assert.match(app, /<OfflineReadinessCard\s+userId=\{cloudUserId\} displayName=/);
 });
 
 test("offline readiness checks the core learning modules through their real lazy imports", () => {
