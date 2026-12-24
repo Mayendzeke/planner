@@ -646,6 +646,12 @@ async function main() {
         // the app when the following local-first game checks run offline.
         await sidebar.getByRole("button", { name: "Settings", exact: true }).click();
         await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Settings");
+        const prepareCoreSections = page.getByRole("button", { name: "Prepare core sections", exact: true });
+        await prepareCoreSections.click();
+        await page.waitForFunction(() => {
+          const items = Array.from(document.querySelectorAll(".offline-readiness-item small"));
+          return items.length >= 20 && items.every(item => item.textContent?.includes("Available"));
+        }, null, { timeout: 90_000 });
         const deviceSetup = page.locator(".offline-device-setup");
         await deviceSetup.getByRole("button", { name: /Enable device unlock/ }).click();
         await deviceSetup.locator(".offline-device-enabled").waitFor({ state: "visible", timeout: 8_000 });
@@ -661,6 +667,16 @@ async function main() {
         await page.locator(".offline-device-lock").waitFor({ state: "visible" });
         await page.getByRole("button", { name: "Unlock with device screen lock" }).click();
         await page.locator(".offline-device-lock").waitFor({ state: "detached", timeout: 8_000 });
+        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Games");
+        await page.waitForFunction(() => document.querySelectorAll(".gm-card").length === 14, null, { timeout: 15_000 });
+        const restoredGameState = await page.evaluate(() => ({
+          page: document.querySelector(".page-content")?.getAttribute("data-page"),
+          cards: document.querySelectorAll(".gm-card").length,
+          lockVisible: Boolean(document.querySelector(".offline-device-lock")),
+          rescueButton: Array.from(document.querySelectorAll(".gm-card-open")).find(button => button.textContent?.includes("The Rescue"))?.getAttribute("aria-label") ?? null,
+        }));
+        console.log("Student offline game state after device unlock:", JSON.stringify(restoredGameState));
+        assert.equal(restoredGameState.lockVisible, false, "The verified device unlock should return to the learner's offline workspace.");
 
         await page.getByRole("button", { name: /The Rescue\./ }).click();
         await page.getByRole("heading", { name: "The Rescue", exact: true }).waitFor({ state: "visible" });
