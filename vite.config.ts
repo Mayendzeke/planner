@@ -71,10 +71,12 @@ export default defineConfig({
         ],
         runtimeCaching: [
           {
-            urlPattern: ({ request }) => request.destination === "script" || request.destination === "worker",
+            urlPattern: ({ request, url }) =>
+              (request.destination === "script" || request.destination === "worker")
+              && !/(?:MiaChat|MiaStudio|MiaMessageContent)/i.test(url.pathname),
             handler: "StaleWhileRevalidate",
             options: {
-              cacheName: "studyspace-on-demand-code",
+              cacheName: "studyspace-on-demand-code-v2",
               // Retain enough independently loaded sections and game chunks for offline sessions.
               // Retain enough independently loaded sections and game chunks for offline sessions.
               expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 }
