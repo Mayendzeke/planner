@@ -761,22 +761,37 @@
 }
 
 
-/* Give the mobile MIΛ canvas the full available phone width. The parent
-   app's legacy page gutter must not squeeze the embedded chat workspace. */
+/* Give the mobile MIΛ canvas the full available phone width. The legacy
+   viewport stylesheet positions the content area as a fixed desktop panel;
+   that behaviour must be reset completely on phones. */
 @media(max-width:760px){
   .app-shell-mia>.main-area.main-area-mia{
+    position:relative!important;
+    inset:auto!important;
+    top:auto!important;
+    right:auto!important;
+    bottom:auto!important;
+    left:auto!important;
     width:100%!important;
     max-width:100vw!important;
     min-width:0!important;
+    height:auto!important;
+    min-height:100dvh!important;
+    max-height:none!important;
     margin:0!important;
     padding:0 4px calc(112px + env(safe-area-inset-bottom))!important;
+    box-sizing:border-box!important;
   }
   .app-shell-mia>.main-area.main-area-mia>.page-content{
+    position:relative!important;
     width:100%!important;
     max-width:none!important;
     min-width:0!important;
+    height:auto!important;
+    min-height:0!important;
     margin:0!important;
-    padding-inline:0!important;
+    padding:0!important;
+    box-sizing:border-box!important;
   }
   .app-shell-mia>.main-area.main-area-mia>.page-content>.mia-studio-shell{
     width:100%!important;
