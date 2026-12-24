@@ -75,6 +75,6 @@ test("opened mobile MIΛ history uses its own vertical scroll surface", () => {
 
 
 test("mobile MIΛ resets the desktop fixed positioning and uses the available viewport width", () => {
-  assert.match(css, /@media\(max-width:760px\)[\s\S]*?\.app-shell-mia>\.main-area\.main-area-mia\{[\s\S]*?position:relative!important;[\s\S]*?inset:auto!important;[\s\S]*?left:auto!important;[\s\S]*?width:100%!important/);
+  assert.match(css, /body \.app-shell\.app-shell-mia>main\.main-area\.main-area-mia\{[\s\S]*?position:relative!important;[\s\S]*?inset:auto!important;[\s\S]*?width:100vw!important;[\s\S]*?padding:0!important/);
   assert.match(css, /\.app-shell-mia \.mia-chat-main\{[\s\S]*?width:100%!important/);
 });
