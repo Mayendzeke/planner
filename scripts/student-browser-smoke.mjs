@@ -653,8 +653,28 @@ async function main() {
           return items.length >= 20 && items.every(item => item.textContent?.includes("Available"));
         }, null, { timeout: 90_000 });
         const deviceSetup = page.locator(".offline-device-setup");
-        await deviceSetup.getByRole("button", { name: /Enable device unlock/ }).click();
-        await deviceSetup.locator(".offline-device-enabled").waitFor({ state: "visible", timeout: 8_000 });
+        const availability = await page.evaluate(async () => ({
+          secureContext: window.isSecureContext,
+          webAuthn: Boolean(window.PublicKeyCredential && navigator.credentials),
+          platformAvailable: typeof PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable === "function"
+            ? await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+            : null,
+        }));
+        console.log("Student QA platform authenticator availability:", JSON.stringify(availability));
+        const setupButton = deviceSetup.getByRole("button", { name: /Enable device unlock/ });
+        if (await setupButton.isDisabled()) {
+          throw new Error("Student offline device unlock setup is disabled: " + JSON.stringify(availability));
+        }
+        await setupButton.click();
+        const setupEnabled = deviceSetup.locator(".offline-device-enabled");
+        const setupError = deviceSetup.locator(".offline-device-error");
+        await Promise.race([
+          setupEnabled.waitFor({ state: "visible", timeout: 12_000 }),
+          setupError.waitFor({ state: "visible", timeout: 12_000 }),
+        ]);
+        if (!(await setupEnabled.isVisible())) {
+          throw new Error("Student offline device unlock registration failed: " + (await setupError.textContent()));
+        }
 
         await sidebar.getByRole("button", { name: "Games", exact: true }).click();
         await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Games");
