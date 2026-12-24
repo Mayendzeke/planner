@@ -806,3 +806,44 @@
     min-width:0!important;
   }
 }
+
+
+/* Win against the legacy fullscreen rule (which uses !important on the same
+   target) so mobile MIΛ is a normal full-width page, not a fixed desktop pane. */
+@media(max-width:760px){
+  body .app-shell.app-shell-mia>main.main-area.main-area-mia{
+    position:relative!important;
+    inset:auto!important;
+    top:auto!important;
+    right:auto!important;
+    bottom:auto!important;
+    left:auto!important;
+    width:100vw!important;
+    max-width:100vw!important;
+    min-width:0!important;
+    height:auto!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0!important;
+    box-sizing:border-box!important;
+  }
+  body .app-shell.app-shell-mia>main.main-area.main-area-mia>.page-content{
+    position:relative!important;
+    flex:1 1 auto!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    height:auto!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:0!important;
+    box-sizing:border-box!important;
+  }
+  body .app-shell.app-shell-mia>main.main-area.main-area-mia>.page-content>.mia-studio-shell{
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+}
