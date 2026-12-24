@@ -101,9 +101,9 @@ test("Student sign-in and enrolment are separate, individually labelled 3D actio
 
 test("the official graduation-cap splash has a raised 3D platform and glass surface", () => {
   const splash = read("src/components/SplashScreen.tsx");
-  const authCss = read("src/auth-experience.css");
+  const splashCss = read("src/styles.css");
   assert.match(splash, /className="studyspace-splash-logo"/);
   assert.match(splash, /className="studyspace-splash-logo-stage"/);
-  assert.match(authCss, /\.studyspace-splash-content\{[\s\S]*?backdrop-filter:blur\(18px\)/);
-  assert.match(authCss, /\.studyspace-splash-logo-stage::before\{[\s\S]*?rotateX\(52deg\)/);
+  assert.match(splashCss, /\.studyspace-splash-content\{[\s\S]*?backdrop-filter:blur\(18px\)/);
+  assert.match(splashCss, /\.studyspace-splash-logo-stage::before\{[\s\S]*?rotateX\(52deg\)/);
 });
