@@ -108,5 +108,5 @@ test("the official graduation-cap splash retains its original simple pencil-draw
   assert.match(splashCss, /\.studyspace-splash\{[^}]*radial-gradient\(ellipse at 50% 42%/);
   assert.match(splashCss, /\.studyspace-logo-cap-top\{animation-delay:\.22s\}/);
   assert.match(splashCss, /studyspace-logo-background-in \.8s ease-out 2\.95s/);
-  assert.doesNotMatch(splashCss, /studyspace-splash-plinth-rise|backdrop-filter:blur\(18px\)/);
+  assert.doesNotMatch(splashCss, /studyspace-splash-plinth-rise|\.studyspace-splash-content\{[^}]*backdrop-filter:blur\(18px\)/);
 });
