@@ -961,18 +961,61 @@ async function main() {
       "The learner's selected teaching mode should persist locally between fresh chats.",
     );
     const mobileMiaLayering = await page.evaluate(() => {
+      const inspect = element => {
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+          left: Math.round(rect.left * 100) / 100,
+          right: Math.round(rect.right * 100) / 100,
+          width: Math.round(rect.width * 100) / 100,
+          position: style.position,
+          display: style.display,
+          cssWidth: style.width,
+          maxWidth: style.maxWidth,
+          minWidth: style.minWidth,
+          leftRule: style.left,
+          rightRule: style.right,
+          marginLeft: style.marginLeft,
+          marginRight: style.marginRight,
+          paddingLeft: style.paddingLeft,
+          paddingRight: style.paddingRight,
+          boxSizing: style.boxSizing,
+          gridTemplateColumns: style.gridTemplateColumns,
+        };
+      };
       const shell = document.querySelector(".mia-studio-shell");
       const history = document.querySelector(".mia-history-drawer");
       const chat = document.querySelector(".mia-chat-main");
-      const chatRect = chat?.getBoundingClientRect();
+      const main = document.querySelector(".app-shell-mia > .main-area.main-area-mia");
+      const page = main?.querySelector(":scope > .page-content");
       return {
         shellColumns: getComputedStyle(shell).gridTemplateColumns,
         historyPosition: getComputedStyle(history).position,
-        chatWidth: chatRect?.width ?? 0,
+        chatWidth: chat?.getBoundingClientRect().width ?? 0,
         viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.clientWidth,
+        body: inspect(document.body),
+        appShell: inspect(document.querySelector(".app-shell")),
+        miaRoot: inspect(document.querySelector(".app-shell-mia")),
+        mainArea: inspect(main),
+        pageContent: inspect(page),
+        miaShell: inspect(shell),
+        chat: inspect(chat),
+        ancestors: (() => {
+          const result = [];
+          let node = chat;
+          for (let i = 0; node && i < 8; i++, node = node.parentElement) {
+            result.push({ tag: node.tagName, className: node.className?.toString?.() ?? "", ...inspect(node) });
+          }
+          return result;
+        })(),
       };
     });
     console.log("MIΛ mobile layout diagnostics:", JSON.stringify(mobileMiaLayering));
+    const miaDiagnosticRoot = "artifacts/mia-responsive";
+    await mkdir(miaDiagnosticRoot, { recursive: true });
+    await page.screenshot({ path: `${miaDiagnosticRoot}/student-mia-mobile-debug.png`, fullPage: false, animations: "disabled" });
     assert.match(mobileMiaLayering.shellColumns, /^\d+(\.\d+)?px?$/ , "Mobile MIΛ should use one chat column, not reserve width for an always-visible history rail.");
     assert.equal(mobileMiaLayering.historyPosition, "fixed", "History must be an overlay drawer on mobile.");
     assert.ok(mobileMiaLayering.chatWidth >= mobileMiaLayering.viewportWidth - 30, "The conversation should receive nearly the full mobile width.");
