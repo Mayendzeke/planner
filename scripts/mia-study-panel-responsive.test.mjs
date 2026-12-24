@@ -61,3 +61,8 @@ test("mobile MIΛ history drawer is hidden in the DOM until the learner opens it
   assert.match(chat, /id="mia-history-drawer"[^>]*hidden=\{hideMobileHistoryDrawer\}/);
   assert.match(css, /#mia-history-drawer\[hidden\]\{display:none!important\}/);
 });
+
+
+test("mobile MIΛ history drawer explicitly renders above legacy embedded display rules when opened", () => {
+  assert.match(css, /@media\(max-width:760px\)\{[\s\S]*?#mia-history-drawer:not\(\[hidden\]\)\{[\s\S]*?display:flex!important;[\s\S]*?visibility:visible!important;[\s\S]*?pointer-events:auto!important;/);
+});
