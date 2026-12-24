@@ -78,7 +78,8 @@ test("a fresh offline startup checks each supported learning module against the 
 test("offline readiness separates downloaded content and live services from cached application code", () => {
   assert.match(card, /does not download books, teacher files or assessment content/);
   assert.match(card, /MIΛ and AI-dependent features are intentionally not included/);
-  assert.match(card, /Live classes, cloud sync, new downloads, server marking, messages, publishing and account\/payment changes still need a connection/);
+  assert.match(card, /Cloud sync and new downloads still require internet access/);
+  assert.match(card, /live classes, server marking, messages, publishing and account\/payment changes also need a connection/);
 });
 
 test("the Student service worker precaches app assets and caches on-demand code while excluding MIΛ", () => {
