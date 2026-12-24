@@ -690,3 +690,28 @@
     pointer-events:auto!important;
   }
 }
+
+
+/* Final mobile cascade guard: the embedded and viewport sheets contain
+   broader legacy drawer selectors. Keep the history rail hidden until the
+   learner explicitly opens it from the MIΛ header. */
+@media(max-width:760px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-history-collapsed > .mia-history-drawer{
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    z-index:190!important;
+    display:flex!important;
+    transform:translateX(-105%)!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell:not(.mia-history-collapsed) > .mia-history-drawer{
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    z-index:190!important;
+    display:flex!important;
+    transform:translateX(0)!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+}
