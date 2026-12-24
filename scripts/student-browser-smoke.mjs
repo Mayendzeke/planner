@@ -411,6 +411,12 @@ async function main() {
       }
     };
     await assertPdfPageRendered(1);
+    const annotationAppearance = await page.locator(".pdf-annotation-layer").evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { background: style.backgroundColor, shadow: style.boxShadow };
+    });
+    assert.equal(annotationAppearance.background, "rgba(0, 0, 0, 0)", "The PDF annotation layer must remain transparent so it cannot cover page artwork.");
+    assert.equal(annotationAppearance.shadow, "none", "The transparent annotation layer must not add an opaque page-sized shadow.");
     await page.getByRole("button", { name: "Bookmark this page", exact: true }).click();
     await page.getByRole("button", { name: "Remove page bookmark", exact: true }).waitFor({ state: "visible" });
     await page.getByRole("button", { name: "Go to bookmarked page 1", exact: true }).waitFor({ state: "visible" });
@@ -429,6 +435,23 @@ async function main() {
     await page.getByRole("button", { name: "Next page", exact: true }).click();
     await page.waitForFunction(() => document.querySelector('.pdf-reader-page-controls input')?.value === "4", undefined, { timeout: 10_000 });
     await assertPdfPageRendered(4);
+    await page.setViewportSize({ width: 662, height: 708 });
+    const compactReader = await page.evaluate(() => {
+      const row = document.querySelector(".pdf-reader-toolbar-row");
+      const tools = document.querySelector(".pdf-reader-tools");
+      const stage = document.querySelector(".pdf-viewer-stage");
+      const metrics = (element) => element ? {
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        overflowX: getComputedStyle(element).overflowX,
+      } : null;
+      return { row: metrics(row), tools: metrics(tools), stage: metrics(stage) };
+    });
+    assert.ok(compactReader.stage?.clientWidth > 400, "The 662px reader must leave useful horizontal space for the page: " + JSON.stringify(compactReader));
+    assert.ok(compactReader.row && compactReader.row.scrollWidth <= compactReader.row.clientWidth + 1,
+      "The compact reader's navigation/zoom row must wrap instead of scrolling horizontally: " + JSON.stringify(compactReader));
+    assert.ok(compactReader.tools && compactReader.tools.scrollWidth <= compactReader.tools.clientWidth + 1,
+      "The compact reader's annotation/search toolbar must wrap instead of scrolling horizontally: " + JSON.stringify(compactReader));
     assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "The preview must keep the library page from scrolling behind it.");
     // Verify that the reader fits a narrow phone viewport, then exercise its native-browser fallback.
     await page.setViewportSize({ width: 390, height: 844 });
