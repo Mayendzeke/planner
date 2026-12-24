@@ -66,3 +66,9 @@ test("mobile MIΛ history drawer is hidden in the DOM until the learner opens it
 test("mobile MIΛ history drawer explicitly renders above legacy embedded display rules when opened", () => {
   assert.match(css, /@media\(max-width:760px\)\{[\s\S]*?#mia-history-drawer:not\(\[hidden\]\)\{[\s\S]*?display:flex!important;[\s\S]*?visibility:visible!important;[\s\S]*?pointer-events:auto!important;/);
 });
+
+
+test("opened mobile MIΛ history uses its own vertical scroll surface", () => {
+  assert.match(css, /#mia-history-drawer:not\(\[hidden\]\) \.mia-history-list\{[\s\S]*?flex-direction:column!important;[\s\S]*?overflow-y:auto!important/);
+  assert.match(css, /#mia-history-drawer:not\(\[hidden\]\) \.mia-history-item\{[\s\S]*?flex:0 0 auto!important;[\s\S]*?width:100%!important/);
+});
