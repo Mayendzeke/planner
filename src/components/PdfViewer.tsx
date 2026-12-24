@@ -82,6 +82,7 @@ export default function PdfViewer({
   const [error, setError] = useState("");
   const [rendering, setRendering] = useState(false);
   const [renderRetry, setRenderRetry] = useState(0);
+  const [documentRetry, setDocumentRetry] = useState(0);
   const [tool, setTool] = useState<"hand" | MarkTool | "fill">("hand");
   const [marks, setMarks] = useState<PdfMark[]>([]);
   const [draftPoints, setDraftPoints] = useState<Point[]>([]);
@@ -162,12 +163,15 @@ export default function PdfViewer({
   useEffect(() => {
     let cancelled = false;
     let loaded: PDFDocumentProxy | null = null;
+    let stopLoadingTask: (() => void) | null = null;
+    let workerTimeout = 0;
     setLoading(true);
     setError("");
+    setNotice("");
+    setNativeViewer(false);
     setDocumentProxy(null);
     setPage(1);
     setFitMode("width");
-    setNativeViewer(false);
     setWorkspaceReady(false);
     setWorkspaceResourceKey("");
     setPdfPositionReady(false);
@@ -190,6 +194,12 @@ export default function PdfViewer({
           useSystemFonts: true,
           isEvalSupported: false,
         });
+        stopLoadingTask = () => { void task.destroy(); };
+        // A broken or uncached worker must not leave learners on an endless
+        // "Opening document…" screen. The browser PDF viewer is the recovery path.
+        workerTimeout = window.setTimeout(() => {
+          if (!cancelled && !loaded) void task.destroy();
+        }, 45_000);
         task.onPassword = (updatePassword: (password: string) => void) => {
           const password = window.prompt("This PDF is password-protected. Enter its document password to continue:");
           if (password === null) return;
@@ -198,6 +208,8 @@ export default function PdfViewer({
         return task.promise;
       })
       .then(async pdf => {
+        if (workerTimeout) window.clearTimeout(workerTimeout);
+        workerTimeout = 0;
         loaded = pdf;
         if (cancelled) { void pdf.destroy(); return; }
         setDocumentProxy(pdf);
@@ -217,15 +229,30 @@ export default function PdfViewer({
           // Encrypted or XFA documents may render in PDF.js but not expose AcroForm fields to pdf-lib.
         }
       })
-      .catch(() => {
+      .catch(reason => {
+        if (workerTimeout) window.clearTimeout(workerTimeout);
+        workerTimeout = 0;
         if (!cancelled) {
-          setError("This PDF could not be opened. It may be damaged, password-protected or use unsupported features.");
+          const detail = reason instanceof Error ? reason.message : String(reason || "Unknown PDF loading error");
+          console.error("StudySpace PDF document load failed.", { fileName, fileSize: file.size, detail });
           setLoading(false);
           setWorkspaceReady(true);
+          if (/empty|valid PDF header/i.test(detail)) {
+            setError("This file does not contain a valid PDF document. Download the original and check that it is a real, complete PDF.");
+          } else {
+            setError("");
+            setNotice("The Study Space PDF engine could not open this file. Switched to your browser's built-in PDF reader; your original file is unchanged.");
+            setNativeViewer(true);
+          }
         }
       });
-    return () => { cancelled = true; if (loaded) void loaded.destroy(); };
-  }, [file]);
+    return () => {
+      cancelled = true;
+      if (workerTimeout) window.clearTimeout(workerTimeout);
+      if (loaded) void loaded.destroy();
+      else stopLoadingTask?.();
+    };
+  }, [file, documentRetry]);
 
   useEffect(() => {
     let active = true;
@@ -368,15 +395,19 @@ export default function PdfViewer({
         const canvas = canvasRef.current;
         if (!canvas) throw new Error("PDF page canvas is unavailable.");
 
-        // Keep the PDF.js viewport in CSS pixels and scale the backing canvas
-        // with the documented HiDPI transform. This avoids treating device
-        // pixels as layout pixels in desktop/webview and mobile renderers.
-        const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+        // Keep the PDF.js viewport in CSS pixels and bound the backing canvas
+        // independently. Large posters, scans and high-DPI mobile screens must
+        // not allocate hundreds of megabytes and crash the installed app.
         const baseViewport = pdfPage.getViewport({ scale: 1, rotation });
-        const widthFit = Math.min(1, Math.max(0.2, (stageWidth - 44) / baseViewport.width));
-        const heightFit = Math.min(1, Math.max(0.2, (stageHeight - 44) / baseViewport.height));
+        const widthFit = Math.min(1, Math.max(0.000001, (stageWidth - 32) / baseViewport.width));
+        const heightFit = Math.min(1, Math.max(0.000001, (stageHeight - 32) / baseViewport.height));
         const fitScale = fitMode === "page" ? Math.min(widthFit, heightFit) : widthFit;
         const viewport = pdfPage.getViewport({ scale: fitScale * zoom, rotation });
+        const deviceScale = Math.min(window.devicePixelRatio || 1, 2);
+        const pageArea = Math.max(1, viewport.width * viewport.height);
+        const areaScale = Math.sqrt(12_000_000 / pageArea);
+        const edgeScale = 8192 / Math.max(viewport.width, viewport.height, 1);
+        const outputScale = Math.min(deviceScale, areaScale, edgeScale);
 
         canvas.width = Math.max(1, Math.floor(viewport.width * outputScale));
         canvas.height = Math.max(1, Math.floor(viewport.height * outputScale));
@@ -402,7 +433,12 @@ export default function PdfViewer({
           ? [outputScale, 0, 0, outputScale, 0, 0] as [number, number, number, number, number, number]
           : undefined;
         task = pdfPage.render({ canvasContext: context, viewport, transform, background: "#ffffff", intent: "display" });
-        await task.promise;
+        const renderTimeout = window.setTimeout(() => task?.cancel(), 45_000);
+        try {
+          await task.promise;
+        } finally {
+          window.clearTimeout(renderTimeout);
+        }
         if (cancelled) return;
 
         // Some valid PDFs contain content streams that this WebView canvas
@@ -421,9 +457,13 @@ export default function PdfViewer({
           setError("");
         }
       } catch (reason) {
-        if (cancelled || (reason as { name?: string })?.name === "RenderingCancelledException") return;
-        console.error("StudySpace PDF page render failed.", reason);
-        setError("This PDF page could not be rendered. Try the browser PDF reader or download the original.");
+        if (cancelled) return;
+        // A normal page change is already handled by the cancelled guard above.
+        // A timed-out render or any other failure switches to the independent browser engine.
+        console.error("StudySpace PDF page render failed.", { fileName, page, reason });
+        setError("");
+        setNotice("The Study Space renderer could not paint this page. Switched to your browser's built-in PDF reader so you can continue reading.");
+        setNativeViewer(true);
         setRendering(false);
       }
     };
@@ -436,10 +476,11 @@ export default function PdfViewer({
     if (!canvas) return;
     const context = canvas.getContext("2d");
     if (!context) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const width = canvas.width / ratio;
-    const height = canvas.height / ratio;
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const width = canvas.clientWidth || canvas.width;
+    const height = canvas.clientHeight || canvas.height;
+    const scaleX = canvas.width / Math.max(1, width);
+    const scaleY = canvas.height / Math.max(1, height);
+    context.setTransform(scaleX, 0, 0, scaleY, 0, 0);
     context.clearRect(0, 0, width, height);
     const renderMark = (mark: PdfMark) => {
       const points = mark.points || [];
@@ -770,7 +811,18 @@ export default function PdfViewer({
           <button type="button" onClick={()=>setRotation(value=>(value+90)%360)} aria-label="Rotate page">↻</button>
           <button type="button" onClick={retryPageRender} disabled={!documentProxy || loading || rendering} aria-label="Retry page rendering" title="Retry rendering this PDF page"><RefreshCw size={14}/><span>Retry page</span></button>
           <button type="button" className={nativeViewer ? "active" : ""} aria-pressed={nativeViewer}
-            onClick={() => setNativeViewer(value => !value)}
+            onClick={() => {
+              if (nativeViewer) {
+                if (!documentProxy) {
+                  setLoading(true);
+                  setDocumentRetry(value => value + 1);
+                  setNotice("Retrying the Study Space PDF engine…");
+                }
+                setNativeViewer(false);
+              } else {
+                setNativeViewer(true);
+              }
+            }}
             disabled={!nativePdfUrl}
             aria-label={nativeViewer ? "Return to Study Space reader" : "Use browser PDF view"}>
             <FileText size={14}/><span>{nativeViewer ? "Study Space view" : "Browser view"}</span>

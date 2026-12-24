@@ -226,10 +226,10 @@ test("heavy student workspaces remain on-demand and recover from stale route chu
   assert.match(app, /notification-loading/);
 });
 
-test("PWA caches on-demand learning engines after first use instead of precaching all of them", () => {
+test("PWA precaches the PDF worker while keeping larger optional learning engines on-demand", () => {
   const pwa = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
   assert.match(pwa, /globIgnores:/);
-  assert.match(pwa, /pdf\.worker\.min-/);
+  assert.doesNotMatch(pwa, /pdf\.worker\.min-/);
   assert.match(pwa, /pptx_wasm_bg-/);
   assert.match(pwa, /region-map-atlas-/);
   assert.match(pwa, /studyspace-on-demand-code/);

@@ -63,7 +63,6 @@ export default defineConfig({
           "**/StudentFriendsPage-*.js",
           "**/StudentNotificationCenter-*.js",
           "**/StudentSubscription-*.js",
-          "**/pdf.worker.min-*.mjs",
           "**/pptx_wasm_bg-*.wasm",
           "**/PowerPointDocumentViewer-*.js",
           "**/DocxViewer-*.js",
