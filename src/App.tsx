@@ -13,6 +13,7 @@ import { isTertiaryLevel, normalizeEducationLevel, normalizeInstitutionType } fr
 import { calculateProfileCompletion } from "./lib/profileCompletion.js";
 import StudentOnboarding, { type StudentProfile } from "./components/StudentOnboarding";
 import OfflineReadinessCard from "./components/OfflineReadinessCard";
+import OfflineDeviceLock from "./components/OfflineDeviceLock";
 import OfflineContentManager from "./components/OfflineContentManager";
 import StudentAssignmentNotifications from "./components/StudentAssignmentNotifications";
 import NotificationPreferencesPanel from "./components/NotificationPreferencesPanel";
@@ -163,13 +164,30 @@ const downloadJson = (filename: string, value: unknown) => {
 
 export default function App() {
   const [page, setPage] = useState<Page>("Overview");
+  const [isOnline, setIsOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
   const currentPageRef = useRef<Page>("Overview");
   const navigateToPage = useCallback((nextPage: Page) => {
+    if (nextPage === "MIΛ" && !isOnline) return;
     currentPageRef.current = nextPage;
     startTransition(() => setPage(nextPage));
     setMobileMenu(false);
-  }, []);
+  }, [isOnline]);
   const mainAreaRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const update = () => setIsOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isOnline && page === "MIΛ") navigateToPage("Overview");
+  }, [isOnline, page, navigateToPage]);
+
 
   // Disable browser scroll restoration for this single-page workspace. Older
   // fixed-panel layouts could restore a stale inner scroll offset and leave
@@ -198,13 +216,15 @@ export default function App() {
   const [messageInitialContactId, setMessageInitialContactId] = useState<string | undefined>(undefined);
   const [miaResourceStart, setMiaResourceStart] = useState<{ file: File | null; prompt: string } | null>(null);
   const startMiaWithResource = useCallback((file: File, prompt: string) => {
+    if (!isOnline) return;
     setMiaResourceStart({ file, prompt });
     navigateToPage("MIΛ");
-  }, [navigateToPage]);
+  }, [isOnline, navigateToPage]);
   const startMiaWithPrompt = useCallback((prompt: string) => {
+    if (!isOnline) return;
     setMiaResourceStart({ file: null, prompt });
     navigateToPage("MIΛ");
-  }, [navigateToPage]);
+  }, [isOnline, navigateToPage]);
   const consumeMiaResourceStart = useCallback(() => setMiaResourceStart(null), []);
   const [cloudAuthReady, setCloudAuthReady] = useState(!supabase);
   const [authInitializationError, setAuthInitializationError] = useState("");
@@ -1632,7 +1652,8 @@ export default function App() {
   if (!profile) return <StudentOnboarding onComplete={finishOnboarding} initialFullName={cloudUserName} />;
   if (!ready) return <StartupStatus theme={theme} message="Opening your learning space…" detail="Preparing your saved subjects, tasks and study sessions." />;
 
-  return <div className={"app-shell" + (page === "MIΛ" ? " app-shell-mia" : "") + (sidebarCollapsed ? " app-shell-sidebar-collapsed" : "")} data-theme={theme}>
+  return <OfflineDeviceLock appId="student" userId={cloudUserId} displayName={profile?.preferredName || cloudUserName} theme={theme}>
+  <div className={"app-shell" + (page === "MIΛ" ? " app-shell-mia" : "") + (sidebarCollapsed ? " app-shell-sidebar-collapsed" : "")} data-theme={theme}>
     <CookieConsentBanner />
     <ConnectionStatus />
     <StudentAssignmentNotifications userId={cloudUserId} />
@@ -1661,7 +1682,8 @@ export default function App() {
               <div className="nav-group-label">{group.label}</div>
               {items.map(({ name, icon: Icon }) => {
                 const focusRestricted = Boolean(liveFocusSession && ["Games", "My Level & Badges", "Rewards & referrals", "Friends", "Testimonials"].includes(name));
-                return <button type="button" key={name} disabled={focusRestricted} className={"nav-item nav-item-" + name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + " " + (page === name ? "active" : "")} aria-label={name} title={focusRestricted ? "Paused until your live tutor session ends" : name} aria-current={page === name ? "page" : undefined} onClick={() => { navigateToPage(name); setMobileMenu(false); }}>
+                const miaUnavailable = name === "MIΛ" && !isOnline;
+                return <button type="button" key={name} disabled={focusRestricted || miaUnavailable} className={"nav-item nav-item-" + name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + " " + (page === name ? "active" : "")} aria-label={name} title={miaUnavailable ? "MIΛ needs an internet connection" : focusRestricted ? "Paused until your live tutor session ends" : name} aria-current={page === name ? "page" : undefined} onClick={() => { navigateToPage(name); setMobileMenu(false); }}>
                   <Icon size={18}/><span>{name}</span>{name === "Planner" && openTasks.length > 0 && <span className="nav-count">{openTasks.length}</span>}
                 </button>;
               })}
@@ -1773,7 +1795,7 @@ export default function App() {
         {page==="Settings"&&<section className="settings-stack"><div className="glass-panel settings-card student-appearance-card"><div className="section-heading"><div><h2>Appearance</h2><p>One shared visual system across Study Space Student and Monitor. Your interface stays consistent on every device.</p></div><Sparkles size={20}/></div><div className="student-appearance-status" role="status"><span className="student-appearance-symbol"><Sparkles size={18}/></span><div><strong>Study Space 3D</strong><small>Midnight Navy · dimensional surfaces · shared Monitor design</small></div><span className="student-appearance-active"><i/> ACTIVE</span></div></div><div className="glass-panel settings-card"><div className="section-heading"><div><h2>Privacy and browser storage</h2><p>Review or change the privacy choices saved on this device.</p></div><ShieldCheck size={20}/></div><div className="setting-row"><div><strong>Privacy choices</strong><span>Essential storage is always on. Optional choices are saved locally and can be changed here.</span></div><button type="button" className="secondary-button" onClick={()=>window.dispatchEvent(new CustomEvent("studyspace:open-privacy-choices"))}>Review privacy choices <ChevronRight size={15}/></button></div></div><div className="glass-panel settings-card"><div className="section-heading"><div><h2>My profile</h2><p>Manage your name preference, school details, subjects and profile picture.</p></div><UserRound size={20}/></div><div className="setting-row"><div><strong>Profile and academic details</strong><span>Some account identity and guardian details remain protected.</span></div><button type="button" className="secondary-button" onClick={()=>navigateToPage("My profile")}>Open my profile <ChevronRight size={15}/></button></div></div><StudentAccountSecurity/><div className="glass-panel settings-card"><div className="setting-row"><div><strong>Weekly study goal</strong><span>Used to calculate your progress indicator.</span></div><label className="goal-input"><input type="number" min="1" max="168" value={goal} onChange={e=>{const n=Math.max(1,Math.min(168,Number(e.target.value)||1));setGoal(n);try{localStorage.setItem(studentStorageKey("studyspace-weekly-goal"),String(n));localStorage.setItem(studentStorageKey("studyspace-weekly-goal-updated-at"),new Date().toISOString());}catch{/* Goal still works for this session. */}}}/> hours</label></div></div>
           <StudyReminders preferredDays={profile.preferredDays} showSettings={true} userId={cloudUserId}/>
           <div className="glass-panel settings-card student-notifications-settings"><div className="section-heading"><div><h2>Notifications</h2><p>Recent messages, friend requests and learning updates.</p></div><Suspense fallback={<span className="notification-loading" role="status">Loading notifications…</span>}><StudentNotificationCenter onNavigate={destination=>navigateToPage(destination as Page)}/></Suspense></div></div><NotificationPreferencesPanel/>
-          <OfflineReadinessCard />
+          <OfflineReadinessCard userId={cloudUserId} displayName={profile?.preferredName || cloudUserName} theme={theme} />
           <OfflineContentManager />
           <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Cloud synchronisation</h2><p>Keep your planner consistent across devices. Offline changes are queued on this device and uploaded when your connection returns.</p></div><Cloud size={20}/></div><div className="setting-row"><div><strong>{syncStatus==="synced"?"Connected and synchronised":syncStatus==="syncing"?"Synchronising your workspace":syncStatus==="offline"?"Offline · safe to keep studying":syncStatus==="error"?"Synchronisation needs attention":"Checking your connection"}</strong><span>{syncMessage || "Studyspace is checking your student account and available cloud records."}{lastSyncAt ? " Last successful sync: " + new Date(lastSyncAt).toLocaleString() + "." : ""}</span></div><button className="secondary-button" onClick={()=>setSyncRequested(value=>value+1)} disabled={syncStatus==="syncing" || !navigator.onLine}><RefreshCw size={15}/>{syncStatus==="syncing"?"Syncing…":"Sync now"}</button></div></div>
           <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Backup &amp; restore</h2><p>Keep a copy before changing devices or clearing site data.</p></div><Download size={20}/></div><div className="setting-row"><div><strong>Export backup</strong><span>Downloads your profile, subjects, tasks, study sessions, calendar periods and personal events as a JSON file.</span></div><button className="secondary-button" onClick={()=>void exportData()}><Download size={15}/> Export data</button></div><div className="setting-row"><div><strong>Restore backup</strong><span>Replaces local data with a valid Studyspace backup file.</span></div><label className="secondary-button upload-button"><Upload size={15}/> Choose file<input type="file" accept="application/json,.json" onChange={importData}/></label></div>{importMessage&&<p className="inline-message" role="status">{importMessage}</p>}</div>
@@ -1877,7 +1899,8 @@ export default function App() {
     </div>}
     {profile && cloudUserId && profileProgressReady && !profileSetupPromptOpen && !expiredAccess && !accessLoading && !accessStatusError && termsAccepted === true && !adminAccountDetected && !googleRegistrationRequired && page !== "MIΛ" && <Suspense fallback={null}><AcademicProgressionPrompt key={cloudUserId} profile={profile} subjects={subjects} learnerId={cloudUserId} onProfileUpdated={next => { setProfile(next); setSyncRequested(value => value + 1); }} onReviewSubjects={() => navigateToPage("Subjects")} /></Suspense>}
     <AccessPromotionNotice ownerId={cloudUserId} theme={theme} visible={Boolean(isJanuaryAccessPromotionActive() && cloudUserId && profileProgressReady && !expiredAccess && !accessLoading && !accessStatusError && termsAccepted === true && !adminAccountDetected && !googleRegistrationRequired && !profileSetupPromptOpen)}/>
-  </div>;
+  </div>
+  </OfflineDeviceLock>;
 }
 
 
