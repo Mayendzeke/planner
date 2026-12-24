@@ -26,7 +26,7 @@ test("Student offline lock uses platform user verification and verifies the devi
   assert.match(lock, /userVerification:\s*"required"/);
   assert.match(lock, /getPublicKey\?\./);
   assert.match(lock, /crypto\.subtle\.verify/);
-  assert.match(lock, /authenticatorData\[32\]\s*&\s*0x04/);
+  assert.match(lock, /data\[32\]\s*&\s*0x04/);
   assert.match(lock, /studyspace:\$\{appId\}:offline-device-unlock/);
   assert.match(ui, /navigator\.onLine/);
   assert.match(ui, /verifyOfflineDeviceUnlock\(appId, userId\)/);
