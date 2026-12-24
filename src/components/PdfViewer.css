@@ -392,6 +392,8 @@
   top: 0;
   left: 0;
   touch-action: none;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 .pdf-native-fallback {
