@@ -54,3 +54,10 @@ test("MIΛ composer remains docked below the only transcript scroller and adapts
   assert.match(css, /@media\(max-width:420px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test("mobile MIΛ history drawer is hidden in the DOM until the learner opens it", () => {
+  assert.match(chat, /const hideMobileHistoryDrawer = !isFloating && historyCollapsed/);
+  assert.match(chat, /id="mia-history-drawer"[^>]*hidden=\{hideMobileHistoryDrawer\}/);
+  assert.match(css, /#mia-history-drawer\[hidden\]\{display:none!important\}/);
+});
