@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 import { PDFDocument, rgb } from "pdf-lib";
 import { zipSync, strToU8 } from "fflate";
 
-const previewUrl = "http://127.0.0.1:4173/planner/";
+const previewUrl = "http://localhost:4173/planner/";
 const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://tibcoottzstnqkfpwabk.supabase.co";
 const projectRef = new URL(supabaseUrl).hostname.split(".")[0];
 const learnerId = "4d4ca4a1-4c45-4a3e-a5d6-8ebc10f73b15";
@@ -102,7 +102,7 @@ async function waitForPreview(server) {
 }
 
 async function main() {
-  const server = spawn("npm", ["run", "preview", "--", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], {
+  const server = spawn("npm", ["run", "preview", "--", "--host", "localhost", "--port", "4173", "--strictPort"], {
     stdio: "inherit",
     env: process.env,
   });
