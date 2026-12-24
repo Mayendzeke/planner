@@ -2,23 +2,58 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const app = readFileSync("src/App.tsx", "utf8");
-const card = readFileSync("src/components/OfflineReadinessCard.tsx", "utf8");
-const games = readFileSync("src/games/registry.ts", "utf8");
-const pwa = readFileSync("vite.config.ts", "utf8");
+const read = path => readFileSync(path, "utf8");
+const app = read("src/App.tsx");
+const card = read("src/components/OfflineReadinessCard.tsx");
+const games = read("src/games/registry.ts");
+const pwa = read("vite.config.ts");
+const deviceLock = read("src/components/OfflineDeviceLock.tsx");
+const deviceUnlock = read("src/lib/offlineDeviceUnlock.ts");
 
-test("offline readiness is visible in the learner Settings page", () => {
-  assert.match(app, /import OfflineReadinessCard from "\.\/components\/OfflineReadinessCard"/);
-  assert.match(app, /<OfflineReadinessCard\s*\/>/);
+test("offline readiness and device-lock setup are available in learner Settings", () => {
+  assert.match(app, /<OfflineReadinessCard\s+userId=\{cloudUserId\}/);
+  assert.match(card, /<OfflineDeviceLockSetup appId="student"/);
+  assert.match(card, /userId=\{userId\}/);
 });
 
-test("offline readiness checks the core learning modules through their real lazy imports", () => {
+test("the verified learner workspace is protected by the offline device lock", () => {
+  assert.match(app, /<OfflineDeviceLock appId="student" userId=\{cloudUserId\}/);
+  assert.match(app, /<\/OfflineDeviceLock>/);
+  assert.match(deviceLock, /const handleOffline = \(\) => \{ setOffline\(true\); setLocked\(true\)/);
+  assert.match(deviceLock, /document\.visibilityState === "hidden"/);
+  assert.match(deviceLock, /await verifyOfflineDeviceUnlock\(appId, userId\)/);
+  assert.match(deviceLock, /if \(!locked\) return <>\{children\}<\/>/);
+});
+
+test("offline device unlock uses the built-in platform authenticator and never collects a screen password", () => {
+  assert.match(deviceUnlock, /authenticatorAttachment:\s*"platform"/);
+  assert.match(deviceUnlock, /userVerification:\s*"required"/);
+  assert.match(deviceUnlock, /navigator\.credentials\.create/);
+  assert.match(deviceUnlock, /navigator\.credentials\.get/);
+  assert.match(deviceUnlock, /crypto\.subtle\.verify/);
+  assert.match(deviceLock, /private key and screen-lock secret stay with your device/i);
+  assert.doesNotMatch(deviceUnlock, /localStorage\.setItem\([^\n]*(password|passcode|pattern|pin)/i);
+});
+
+test("offline navigation blocks MIΛ but keeps the local workspace routes available", () => {
+  assert.match(app, /if \(nextPage === "MIΛ" && !isOnline\) return/);
+  assert.match(app, /if \(!isOnline && page === "MIΛ"\) navigateToPage\("Overview"\)/);
+  assert.match(app, /const miaUnavailable = name === "MIΛ" && !isOnline/);
+  assert.match(app, /MIΛ needs an internet connection/);
+});
+
+test("offline readiness checks the real learning and document-reader lazy chunks", () => {
   for (const modulePath of [
     "./LearningStudio", "./ReadingLibrary", "./StudentLibrary", "./SubjectLabs",
-    "./TodaySession", "./StudentTimetable", "./AcademicCalendar", "../games/GamesHub",
+    "./LabLearningHub", "./TodaySession", "./StudyExamsPage", "./StudentProgressPage",
+    "./StudentGamesPage", "./LanguageLearningHub", "./StudentTimetable", "./AcademicCalendar",
+    "./StudyReminders", "./SubjectManager", "./MathEquationStudio", "./PastPaperLibrary",
+    "./PdfViewer", "./DocxViewer", "./PowerPointDocumentViewer", "./SpreadsheetViewer",
+    "../games/GamesHub",
   ]) {
     assert.ok(card.includes('import("' + modulePath + '")'), "Missing offline module check: " + modulePath);
   }
+  assert.doesNotMatch(card.match(/const CORE_MODULES = \[[\s\S]*?\n\];/)?.[0] ?? "", /MiaChat|MiaStudio|MiaMessageContent/);
 });
 
 test("preparing Games Hub also imports all 14 lazy game modules for offline use", () => {
@@ -33,22 +68,27 @@ test("preparing Games Hub also imports all 14 lazy game modules for offline use"
   }
 });
 
-test("a fresh offline startup performs the module availability check", () => {
+test("a fresh offline startup checks each supported learning module against the service-worker cache", () => {
   assert.match(card, /window\.addEventListener\("offline"/);
   assert.match(card, /if \(!online\) void checkModules\(\)/);
-  assert.match(card, /catch \{/);
   assert.match(card, /Not cached/);
+  assert.match(card, /available.*of.*CORE_MODULES\.length/);
 });
 
-test("offline readiness explains that code availability is separate from content downloads and online services", () => {
+test("offline readiness separates downloaded content and live services from cached application code", () => {
   assert.match(card, /does not download books, teacher files or assessment content/);
-  assert.match(card, /cloud sync and new downloads still require internet access/);
-  assert.match(card, /Reload while offline to verify cached availability/);
+  assert.match(card, /MIΛ and AI-dependent features are intentionally not included/);
+  assert.match(card, /Cloud sync and new downloads still require internet access/);
+  assert.match(card, /live classes, server marking, messages, publishing and account\/payment changes also need a connection/);
 });
 
-test("the service worker caches on-demand JavaScript chunks for repeat and offline access", () => {
-  assert.match(pwa, /cacheName: "studyspace-on-demand-code"/);
+test("the Student service worker precaches app assets and caches on-demand code while excluding MIΛ", () => {
+  assert.match(pwa, /registerType: "autoUpdate"/);
+  assert.match(pwa, /student-icon-192\.png/);
+  assert.match(pwa, /student-icon-512\.png/);
+  assert.match(pwa, /cacheName: "studyspace-on-demand-code-v2"/);
   assert.match(pwa, /handler: "StaleWhileRevalidate"/);
   assert.match(pwa, /maxEntries: 100/);
   assert.match(pwa, /maxAgeSeconds: 60 \* 60 \* 24 \* 30/);
+  assert.match(pwa, /MiaChat\|MiaStudio\|MiaMessageContent/);
 });

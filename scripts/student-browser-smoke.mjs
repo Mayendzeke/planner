@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 import { PDFDocument, rgb } from "pdf-lib";
 import { zipSync, strToU8 } from "fflate";
 
-const previewUrl = "http://127.0.0.1:4173/planner/";
+const previewUrl = "http://localhost:4173/planner/";
 const supabaseUrl = process.env.VITE_SUPABASE_URL || "https://tibcoottzstnqkfpwabk.supabase.co";
 const projectRef = new URL(supabaseUrl).hostname.split(".")[0];
 const learnerId = "4d4ca4a1-4c45-4a3e-a5d6-8ebc10f73b15";
@@ -102,7 +102,7 @@ async function waitForPreview(server) {
 }
 
 async function main() {
-  const server = spawn("npm", ["run", "preview", "--", "--host", "127.0.0.1", "--port", "4173", "--strictPort"], {
+  const server = spawn("npm", ["run", "preview", "--", "--host", "localhost", "--port", "4173", "--strictPort"], {
     stdio: "inherit",
     env: process.env,
   });
@@ -231,6 +231,18 @@ async function main() {
     });
 
     const page = await context.newPage();
+    const deviceCdp = await context.newCDPSession(page);
+    await deviceCdp.send("WebAuthn.enable");
+    await deviceCdp.send("WebAuthn.addVirtualAuthenticator", {
+      options: {
+        protocol: "ctap2",
+        transport: "internal",
+        hasResidentKey: false,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
+    });
     const pageErrors = [];
     const reactSuspenseErrors = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -630,12 +642,62 @@ async function main() {
         const gameCardCount = await page.locator(".gm-card").count();
         assert.equal(gameCardCount, 14, "Games should render all 14 catalogue entries.");
 
-        // The new Games Hub makes every game a single launch card. Practice is
-        // local-first, so the same launch path must work while the browser is offline.
+        // Enrol a test-only platform credential online, then require it to unlock
+        // the app when the following local-first game checks run offline.
+        await sidebar.getByRole("button", { name: "Settings", exact: true }).click();
+        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Settings");
+        const prepareCoreSections = page.getByRole("button", { name: "Prepare core sections", exact: true });
+        await prepareCoreSections.click();
+        await page.waitForFunction(() => {
+          const items = Array.from(document.querySelectorAll(".offline-readiness-item small"));
+          return items.length >= 20 && items.every(item => item.textContent?.includes("Available"));
+        }, null, { timeout: 90_000 });
+        const deviceSetup = page.locator(".offline-device-setup");
+        const availability = await page.evaluate(async () => ({
+          secureContext: window.isSecureContext,
+          webAuthn: Boolean(window.PublicKeyCredential && navigator.credentials),
+          platformAvailable: typeof PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable === "function"
+            ? await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+            : null,
+        }));
+        console.log("Student QA platform authenticator availability:", JSON.stringify(availability));
+        const setupButton = deviceSetup.getByRole("button", { name: /Enable device unlock/ });
+        if (await setupButton.isDisabled()) {
+          throw new Error("Student offline device unlock setup is disabled: " + JSON.stringify(availability));
+        }
+        await setupButton.click();
+        const setupEnabled = deviceSetup.locator(".offline-device-enabled");
+        const setupError = deviceSetup.locator(".offline-device-error");
+        await Promise.race([
+          setupEnabled.waitFor({ state: "visible", timeout: 12_000 }),
+          setupError.waitFor({ state: "visible", timeout: 12_000 }),
+        ]);
+        if (!(await setupEnabled.isVisible())) {
+          throw new Error("Student offline device unlock registration failed: " + (await setupError.textContent()));
+        }
+
+        await sidebar.getByRole("button", { name: "Games", exact: true }).click();
+        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Games");
+        await page.waitForFunction(() => document.querySelectorAll(".gm-card").length === 14, null, { timeout: 15_000 });
+
         await page.evaluate(() => {
           Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
           window.dispatchEvent(new Event("offline"));
         });
+        await page.locator(".offline-device-lock").waitFor({ state: "visible" });
+        await page.getByRole("button", { name: "Unlock with device screen lock" }).click();
+        await page.locator(".offline-device-lock").waitFor({ state: "detached", timeout: 8_000 });
+        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Games");
+        await page.waitForFunction(() => document.querySelectorAll(".gm-card").length === 14, null, { timeout: 15_000 });
+        const restoredGameState = await page.evaluate(() => ({
+          page: document.querySelector(".page-content")?.getAttribute("data-page"),
+          cards: document.querySelectorAll(".gm-card").length,
+          lockVisible: Boolean(document.querySelector(".offline-device-lock")),
+          rescueButton: Array.from(document.querySelectorAll(".gm-card-open")).find(button => button.textContent?.includes("The Rescue"))?.getAttribute("aria-label") ?? null,
+        }));
+        console.log("Student offline game state after device unlock:", JSON.stringify(restoredGameState));
+        assert.equal(restoredGameState.lockVisible, false, "The verified device unlock should return to the learner's offline workspace.");
+
         await page.getByRole("button", { name: /The Rescue\./ }).click();
         await page.getByRole("heading", { name: "The Rescue", exact: true }).waitFor({ state: "visible" });
         await page.getByText("Practice mode · no XP").waitFor({ state: "visible" });

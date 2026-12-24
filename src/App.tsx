@@ -13,6 +13,7 @@ import { isTertiaryLevel, normalizeEducationLevel, normalizeInstitutionType } fr
 import { calculateProfileCompletion } from "./lib/profileCompletion.js";
 import StudentOnboarding, { type StudentProfile } from "./components/StudentOnboarding";
 import OfflineReadinessCard from "./components/OfflineReadinessCard";
+import OfflineDeviceLock from "./components/OfflineDeviceLock";
 import OfflineContentManager from "./components/OfflineContentManager";
 import StudentAssignmentNotifications from "./components/StudentAssignmentNotifications";
 import NotificationPreferencesPanel from "./components/NotificationPreferencesPanel";
@@ -163,13 +164,30 @@ const downloadJson = (filename: string, value: unknown) => {
 
 export default function App() {
   const [page, setPage] = useState<Page>("Overview");
+  const [isOnline, setIsOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
   const currentPageRef = useRef<Page>("Overview");
   const navigateToPage = useCallback((nextPage: Page) => {
+    if (nextPage === "MIΛ" && !isOnline) return;
     currentPageRef.current = nextPage;
     startTransition(() => setPage(nextPage));
     setMobileMenu(false);
-  }, []);
+  }, [isOnline]);
   const mainAreaRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const update = () => setIsOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isOnline && page === "MIΛ") navigateToPage("Overview");
+  }, [isOnline, page, navigateToPage]);
+
 
   // Disable browser scroll restoration for this single-page workspace. Older
   // fixed-panel layouts could restore a stale inner scroll offset and leave
@@ -198,13 +216,21 @@ export default function App() {
   const [messageInitialContactId, setMessageInitialContactId] = useState<string | undefined>(undefined);
   const [miaResourceStart, setMiaResourceStart] = useState<{ file: File | null; prompt: string } | null>(null);
   const startMiaWithResource = useCallback((file: File, prompt: string) => {
+    if (!isOnline) {
+      setError("MIΛ and AI-assisted tools need an internet connection. Your downloaded learning materials and local study tools remain available offline.");
+      return;
+    }
     setMiaResourceStart({ file, prompt });
     navigateToPage("MIΛ");
-  }, [navigateToPage]);
+  }, [isOnline, navigateToPage]);
   const startMiaWithPrompt = useCallback((prompt: string) => {
+    if (!isOnline) {
+      setError("MIΛ and AI-assisted tools need an internet connection. Your downloaded learning materials and local study tools remain available offline.");
+      return;
+    }
     setMiaResourceStart({ file: null, prompt });
     navigateToPage("MIΛ");
-  }, [navigateToPage]);
+  }, [isOnline, navigateToPage]);
   const consumeMiaResourceStart = useCallback(() => setMiaResourceStart(null), []);
   const [cloudAuthReady, setCloudAuthReady] = useState(!supabase);
   const [authInitializationError, setAuthInitializationError] = useState("");
@@ -1632,7 +1658,8 @@ export default function App() {
   if (!profile) return <StudentOnboarding onComplete={finishOnboarding} initialFullName={cloudUserName} />;
   if (!ready) return <StartupStatus theme={theme} message="Opening your learning space…" detail="Preparing your saved subjects, tasks and study sessions." />;
 
-  return <div className={"app-shell" + (page === "MIΛ" ? " app-shell-mia" : "") + (sidebarCollapsed ? " app-shell-sidebar-collapsed" : "")} data-theme={theme}>
+  return <OfflineDeviceLock appId="student" userId={cloudUserId} displayName={profile?.preferredName || cloudUserName} theme={theme}>
+  <div className={"app-shell" + (page === "MIΛ" ? " app-shell-mia" : "") + (sidebarCollapsed ? " app-shell-sidebar-collapsed" : "")} data-theme={theme}>
     <CookieConsentBanner />
     <ConnectionStatus />
     <StudentAssignmentNotifications userId={cloudUserId} />
@@ -1661,7 +1688,8 @@ export default function App() {
               <div className="nav-group-label">{group.label}</div>
               {items.map(({ name, icon: Icon }) => {
                 const focusRestricted = Boolean(liveFocusSession && ["Games", "My Level & Badges", "Rewards & referrals", "Friends", "Testimonials"].includes(name));
-                return <button type="button" key={name} disabled={focusRestricted} className={"nav-item nav-item-" + name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + " " + (page === name ? "active" : "")} aria-label={name} title={focusRestricted ? "Paused until your live tutor session ends" : name} aria-current={page === name ? "page" : undefined} onClick={() => { navigateToPage(name); setMobileMenu(false); }}>
+                const miaUnavailable = name === "MIΛ" && !isOnline;
+                return <button type="button" key={name} disabled={focusRestricted || miaUnavailable} className={"nav-item nav-item-" + name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + " " + (page === name ? "active" : "")} aria-label={name} title={miaUnavailable ? "MIΛ needs an internet connection" : focusRestricted ? "Paused until your live tutor session ends" : name} aria-current={page === name ? "page" : undefined} onClick={() => { navigateToPage(name); setMobileMenu(false); }}>
                   <Icon size={18}/><span>{name}</span>{name === "Planner" && openTasks.length > 0 && <span className="nav-count">{openTasks.length}</span>}
                 </button>;
               })}
@@ -1688,7 +1716,7 @@ export default function App() {
       {liveFocusSession && <section className="live-session-focus-banner" role="status" aria-live="polite"><span className="live-session-focus-indicator"/><div><strong>Focus mode is active · {liveFocusSession.title}</strong><span>{liveFocusSession.subject_name} · Your tutor has started the live lesson. Games, rewards and social features are paused until the session ends.</span></div><button type="button" onClick={() => navigateToPage("Today's Session")}>Open session</button></section>}
       <div key={page} data-page={page} className={"page-content ss-motion-reveal "+(expiredAccess && page!=="Subscription" ? "access-locked-content" : "")} aria-disabled={expiredAccess && page!=="Subscription"}>
         {subscriptionExpired && !expiredAccess && page!=="Subscription" && <section className="glass-panel" role="status" aria-live="polite" style={{ marginBottom: 18, padding: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><div><strong>Your subscription has expired.</strong><p style={{ margin: "5px 0 0" }}>Materials already saved on this device and your offline study work remain available. New downloads and subscription-based online services are paused until renewal.</p></div><button type="button" className="primary-button" onClick={() => navigateToPage("Subscription")}>Review subscription</button></section>}
-        {page !== "MIΛ" && <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR PERSONAL STUDY SPACE</div><h1>{page==="Learning Studio"?"Your learning studio.":page==="Languages"?"Grow your language skills.":page==="Settings"?"Your account and preferences.":page==="My profile"?"Your profile.":page==="Overview"?`${new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening"}, ${profile.preferredName.trim()||profile.fullName.split(" ")[0]||"there"}.`:page==="Today's Session"?"Your classroom is ready.":page==="Subjects"?"Your subjects.":page==="Labs"?"Explore your subject labs.":page==="Planner"?"Your study plan.":page==="Timetable"?"Your timetable, organised.":page==="Testimonials"?"Your StudySpace story.":page==="Study & Exams"?"Test your knowledge.":page==="Study Materials & Resources"?"Your study materials, organised.":page==="Reading Library"?"Your reading room.":page==="Academic Calendar"?"Your academic year.":page==="Progress"?"Progress you can measure.":page==="Games"?"Games":page==="My Level & Badges"?"Your level, badges and learner leaderboard.":page==="Rewards & referrals"?"Invite friends and earn rewards.":page==="Messages"?"Your conversations.":page==="Friends"?"Your StudySpace friends.":page==="Help & feedback"?"We are here to help.":page==="Subscription"?"Your Studyspace plan.":"Make it yours."}</h1><p className="welcome-subtitle">{page==="Learning Studio"?"Study, practise, build visual understanding and keep your revision moving.":page==="Languages"?"Practise SiSwati vocabulary, grammar, reading, writing and examination skills with MIΛ.":page==="Settings"?"Manage reminders, privacy, account security and backups. The shared Study Space 3D design is active.":page==="My profile"?"View and update the details you choose to share.":page==="Overview"?"Welcome back. Let’s make today count.":page==="Today's Session"?"Continue your lesson, work through the worksheet, review notes and manage homework.":page==="Subjects"?"Organise the subjects that shape your learning.":page==="Labs"?"Interactive tools matched to your enrolled subjects and assigned modules.":page==="Planner"?"Keep deadlines, assignments and study tasks together.":page==="Timetable"?"View your school lessons and personal study availability in one place.":page==="Testimonials"?"Share how StudySpace has helped you learn. Your testimonial stays private unless separate marketing permission is given and it is approved.":page==="Study & Exams"?"Complete teacher assignments, practise by subject and prepare for examinations.":page==="Study Materials & Resources"?"Keep your own notes and teacher-assigned learning materials together, ready to preview and study.":page==="Reading Library"?"Explore original stories and novels selected for your education level.":page==="Academic Calendar"?"Keep school terms, holidays and examinations in one place.":page==="Progress"?"Your results, learning history and MIΛ guidance.":page==="Games"?"Play, practise and build skills through short challenges.":page==="My Level & Badges"?"Track your level, celebrate earned badges and choose whether to join the learner leaderboard.":page==="Rewards & referrals"?"Share your invitation code, track successful referrals and discover your surprise rewards.":page==="Messages"?"Contact your teacher, ask for help or connect with approved classmates.":page==="Friends"?"Find learners, manage friend requests and message accepted connections.":page==="Help & feedback"?"Send a private report, share an idea or contact the Studyspace team directly.":page==="Subscription"?"View your current access and choose a plan to request.":"Control your appearance, privacy and backups."}</p></div>{(page==="Overview"||page==="Planner")&&<button className="primary-button" onClick={() => openNewTask()}><Plus size={17}/> Add a task</button>}{page==="Learning Studio"&&<div className="welcome-actions"><button type="button" className="secondary-button" onClick={()=>navigateToPage("Study Materials & Resources")}><BookOpen size={15}/> Resources</button><button type="button" className="primary-button" onClick={()=>navigateToPage("Study & Exams")}><GraduationCap size={15}/> Assessments</button></div>}{page==="Today's Session"&&<button type="button" className="secondary-button" onClick={()=>navigateToPage("MIΛ")}><Brain size={15}/> Ask MIΛ</button>}</section>}
+        {page !== "MIΛ" && <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR PERSONAL STUDY SPACE</div><h1>{page==="Learning Studio"?"Your learning studio.":page==="Languages"?"Grow your language skills.":page==="Settings"?"Your account and preferences.":page==="My profile"?"Your profile.":page==="Overview"?`${new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening"}, ${profile.preferredName.trim()||profile.fullName.split(" ")[0]||"there"}.`:page==="Today's Session"?"Your classroom is ready.":page==="Subjects"?"Your subjects.":page==="Labs"?"Explore your subject labs.":page==="Planner"?"Your study plan.":page==="Timetable"?"Your timetable, organised.":page==="Testimonials"?"Your StudySpace story.":page==="Study & Exams"?"Test your knowledge.":page==="Study Materials & Resources"?"Your study materials, organised.":page==="Reading Library"?"Your reading room.":page==="Academic Calendar"?"Your academic year.":page==="Progress"?"Progress you can measure.":page==="Games"?"Games":page==="My Level & Badges"?"Your level, badges and learner leaderboard.":page==="Rewards & referrals"?"Invite friends and earn rewards.":page==="Messages"?"Your conversations.":page==="Friends"?"Your StudySpace friends.":page==="Help & feedback"?"We are here to help.":page==="Subscription"?"Your Studyspace plan.":"Make it yours."}</h1><p className="welcome-subtitle">{page==="Learning Studio"?"Study, practise, build visual understanding and keep your revision moving.":page==="Languages"?"Practise SiSwati vocabulary, grammar, reading, writing and examination skills with MIΛ.":page==="Settings"?"Manage reminders, privacy, account security and backups. The shared Study Space 3D design is active.":page==="My profile"?"View and update the details you choose to share.":page==="Overview"?"Welcome back. Let’s make today count.":page==="Today's Session"?"Continue your lesson, work through the worksheet, review notes and manage homework.":page==="Subjects"?"Organise the subjects that shape your learning.":page==="Labs"?"Interactive tools matched to your enrolled subjects and assigned modules.":page==="Planner"?"Keep deadlines, assignments and study tasks together.":page==="Timetable"?"View your school lessons and personal study availability in one place.":page==="Testimonials"?"Share how StudySpace has helped you learn. Your testimonial stays private unless separate marketing permission is given and it is approved.":page==="Study & Exams"?"Complete teacher assignments, practise by subject and prepare for examinations.":page==="Study Materials & Resources"?"Keep your own notes and teacher-assigned learning materials together, ready to preview and study.":page==="Reading Library"?"Explore original stories and novels selected for your education level.":page==="Academic Calendar"?"Keep school terms, holidays and examinations in one place.":page==="Progress"?"Your results, learning history and MIΛ guidance.":page==="Games"?"Play, practise and build skills through short challenges.":page==="My Level & Badges"?"Track your level, celebrate earned badges and choose whether to join the learner leaderboard.":page==="Rewards & referrals"?"Share your invitation code, track successful referrals and discover your surprise rewards.":page==="Messages"?"Contact your teacher, ask for help or connect with approved classmates.":page==="Friends"?"Find learners, manage friend requests and message accepted connections.":page==="Help & feedback"?"Send a private report, share an idea or contact the Studyspace team directly.":page==="Subscription"?"View your current access and choose a plan to request.":"Control your appearance, privacy and backups."}</p></div>{(page==="Overview"||page==="Planner")&&<button className="primary-button" onClick={() => openNewTask()}><Plus size={17}/> Add a task</button>}{page==="Learning Studio"&&<div className="welcome-actions"><button type="button" className="secondary-button" onClick={()=>navigateToPage("Study Materials & Resources")}><BookOpen size={15}/> Resources</button><button type="button" className="primary-button" onClick={()=>navigateToPage("Study & Exams")}><GraduationCap size={15}/> Assessments</button></div>}{page==="Today's Session"&&<button type="button" className="secondary-button" disabled={!isOnline} title={!isOnline ? "MIΛ needs an internet connection" : "Ask MIΛ"} onClick={()=>navigateToPage("MIΛ")}><Brain size={15}/> Ask MIΛ</button>}</section>}
         {profileProgressReady && !profileSetupPromptOpen && page !== "Subscription" && (profileCompletion < 100 || page === "Settings") && <section className={"profile-completion-card " + (profileCompletion === 100 ? "is-complete" : "")}>
           <div className="profile-completion-top">
             <div>
@@ -1725,7 +1753,7 @@ export default function App() {
               <article className="dashboard-shortcut-card ss-motion-tilt">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><Target size={19}/></span><span className="dashboard-shortcut-index">01</span></div>
                 <h3>Learn</h3><p>Lessons, focused practice and personal study support.</p>
-                <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Learning Studio")}>Learning Studio <ChevronRight size={14}/></button><button type="button" onClick={()=>navigateToPage("MIΛ")}>Ask MIΛ <Brain size={14}/></button></div>
+                <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Learning Studio")}>Learning Studio <ChevronRight size={14}/></button><button type="button" disabled={!isOnline} title={!isOnline ? "MIΛ needs an internet connection" : "Ask MIΛ"} onClick={()=>navigateToPage("MIΛ")}>Ask MIΛ <Brain size={14}/></button></div>
               </article>
               <article className="dashboard-shortcut-card ss-motion-tilt">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><BookOpen size={19}/></span><span className="dashboard-shortcut-index">02</span></div>
@@ -1773,7 +1801,7 @@ export default function App() {
         {page==="Settings"&&<section className="settings-stack"><div className="glass-panel settings-card student-appearance-card"><div className="section-heading"><div><h2>Appearance</h2><p>One shared visual system across Study Space Student and Monitor. Your interface stays consistent on every device.</p></div><Sparkles size={20}/></div><div className="student-appearance-status" role="status"><span className="student-appearance-symbol"><Sparkles size={18}/></span><div><strong>Study Space 3D</strong><small>Midnight Navy · dimensional surfaces · shared Monitor design</small></div><span className="student-appearance-active"><i/> ACTIVE</span></div></div><div className="glass-panel settings-card"><div className="section-heading"><div><h2>Privacy and browser storage</h2><p>Review or change the privacy choices saved on this device.</p></div><ShieldCheck size={20}/></div><div className="setting-row"><div><strong>Privacy choices</strong><span>Essential storage is always on. Optional choices are saved locally and can be changed here.</span></div><button type="button" className="secondary-button" onClick={()=>window.dispatchEvent(new CustomEvent("studyspace:open-privacy-choices"))}>Review privacy choices <ChevronRight size={15}/></button></div></div><div className="glass-panel settings-card"><div className="section-heading"><div><h2>My profile</h2><p>Manage your name preference, school details, subjects and profile picture.</p></div><UserRound size={20}/></div><div className="setting-row"><div><strong>Profile and academic details</strong><span>Some account identity and guardian details remain protected.</span></div><button type="button" className="secondary-button" onClick={()=>navigateToPage("My profile")}>Open my profile <ChevronRight size={15}/></button></div></div><StudentAccountSecurity/><div className="glass-panel settings-card"><div className="setting-row"><div><strong>Weekly study goal</strong><span>Used to calculate your progress indicator.</span></div><label className="goal-input"><input type="number" min="1" max="168" value={goal} onChange={e=>{const n=Math.max(1,Math.min(168,Number(e.target.value)||1));setGoal(n);try{localStorage.setItem(studentStorageKey("studyspace-weekly-goal"),String(n));localStorage.setItem(studentStorageKey("studyspace-weekly-goal-updated-at"),new Date().toISOString());}catch{/* Goal still works for this session. */}}}/> hours</label></div></div>
           <StudyReminders preferredDays={profile.preferredDays} showSettings={true} userId={cloudUserId}/>
           <div className="glass-panel settings-card student-notifications-settings"><div className="section-heading"><div><h2>Notifications</h2><p>Recent messages, friend requests and learning updates.</p></div><Suspense fallback={<span className="notification-loading" role="status">Loading notifications…</span>}><StudentNotificationCenter onNavigate={destination=>navigateToPage(destination as Page)}/></Suspense></div></div><NotificationPreferencesPanel/>
-          <OfflineReadinessCard />
+          <OfflineReadinessCard userId={cloudUserId} displayName={profile?.preferredName || cloudUserName} theme={theme} />
           <OfflineContentManager />
           <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Cloud synchronisation</h2><p>Keep your planner consistent across devices. Offline changes are queued on this device and uploaded when your connection returns.</p></div><Cloud size={20}/></div><div className="setting-row"><div><strong>{syncStatus==="synced"?"Connected and synchronised":syncStatus==="syncing"?"Synchronising your workspace":syncStatus==="offline"?"Offline · safe to keep studying":syncStatus==="error"?"Synchronisation needs attention":"Checking your connection"}</strong><span>{syncMessage || "Studyspace is checking your student account and available cloud records."}{lastSyncAt ? " Last successful sync: " + new Date(lastSyncAt).toLocaleString() + "." : ""}</span></div><button className="secondary-button" onClick={()=>setSyncRequested(value=>value+1)} disabled={syncStatus==="syncing" || !navigator.onLine}><RefreshCw size={15}/>{syncStatus==="syncing"?"Syncing…":"Sync now"}</button></div></div>
           <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Backup &amp; restore</h2><p>Keep a copy before changing devices or clearing site data.</p></div><Download size={20}/></div><div className="setting-row"><div><strong>Export backup</strong><span>Downloads your profile, subjects, tasks, study sessions, calendar periods and personal events as a JSON file.</span></div><button className="secondary-button" onClick={()=>void exportData()}><Download size={15}/> Export data</button></div><div className="setting-row"><div><strong>Restore backup</strong><span>Replaces local data with a valid Studyspace backup file.</span></div><label className="secondary-button upload-button"><Upload size={15}/> Choose file<input type="file" accept="application/json,.json" onChange={importData}/></label></div>{importMessage&&<p className="inline-message" role="status">{importMessage}</p>}</div>
@@ -1877,7 +1905,8 @@ export default function App() {
     </div>}
     {profile && cloudUserId && profileProgressReady && !profileSetupPromptOpen && !expiredAccess && !accessLoading && !accessStatusError && termsAccepted === true && !adminAccountDetected && !googleRegistrationRequired && page !== "MIΛ" && <Suspense fallback={null}><AcademicProgressionPrompt key={cloudUserId} profile={profile} subjects={subjects} learnerId={cloudUserId} onProfileUpdated={next => { setProfile(next); setSyncRequested(value => value + 1); }} onReviewSubjects={() => navigateToPage("Subjects")} /></Suspense>}
     <AccessPromotionNotice ownerId={cloudUserId} theme={theme} visible={Boolean(isJanuaryAccessPromotionActive() && cloudUserId && profileProgressReady && !expiredAccess && !accessLoading && !accessStatusError && termsAccepted === true && !adminAccountDetected && !googleRegistrationRequired && !profileSetupPromptOpen)}/>
-  </div>;
+  </div>
+  </OfflineDeviceLock>;
 }
 
 
