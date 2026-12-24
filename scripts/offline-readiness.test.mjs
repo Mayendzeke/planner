@@ -31,7 +31,7 @@ test("offline device unlock uses the built-in platform authenticator and never c
   assert.match(deviceUnlock, /navigator\.credentials\.create/);
   assert.match(deviceUnlock, /navigator\.credentials\.get/);
   assert.match(deviceUnlock, /crypto\.subtle\.verify/);
-  assert.match(deviceUnlock, /private key and screen-lock secret stay with your device/i);
+  assert.match(deviceLock, /private key and screen-lock secret stay with your device/i);
   assert.doesNotMatch(deviceUnlock, /localStorage\.setItem\([^\n]*(password|passcode|pattern|pin)/i);
 });
 
