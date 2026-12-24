@@ -690,3 +690,8 @@
     pointer-events:auto!important;
   }
 }
+
+
+/* The collapsed mobile history rail is absent from layout and accessibility
+   until the learner explicitly opens it. This ID rule outranks legacy rails. */
+#mia-history-drawer[hidden]{display:none!important}
