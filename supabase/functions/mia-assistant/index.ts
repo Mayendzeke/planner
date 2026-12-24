@@ -144,11 +144,13 @@ Deno.serve(async request => {
 
   if (action === "usage_status") return json(200, { success: true, quotaManagedByProvider: true });
 
-  const [subjectsResult, goalResult, memoryResult, assignedResourcesResult] = await Promise.all([
+  const [subjectsResult, goalResult, memoryResult, assignedResourcesResult, attemptsResult] = await Promise.all([
     admin.from("student_subjects").select("name,target_mark").eq("learner_id", learnerId).order("name").limit(30),
     admin.from("student_goals").select("goal_text,target_mark,weekly_hours,preferred_days").eq("learner_id", learnerId).maybeSingle(),
     admin.from("mia_learning_memory").select("strengths,difficulties,goals,recent_topics,explanation_preference").eq("learner_id", learnerId).maybeSingle(),
     admin.from("resource_assignments").select("resource_id,assigned_at").eq("learner_id", learnerId).order("assigned_at", { ascending: false }).limit(12),
+    admin.from("exercise_attempts").select("assignment_id,score,total_points,submitted_at")
+      .eq("learner_id", learnerId).order("submitted_at", { ascending: false }).limit(8),
   ]);
   if (subjectsResult.error || goalResult.error || memoryResult.error) return json(503, { error: "MIΛ could not load your learning profile. Try again later." });
   const subjects = (subjectsResult.data ?? []).map(x => ({ name: x.name, target: x.target_mark })).slice(0, 30);
@@ -164,11 +166,7 @@ Deno.serve(async request => {
   // Only task names, subject labels and score percentages are sent; raw answers are not.
   let recentAssessmentContext: string[] = [];
   try {
-    const { data: attempts } = await admin.from("exercise_attempts")
-      .select("assignment_id,score,total_points,submitted_at")
-      .eq("learner_id", learnerId)
-      .order("submitted_at", { ascending: false })
-      .limit(8);
+    const attempts = attemptsResult.data;
     const assignmentIds = [...new Set((attempts ?? []).map((item: any) => item.assignment_id).filter(Boolean))];
     if (assignmentIds.length) {
       const { data: assignments } = await admin.from("exercise_assignments")
@@ -402,13 +400,12 @@ Deno.serve(async request => {
   let reply = "";
   const generationStartedAt = Date.now();
   try {
-    generated = await generateWithFallback(messages, { maxTokens: action === "chat" ? 2800 : 2400, jsonMode: true, requiredJsonKeys: ["reply"] });
+    generated = await generateWithFallback(messages, { maxTokens: action === "chat" ? 2000 : 2400, jsonMode: true, requiredJsonKeys: ["reply"] });
     result = parseModelResponse(generated.text);
     if (!result.reply?.trim()) throw new Error("The AI providers returned no readable educational answer.");
     result.reply = String(result.reply).trim();
     if (result.reply.length > 9000) throw new Error("MIΛ generated an unusually long response. Ask for a narrower explanation so it can return a complete answer.");
     reply = result.reply;
-    await recordProviderEvent(generationStartedAt, generated);
   } catch (error) {
     await recordProviderEvent(generationStartedAt, undefined, error);
     await admin.from("ai_generation_usage").delete().eq("id", usage.data.id).eq("actor_id", learnerId);
@@ -420,33 +417,42 @@ Deno.serve(async request => {
     return json(status, { error: "MIΛ could not complete this answer using its available AI providers. " + detail.slice(0, 400) + " Your failed attempt was not charged against the daily allowance. Please retry shortly." });
   }
 
-  let memoryUpdated = false;
-  if (result.memory && typeof result.memory === "object") {
-    const nextMemory = {
-      strengths: cleanList(result.memory.strengths),
-      difficulties: cleanList(result.memory.difficulties),
-      goals: cleanList(result.memory.goals),
-      recent_topics: cleanList(result.memory.recent_topics, 10),
-      explanation_preference: typeof result.memory.explanation_preference === "string" ? result.memory.explanation_preference.slice(0, 160) : "",
-      updated_at: new Date().toISOString(),
-    };
-    const { error: memoryError } = await admin.from("mia_learning_memory").upsert({ learner_id: learnerId, ...nextMemory }, { onConflict: "learner_id" });
-    memoryUpdated = !memoryError;
-  }
+  const memoryUpdate = result.memory && typeof result.memory === "object"
+    ? (async () => {
+        const nextMemory = {
+          strengths: cleanList(result.memory.strengths),
+          difficulties: cleanList(result.memory.difficulties),
+          goals: cleanList(result.memory.goals),
+          recent_topics: cleanList(result.memory.recent_topics, 10),
+          explanation_preference: typeof result.memory.explanation_preference === "string" ? result.memory.explanation_preference.slice(0, 160) : "",
+          updated_at: new Date().toISOString(),
+        };
+        const { error: memoryError } = await admin.from("mia_learning_memory").upsert({ learner_id: learnerId, ...nextMemory }, { onConflict: "learner_id" });
+        return !memoryError;
+      })()
+    : Promise.resolve(false);
+  const [memoryUpdated] = await Promise.all([
+    memoryUpdate,
+    recordProviderEvent(generationStartedAt, generated),
+  ]);
 
-  if (action === "chat") {
-    await admin.from("mia_messages").insert([
-      { conversation_id: conversationId, learner_id: learnerId, role: "user", content: message },
-      { conversation_id: conversationId, learner_id: learnerId, role: "assistant", content: reply },
-    ]);
-  } else {
-    await admin.from("mia_messages").insert([
-      { conversation_id: conversationId, learner_id: learnerId, role: "user", content: "[Timetable image reviewed]" },
-      { conversation_id: conversationId, learner_id: learnerId, role: "assistant", content: reply },
-    ]);
-  }
-  await admin.from("mia_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId).eq("learner_id", learnerId);
-  await admin.from("ai_generation_usage").update({ output_characters: JSON.stringify(result).length }).eq("id", usage.data.id);
+  const savedMessages = action === "chat"
+    ? [
+        { conversation_id: conversationId, learner_id: learnerId, role: "user", content: message },
+        { conversation_id: conversationId, learner_id: learnerId, role: "assistant", content: reply },
+      ]
+    : [
+        { conversation_id: conversationId, learner_id: learnerId, role: "user", content: "[Timetable image reviewed]" },
+        { conversation_id: conversationId, learner_id: learnerId, role: "assistant", content: reply },
+      ];
+  await Promise.all([
+    admin.from("mia_messages").insert(savedMessages),
+    admin.from("mia_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId).eq("learner_id", learnerId),
+    admin.from("ai_generation_usage").update({
+      output_characters: generated.text.length,
+      provider: "cloudflare-workers-ai",
+    }).eq("id", usage.data.id).eq("actor_id", learnerId),
+  ]);
   // Keep recent raw chat bounded; structured learning memory persists separately.
   const { data: olderMessages } = await admin.from("mia_messages").select("id")
     .eq("conversation_id", conversationId).eq("learner_id", learnerId)
@@ -462,10 +468,5 @@ Deno.serve(async request => {
       && x.ends_at > x.starts_at && typeof x.title === "string")
       .map((x: any) => ({ day_of_week: x.day_of_week, subject_name: String(x.subject_name ?? "").slice(0,100), title: x.title.slice(0,120), starts_at: x.starts_at, ends_at: x.ends_at, location: String(x.location ?? "").slice(0,120), notes: String(x.notes ?? "").slice(0,300) }))
     : [];
-  const { error: usageUpdateError } = await admin.from("ai_generation_usage").update({
-    output_characters: generated.text.length,
-    provider: "cloudflare-workers-ai",
-  }).eq("id", usage.data.id).eq("actor_id", learnerId);
-  if (usageUpdateError) console.error("[MIΛ] Could not update AI usage metrics:", usageUpdateError.message);
   return json(200, { success: true, conversationId, reply, timetableDraft, sources: action === "chat" ? materialSources : [], memoryUpdated, learningLanguage: siswatiActivity ? "SiSwati" : "learner_language" });
 });

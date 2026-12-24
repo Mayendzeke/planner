@@ -4,19 +4,16 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
-test("Student splash keeps its fog background and raises the real purple rounded-square logo before drawing the cap", () => {
+test("Student splash preserves the original fog background and pencil-drawn rounded-square logo", () => {
   const css = read("src/styles.css");
-  const refinementAt = css.lastIndexOf("Splash refinement: the rounded logo tile itself");
-  assert.ok(refinementAt >= 0, "the revised single-tile splash sequence must exist");
-  const refinement = css.slice(refinementAt);
-  assert.match(css, /background:radial-gradient\(ellipse at 50% 42%,rgba\(119,100,222/);
-  assert.match(refinement, /\.studyspace-splash-logo-stage::before,[\s\S]*?content:none!important/);
-  assert.match(refinement, /studyspace-logo-colour\{[\s\S]*?animation:studyspace-logo-tile-rise/);
-  assert.match(refinement, /@keyframes studyspace-logo-tile-rise/);
-  assert.match(refinement, /studyspace-logo-cap-top\{[\s\S]*?1\.48s/);
-  assert.match(refinement, /studyspace-logo-cap-base\{[\s\S]*?2\.42s/);
-  assert.match(refinement, /studyspace-logo-cap-tassel\{[\s\S]*?3\.28s/);
-  assert.match(refinement, /prefers-reduced-motion:reduce[\s\S]*?studyspace-logo-cap-top[\s\S]*?stroke-dashoffset:0/);
+  const splash = read("src/components/SplashScreen.tsx");
+  assert.match(css, /\.studyspace-splash\{[^}]*radial-gradient\(ellipse at 50% 42%,rgba\(119,100,222/);
+  assert.match(splash, /<rect className="studyspace-logo-colour" x="0" y="0" width="512" height="512" rx="112"/);
+  assert.match(splash, /className="studyspace-logo-cap-top"/);
+  assert.match(css, /\.studyspace-logo-colour\{opacity:0;animation:studyspace-logo-background-in \.8s ease-out 2\.95s forwards\}/);
+  assert.match(css, /\.studyspace-logo-cap-top\{animation-delay:\.22s\}/);
+  assert.match(css, /@keyframes studyspace-cap-draw/);
+  assert.doesNotMatch(css, /studyspace-splash-plinth-rise|studyspace-logo-tile-rise/);
 });
 
 test("Student offline lock uses platform user verification and verifies the device signature locally", () => {

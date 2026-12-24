@@ -38,7 +38,7 @@ test("MIΛ responses are no longer silently cut to 1,200 or 4,000 characters", (
   assert.ok(!assistant.includes("result.reply = String(result.reply).slice(0, 1200)"));
   assert.ok(!assistant.includes("reply.slice(0, 4000)"));
   assert.ok(!assistant.includes("clean.slice(0, 4000)"));
-  assert.ok(assistant.includes('maxTokens: action === "chat" ? 2800 : 2400'));
+  assert.ok(assistant.includes('maxTokens: action === "chat" ? 2000 : 2400'));
 });
 
 test("MIΛ provider detects token-limited responses and tries the configured backup", () => {
@@ -55,4 +55,13 @@ test("MIΛ coaching uses adaptive explanations, worked reasoning and one check q
   assert.match(assistant, /at most one focused understanding question/);
   assert.match(assistant, /never turn chat into a formal assessment/);
   assert.match(assistant, /Do not append generic questions mechanically/);
+});
+
+
+test("MIΛ overlaps independent academic reads and post-generation persistence", () => {
+  assert.match(assistant, /assignedResourcesResult, attemptsResult\] = await Promise\.all/);
+  assert.match(assistant, /const attempts = attemptsResult\.data/);
+  assert.match(assistant, /recordProviderEvent\(generationStartedAt, generated\)/);
+  assert.match(assistant, /const \[memoryUpdated\] = await Promise\.all\(/);
+  assert.match(assistant, /await Promise\.all\(\[[\s\S]*?admin\.from\("mia_messages"\)\.insert\(savedMessages\)[\s\S]*?admin\.from\("mia_conversations"\)/);
 });
