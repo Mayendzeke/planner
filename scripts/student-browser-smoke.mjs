@@ -972,6 +972,7 @@ async function main() {
         viewportWidth: window.innerWidth,
       };
     });
+    console.log("MIΛ mobile layout diagnostics:", JSON.stringify(mobileMiaLayering));
     assert.match(mobileMiaLayering.shellColumns, /^\d+(\.\d+)?px?$/ , "Mobile MIΛ should use one chat column, not reserve width for an always-visible history rail.");
     assert.equal(mobileMiaLayering.historyPosition, "fixed", "History must be an overlay drawer on mobile.");
     assert.ok(mobileMiaLayering.chatWidth >= mobileMiaLayering.viewportWidth - 30, "The conversation should receive nearly the full mobile width.");
