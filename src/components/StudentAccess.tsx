@@ -302,7 +302,16 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
       <div className="student-access-brand"><span className="student-access-logo"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></span><div><strong>studyspace<span>.</span></strong><small>YOUR LEARNING COMPANION</small></div></div>
       <div className="student-access-icon"><BookOpen size={25}/></div>
       <div className="student-access-heading"><div className="eyebrow"><Sparkles size={14}/> YOUR STUDY SPACE</div><h1>{mode === "signin" ? "Welcome back." : "Join your class."}</h1><p>{mode === "signin" ? "Sign in with your Studyspace Student ID and password." : publicEnrolmentEnabled ? "Create your learner account directly. StudySpace will generate your Student ID after registration." : "Use the Student ID and one-time PIN issued by your administrator, then create your password."}</p></div>
-      <div className="student-access-tabs"><button type="button" className={mode === "signin" ? "active" : ""} onClick={() => {setMode("signin");setError("");setNotice("");}}>Sign in</button><button type="button" className={mode === "enrol" ? "active" : ""} disabled={!enrolmentEnabled} onClick={() => {setMode("enrol");setError("");setNotice("");}}>{!publicEnrolmentEnabled && inviteEnrolmentEnabled ? "Redeem invitation" : "First-time enrolment"}</button></div>
+      <div className="student-access-tabs" aria-label="Choose an account action">
+        <button type="button" className={mode === "signin" ? "active" : ""} aria-pressed={mode === "signin"} onClick={() => {setMode("signin");setError("");setNotice("");}}>
+          <span className="student-access-tab-icon"><LockKeyhole size={17}/></span>
+          <span className="student-access-tab-copy"><strong>Sign in</strong><small>Returning learner</small></span>
+        </button>
+        <button type="button" className={mode === "enrol" ? "active" : ""} aria-pressed={mode === "enrol"} disabled={!enrolmentEnabled} onClick={() => {setMode("enrol");setError("");setNotice("");}}>
+          <span className="student-access-tab-icon"><UserRound size={17}/></span>
+          <span className="student-access-tab-copy"><strong>Enrol</strong><small>{!enrolmentEnabled ? "Currently unavailable" : !publicEnrolmentEnabled && inviteEnrolmentEnabled ? "Invitation PIN required" : "New learner account"}</small></span>
+        </button>
+      </div>
       {mode === "enrol" && publicEnrolmentEnabled && <div className="student-access-notice" role="status"><ShieldCheck size={17}/><p><strong>No invitation or Student ID is needed.</strong><br/>StudySpace will generate a unique Student ID for you after registration. Save it carefully; you will use it with your password whenever you sign in.</p></div>}
       {!enrolmentEnabled && <div className="student-access-notice" role="status"><ShieldCheck size={17}/><p>New learner enrolment is temporarily unavailable. Existing learners can continue to sign in.</p></div>}{!publicEnrolmentEnabled && inviteEnrolmentEnabled && <div className="student-access-notice" role="status"><ShieldCheck size={17}/><p><strong>Private invitation only.</strong><br/>Public self-registration is off. Only learners with a valid, single-use Student ID and PIN issued by the StudySpace administrator can create an account.</p></div>}
       <form className="student-access-form" onSubmit={submit}>

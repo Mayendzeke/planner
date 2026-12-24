@@ -54,3 +54,27 @@ test("MIΛ composer remains docked below the only transcript scroller and adapts
   assert.match(css, /@media\(max-width:420px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test("mobile MIΛ history drawer is hidden in the DOM until the learner opens it", () => {
+  assert.match(chat, /const hideMobileHistoryDrawer = !isFloating && historyCollapsed/);
+  assert.match(chat, /id="mia-history-drawer"[^>]*hidden=\{hideMobileHistoryDrawer\}/);
+  assert.match(css, /#mia-history-drawer\[hidden\]\{display:none!important\}/);
+});
+
+
+test("mobile MIΛ history drawer explicitly renders above legacy embedded display rules when opened", () => {
+  assert.match(css, /@media\(max-width:760px\)\{[\s\S]*?#mia-history-drawer:not\(\[hidden\]\)\{[\s\S]*?display:flex!important;[\s\S]*?visibility:visible!important;[\s\S]*?pointer-events:auto!important;/);
+});
+
+
+test("opened mobile MIΛ history uses its own vertical scroll surface", () => {
+  assert.match(css, /#mia-history-drawer:not\(\[hidden\]\) \.mia-history-list\{[\s\S]*?flex-direction:column!important;[\s\S]*?overflow-y:auto!important/);
+  assert.match(css, /#mia-history-drawer:not\(\[hidden\]\) \.mia-history-item\{[\s\S]*?flex:0 0 auto!important;[\s\S]*?width:100%!important/);
+});
+
+
+test("mobile MIΛ resets the desktop fixed positioning and uses the available viewport width", () => {
+  assert.match(css, /body \.app-shell\.app-shell-mia>main\.main-area\.main-area-mia\{[\s\S]*?position:relative!important;[\s\S]*?inset:auto!important;[\s\S]*?width:100vw!important;[\s\S]*?padding:0!important/);
+  assert.match(css, /\.app-shell-mia \.mia-chat-main\{[\s\S]*?width:100%!important/);
+});

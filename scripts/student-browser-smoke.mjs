@@ -722,7 +722,18 @@ async function main() {
         await page.getByRole("button", { name: "Show conversation history" }).click();
         await page.locator(".mia-history-drawer").waitFor({ state: "visible" });
         assert.equal(await page.locator(".mia-history-scrim").isVisible(), true, "Opening history should provide a dismissible drawer scrim.");
-        await page.locator(".mia-history-scrim").click({ position: { x: 330, y: 420 } });
+        const mobileScrollSurfaces = await page.evaluate(() => ({
+      root: getComputedStyle(document.documentElement).overflowY,
+      main: getComputedStyle(document.querySelector(".main-area-mia")).overflowY,
+      page: getComputedStyle(document.querySelector(".main-area-mia .page-content")).overflowY,
+      transcript: getComputedStyle(document.querySelector(".mia-messages")).overflowY,
+      history: getComputedStyle(document.querySelector(".mia-history-list")).overflowY,
+    }));
+    assert.equal(mobileScrollSurfaces.main, "hidden", "The MIΛ outer workspace must not have vertical scrolling.");
+    assert.equal(mobileScrollSurfaces.page, "hidden", "The MIΛ page wrapper must not have vertical scrolling.");
+    assert.equal(mobileScrollSurfaces.transcript, "auto", "The conversation transcript is the vertical scroll surface.");
+    assert.equal(mobileScrollSurfaces.history, "auto", "The conversation list must scroll vertically inside its drawer.");
+    await page.locator(".mia-history-scrim").click({ position: { x: 330, y: 420 } });
         await page.locator(".mia-history-drawer").waitFor({ state: "hidden" });
         assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), "MIΛ should fit the visible mobile viewport without an outer page scrollbar.");
         await page.getByRole("button", { name: "More", exact: true }).click();
@@ -916,17 +927,7 @@ async function main() {
     assert.equal(await page.locator(".mia-header-context strong").innerText(), "Your learning space", "MIΛ should open a fresh chat by default.");
     assert.equal(await page.locator(".mia-message-row.is-user").count(), 0, "MIΛ must not restore the previous transcript automatically.");
     assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), "The MIΛ page must not scroll as a whole on mobile.");
-    const mobileScrollSurfaces = await page.evaluate(() => ({
-      root: getComputedStyle(document.documentElement).overflowY,
-      main: getComputedStyle(document.querySelector(".main-area-mia")).overflowY,
-      page: getComputedStyle(document.querySelector(".main-area-mia .page-content")).overflowY,
-      transcript: getComputedStyle(document.querySelector(".mia-messages")).overflowY,
-      history: getComputedStyle(document.querySelector(".mia-history-list")).overflowY,
-    }));
-    assert.equal(mobileScrollSurfaces.main, "hidden", "The MIΛ outer workspace must not have vertical scrolling.");
-    assert.equal(mobileScrollSurfaces.page, "hidden", "The MIΛ page wrapper must not have vertical scrolling.");
-    assert.equal(mobileScrollSurfaces.transcript, "auto", "The conversation transcript is the vertical scroll surface.");
-    assert.equal(mobileScrollSurfaces.history, "auto", "The conversation list must scroll vertically inside its drawer.");
+
     // Every visit to MIΛ starts on a fresh chat. Older conversations remain
     // in the history rail and are restored only when the learner selects one.
     await page.locator(".mia-start-hero").waitFor({ state: "visible" });
@@ -960,17 +961,61 @@ async function main() {
       "The learner's selected teaching mode should persist locally between fresh chats.",
     );
     const mobileMiaLayering = await page.evaluate(() => {
+      const inspect = element => {
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+          left: Math.round(rect.left * 100) / 100,
+          right: Math.round(rect.right * 100) / 100,
+          width: Math.round(rect.width * 100) / 100,
+          position: style.position,
+          display: style.display,
+          cssWidth: style.width,
+          maxWidth: style.maxWidth,
+          minWidth: style.minWidth,
+          leftRule: style.left,
+          rightRule: style.right,
+          marginLeft: style.marginLeft,
+          marginRight: style.marginRight,
+          paddingLeft: style.paddingLeft,
+          paddingRight: style.paddingRight,
+          boxSizing: style.boxSizing,
+          gridTemplateColumns: style.gridTemplateColumns,
+        };
+      };
       const shell = document.querySelector(".mia-studio-shell");
       const history = document.querySelector(".mia-history-drawer");
       const chat = document.querySelector(".mia-chat-main");
-      const chatRect = chat?.getBoundingClientRect();
+      const main = document.querySelector(".app-shell-mia > .main-area.main-area-mia");
+      const page = main?.querySelector(":scope > .page-content");
       return {
         shellColumns: getComputedStyle(shell).gridTemplateColumns,
         historyPosition: getComputedStyle(history).position,
-        chatWidth: chatRect?.width ?? 0,
+        chatWidth: chat?.getBoundingClientRect().width ?? 0,
         viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.clientWidth,
+        body: inspect(document.body),
+        appShell: inspect(document.querySelector(".app-shell")),
+        miaRoot: inspect(document.querySelector(".app-shell-mia")),
+        mainArea: inspect(main),
+        pageContent: inspect(page),
+        miaShell: inspect(shell),
+        chat: inspect(chat),
+        ancestors: (() => {
+          const result = [];
+          let node = chat;
+          for (let i = 0; node && i < 8; i++, node = node.parentElement) {
+            result.push({ tag: node.tagName, className: node.className?.toString?.() ?? "", ...inspect(node) });
+          }
+          return result;
+        })(),
       };
     });
+    console.log("MIΛ mobile layout diagnostics:", JSON.stringify(mobileMiaLayering));
+    const miaDiagnosticRoot = "artifacts/mia-responsive";
+    await mkdir(miaDiagnosticRoot, { recursive: true });
+    await page.screenshot({ path: `${miaDiagnosticRoot}/student-mia-mobile-debug.png`, fullPage: false, animations: "disabled" });
     assert.match(mobileMiaLayering.shellColumns, /^\d+(\.\d+)?px?$/ , "Mobile MIΛ should use one chat column, not reserve width for an always-visible history rail.");
     assert.equal(mobileMiaLayering.historyPosition, "fixed", "History must be an overlay drawer on mobile.");
     assert.ok(mobileMiaLayering.chatWidth >= mobileMiaLayering.viewportWidth - 30, "The conversation should receive nearly the full mobile width.");

@@ -84,3 +84,39 @@ test("withTimeout rejects stalled work with the readable recovery message", asyn
     error => error instanceof Error && error.message === "The sign-in check timed out.",
   );
 });
+
+
+test("Student sign-in and enrolment are separate, individually labelled 3D actions", () => {
+  assert.match(access, /className="student-access-tabs" aria-label="Choose an account action"/);
+  assert.match(access, /<strong>Sign in<\/strong><small>Returning learner<\/small>/);
+  assert.match(access, /<strong>Enrol<\/strong>/);
+  assert.match(access, /aria-pressed=\{mode === "signin"\}/);
+  assert.match(access, /aria-pressed=\{mode === "enrol"\}/);
+  const authCss = read("src/auth-experience.css");
+  assert.match(authCss, /\.student-access-tabs\{[\s\S]*?gap:12px;[\s\S]*?background:transparent/);
+  assert.match(authCss, /\.student-access-tabs button\.active\{[\s\S]*?linear-gradient\(145deg,#927DF5/);
+  assert.match(authCss, /\.student-access-tab-icon/);
+  assert.match(authCss, /\.student-access-tab-copy/);
+});
+
+test("the official graduation-cap splash has a raised 3D platform and glass surface", () => {
+  const splash = read("src/components/SplashScreen.tsx");
+  const splashCss = read("src/styles.css");
+  assert.match(splash, /className="studyspace-splash-logo"/);
+  assert.match(splash, /className="studyspace-splash-logo-stage"/);
+  assert.match(splashCss, /\.studyspace-splash-content\{[\s\S]*?backdrop-filter:blur\(18px\)/);
+  assert.match(splashCss, /\.studyspace-splash-logo-stage::before\{[\s\S]*?rotateX\(52deg\)/);
+});
+
+
+test("the splash raises its 3D plinth before drawing the cap and fills the logo only after the sketch", () => {
+  const splash = read("src/components/SplashScreen.tsx");
+  const splashCss = read("src/styles.css");
+  assert.match(splash, /className="studyspace-splash-logo-stage"/);
+  assert.match(splashCss, /studyspace-splash-plinth-rise/);
+  assert.match(splashCss, /studyspace-logo-cap-top\{animation-delay:1\.2s!important\}/);
+  assert.match(splashCss, /studyspace-logo-cap-tassel\{animation-delay:3\.12s!important\}/);
+  assert.match(splashCss, /studyspace-logo-colour\{animation-delay:4s!important\}/);
+  assert.match(splashCss, /view-transition-name:\s*studyspace-logo-flight/);
+  assert.match(splashCss, /prefers-reduced-motion:reduce[\s\S]*?studyspace-splash-logo-stage::before/);
+});
