@@ -54,3 +54,9 @@ test("MIΛ composer remains docked below the only transcript scroller and adapts
   assert.match(css, /@media\(max-width:420px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test("mobile MIΛ history visibility wins over the legacy embedded sidebar selectors", () => {
+  assert.match(css, /\.app-shell-mia > \.main-area\.main-area-mia > \.page-content > \.mia-studio-shell\.mia-history-collapsed > \.mia-history-drawer\{[\s\S]*?display:flex!important;[\s\S]*?visibility:hidden!important;[\s\S]*?pointer-events:none!important;/);
+  assert.match(css, /\.app-shell-mia > \.main-area\.main-area-mia > \.page-content > \.mia-studio-shell:not\(\.mia-history-collapsed\) > \.mia-history-drawer\{[\s\S]*?display:flex!important;[\s\S]*?visibility:visible!important;[\s\S]*?pointer-events:auto!important;/);
+});
