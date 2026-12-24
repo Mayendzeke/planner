@@ -110,6 +110,6 @@ export default function OfflineReadinessCard({ userId, displayName, theme }: Pro
         <small>{item.status === "available" ? <><CheckCircle2 size={13} aria-hidden="true"/> Available</> : item.status === "unavailable" ? <><AlertCircle size={13} aria-hidden="true"/> Not cached</> : item.status === "loading" ? <><RefreshCw size={13} aria-hidden="true"/> Checking</> : <><LoaderCircle size={13} aria-hidden="true"/> Not checked</>}</small>
       </li>)}
     </ul>
-    <p className="offline-readiness-note">This prepares offline-capable app code, including document readers and practice tools. It does not download books, teacher files or assessment content; save those separately in the Reading Library or Study Materials. MIΛ and AI-dependent features are intentionally not included. Live classes, cloud sync, new downloads, server marking, messages, publishing and account/payment changes still need a connection.</p>
+    <p className="offline-readiness-note">This prepares offline-capable app code, including document readers and practice tools. It does not download books, teacher files or assessment content; save those separately in the Reading Library or Study Materials. MIΛ and AI-dependent features are intentionally not included. Cloud sync and new downloads still require internet access; live classes, server marking, messages, publishing and account/payment changes also need a connection.</p>
   </section>;
 }
