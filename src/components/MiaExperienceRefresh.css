@@ -722,3 +722,35 @@
     overflow:hidden!important;
   }
 }
+
+
+/* The open mobile history drawer is a vertical conversation list, not the
+   old horizontal history strip that remains in the legacy viewport sheet. */
+@media(max-width:760px){
+  #mia-history-drawer:not([hidden]) .mia-history-list{
+    display:flex!important;
+    flex:1 1 auto!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    min-width:0!important;
+    min-height:0!important;
+    width:100%!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    padding:4px 2px 12px!important;
+    gap:5px!important;
+    scrollbar-width:thin!important;
+    scrollbar-color:#354A68 transparent!important;
+  }
+  #mia-history-drawer:not([hidden]) .mia-history-item{
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    min-height:48px!important;
+    scroll-snap-align:none!important;
+  }
+}
