@@ -231,6 +231,18 @@ async function main() {
     });
 
     const page = await context.newPage();
+    const deviceCdp = await context.newCDPSession(page);
+    await deviceCdp.send("WebAuthn.enable");
+    await deviceCdp.send("WebAuthn.addVirtualAuthenticator", {
+      options: {
+        protocol: "ctap2",
+        transport: "internal",
+        hasResidentKey: false,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
+    });
     const pageErrors = [];
     const reactSuspenseErrors = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -630,12 +642,26 @@ async function main() {
         const gameCardCount = await page.locator(".gm-card").count();
         assert.equal(gameCardCount, 14, "Games should render all 14 catalogue entries.");
 
-        // The new Games Hub makes every game a single launch card. Practice is
-        // local-first, so the same launch path must work while the browser is offline.
+        // Enrol a test-only platform credential online, then require it to unlock
+        // the app when the following local-first game checks run offline.
+        await sidebar.getByRole("button", { name: "Settings", exact: true }).click();
+        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Settings");
+        const deviceSetup = page.locator(".offline-device-setup");
+        await deviceSetup.getByRole("button", { name: /Enable device unlock/ }).click();
+        await deviceSetup.locator(".offline-device-enabled").waitFor({ state: "visible", timeout: 8_000 });
+
+        await sidebar.getByRole("button", { name: "Games", exact: true }).click();
+        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Games");
+        await page.waitForFunction(() => document.querySelectorAll(".gm-card").length === 14, null, { timeout: 15_000 });
+
         await page.evaluate(() => {
           Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
           window.dispatchEvent(new Event("offline"));
         });
+        await page.locator(".offline-device-lock").waitFor({ state: "visible" });
+        await page.getByRole("button", { name: "Unlock with device screen lock" }).click();
+        await page.locator(".offline-device-lock").waitFor({ state: "detached", timeout: 8_000 });
+
         await page.getByRole("button", { name: /The Rescue\./ }).click();
         await page.getByRole("heading", { name: "The Rescue", exact: true }).waitFor({ state: "visible" });
         await page.getByText("Practice mode · no XP").waitFor({ state: "visible" });
