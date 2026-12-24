@@ -107,3 +107,16 @@ test("the official graduation-cap splash has a raised 3D platform and glass surf
   assert.match(splashCss, /\.studyspace-splash-content\{[\s\S]*?backdrop-filter:blur\(18px\)/);
   assert.match(splashCss, /\.studyspace-splash-logo-stage::before\{[\s\S]*?rotateX\(52deg\)/);
 });
+
+
+test("the splash raises its 3D plinth before drawing the cap and fills the logo only after the sketch", () => {
+  const splash = read("src/components/SplashScreen.tsx");
+  const splashCss = read("src/styles.css");
+  assert.match(splash, /className="studyspace-splash-logo-stage"/);
+  assert.match(splashCss, /studyspace-splash-plinth-rise/);
+  assert.match(splashCss, /studyspace-logo-cap-top\{animation-delay:1\.2s!important\}/);
+  assert.match(splashCss, /studyspace-logo-cap-tassel\{animation-delay:3\.12s!important\}/);
+  assert.match(splashCss, /studyspace-logo-colour\{animation-delay:4s!important\}/);
+  assert.match(splashCss, /view-transition-name:\s*studyspace-logo-flight/);
+  assert.match(splashCss, /prefers-reduced-motion:reduce[\s\S]*?studyspace-splash-logo-stage::before/);
+});
