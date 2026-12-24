@@ -21,7 +21,8 @@ test("focus mode refreshes on realtime changes and reconnect while retaining a k
 });
 
 test("games and social rewards are disabled during a live lesson and the learner is returned to Today's Session", () => {
-  assert.match(app, /disabled=\{focusRestricted\}/);
+  assert.match(app, /disabled=\{focusRestricted \|\| miaUnavailable\}/);
+  assert.match(app, /miaUnavailable = name === "MIΛ" && !isOnline/);
   assert.match(app, /navigateToPage\("Today's Session"\)/);
   assert.match(app, /Focus mode is active/);
 });
