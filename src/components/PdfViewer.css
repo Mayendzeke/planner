@@ -392,6 +392,8 @@
   top: 0;
   left: 0;
   touch-action: none;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 .pdf-native-fallback {
@@ -622,5 +624,59 @@
     scroll-behavior: auto !important;
     transition: none !important;
     animation: none !important;
+  }
+}
+
+
+/* Compact desktop windows and tablet reader layout.
+   Wrap controls instead of introducing nested horizontal scroll tracks over the page. */
+@media (max-width: 900px) {
+  .pdf-reader-toolbar-row {
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    overflow: visible !important;
+  }
+  .pdf-reader-page-controls {
+    flex: 0 0 auto !important;
+  }
+  .pdf-reader-zoom {
+    flex: 1 1 300px !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    margin-left: 0 !important;
+    overflow: visible !important;
+  }
+  .pdf-reader-save {
+    flex: 1 1 100% !important;
+    justify-content: flex-end !important;
+    flex-wrap: wrap !important;
+    margin-left: 0 !important;
+  }
+  .pdf-reader-zoom button[aria-label="Retry page rendering"] span,
+  .pdf-reader-zoom button[aria-label="Use browser PDF view"] span,
+  .pdf-reader-save button span {
+    display: none !important;
+  }
+  .pdf-reader-tools {
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    align-items: center !important;
+  }
+  .pdf-reader-tools > button {
+    flex: 0 0 auto !important;
+  }
+  .pdf-reader-search {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 2px 0 0 !important;
+  }
+  .pdf-reader-toolbar-row::-webkit-scrollbar,
+  .pdf-reader-tools::-webkit-scrollbar {
+    display: none !important;
   }
 }

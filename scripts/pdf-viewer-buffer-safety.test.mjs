@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("../src/components/PdfViewer.tsx", import.meta.url), "utf8");
+const globalStyles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+const readerStyles = readFileSync(new URL("../src/components/PdfViewer.css", import.meta.url), "utf8");
 const preview = readFileSync(new URL("../src/lib/studyMaterialPreview.ts", import.meta.url), "utf8");
 const runtime = readFileSync(new URL("../src/lib/pdfjsRuntime.ts", import.meta.url), "utf8");
 const vite = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
@@ -54,4 +56,17 @@ assert.match(source, /studyspace:pdf-bookmarks:/);
 assert.match(source, /aria-label=\{bookmarkedPages\.includes\(page\)\?"Remove page bookmark":"Bookmark this page"\}/);
 assert.match(source, /const scaleX = canvas\.width \/ Math\.max\(1, width\)/);
 
-console.log("PDF worker installation, offline precache, load recovery, bounded canvas and annotation contracts passed.");
+
+/* The annotation canvas is layered over the PDF canvas. It must stay transparent:
+   applying the generic white PDF canvas background to it hides every document page. */
+assert.ok(globalStyles.includes(".pdf-viewer-stage canvas:not(.pdf-annotation-layer)"));
+assert.ok(globalStyles.includes(".pdf-page-shell>canvas:not(.pdf-annotation-layer)"));
+assert.ok(globalStyles.includes(".pdf-page-shell .pdf-annotation-layer{position:absolute;z-index:2;left:0;top:0;touch-action:none;background:transparent!important;box-shadow:none!important}"));
+assert.ok(readerStyles.includes(".pdf-page-shell .pdf-annotation-layer {"));
+assert.ok(readerStyles.includes("background: transparent !important;"));
+assert.ok(readerStyles.includes("box-shadow: none !important;"));
+assert.ok(readerStyles.includes("flex-wrap: wrap !important;"));
+assert.ok(readerStyles.includes("overflow: visible !important;"));
+assert.ok(readerStyles.includes("flex: 1 1 100% !important;"));
+
+console.log("PDF worker installation, annotation transparency, responsive reader layout, offline precache and canvas safety contracts passed.");
