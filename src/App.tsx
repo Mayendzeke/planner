@@ -216,12 +216,18 @@ export default function App() {
   const [messageInitialContactId, setMessageInitialContactId] = useState<string | undefined>(undefined);
   const [miaResourceStart, setMiaResourceStart] = useState<{ file: File | null; prompt: string } | null>(null);
   const startMiaWithResource = useCallback((file: File, prompt: string) => {
-    if (!isOnline) return;
+    if (!isOnline) {
+      setError("MIΛ and AI-assisted tools need an internet connection. Your downloaded learning materials and local study tools remain available offline.");
+      return;
+    }
     setMiaResourceStart({ file, prompt });
     navigateToPage("MIΛ");
   }, [isOnline, navigateToPage]);
   const startMiaWithPrompt = useCallback((prompt: string) => {
-    if (!isOnline) return;
+    if (!isOnline) {
+      setError("MIΛ and AI-assisted tools need an internet connection. Your downloaded learning materials and local study tools remain available offline.");
+      return;
+    }
     setMiaResourceStart({ file: null, prompt });
     navigateToPage("MIΛ");
   }, [isOnline, navigateToPage]);
