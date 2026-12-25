@@ -4,22 +4,18 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
-test("Student splash uses one rising logo shape followed by the cap, name greeting and daily quote",()=>{
+test("Student splash shows one quiet logo composition, a named greeting and the daily quote",()=>{
   const css=read("src/styles.css");
+  const splashCss=css.slice(css.lastIndexOf("/* One calm entrance"));
   const splash=read("src/components/SplashScreen.tsx");
-  assert.ok(css.includes("radial-gradient(ellipse at 50% 42%,rgba(119,100,222"));
-  assert.match(splash,/<rect className="studyspace-logo-colour" x="0" y="0" width="512" height="512" rx="112"/);
-  assert.match(splash,/studyspace-splash-welcome/);
   assert.match(splash,/displayName/);
-  assert.match(splash,/studyspace-daily-content/);
-  assert.match(css,/studyspace-splash-single-rise/);
-  assert.match(css,/studyspace-splash-single-colour/);
-  assert.ok(css.includes(".studyspace-splash-logo-stage::before,")&&css.includes("content:none !important;"));
-  assert.ok(css.includes(".studyspace-logo-cap-top { animation-duration:.72s !important;"));
+  assert.match(splash,/today\.text/);
+  assert.match(splashCss,/studyspace-splash-composition-in/);
+  assert.ok(splashCss.includes("animation:none !important;"));
+  assert.doesNotMatch(splashCss,/studyspace-splash-single-rise|studyspace-splash-single-colour|animation-delay/);
+  assert.doesNotMatch(splash,/studyspace-splash-wordmark|studyspace-splash-app-name|studyspace-splash-divider|studyspace-splash-tagline|studyspace-splash-progress|studyspace-consortium-credit/);
   assert.match(css,/prefers-reduced-motion:reduce/);
-  assert.doesNotMatch(css,/water-fill|water-filling/i);
 });
-
 test("Student offline lock uses platform user verification and verifies the device signature locally", () => {
   const lock = read("src/lib/offlineDeviceUnlock.ts");
   const ui = read("src/components/OfflineDeviceLock.tsx");
@@ -50,12 +46,9 @@ test("Student offline preparation excludes MIΛ while preparing local learning a
 });
 
 
-test("Student splash shows only the official logo, personalised greeting and daily quote",()=>{
+test("Student splash keeps only the logo, named greeting and daily quote",()=>{
   const splash=read("src/components/SplashScreen.tsx");
-  const css=read("src/styles.css");
   assert.match(splash,/displayName/);
   assert.match(splash,/today\.text/);
   for(const removed of ["studyspace-splash-wordmark","studyspace-splash-app-name","studyspace-splash-divider","studyspace-splash-tagline","studyspace-splash-progress","studyspace-consortium-credit"]) assert.ok(!splash.includes(removed));
-  assert.match(css,/studyspace-splash-single-rise/);
-  assert.match(css,/studyspace-splash-single-colour/);
 });
