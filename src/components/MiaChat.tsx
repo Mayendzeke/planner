@@ -4,6 +4,7 @@ import "./MiaFullscreen.css";
 import "./MiaEmbedded.css";
 import "./MiaViewportPolish.css";
 import "./MiaExperienceRefresh.css";
+import "./MiaReadabilityFinish.css";
 import MiaMessageContent from "./MiaMessageContent";
 import { strFromU8, unzipSync } from "fflate";
 import * as pdfjs from "pdfjs-dist";
