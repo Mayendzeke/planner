@@ -5071,3 +5071,85 @@ textarea:focus-visible {
   .studyspace-splash-welcome,.studyspace-daily-content { opacity:1;transform:none;animation:none !important; }
 }
 
+
+/* The learner footer is a real card, not a browser-default grey button. */
+.app-shell > .sidebar > .sidebar-bottom{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-content:end!important;
+  flex:0 0 auto!important;
+  gap:7px!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:10px 0 0!important;
+  border-top:1px solid var(--border)!important;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--panel-strong) 92%,transparent) 16%)!important;
+}
+.app-shell > .sidebar > .sidebar-bottom > .profile-card-with-id{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  width:100%!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:10px!important;
+  border:1px solid color-mix(in srgb,var(--brand-primary) 22%,var(--border))!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--panel-strong) 95%,var(--brand-primary) 5%),var(--panel-strong))!important;
+  box-shadow:0 8px 18px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.075)!important;
+}
+.app-shell > .sidebar .profile-card-main{
+  -webkit-appearance:none!important;appearance:none!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  flex:1 1 auto!important;width:100%!important;min-width:0!important;min-height:42px!important;
+  gap:10px!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:10px!important;
+  background:transparent!important;background-color:transparent!important;
+  box-shadow:none!important;color:var(--text)!important;
+  font:inherit!important;text-align:left!important;white-space:normal!important;
+  cursor:pointer!important;
+}
+.app-shell > .sidebar .profile-card-main:hover,
+.app-shell > .sidebar .profile-card-main:focus-visible{
+  background:color-mix(in srgb,var(--brand-primary) 7%,transparent)!important;
+}
+.app-shell > .sidebar .profile-card-main:focus-visible{
+  outline:2px solid var(--brand-primary)!important;outline-offset:2px!important;
+}
+.app-shell > .sidebar .profile-card-main .avatar{
+  flex:0 0 40px!important;width:40px!important;height:40px!important;
+  min-width:40px!important;min-height:40px!important;border-radius:12px!important;
+}
+.app-shell > .sidebar .profile-card-main .profile-copy{
+  display:grid!important;flex:1 1 auto!important;gap:4px!important;min-width:0!important;
+}
+.app-shell > .sidebar .profile-card-main .profile-copy strong{
+  color:var(--text)!important;font-size:12px!important;font-weight:800!important;line-height:1.35!important;
+  overflow-wrap:anywhere!important;
+}
+.app-shell > .sidebar .profile-card-main .profile-copy>span{
+  color:var(--muted)!important;font-size:10px!important;line-height:1.4!important;
+  overflow-wrap:anywhere!important;white-space:normal!important;
+}
+.app-shell > .sidebar .profile-card-main .profile-student-number{
+  display:flex!important;align-items:center!important;gap:5px!important;flex-wrap:wrap!important;
+  margin-top:1px!important;font-size:9px!important;
+}
+.app-shell > .sidebar .profile-card-main .profile-student-number strong{
+  color:var(--mint)!important;font-size:10px!important;letter-spacing:.25px!important;
+}
+.app-shell > .sidebar .profile-card-id-copy{
+  display:grid!important;place-items:center!important;flex:0 0 28px!important;
+  width:28px!important;height:28px!important;margin:0!important;
+  border:1px solid var(--border)!important;border-radius:9px!important;
+  background:color-mix(in srgb,var(--panel) 85%,transparent)!important;color:var(--mint)!important;
+}
+.app-shell > .sidebar > .sidebar-bottom > .install-app-link{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  width:100%!important;min-width:0!important;min-height:38px!important;
+  padding:9px 10px!important;border-radius:11px!important;font-size:10px!important;
+}
+.app-shell > .sidebar > .sidebar-bottom > .offline-status{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  min-width:0!important;min-height:29px!important;padding:8px 5px 0!important;
+  border-top:1px solid color-mix(in srgb,var(--border) 75%,transparent)!important;
+  color:var(--muted)!important;font-size:9px!important;line-height:1.35!important;
+}
+
+
