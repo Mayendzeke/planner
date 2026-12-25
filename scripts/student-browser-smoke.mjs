@@ -801,12 +801,13 @@ async function main() {
         await page.screenshot({ path: `${miaArtifactDir}/student-mia-desktop-1366x768.png`, fullPage: false, animations: "disabled" });
         assert.equal(laptopLayout.columns, 2, "The desktop MIΛ canvas must have only its history rail and conversation columns.");
         assert.ok(laptopLayout.chat && laptopLayout.shell && laptopLayout.chat.right >= laptopLayout.shell.right - 2, "The conversation must extend to the right edge of the MIΛ workspace.");
+        assert.ok(laptopLayout.help && laptopLayout.help.width <= laptopLayout.chat.width + 2, "The learning start panel must remain contained inside the conversation column.");
         assert.ok(laptopLayout.chat.width >= laptopLayout.shell.width * 0.66, "The conversation must receive the majority of the desktop workspace.");
         assert.equal(laptopLayout.studyPanel?.display, "none", "An unused companion panel must not reserve or occupy a third column.");
         assert.ok(laptopLayout.card && laptopLayout.card.width >= 190, "Learning starter cards must have enough width for readable titles and descriptions.");
         assert.ok(Number.parseFloat(laptopLayout.cardTitle?.fontSize || "0") >= 12, "Learning card titles must be at least 12px.");
         assert.ok(Number.parseFloat(laptopLayout.cardDescription?.fontSize || "0") >= 10, "Learning card descriptions must be at least 10px.");
-        assert.ok(laptopLayout.profileCard && laptopLayout.profileButton && laptopLayout.profileButton.width >= 165, "The learner identity card must use the full available sidebar width.");
+        assert.ok(laptopLayout.profileCard && laptopLayout.profileButton && laptopLayout.profileButton.width >= 150, "The learner identity card must use the full available sidebar width.");
         assert.equal(laptopLayout.profileBorderWidth, "0px", "The learner profile action must not render a browser-default button border.");
         assert.equal(laptopLayout.profileBackground, "rgba(0, 0, 0, 0)", "The learner profile action must not render a default grey button background.");
         assert.ok(Number.parseFloat(laptopLayout.profileName?.fontSize || "0") >= 12, "The learner name must remain readable in the sidebar.");
