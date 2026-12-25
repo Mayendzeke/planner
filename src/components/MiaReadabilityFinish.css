@@ -30,6 +30,23 @@
   }
 }
 
+/* Medium desktop widths use two cards per row; narrow laptops keep one readable card. */
+@media(min-width:761px) and (max-width:1279px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell:not(.mia-history-collapsed){
+    grid-template-columns:250px minmax(0,1fr)!important;
+  }
+  .app-shell-mia .mia-help-options-grid,
+  .app-shell-mia .mia-additional-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .app-shell-mia .mia-help-option{min-height:104px!important}
+}
+@media(min-width:761px) and (max-width:930px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell:not(.mia-history-collapsed){
+    grid-template-columns:220px minmax(0,1fr)!important;
+  }
+  .app-shell-mia .mia-help-options-grid,
+  .app-shell-mia .mia-additional-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+
 /* Improve the learning start page hierarchy and prevent narrow word wrapping. */
 .app-shell-mia .mia-chat-main>.mia-messages>.mia-help-options{
   width:min(100%,1120px)!important;
@@ -152,7 +169,7 @@
 .app-shell > .sidebar .profile-card-main{
   -webkit-appearance:none!important;appearance:none!important;
   display:flex!important;align-items:center!important;justify-content:flex-start!important;
-  flex:1 1 auto!important;width:100%!important;min-width:0!important;min-height:42px!important;
+  flex:1 1 0%!important;width:auto!important;min-width:0!important;min-height:42px!important;
   gap:10px!important;margin:0!important;padding:0!important;
   border:0!important;border-radius:10px!important;
   background:transparent!important;background-color:transparent!important;
