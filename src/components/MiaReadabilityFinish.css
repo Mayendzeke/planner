@@ -641,3 +641,52 @@
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
+
+
+/* Responsive track corrections: desktop gets an explicitly two-column
+   welcome grid on typical laptop screens; mobile remains a single chat track. */
+@media(min-width:761px) and (max-width:930px){
+  .app-shell-mia .mia-help-options-grid,
+  .app-shell-mia .mia-additional-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
+@media(min-width:931px) and (max-width:1600px){
+  .app-shell-mia .mia-help-options-grid,
+  .app-shell-mia .mia-additional-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+@media(min-width:1601px){
+  .app-shell-mia .mia-help-options-grid,
+  .app-shell-mia .mia-additional-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:760px){
+  .app-shell-mia .mia-studio-shell{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:60px minmax(0,1fr) auto auto auto!important;
+    grid-auto-columns:minmax(0,1fr)!important;
+  }
+  .app-shell-mia .mia-studio-shell>.mia-header{
+    grid-column:1/-1!important;
+    grid-row:1!important;
+  }
+  .app-shell-mia .mia-studio-shell>.mia-chat-main{
+    grid-column:1!important;
+    grid-row:2!important;
+  }
+  .app-shell-mia .mia-studio-shell>.mia-attachment-preview{
+    grid-column:1!important;
+    grid-row:3!important;
+  }
+  .app-shell-mia .mia-studio-shell>.mia-composer{
+    grid-column:1!important;
+    grid-row:4!important;
+  }
+  .app-shell-mia .mia-studio-shell>.mia-footnote{
+    grid-column:1!important;
+    grid-row:5!important;
+  }
+}
