@@ -690,3 +690,105 @@
     grid-row:5!important;
   }
 }
+
+
+/* High-specificity compatibility overrides for the older wide-screen
+   three-track and mobile stacked-history selectors in MiaViewportPolish.css. */
+@media(min-width:761px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-history-collapsed{
+    grid-template-columns:76px minmax(0,1fr)!important;
+    grid-template-rows:66px minmax(0,1fr) auto auto auto!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-history-collapsed > .mia-history-drawer{
+    grid-column:1!important;
+    grid-row:2/6!important;
+    min-width:0!important;
+    width:auto!important;
+    display:flex!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-history-collapsed > .mia-chat-main{
+    grid-column:2!important;
+    grid-row:2!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-history-collapsed > .mia-study-panel{
+    display:none!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-history-collapsed > .mia-attachment-preview{
+    grid-column:2!important;
+    grid-row:3!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-history-collapsed > .mia-composer{
+    grid-column:2!important;
+    grid-row:4!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-history-collapsed > .mia-footnote{
+    grid-column:2!important;
+    grid-row:5!important;
+  }
+}
+
+/* The mobile drawer is an overlay inside MIΛ, not a stacked third row and
+   not a viewport-wide fixed layer over the system navigation. */
+@media(max-width:760px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell{
+    position:relative!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:60px minmax(0,1fr) auto auto auto!important;
+    grid-auto-columns:minmax(0,1fr)!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-chat-main{
+    grid-column:1!important;
+    grid-row:2!important;
+    min-width:0!important;
+    min-height:0!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-history-drawer{
+    position:absolute!important;
+    inset:60px auto 0 0!important;
+    z-index:10!important;
+    display:flex!important;
+    width:min(310px,calc(100% - 20px))!important;
+    height:auto!important;
+    max-height:none!important;
+    grid-column:auto!important;
+    grid-row:auto!important;
+    padding:12px 13px max(12px,env(safe-area-inset-bottom))!important;
+    border:0!important;
+    border-right:1px solid rgba(217,225,239,.16)!important;
+    border-radius:0 16px 16px 0!important;
+    box-shadow:14px 0 36px rgba(0,0,0,.28)!important;
+    transform:translateX(-105%)!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+    transition:transform .23s cubic-bezier(.2,.75,.25,1),visibility .23s ease!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell:not(.mia-history-collapsed) > .mia-history-drawer{
+    transform:translateX(0)!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell.mia-history-collapsed > .mia-history-drawer{
+    transform:translateX(-105%)!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-history-scrim{
+    display:none!important;
+    position:absolute!important;
+    inset:60px 0 0!important;
+    z-index:8!important;
+    width:auto!important;
+    height:auto!important;
+    border:0!important;
+    border-radius:0!important;
+    background:rgba(3,8,20,.42)!important;
+    -webkit-backdrop-filter:blur(2px)!important;
+    backdrop-filter:blur(2px)!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell:not(.mia-history-collapsed) > .mia-history-scrim{
+    display:block!important;
+  }
+}
