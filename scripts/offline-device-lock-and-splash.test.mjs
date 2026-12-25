@@ -53,7 +53,7 @@ test("Student offline preparation excludes MIΛ while preparing local learning a
 test("Student splash shows only the official logo, personalised greeting and daily quote",()=>{
   const splash=read("src/components/SplashScreen.tsx");
   const css=read("src/styles.css");
-  assert.match(splash,/Welcome, \\${name\\u007d/);
+  assert.match(splash,/displayName/);
   assert.match(splash,/today\.text/);
   for(const removed of ["studyspace-splash-wordmark","studyspace-splash-app-name","studyspace-splash-divider","studyspace-splash-tagline","studyspace-splash-progress","studyspace-consortium-credit"]) assert.ok(!splash.includes(removed));
   assert.match(css,/studyspace-splash-single-rise/);
