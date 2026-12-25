@@ -401,7 +401,8 @@ Deno.serve(async request => {
   let reply = "";
   const generationStartedAt = Date.now();
   try {
-    generated = await generateWithFallback(messages, { maxTokens: action === "chat" ? 2000 : 2400, jsonMode: true, requiredJsonKeys: ["reply"] });
+    const sourceHeavyChat = action === "chat" && hasExtractedTextAttachment;
+    generated = await generateWithFallback(messages, { maxTokens: action === "chat" ? (sourceHeavyChat ? 3600 : 2000) : 2400, jsonMode: true, requiredJsonKeys: ["reply"] });
     result = parseModelResponse(generated.text);
     if (!result.reply?.trim()) throw new Error("The AI providers returned no readable educational answer.");
     result.reply = String(result.reply).trim();
