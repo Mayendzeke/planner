@@ -4,19 +4,20 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
-test("Student splash preserves its fog background and layers a 3D rounded-square before the cap drawing", () => {
-  const css = read("src/styles.css");
-  const splash = read("src/components/SplashScreen.tsx");
-  assert.match(css, /\.studyspace-splash\{[^}]*radial-gradient\(ellipse at 50% 42%,rgba\(119,100,222/);
-  assert.match(splash, /<rect className="studyspace-logo-colour" x="0" y="0" width="512" height="512" rx="112"/);
-  assert.match(splash, /className="studyspace-logo-cap-top"/);
-  assert.match(css, /\.studyspace-splash-logo-stage::before/);
-  assert.match(css, /@keyframes studyspace-plinth-rise/);
-  assert.match(css, /perspective:\s*1100px/);
-  assert.match(css, /studyspace-logo-background-in \.72s[^}]*\.82s/);
-  assert.ok(css.includes(".studyspace-logo-cap-top {\n  animation-duration: .82s;\n  animation-delay: 1.58s;"));
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
-  assert.doesNotMatch(css, /water-fill|water-filling/i);
+test("Student splash uses one rising logo shape followed by the cap, name greeting and daily quote",()=>{
+  const css=read("src/styles.css");
+  const splash=read("src/components/SplashScreen.tsx");
+  assert.match(css,/radial-gradient\\(ellipse at 50% 42%,rgba\\(119,100,222/);
+  assert.match(splash,/<rect className="studyspace-logo-colour" x="0" y="0" width="512" height="512" rx="112"/);
+  assert.match(splash,/studyspace-splash-welcome/);
+  assert.match(splash,/displayName/);
+  assert.match(splash,/studyspace-daily-content/);
+  assert.match(css,/studyspace-splash-single-rise/);
+  assert.match(css,/studyspace-splash-single-colour/);
+  assert.match(css,/studyspace-splash-logo-stage::before,[\\s\\S]*?content:none !important/);
+  assert.match(css,/studyspace-logo-cap-top \\{ animation-duration:\.72s/);
+  assert.match(css,/prefers-reduced-motion:reduce/);
+  assert.doesNotMatch(css,/water-fill|water-filling/i);
 });
 
 test("Student offline lock uses platform user verification and verifies the device signature locally", () => {
