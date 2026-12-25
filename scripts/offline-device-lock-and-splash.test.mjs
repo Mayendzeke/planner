@@ -7,7 +7,7 @@ const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8"
 test("Student splash uses one rising logo shape followed by the cap, name greeting and daily quote",()=>{
   const css=read("src/styles.css");
   const splash=read("src/components/SplashScreen.tsx");
-  assert.match(css,/radial-gradient\\(ellipse at 50% 42%,rgba\\(119,100,222/);
+  assert.ok(css.includes("radial-gradient(ellipse at 50% 42%,rgba(119,100,222"));
   assert.match(splash,/<rect className="studyspace-logo-colour" x="0" y="0" width="512" height="512" rx="112"/);
   assert.match(splash,/studyspace-splash-welcome/);
   assert.match(splash,/displayName/);
