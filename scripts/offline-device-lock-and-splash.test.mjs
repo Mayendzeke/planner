@@ -14,8 +14,8 @@ test("Student splash uses one rising logo shape followed by the cap, name greeti
   assert.match(splash,/studyspace-daily-content/);
   assert.match(css,/studyspace-splash-single-rise/);
   assert.match(css,/studyspace-splash-single-colour/);
-  assert.match(css,/studyspace-splash-logo-stage::before,[\\s\\S]*?content:none !important/);
-  assert.match(css,/studyspace-logo-cap-top \\{ animation-duration:\.72s/);
+  assert.ok(css.includes(".studyspace-splash-logo-stage::before,")&&css.includes("content:none !important;"));
+  assert.ok(css.includes(".studyspace-logo-cap-top { animation-duration:.72s !important;"));
   assert.match(css,/prefers-reduced-motion:reduce/);
   assert.doesNotMatch(css,/water-fill|water-filling/i);
 });
