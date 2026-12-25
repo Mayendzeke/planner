@@ -805,6 +805,7 @@ async function main() {
         assert.ok(laptopLayout.chat.width >= laptopLayout.shell.width * 0.66, "The conversation must receive the majority of the desktop workspace.");
         assert.ok(!laptopLayout.studyPanel || laptopLayout.studyPanel.display === "none", "An unused companion panel must not reserve or occupy a third column.");
         assert.ok(laptopLayout.card && laptopLayout.card.width >= 190, "Learning starter cards must have enough width for readable titles and descriptions.");
+        assert.ok(laptopLayout.cardDescription && laptopLayout.cardDescription.width >= 140, "Learning card descriptions must use the full card width instead of a narrow icon-and-arrow column.");
         assert.ok(Number.parseFloat(laptopLayout.cardTitle?.fontSize || "0") >= 12, "Learning card titles must be at least 12px.");
         assert.ok(Number.parseFloat(laptopLayout.cardDescription?.fontSize || "0") >= 10, "Learning card descriptions must be at least 10px.");
         assert.ok(laptopLayout.profileCard && laptopLayout.profileButton && laptopLayout.profileButton.width >= 150, "The learner identity card must use the full available sidebar width.");
@@ -1349,7 +1350,7 @@ async function main() {
       return firstTrack >= 268;
     }, null, { timeout: 5000 });
     const desktopColumns = await miaShell.evaluate(element => getComputedStyle(element).gridTemplateColumns);
-    assert.match(desktopColumns, /^270px /, "MIΛ should reserve a fixed-width companion rail and use the rest of the viewport for chat.");
+    assert.match(desktopColumns, /^286px /, "MIΛ should reserve a fixed-width conversation-history rail and use the remaining viewport for chat.");
     const desktopGeometry = await page.evaluate(() => {
       const rail = document.querySelector(".mia-history-drawer")?.getBoundingClientRect();
       const canvas = document.querySelector(".mia-chat-main")?.getBoundingClientRect();
@@ -1357,7 +1358,7 @@ async function main() {
       const note = document.querySelector(".mia-footnote")?.getBoundingClientRect();
       return { railWidth: rail?.width ?? 0, canvasLeft: canvas?.left ?? 0, railRight: rail?.right ?? 0, composerBottom: composer?.bottom ?? 0, noteTop: note?.top ?? 0 };
     });
-    assert.ok(Math.abs(desktopGeometry.railWidth - 270) < 2, "The desktop history rail should occupy its designed 270px column.");
+    assert.ok(Math.abs(desktopGeometry.railWidth - 286) < 2, "The desktop history rail should occupy its designed 286px column.");
     assert.ok(desktopGeometry.canvasLeft >= desktopGeometry.railRight - 1, "The desktop conversation must sit beside—not underneath—the history rail.");
     assert.ok(desktopGeometry.composerBottom <= desktopGeometry.noteTop + 1, "The composer and its guidance must have separate, non-overlapping rows.");
     assert.ok(await page.locator(".mia-history-drawer").isVisible(), "The desktop conversation history should remain visible.");
