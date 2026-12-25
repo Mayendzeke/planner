@@ -250,6 +250,13 @@ async function syncPersonalResources(db: ReturnType<typeof getPlannerDatabaseFor
     void (async()=>{
       const attemptedAt=new Date().toISOString();
       try{
+        // Cloud sync may take long enough for the auth client to refresh the access token.
+        // Fetch the current session immediately before invoking the protected Edge Function.
+        const {data:{session},error:sessionError}=await supabase!.auth.getSession();
+        if(sessionError||!session||session.user.id!==userId||!session.access_token){
+          throw new Error("A current learner session is required to prepare this study pack. Sign in again to retry.");
+        }
+        const authHeaders={Authorization:"Bearer "+session.access_token};
         const preview=await readStudyMaterialPreview(resource.file,resource.name);
         const extractedText=studyMaterialText(preview);
         if(!extractedText.trim()){
@@ -257,6 +264,7 @@ async function syncPersonalResources(db: ReturnType<typeof getPlannerDatabaseFor
           const status=preview.kind==="unsupported"&&(imageLike||preview.message.toLowerCase().includes("scanned"))?"needs_ocr":"unsupported";
           const {data,error}=await supabase!.functions.invoke("study-material-engine",{
             body:{resourceId,extractedText:"",subjectName,topic:resource.topic||"",force,unsupported:status==="unsupported"},
+            headers:authHeaders,
           });
           await pause(()=>table.update(resource.id,{
             studyPackHash:String(data?.sourceHash||resource.studyPackHash||""),
@@ -269,6 +277,7 @@ async function syncPersonalResources(db: ReturnType<typeof getPlannerDatabaseFor
         await pause(()=>table.update(resource.id,{studyPackStatus:"generating",studyPackLastAttemptAt:attemptedAt}));
         const {data,error}=await supabase!.functions.invoke("study-material-engine",{
           body:{resourceId,extractedText,subjectName,topic:resource.topic||"",force},
+          headers:authHeaders,
         });
         if(error||!data?.success){
           await pause(()=>table.update(resource.id,{studyPackStatus:"failed",studyPackLastAttemptAt:attemptedAt}));
