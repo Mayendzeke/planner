@@ -9,11 +9,16 @@ test("student splash keeps the existing pencil-drawn cap animation",()=>{assert.
 test("student splash logo hands off to the persistent toolbar brand without a duplicate sidebar target",()=>{assert.match(css,/studyspace-logo-flight/);assert.match(css,/\.topbar-brand-home \.brand-logo-image/);assert.doesNotMatch(css,/\.app-shell \.brand-mark \.brand-logo-image,\s*\.student-access-brand/);assert.match(css,/\.student-access-brand/);assert.match(css,/\.onboarding-brand/);assert.match(css,/\.terms-gate-brand/);assert.match(app,/runLogoHandoff/);assert.match(app,/splashDestinationReady/);assert.match(helper,/startViewTransition/);});
 test("student logo handoff respects reduced-motion preferences",()=>{assert.match(helper,/prefers-reduced-motion/);assert.match(css,/prefers-reduced-motion:\s*reduce/);assert.match(app,/setSplashDelayElapsed\(true\)/);});
 
-test("student splash uses one Study Space wordmark after the coloured 3D cap is drawn",()=>{
-  assert.match(splash,/studyspace-splash-wordmark">Study Space/);
-  assert.doesNotMatch(splash,/studyspace-splash-app-name|studyspace-splash-divider|studyspace-splash-welcome|studyspace-splash-tagline|studyspace-daily-content|studyspace-consortium-credit/);
-  assert.match(css,/studyspace-logo-background-in \.72s cubic-bezier\(\.2,\.8,\.2,1\) \.82s/);
-  assert.match(css,/studyspace-logo-cap-top \{[\s\S]*?animation-delay: 1\.58s;/);
-  assert.match(css,/studyspace-logo-cap-tassel \{[\s\S]*?animation-delay: 3\.13s;/);
-  assert.match(css,/studyspace-splash-wordmark[\s\S]*?3\.75s forwards/);
+test("student splash keeps its personal greeting and daily quote with one clean logo reveal",()=>{
+  assert.match(splash,/studyspace-splash-welcome/);
+  assert.match(splash,/Welcome, \\${name\\u007d/);
+  assert.match(splash,/studyspace-daily-content/);
+  assert.match(splash,/today\.text/);
+  for(const removed of ["studyspace-splash-wordmark","studyspace-splash-app-name","studyspace-splash-divider","studyspace-splash-tagline","studyspace-splash-progress","studyspace-consortium-credit"]) assert.ok(!splash.includes(removed),"Removed competing splash content: "+removed);
+  assert.match(css,/studyspace-splash-logo-stage::before,[\\s\\S]*?studyspace-splash-halo/);
+  assert.match(css,/studyspace-splash-single-rise/);
+  assert.match(css,/studyspace-splash-single-colour/);
+  assert.match(css,/studyspace-logo-cap-top \\{ animation-duration:\.72s/);
+  assert.match(css,/prefers-reduced-motion:reduce/);
+  assert.match(app,/setSplashDelayElapsed\\(true\\), 5200/);
 });
