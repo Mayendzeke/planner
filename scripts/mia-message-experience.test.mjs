@@ -117,3 +117,18 @@ test("MIΛ document intelligence preserves a bounded extract and is transparent 
   assert.match(backend, /DOCUMENT INTEGRITY:/);
   assert.match(backend, /do not claim to have reviewed missing pages or the entire file/);
 });
+
+
+test("MIΛ source-based notes and flashcards prioritise attached material and separate extra context", () => {
+  const chat = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
+  const backend = readFileSync(new URL("../supabase/functions/mia-assistant/index.ts", import.meta.url), "utf8");
+  assert.match(chat, /attached or pasted lesson notes as the primary source/);
+  assert.match(chat, /From your notes/);
+  assert.match(chat, /Related context/);
+  assert.match(backend, /SOURCE-FIRST GENERATION:/);
+  assert.match(backend, /supplied material as the primary source/);
+  assert.match(backend, /Never claim a source supports a detail it does not contain/);
+  assert.match(chat, /pdfjs\\.getDocument/);
+  assert.match(chat, /extractOfficeText\\(buffer, extension\\)/);
+  assert.match(chat, /STUDYSPACE EXTRACTION NOTICE/);
+});
