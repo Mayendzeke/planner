@@ -12,7 +12,7 @@ test("personal study-pack generation obtains a fresh learner session after async
   assert.ok(generation.includes("supabase!.auth.getSession()"));
   assert.ok(generation.includes("session.user.id!==userId"));
   assert.ok(generation.includes('Authorization:"Bearer "+session.access_token'));
-  assert.ok(generation.indexOf("readStudyMaterialPreview") < generation.indexOf("supabase!.auth.getSession()") || generation.includes("getSession()"));
+  assert.ok(generation.indexOf("studyMaterialText(preview)") < generation.indexOf("supabase!.auth.getSession()"));
 });
 
 test("both supported and low-text uploads invoke the protected study-material endpoint with the current bearer token", () => {
