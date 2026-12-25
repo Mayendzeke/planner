@@ -132,3 +132,9 @@ test("MIΛ source-based notes and flashcards prioritise attached material and se
   assert.match(chat, /extractOfficeText\\(buffer, extension\\)/);
   assert.match(chat, /STUDYSPACE EXTRACTION NOTICE/);
 });
+
+test("MIΛ allows a larger complete answer when uploaded lesson notes are included", () => {
+  const backend = readFileSync(new URL("../supabase/functions/mia-assistant/index.ts", import.meta.url), "utf8");
+  assert.match(backend, /sourceHeavyChat = action === "chat" && hasExtractedTextAttachment/);
+  assert.match(backend, /sourceHeavyChat \? 3600 : 2000/);
+});
