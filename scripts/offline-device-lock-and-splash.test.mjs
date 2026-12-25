@@ -50,15 +50,12 @@ test("Student offline preparation excludes MIΛ while preparing local learning a
 });
 
 
-test("Student splash keeps only the logo, one Study Space wordmark and a minimal loader",()=>{
+test("Student splash shows only the official logo, personalised greeting and daily quote",()=>{
   const splash=read("src/components/SplashScreen.tsx");
   const css=read("src/styles.css");
-  assert.match(splash, /className="studyspace-splash-logo-stage"/);
-  assert.match(splash, /className="studyspace-splash-wordmark">Study Space<\/div>/);
-  assert.match(splash, /className="studyspace-splash-progress"/);
-  for(const removed of ["studyspace-splash-app-name","studyspace-splash-divider","studyspace-splash-welcome","studyspace-splash-tagline","studyspace-daily-content","studyspace-consortium-credit","studyspace-splash-status","studyspace-splash-footnote"]) assert.ok(!splash.includes(removed), "Removed splash clutter: "+removed);
-  assert.match(css, /Minimal splash finish: one logo, one wordmark and one restrained loading line/);
-  assert.match(css, /studyspace-splash-logo-stage::after,[\s\S]*?studyspace-splash-halo \{ display:none !important/);
-  assert.match(css, /studyspace-splash-progress\s*\{\s*width:124px/);
-  assert.match(css, /prefers-reduced-motion:reduce/);
+  assert.match(splash,/Welcome, \\${name\\u007d/);
+  assert.match(splash,/today\.text/);
+  for(const removed of ["studyspace-splash-wordmark","studyspace-splash-app-name","studyspace-splash-divider","studyspace-splash-tagline","studyspace-splash-progress","studyspace-consortium-credit"]) assert.ok(!splash.includes(removed));
+  assert.match(css,/studyspace-splash-single-rise/);
+  assert.match(css,/studyspace-splash-single-colour/);
 });
