@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const chat = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("../src/components/MiaExperienceRefresh.css", import.meta.url), "utf8");
 const messages = readFileSync(new URL("../src/components/MiaMessageContent.tsx", import.meta.url), "utf8");
+const layoutFinish = readFileSync(new URL("../src/components/MiaReadabilityFinish.css", import.meta.url), "utf8");
 
 test("MIΛ keeps study context and learning sources inside the conversation instead of a duplicated side panel", () => {
   assert.doesNotMatch(chat, /className="mia-study-panel"/);
@@ -17,13 +18,25 @@ test("MIΛ keeps study context and learning sources inside the conversation inst
   assert.match(messages, /mia-flowchart-wrap/);
 });
 
-test("desktop MIΛ uses one collapsible conversation rail and a single full-width chat column", () => {
+test("desktop MIΛ uses one history rail, a full-width chat and no reserved blank column", () => {
   assert.match(chat, /className="mia-history-toggle"/);
   assert.match(chat, /historyCollapsed/);
   assert.match(css, /grid-template-columns:270px minmax\(0,1fr\)!important/);
   assert.match(css, /mia-studio-shell\.mia-history-collapsed\{grid-template-columns:76px minmax\(0,1fr\)!important/);
   assert.match(css, /\.mia-chat-main\{[\s\S]*?grid-column:2!important/);
-  assert.doesNotMatch(css, /grid-template-columns:270px minmax\(380px,1fr\) 240px/);
+  assert.match(layoutFinish, /grid-template-columns:286px minmax\(0,1fr\)!important/);
+  assert.match(layoutFinish, /\.mia-study-panel\{\s*display:none!important/);
+  assert.match(layoutFinish, /\.mia-visual-flashcards\{\s*display:grid!important/);
+  assert.doesNotMatch(layoutFinish, /minmax\(380px,1fr\)\s+240px/);
+});
+
+test("MIΛ learning cards and the learner sidebar identity remain readable on a laptop", () => {
+  assert.match(layoutFinish, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
+  assert.match(layoutFinish, /mia-help-option-copy strong\{[\s\S]*?font-size:12px!important/);
+  assert.match(layoutFinish, /mia-help-option-copy small\{[\s\S]*?font-size:10px!important/);
+  assert.match(layoutFinish, /profile-card-main\{[\s\S]*?appearance:none!important/);
+  assert.match(layoutFinish, /background:transparent!important;background-color:transparent!important/);
+  assert.match(layoutFinish, /profile-student-number strong\{[\s\S]*?font-size:10px!important/);
 });
 
 test("mobile MIΛ starts with history tucked away and opens it as an accessible drawer", () => {
