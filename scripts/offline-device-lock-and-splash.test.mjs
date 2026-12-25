@@ -6,6 +6,7 @@ const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8"
 
 test("Student splash shows one quiet logo composition, a named greeting and the daily quote",()=>{
   const css=read("src/styles.css");
+  const splashCss=css.slice(css.lastIndexOf("/* One calm entrance"));
   const splash=read("src/components/SplashScreen.tsx");
   assert.match(splash,/displayName/);
   assert.match(splash,/today\.text/);
