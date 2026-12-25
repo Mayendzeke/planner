@@ -1,0 +1,265 @@
+/* MIΛ desktop readability and sidebar identity finish.
+   This file is imported after the legacy MIΛ layout rules on purpose. */
+
+/* The Student shell already owns its left navigation. MIΛ gets one history
+   rail and one conversation column; never reserve a phantom third column. */
+@media(min-width:761px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell:not(.mia-history-collapsed){
+    grid-template-columns:286px minmax(0,1fr)!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell:not(.mia-history-collapsed) > .mia-history-drawer{
+    grid-column:1!important;grid-row:2/6!important;min-width:0!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell:not(.mia-history-collapsed) > .mia-chat-main{
+    grid-column:2!important;grid-row:2!important;min-width:0!important;width:100%!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell:not(.mia-history-collapsed) > .mia-chat-main .mia-visual-flashcards{
+    display:grid!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-study-panel{
+    display:none!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-attachment-preview{
+    grid-column:2!important;grid-row:3!important;min-width:0!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-composer{
+    grid-column:2!important;grid-row:4!important;min-width:0!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-footnote{
+    grid-column:2!important;grid-row:5!important;
+  }
+}
+
+/* Medium desktop widths use two cards per row; narrow laptops keep one readable card. */
+@media(min-width:761px) and (max-width:1279px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell:not(.mia-history-collapsed){
+    grid-template-columns:250px minmax(0,1fr)!important;
+  }
+  .app-shell-mia .mia-help-options-grid,
+  .app-shell-mia .mia-additional-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .app-shell-mia .mia-help-option{min-height:104px!important}
+}
+@media(min-width:761px) and (max-width:930px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell:not(.mia-history-collapsed){
+    grid-template-columns:220px minmax(0,1fr)!important;
+  }
+  .app-shell-mia .mia-help-options-grid,
+  .app-shell-mia .mia-additional-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* Improve the learning start page hierarchy and prevent narrow word wrapping. */
+.app-shell-mia .mia-chat-main>.mia-messages>.mia-help-options{
+  width:min(100%,1120px)!important;
+  max-width:1120px!important;
+  padding:18px clamp(12px,2vw,24px) 26px!important;
+}
+.app-shell-mia .mia-start-hero{
+  margin:0 0 21px!important;
+  padding:clamp(20px,2.1vw,30px) clamp(20px,2.4vw,34px)!important;
+}
+.app-shell-mia .mia-start-hero h1{
+  margin:15px 0 10px!important;
+  font-size:clamp(25px,2.35vw,34px)!important;
+  line-height:1.2!important;
+}
+.app-shell-mia .mia-start-hero>p{
+  max-width:780px!important;
+  font-size:12px!important;
+  line-height:1.7!important;
+}
+.app-shell-mia .mia-start-context{gap:8px!important;margin-top:15px!important}
+.app-shell-mia .mia-start-context>span{
+  min-height:29px!important;padding:6px 10px!important;font-size:9px!important;
+}
+.app-shell-mia .mia-start-section-heading{
+  align-items:flex-end!important;margin:0 0 13px!important;gap:12px!important;
+}
+.app-shell-mia .mia-start-section-heading>div{gap:5px!important}
+.app-shell-mia .mia-start-section-heading>div>strong{font-size:16px!important;line-height:1.3!important}
+.app-shell-mia .mia-start-section-heading>div>small{font-size:10px!important;line-height:1.5!important}
+.app-shell-mia .mia-help-options-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:12px!important;
+}
+.app-shell-mia .mia-help-option{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:42px auto!important;
+  align-content:start!important;
+  align-items:start!important;
+  gap:10px!important;
+  min-height:138px!important;
+  padding:15px 16px 16px!important;
+  border-radius:16px!important;
+}
+.app-shell-mia .mia-help-option-icon{
+  display:grid!important;place-items:center!important;
+  grid-column:1!important;grid-row:1!important;
+  width:40px!important;height:40px!important;
+  border-radius:13px!important;
+}
+.app-shell-mia .mia-help-option-copy{
+  display:grid!important;grid-column:1!important;grid-row:2!important;
+  gap:6px!important;min-width:0!important;width:100%!important;
+}
+.app-shell-mia .mia-help-option-copy strong{
+  display:block!important;
+  color:#F3F6FC!important;
+  font-size:12px!important;line-height:1.4!important;font-weight:800!important;
+  overflow-wrap:normal!important;word-break:normal!important;
+}
+.app-shell-mia .mia-help-option-copy small{
+  display:block!important;
+  color:#B8C9DF!important;
+  font-size:10px!important;line-height:1.55!important;
+  overflow-wrap:break-word!important;word-break:normal!important;
+}
+.app-shell-mia .mia-help-option-arrow{position:absolute!important;top:22px!important;right:15px!important;display:grid!important;place-items:center!important;width:26px!important;height:26px!important;opacity:.9!important;transform:rotate(180deg)!important}
+.app-shell-mia .mia-more-tools-toggle{
+  min-height:58px!important;margin-top:14px!important;padding:11px 14px!important;
+}
+.app-shell-mia .mia-more-tools-copy strong{font-size:12px!important}
+.app-shell-mia .mia-more-tools-copy small{font-size:10px!important;line-height:1.5!important}
+.app-shell-mia .mia-additional-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.app-shell-mia .mia-start-footnote{margin-top:15px!important;font-size:9px!important;line-height:1.5!important}
+
+/* Conversation typography and composer controls stay readable at laptop scale. */
+.app-shell-mia .mia-history-heading strong{font-size:13px!important}
+.app-shell-mia .mia-history-heading span,
+.app-shell-mia .mia-history-caption{font-size:9px!important}
+.app-shell-mia .mia-history-search{min-height:42px!important}
+.app-shell-mia .mia-history-search input{font-size:11px!important}
+.app-shell-mia .mia-history-section-label{font-size:9px!important}
+.app-shell-mia .mia-history-title{font-size:11px!important;line-height:1.4!important}
+.app-shell-mia .mia-history-open small{font-size:9px!important}
+.app-shell-mia .mia-chat-main>.mia-messages{padding:19px clamp(18px,2.4vw,36px) 22px!important}
+.app-shell-mia .mia-messages>.mia-message-row{width:min(100%,980px)!important;max-width:980px!important}
+.app-shell-mia .mia-message-bubble{font-size:14px!important;line-height:1.75!important}
+.app-shell-mia .mia-chat-main>.mia-composer{
+  width:min(1000px,calc(100% - 44px))!important;
+  min-height:68px!important;padding:9px 11px!important;
+}
+.app-shell-mia .mia-chat-main>.mia-composer textarea{
+  min-height:46px!important;font-size:13px!important;line-height:1.55!important;padding:11px 12px!important;
+}
+.app-shell-mia .mia-chat-main>.mia-composer .mia-attach-button,
+.app-shell-mia .mia-chat-main>.mia-composer .mia-mic-button,
+.app-shell-mia .mia-chat-main>.mia-composer .mia-send-button{
+  flex-basis:44px!important;width:44px!important;height:44px!important;min-width:44px!important;
+}
+
+/* The learner footer is a real card, not a browser-default grey button. */
+.app-shell > .sidebar > .sidebar-bottom{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-content:end!important;
+  flex:0 0 auto!important;
+  gap:7px!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:10px 0 0!important;
+  border-top:1px solid var(--border)!important;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--panel-strong) 92%,transparent) 16%)!important;
+}
+.app-shell > .sidebar > .sidebar-bottom > .profile-card-with-id{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  width:100%!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:10px!important;
+  border:1px solid color-mix(in srgb,var(--brand-primary) 22%,var(--border))!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--panel-strong) 95%,var(--brand-primary) 5%),var(--panel-strong))!important;
+  box-shadow:0 8px 18px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.075)!important;
+}
+.app-shell > .sidebar .profile-card-main{
+  -webkit-appearance:none!important;appearance:none!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  flex:1 1 0%!important;width:auto!important;min-width:0!important;min-height:42px!important;
+  gap:10px!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:10px!important;
+  background:transparent!important;background-color:transparent!important;
+  box-shadow:none!important;color:var(--text)!important;
+  font:inherit!important;text-align:left!important;white-space:normal!important;
+  cursor:pointer!important;
+}
+.app-shell > .sidebar .profile-card-main:hover,
+.app-shell > .sidebar .profile-card-main:focus-visible{
+  background:color-mix(in srgb,var(--brand-primary) 7%,transparent)!important;
+}
+.app-shell > .sidebar .profile-card-main:focus-visible{
+  outline:2px solid var(--brand-primary)!important;outline-offset:2px!important;
+}
+.app-shell > .sidebar .profile-card-main .avatar{
+  flex:0 0 40px!important;width:40px!important;height:40px!important;
+  min-width:40px!important;min-height:40px!important;border-radius:12px!important;
+}
+.app-shell > .sidebar .profile-card-main .profile-copy{
+  display:grid!important;flex:1 1 auto!important;gap:4px!important;min-width:0!important;
+}
+.app-shell > .sidebar .profile-card-main .profile-copy strong{
+  color:var(--text)!important;font-size:12px!important;font-weight:800!important;line-height:1.35!important;
+  overflow-wrap:anywhere!important;
+}
+.app-shell > .sidebar .profile-card-main .profile-copy>span{
+  color:var(--muted)!important;font-size:10px!important;line-height:1.4!important;
+  overflow-wrap:anywhere!important;white-space:normal!important;
+}
+.app-shell > .sidebar .profile-card-main .profile-student-number{
+  display:flex!important;align-items:center!important;gap:5px!important;flex-wrap:wrap!important;
+  margin-top:1px!important;font-size:9px!important;
+}
+.app-shell > .sidebar .profile-card-main .profile-student-number strong{
+  color:var(--mint)!important;font-size:10px!important;letter-spacing:.25px!important;
+}
+.app-shell > .sidebar .profile-card-id-copy{
+  display:grid!important;place-items:center!important;flex:0 0 28px!important;
+  width:28px!important;height:28px!important;margin:0!important;
+  border:1px solid var(--border)!important;border-radius:9px!important;
+  background:color-mix(in srgb,var(--panel) 85%,transparent)!important;color:var(--mint)!important;
+}
+.app-shell > .sidebar > .sidebar-bottom > .install-app-link{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  width:100%!important;min-width:0!important;min-height:38px!important;
+  padding:9px 10px!important;border-radius:11px!important;font-size:10px!important;
+}
+.app-shell > .sidebar > .sidebar-bottom > .offline-status{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  min-width:0!important;min-height:29px!important;padding:8px 5px 0!important;
+  border-top:1px solid color-mix(in srgb,var(--border) 75%,transparent)!important;
+  color:var(--muted)!important;font-size:9px!important;line-height:1.35!important;
+}
+
+/* Mobile and shorter desktop viewports keep the profile footer reachable while
+   allowing only the navigation list itself to scroll. */
+@media(max-width:760px){
+  .app-shell > .sidebar.glass-panel{overflow:hidden!important}
+  .app-shell > .sidebar > .sidebar-nav-slot{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}
+  .app-shell > .sidebar > .sidebar-nav-slot > .main-nav{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+  .app-shell > .sidebar > .sidebar-bottom{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+}
+@media(max-height:690px) and (min-width:761px){
+  .app-shell > .sidebar.glass-panel{overflow:hidden!important}
+  .app-shell > .sidebar > .sidebar-nav-slot{min-height:0!important;flex:1 1 auto!important;overflow:hidden!important}
+  .app-shell > .sidebar > .sidebar-nav-slot > .main-nav{min-height:0!important;overflow-y:auto!important}
+  .app-shell > .sidebar > .sidebar-bottom{gap:5px!important;padding-top:7px!important}
+  .app-shell > .sidebar > .sidebar-bottom > .profile-card-with-id{padding:8px!important}
+  .app-shell > .sidebar .profile-card-main .profile-copy{gap:3px!important}
+}
+
+@media(max-width:760px){
+  .app-shell-mia .mia-help-options-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .app-shell-mia .mia-help-option{min-height:112px!important;padding:12px 13px!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:34px auto!important;gap:8px!important}
+  .app-shell-mia .mia-help-option-icon{grid-column:1!important;grid-row:1!important;width:34px!important;height:34px!important}
+  .app-shell-mia .mia-help-option-copy{grid-column:1!important;grid-row:2!important;width:100%!important}
+  .app-shell-mia .mia-help-option-copy strong{font-size:11px!important}
+  .app-shell-mia .mia-help-option-copy small{font-size:9px!important}
+  .app-shell-mia .mia-start-hero>p{font-size:11px!important}
+}
+@media(max-width:420px){
+  .app-shell-mia .mia-help-options-grid,.app-shell-mia .mia-additional-grid{grid-template-columns:minmax(0,1fr)!important}
+  .app-shell-mia .mia-help-option{min-height:100px!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:38px auto!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell-mia .mia-studio-shell *,
+  .app-shell > .sidebar .profile-card-main{transition:none!important}
+}
