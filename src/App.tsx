@@ -617,7 +617,7 @@ export default function App() {
     };
   }, [cloudUserId, accessRetry]);
   useEffect(() => {
-    const timer = window.setTimeout(() => setSplashDelayElapsed(true), 8000);
+    const timer = window.setTimeout(() => setSplashDelayElapsed(true), 5200);
     return () => window.clearTimeout(timer);
   }, []);
 
