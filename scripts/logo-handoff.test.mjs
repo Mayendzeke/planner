@@ -9,4 +9,16 @@ test("student splash keeps the existing pencil-drawn cap animation",()=>{assert.
 test("student splash logo hands off to the persistent toolbar brand without a duplicate sidebar target",()=>{assert.match(css,/studyspace-logo-flight/);assert.match(css,/\.topbar-brand-home \.brand-logo-image/);assert.doesNotMatch(css,/\.app-shell \.brand-mark \.brand-logo-image,\s*\.student-access-brand/);assert.match(css,/\.student-access-brand/);assert.match(css,/\.onboarding-brand/);assert.match(css,/\.terms-gate-brand/);assert.match(app,/runLogoHandoff/);assert.match(app,/splashDestinationReady/);assert.match(helper,/startViewTransition/);});
 test("student logo handoff respects reduced-motion preferences",()=>{assert.match(helper,/prefers-reduced-motion/);assert.match(css,/prefers-reduced-motion:\s*reduce/);assert.match(app,/setSplashDelayElapsed\(true\)/);});
 
-test("student splash reveals the drawn cap, then its colour and Student identity",()=>{assert.match(splash,/studyspace-splash-app-name">STUDENT/);assert.match(css,/studyspace-logo-background-in \.8s ease-out 2\.95s/);assert.match(css,/studyspace-text-in \.75s ease-out 3\.75s/);assert.match(css,/studyspace-text-in \.55s ease-out 4\.55s/);});
+test("student splash keeps its personal greeting and daily quote with one clean logo reveal",()=>{
+  assert.match(splash,/studyspace-splash-welcome/);
+  assert.match(splash,/displayName/);
+  assert.match(splash,/studyspace-daily-content/);
+  assert.match(splash,/today\.text/);
+  for(const removed of ["studyspace-splash-wordmark","studyspace-splash-app-name","studyspace-splash-divider","studyspace-splash-tagline","studyspace-splash-progress","studyspace-consortium-credit"]) assert.ok(!splash.includes(removed),"Removed competing splash content: "+removed);
+  assert.ok(css.includes(".studyspace-splash-logo-stage::before,")&&css.includes("content:none !important;"));
+  assert.match(css,/studyspace-splash-single-rise/);
+  assert.match(css,/studyspace-splash-single-colour/);
+  assert.ok(css.includes(".studyspace-logo-cap-top { animation-duration:.72s !important;"));
+  assert.match(css,/prefers-reduced-motion:reduce/);
+  assert.ok(app.includes("setTimeout(() => setSplashDelayElapsed(true), 5200)"));
+});

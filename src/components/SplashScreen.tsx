@@ -24,7 +24,6 @@ type Props = { theme?: "dark" | "light"; displayName?: string };
 
 export default function SplashScreen({ theme = "dark", displayName = "" }: Props) {
   const name = displayName.trim();
-  const isMonitor = false;
   const today = getDailyContent();
 
   return (
@@ -34,7 +33,7 @@ export default function SplashScreen({ theme = "dark", displayName = "" }: Props
       role="status"
       aria-live="polite"
       aria-busy="true"
-      aria-label={isMonitor ? "Study Space Monitor is loading" : "Study Space is loading"}
+      aria-label="Study Space is loading"
     >
       <div className="studyspace-splash-glow studyspace-splash-glow-one" />
       <div className="studyspace-splash-glow studyspace-splash-glow-two" />
@@ -54,27 +53,14 @@ export default function SplashScreen({ theme = "dark", displayName = "" }: Props
               <path className="studyspace-logo-cap-tassel" pathLength="1000" d="M400 215v112" />
             </g>
           </svg>
-          <span className="studyspace-splash-halo" />
         </div>
-        <div className="studyspace-splash-wordmark">Study Space<span>.</span></div>
-        <div className="studyspace-splash-app-name">STUDENT</div>
-        <div className="studyspace-splash-divider" />
         <p className="studyspace-splash-welcome">
-          {name ? `Welcome, ${name}` : isMonitor ? "Your teaching workspace" : "Your learning companion"}
+          {name ? `Welcome, ${name}` : "Welcome to Study Space"}
         </p>
-        <p className="studyspace-splash-tagline">
-          {isMonitor
-            ? "A clear space for every learner, lesson and achievement."
-            : "A focused space for learning, teaching and progress."}
-        </p>
-        <div className="studyspace-splash-progress" aria-hidden="true"><span /></div>
-
+        <aside className="studyspace-daily-content" aria-label="Daily quote">
+          <p>“{today.text}”</p>
+        </aside>
       </div>
-      <aside className="studyspace-daily-content" aria-label="Daily inspiration">
-        <span className="studyspace-daily-content-label">{today.category}</span>
-        <p>“{today.text}”</p>
-      </aside>
-      <span className="studyspace-consortium-credit">Powered by Λ Consortium</span>
     </main>
   );
 }
