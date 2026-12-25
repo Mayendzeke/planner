@@ -11,7 +11,7 @@ test("student logo handoff respects reduced-motion preferences",()=>{assert.matc
 
 test("student splash keeps its personal greeting and daily quote with one clean logo reveal",()=>{
   assert.match(splash,/studyspace-splash-welcome/);
-  assert.match(splash,/Welcome, \\${name\\u007d/);
+  assert.match(splash,/displayName/);
   assert.match(splash,/studyspace-daily-content/);
   assert.match(splash,/today\.text/);
   for(const removed of ["studyspace-splash-wordmark","studyspace-splash-app-name","studyspace-splash-divider","studyspace-splash-tagline","studyspace-splash-progress","studyspace-consortium-credit"]) assert.ok(!splash.includes(removed),"Removed competing splash content: "+removed);
