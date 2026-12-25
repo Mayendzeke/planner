@@ -11,7 +11,7 @@ test("Student splash shows one quiet logo composition, a named greeting and the 
   assert.match(splash,/displayName/);
   assert.match(splash,/today\.text/);
   assert.match(splashCss,/studyspace-splash-composition-in/);
-  assert.ok(css.includes("animation:none !important;"));
+  assert.ok(splashCss.includes("animation:none !important;"));
   assert.doesNotMatch(splashCss,/studyspace-splash-single-rise|studyspace-splash-single-colour|animation-delay/);
   assert.doesNotMatch(splash,/studyspace-splash-wordmark|studyspace-splash-app-name|studyspace-splash-divider|studyspace-splash-tagline|studyspace-splash-progress|studyspace-consortium-credit/);
   assert.match(css,/prefers-reduced-motion:reduce/);
