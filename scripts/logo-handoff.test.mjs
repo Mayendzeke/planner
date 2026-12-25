@@ -15,10 +15,10 @@ test("student splash keeps its personal greeting and daily quote with one clean 
   assert.match(splash,/studyspace-daily-content/);
   assert.match(splash,/today\.text/);
   for(const removed of ["studyspace-splash-wordmark","studyspace-splash-app-name","studyspace-splash-divider","studyspace-splash-tagline","studyspace-splash-progress","studyspace-consortium-credit"]) assert.ok(!splash.includes(removed),"Removed competing splash content: "+removed);
-  assert.match(css,/studyspace-splash-logo-stage::before,[\\s\\S]*?studyspace-splash-halo/);
+  assert.ok(css.includes(".studyspace-splash-logo-stage::before,")&&css.includes("content:none !important;"));
   assert.match(css,/studyspace-splash-single-rise/);
   assert.match(css,/studyspace-splash-single-colour/);
-  assert.match(css,/studyspace-logo-cap-top \\{ animation-duration:\.72s/);
+  assert.ok(css.includes(".studyspace-logo-cap-top { animation-duration:.72s !important;"));
   assert.match(css,/prefers-reduced-motion:reduce/);
-  assert.match(app,/setSplashDelayElapsed\\(true\\), 5200/);
+  assert.ok(app.includes("setTimeout(() => setSplashDelayElapsed(true), 5200)"));
 });
