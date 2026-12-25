@@ -38,7 +38,8 @@ test("MIΛ responses are no longer silently cut to 1,200 or 4,000 characters", (
   assert.ok(!assistant.includes("result.reply = String(result.reply).slice(0, 1200)"));
   assert.ok(!assistant.includes("reply.slice(0, 4000)"));
   assert.ok(!assistant.includes("clean.slice(0, 4000)"));
-  assert.ok(assistant.includes('maxTokens: action === "chat" ? 2000 : 2400'));
+  assert.ok(assistant.includes('const sourceHeavyChat = action === "chat" && hasExtractedTextAttachment'));
+  assert.ok(assistant.includes('maxTokens: action === "chat" ? (sourceHeavyChat ? 3600 : 2000) : 2400'));
 });
 
 test("MIΛ provider detects token-limited responses and tries the configured backup", () => {
