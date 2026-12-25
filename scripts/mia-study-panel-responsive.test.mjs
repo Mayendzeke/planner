@@ -32,6 +32,8 @@ test("desktop MIΛ uses one history rail, a full-width chat and no reserved blan
 
 test("MIΛ learning cards and the learner sidebar identity remain readable on a laptop", () => {
   assert.match(layoutFinish, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
+  assert.match(layoutFinish, /grid-template-columns:minmax\(0,1fr\)!important;[\s\S]*?grid-template-rows:42px auto!important/);
+  assert.match(layoutFinish, /mia-help-option-arrow\{position:absolute!important/);
   assert.match(layoutFinish, /mia-help-option-copy strong\{[\s\S]*?font-size:12px!important/);
   assert.match(layoutFinish, /mia-help-option-copy small\{[\s\S]*?font-size:10px!important/);
   assert.match(layoutFinish, /profile-card-main\{[\s\S]*?appearance:none!important/);
