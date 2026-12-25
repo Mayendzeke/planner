@@ -250,6 +250,8 @@ async function syncPersonalResources(db: ReturnType<typeof getPlannerDatabaseFor
     void (async()=>{
       const attemptedAt=new Date().toISOString();
       try{
+        const preview=await readStudyMaterialPreview(resource.file,resource.name);
+        const extractedText=studyMaterialText(preview);
         // Cloud sync may take long enough for the auth client to refresh the access token.
         // Fetch the current session immediately before invoking the protected Edge Function.
         const {data:{session},error:sessionError}=await supabase!.auth.getSession();
@@ -257,8 +259,6 @@ async function syncPersonalResources(db: ReturnType<typeof getPlannerDatabaseFor
           throw new Error("A current learner session is required to prepare this study pack. Sign in again to retry.");
         }
         const authHeaders={Authorization:"Bearer "+session.access_token};
-        const preview=await readStudyMaterialPreview(resource.file,resource.name);
-        const extractedText=studyMaterialText(preview);
         if(!extractedText.trim()){
           const imageLike=/\.(pdf|png|jpe?g|webp)$/i.test(resource.name);
           const status=preview.kind==="unsupported"&&(imageLike||preview.message.toLowerCase().includes("scanned"))?"needs_ocr":"unsupported";
