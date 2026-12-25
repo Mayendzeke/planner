@@ -128,8 +128,8 @@ test("MIΛ source-based notes and flashcards prioritise attached material and se
   assert.match(backend, /SOURCE-FIRST GENERATION:/);
   assert.match(backend, /supplied material as the primary source/);
   assert.match(backend, /Never claim a source supports a detail it does not contain/);
-  assert.match(chat, /pdfjs\\.getDocument/);
-  assert.match(chat, /extractOfficeText\\(buffer, extension\\)/);
+  assert.ok(chat.includes("pdfjs.getDocument"));
+  assert.ok(chat.includes("extractOfficeText(buffer, extension)"));
   assert.match(chat, /STUDYSPACE EXTRACTION NOTICE/);
 });
 
