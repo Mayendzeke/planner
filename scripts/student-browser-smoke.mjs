@@ -749,6 +749,72 @@ async function main() {
         const embeddedBox = await page.locator(".mia-studio-shell").boundingBox();
         const viewportHeight = await page.evaluate(() => window.innerHeight);
         assert.ok(embeddedBox && embeddedBox.height >= viewportHeight - 60 && embeddedBox.height <= viewportHeight - 10, "MIΛ should fill the available viewport with a small rounded screen inset.");
+
+        // Reproduce the learner's 1366×768 laptop layout and assert that no
+        // unused companion column steals width from the conversation.
+        await page.setViewportSize({ width: 1366, height: 768 });
+        await page.waitForTimeout(180);
+        const laptopLayout = await page.evaluate(() => {
+          const rect = selector => {
+            const element = document.querySelector(selector);
+            if (!element) return null;
+            const box = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return {
+              x: box.x, y: box.y, width: box.width, height: box.height,
+              right: box.right, bottom: box.bottom,
+              display: style.display, columns: style.gridTemplateColumns,
+              fontSize: style.fontSize, background: style.backgroundColor,
+              borderTopWidth: style.borderTopWidth,
+            };
+          };
+          const shell = document.querySelector(".mia-studio-shell");
+          const help = document.querySelector(".mia-help-options");
+          const card = document.querySelector(".mia-featured-option");
+          const profile = document.querySelector(".profile-card-main");
+          const profileCard = document.querySelector(".sidebar-bottom .profile-card-with-id");
+          const profileStyle = profile ? getComputedStyle(profile) : null;
+          return {
+            viewport: { width: innerWidth, height: innerHeight },
+            documentWidth: document.documentElement.scrollWidth,
+            shell: rect(".mia-studio-shell"),
+            columns: shell ? getComputedStyle(shell).gridTemplateColumns.split(" ").length : 0,
+            history: rect(".mia-history-drawer"),
+            chat: rect(".mia-chat-main"),
+            help: rect(".mia-help-options"),
+            card: rect(".mia-featured-option"),
+            cardTitle: rect(".mia-featured-option .mia-help-option-copy strong"),
+            cardDescription: rect(".mia-featured-option .mia-help-option-copy small"),
+            studyPanel: rect(".mia-study-panel"),
+            profileCard: rect(".sidebar-bottom .profile-card-with-id"),
+            profileButton: rect(".profile-card-main"),
+            profileName: rect(".profile-card-main .profile-copy strong"),
+            profileSchool: rect(".profile-card-main .profile-copy>span"),
+            profileBackground: profileStyle?.backgroundColor ?? null,
+            profileBorderWidth: profileStyle?.borderTopWidth ?? null,
+            footerBottom: document.querySelector(".sidebar-bottom")?.getBoundingClientRect().bottom ?? null,
+          };
+        });
+        console.log("Student MIΛ 1366×768 laptop layout:", JSON.stringify(laptopLayout));
+        const miaArtifactDir = "artifacts/mia-responsive";
+        await mkdir(miaArtifactDir, { recursive: true });
+        await page.screenshot({ path: `${miaArtifactDir}/student-mia-desktop-1366x768.png`, fullPage: false, animations: "disabled" });
+        assert.equal(laptopLayout.columns, 2, "The desktop MIΛ canvas must have only its history rail and conversation columns.");
+        assert.ok(laptopLayout.chat && laptopLayout.shell && laptopLayout.chat.right >= laptopLayout.shell.right - 2, "The conversation must extend to the right edge of the MIΛ workspace.");
+        assert.ok(laptopLayout.chat.width >= laptopLayout.shell.width * 0.66, "The conversation must receive the majority of the desktop workspace.");
+        assert.equal(laptopLayout.studyPanel?.display, "none", "An unused companion panel must not reserve or occupy a third column.");
+        assert.ok(laptopLayout.card && laptopLayout.card.width >= 190, "Learning starter cards must have enough width for readable titles and descriptions.");
+        assert.ok(Number.parseFloat(laptopLayout.cardTitle?.fontSize || "0") >= 12, "Learning card titles must be at least 12px.");
+        assert.ok(Number.parseFloat(laptopLayout.cardDescription?.fontSize || "0") >= 10, "Learning card descriptions must be at least 10px.");
+        assert.ok(laptopLayout.profileCard && laptopLayout.profileButton && laptopLayout.profileButton.width >= 165, "The learner identity card must use the full available sidebar width.");
+        assert.equal(laptopLayout.profileBorderWidth, "0px", "The learner profile action must not render a browser-default button border.");
+        assert.equal(laptopLayout.profileBackground, "rgba(0, 0, 0, 0)", "The learner profile action must not render a default grey button background.");
+        assert.ok(Number.parseFloat(laptopLayout.profileName?.fontSize || "0") >= 12, "The learner name must remain readable in the sidebar.");
+        assert.ok(Number.parseFloat(laptopLayout.profileSchool?.fontSize || "0") >= 10, "The learner's school or institution must remain readable in the sidebar.");
+        assert.ok(laptopLayout.footerBottom !== null && laptopLayout.footerBottom <= 768, "The install, profile and sync area must stay inside the visible sidebar.");
+        assert.ok(laptopLayout.documentWidth <= 1367, "The corrected desktop MIΛ layout must not introduce horizontal page overflow.");
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await page.waitForTimeout(100);
       }
     }
 
