@@ -803,7 +803,7 @@ async function main() {
         assert.ok(laptopLayout.chat && laptopLayout.shell && laptopLayout.chat.right >= laptopLayout.shell.right - 2, "The conversation must extend to the right edge of the MIΛ workspace.");
         assert.ok(laptopLayout.help && laptopLayout.help.width <= laptopLayout.chat.width + 2, "The learning start panel must remain contained inside the conversation column.");
         assert.ok(laptopLayout.chat.width >= laptopLayout.shell.width * 0.66, "The conversation must receive the majority of the desktop workspace.");
-        assert.equal(laptopLayout.studyPanel?.display, "none", "An unused companion panel must not reserve or occupy a third column.");
+        assert.ok(!laptopLayout.studyPanel || laptopLayout.studyPanel.display === "none", "An unused companion panel must not reserve or occupy a third column.");
         assert.ok(laptopLayout.card && laptopLayout.card.width >= 190, "Learning starter cards must have enough width for readable titles and descriptions.");
         assert.ok(Number.parseFloat(laptopLayout.cardTitle?.fontSize || "0") >= 12, "Learning card titles must be at least 12px.");
         assert.ok(Number.parseFloat(laptopLayout.cardDescription?.fontSize || "0") >= 10, "Learning card descriptions must be at least 10px.");
