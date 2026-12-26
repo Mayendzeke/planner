@@ -642,7 +642,24 @@ async function main() {
         content: rect(".page-content"),
       };
     });
+    const assertHoverTransition = async (control, label) => {
+      await page.mouse.move(0, 0);
+      const before = await control.evaluate(element => ({
+        transform: getComputedStyle(element).transform,
+        borderColor: getComputedStyle(element).borderColor,
+      }));
+      await control.hover();
+      await page.waitForTimeout(260);
+      const after = await control.evaluate(element => ({
+        transform: getComputedStyle(element).transform,
+        borderColor: getComputedStyle(element).borderColor,
+      }));
+      assert.notEqual(after.transform, before.transform, label + " should visibly lift or move on hover.");
+      assert.notEqual(after.borderColor, before.borderColor, label + " should visibly highlight its edge on hover.");
+      await page.mouse.move(0, 0);
+    };
     const expandedShell = await readShellGeometry();
+    await assertHoverTransition(sidebar.getByRole("button", { name: "Collapse left navigation" }), "Student sidebar collapse control");
     assert.ok(expandedShell.main.left >= expandedShell.sidebar.right - 1, "Expanded workspace must start after the sidebar.");
     assert.ok(expandedShell.main.left - expandedShell.sidebar.right < 28, "Expanded sidebar gutter should remain compact.");
     assert.equal(await page.locator(".topbar").count(), 0, "The desktop workspace must not render a redundant top toolbar.");
@@ -670,6 +687,7 @@ async function main() {
       return { width: button.width, height: button.height, iconCentered: Boolean(icon && Math.abs((button.left + button.width / 2) - (icon.left + icon.width / 2)) < 1 && Math.abs((button.top + button.height / 2) - (icon.top + icon.height / 2)) < 1) };
     }));
     assert.ok(collapsedIcons.length > 0 && collapsedIcons.every(item => item.width >= 44 && item.height >= 44 && item.iconCentered), "Collapsed navigation icons must have consistent 44px+ hit areas and centered glyphs.");
+    await assertHoverTransition(sidebar.locator(".sidebar-nav-slot .nav-item").first(), "Collapsed navigation icon");
     assert.ok(collapsedShell.main.left < expandedShell.main.left - 120, "Workspace must reflow left when the sidebar collapses.");
     assert.ok(collapsedShell.main.width > expandedShell.main.width + 100, "Workspace must gain the released sidebar width.");
     assert.ok(collapsedShell.content.left >= collapsedShell.main.left - 1, "Collapsed content must not retain expanded-layout spacing.");
@@ -865,6 +883,19 @@ async function main() {
         assert.equal(await page.locator(".page-footer").isVisible(), false, "MIΛ should use its dedicated workspace without an extra page footer.");
         assert.equal(await page.locator(".mia-history-drawer").isVisible(), true, "Saved conversations must remain visible without their own collapse menu.");
         assert.equal(await page.locator(".mia-navigation-menu").count(), 0, "MIΛ must not render a second navigation toggle.");
+        await assertHoverTransition(sidebar.getByRole("button", { name: "Collapse left navigation" }), "MIΛ outer sidebar collapse control");
+        const expandedMiaCanvasWidth = await page.locator(".mia-studio-shell").evaluate(element => element.getBoundingClientRect().width);
+        await sidebar.getByRole("button", { name: "Collapse left navigation" }).click();
+        await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
+        await page.waitForTimeout(450);
+        assert.ok((await sidebar.boundingBox())?.width <= 82, "MIΛ must use the same compact system icon rail as every other Student page.");
+        const collapsedMiaCanvasWidth = await page.locator(".mia-studio-shell").evaluate(element => element.getBoundingClientRect().width);
+        assert.ok(collapsedMiaCanvasWidth > expandedMiaCanvasWidth + 100, "MIΛ's main canvas must reclaim the width released by the outer navigation rail.");
+        await assertHoverTransition(sidebar.locator(".sidebar-nav-slot .nav-item").first(), "MIΛ collapsed system-navigation icon");
+        await sidebar.getByRole("button", { name: "Expand left navigation" }).click();
+        await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
+        await page.waitForTimeout(450);
+        await assertHoverTransition(page.locator(".mia-history-toggle"), "MIΛ conversation-history control");
         const embeddedBox = await page.locator(".mia-studio-shell").boundingBox();
         const viewportHeight = await page.evaluate(() => window.innerHeight);
         assert.ok(embeddedBox && embeddedBox.height >= viewportHeight - 60 && embeddedBox.height <= viewportHeight - 10, "MIΛ should fill the available viewport with a small rounded screen inset.");
