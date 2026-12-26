@@ -81,7 +81,7 @@ try {
   if (!nativePdfFallback) {
     await pdf.getByRole("button", { name: "Go to PDF page 2" }).click();
     await page.waitForFunction(() => document.querySelector('[data-testid="pdf-reader"] canvas[aria-label="PDF page 2"]') !== null, null, { timeout: 15_000 });
-    assert.equal(await pdf.locator(".pdf-page-shell canvas").getAttribute("aria-label"), "PDF page 2");
+    assert.equal(await pdf.locator('.pdf-page-shell canvas[aria-label^="PDF page "]').getAttribute("aria-label"), "PDF page 2");
   }
   await pdf.screenshot({ path: "artifacts/document-reader/pdf-reader.png" });
 
