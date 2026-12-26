@@ -5,11 +5,13 @@ import { readFileSync } from "node:fs";
 const source = readFileSync("src/depth-experience.css", "utf8");
 const entry = readFileSync("src/main.tsx", "utf8");
 
-test("Student loads the final depth layer after every established visual layer", () => {
+test("Student loads entry refinements after the depth, responsive and MIΛ visual layers", () => {
   const imports = [...entry.matchAll(/import ["']\.\/([^"']+\.css)["'];?/g)].map(match => match[1]);
-  assert.equal(imports.at(-3), "depth-experience.css");
-  assert.equal(imports.at(-2), "responsive-shell-audit.css");
-  assert.equal(imports.at(-1), "components/MiaExperienceRefresh.css");
+  assert.equal(imports.at(-5), "depth-experience.css");
+  assert.equal(imports.at(-4), "responsive-shell-audit.css");
+  assert.equal(imports.at(-3), "components/MiaExperienceRefresh.css");
+  assert.equal(imports.at(-2), "splash-experience.css");
+  assert.equal(imports.at(-1), "student-entry-finish.css");
   assert.match(source, /--ss-depth-card:/);
   assert.match(source, /--ss-depth-control:/);
   assert.match(source, /--ss-depth-inset:/);
