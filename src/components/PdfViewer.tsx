@@ -25,6 +25,12 @@ type PdfMiaMessage = { id: string; role: "user" | "assistant"; content: string }
 type PdfMiaPanelState = "open" | "minimized" | "hidden";
 type PdfFitMode = "width" | "page";
 
+function destroyPdfResource(resource: { destroy: () => Promise<void> } | null | undefined): void {
+  if (!resource) return;
+  try { void resource.destroy().catch(() => {}); }
+  catch { /* A cleanup failure must never replace the reader's recovery state. */ }
+}
+
 function canvasHasVisiblePdfContent(canvas: HTMLCanvasElement): boolean {
   try {
     const probe = document.createElement("canvas");
@@ -169,6 +175,7 @@ export default function PdfViewer({
     let loaded: PDFDocumentProxy | null = null;
     let stopLoadingTask: (() => void) | null = null;
     let workerTimeout = 0;
+    let loadingTimedOut = false;
     setLoading(true);
     setError("");
     setNotice("");
@@ -198,12 +205,19 @@ export default function PdfViewer({
           useSystemFonts: true,
           isEvalSupported: false,
         });
-        stopLoadingTask = () => { void task.destroy(); };
-        // A broken or uncached worker must not leave learners on an endless
-        // "Opening document…" screen. The browser PDF viewer is the recovery path.
+        stopLoadingTask = () => destroyPdfResource(task);
+        // A worker that never responds must not leave the reader on an endless
+        // spinner. Switch explicitly to the independent browser PDF viewer.
         workerTimeout = window.setTimeout(() => {
-          if (!cancelled && !loaded) void task.destroy();
-        }, 45_000);
+          if (cancelled || loaded || loadingTimedOut) return;
+          loadingTimedOut = true;
+          destroyPdfResource(task);
+          setLoading(false);
+          setWorkspaceReady(true);
+          setError("");
+          setNotice("The Study Space PDF engine did not respond in time. Switched to your browser's built-in PDF reader; your original file is unchanged.");
+          setNativeViewer(true);
+        }, 30_000);
         task.onPassword = (updatePassword: (password: string) => void) => {
           const password = window.prompt("This PDF is password-protected. Enter its document password to continue:");
           if (password === null) return;
@@ -215,7 +229,7 @@ export default function PdfViewer({
         if (workerTimeout) window.clearTimeout(workerTimeout);
         workerTimeout = 0;
         loaded = pdf;
-        if (cancelled) { void pdf.destroy(); return; }
+        if (cancelled || loadingTimedOut) { destroyPdfResource(pdf); return; }
         setDocumentProxy(pdf);
         setPageCount(pdf.numPages);
         setLoading(false);
@@ -236,7 +250,7 @@ export default function PdfViewer({
       .catch(reason => {
         if (workerTimeout) window.clearTimeout(workerTimeout);
         workerTimeout = 0;
-        if (!cancelled) {
+        if (!cancelled && !loadingTimedOut) {
           const detail = reason instanceof Error ? reason.message : String(reason || "Unknown PDF loading error");
           console.error("StudySpace PDF document load failed.", { fileName, fileSize: file.size, detail });
           setLoading(false);
@@ -253,7 +267,7 @@ export default function PdfViewer({
     return () => {
       cancelled = true;
       if (workerTimeout) window.clearTimeout(workerTimeout);
-      if (loaded) void loaded.destroy();
+      if (loaded) destroyPdfResource(loaded);
       else stopLoadingTask?.();
     };
   }, [file, documentRetry]);
@@ -437,19 +451,28 @@ export default function PdfViewer({
           ? [outputScale, 0, 0, outputScale, 0, 0] as [number, number, number, number, number, number]
           : undefined;
         task = pdfPage.render({ canvasContext: context, viewport, transform, background: "#ffffff", intent: "display" });
-        const renderTimeout = window.setTimeout(() => task?.cancel(), 45_000);
+        let renderTimeout = 0;
         try {
-          await task.promise;
+          // Race the PDF.js task against a real deadline. Cancelling a stalled
+          // worker is best-effort; the explicit rejection always reaches fallback.
+          await Promise.race([
+            task.promise,
+            new Promise<never>((_, reject) => {
+              renderTimeout = window.setTimeout(() => {
+                task?.cancel();
+                reject(new Error("PDF page rendering exceeded the 30-second recovery limit."));
+              }, 30_000);
+            }),
+          ]);
         } finally {
-          window.clearTimeout(renderTimeout);
+          if (renderTimeout) window.clearTimeout(renderTimeout);
         }
         if (cancelled) return;
 
-        // Some valid PDFs contain content streams that this WebView canvas
-        // renderer can fail to paint. Detect that case and recover using the
-        // browser's native PDF renderer instead of presenting a white page.
-        const operators = await pdfPage.getOperatorList();
-        if (!cancelled && operators.fnArray.length > 0 && !canvasHasVisiblePdfContent(canvas)) {
+        // Inspect the actual rendered pixels rather than requesting a second
+        // operator-list pass from PDF.js. A blank canvas is recovered by the
+        // browser renderer even when the PDF contains only image/vector content.
+        if (!cancelled && !canvasHasVisiblePdfContent(canvas)) {
           setNotice("This page contains PDF artwork that the in-app renderer could not display. Switched to the browser PDF reader.");
           setNativeViewer(true);
           setRendering(false);

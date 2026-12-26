@@ -53,3 +53,41 @@
 }
 
 .offline-device-lock-account{margin-top:6px;color:#d4dcf0;font-size:.8rem;font-weight:750;letter-spacing:.02em}
+
+.offline-device-enabled-controls{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:9px;
+}
+.offline-device-disable-button{
+  min-height:34px;
+  padding:0 11px;
+  border:1px solid rgba(255,180,168,.28);
+  border-radius:10px;
+  background:rgba(220,91,79,.08);
+  color:#ffb4a8;
+  font:750 .72rem/1 'DM Sans',system-ui,sans-serif;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.offline-device-disable-button:hover:not(:disabled){
+  border-color:rgba(255,180,168,.48);
+  background:rgba(220,91,79,.15);
+}
+.offline-device-disable-button:focus-visible{
+  outline:2px solid #ffb4a8;
+  outline-offset:3px;
+}
+.offline-device-disable-button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+@media(max-width:560px){
+  .offline-device-enabled-controls{
+    width:100%;
+    justify-content:space-between;
+  }
+  .offline-device-disable-button{min-height:38px}
+}

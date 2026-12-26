@@ -416,7 +416,9 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
       } else if ([".jpg", ".jpeg", ".png", ".webp", ".gif"].includes(extension)) {
         imageUrl = URL.createObjectURL(viewing.file);
         if (active) { setPreviewImageUrl(imageUrl); setPreview({ kind: "image" }); }
-      } else if (extension === ".pptx") {
+      } else if (extension === ".pptx" || extension === ".ppt") {
+        // The presentation viewer accepts both Open XML and legacy PowerPoint
+        // files. Do not route .ppt into the text-extraction fallback.
         if (active) setPreview({ kind: "powerpoint" });
       } else if (extension === ".docx") {
         if (active) setPreview({ kind: "word" });

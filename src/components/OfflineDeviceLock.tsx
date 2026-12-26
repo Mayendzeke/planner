@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { LockKeyhole, ShieldCheck, WifiOff } from "lucide-react";
 import {
   hasPlatformDeviceUnlock,
+  disableOfflineDeviceUnlock,
+  isOfflineDeviceUnlockDisabled,
   readOfflineDeviceUnlock,
   registerOfflineDeviceUnlock,
   verifyOfflineDeviceUnlock,
@@ -26,13 +28,17 @@ export function OfflineDeviceLockSetup({
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
   const [available, setAvailable] = useState<boolean | null>(null);
   const [enabled, setEnabled] = useState(() => Boolean(userId && readOfflineDeviceUnlock(appId, userId)));
+  const [disabled, setDisabled] = useState(() => isOfflineDeviceUnlockDisabled(appId, userId));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
-    const updateCredential = () => setEnabled(Boolean(userId && readOfflineDeviceUnlock(appId, userId)));
+    const updateCredential = () => {
+      setEnabled(Boolean(userId && readOfflineDeviceUnlock(appId, userId)));
+      setDisabled(isOfflineDeviceUnlockDisabled(appId, userId));
+    };
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
     window.addEventListener("studyspace:offline-device-unlock-updated", updateCredential);
@@ -57,9 +63,31 @@ export function OfflineDeviceLockSetup({
     try {
       await registerOfflineDeviceUnlock(appId, userId, displayName);
       setEnabled(true);
+      setDisabled(false);
       setNotice("Device unlock is enabled for this account on this device. Study Space will ask for the device's own screen lock when it opens offline.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Device unlock could not be enabled.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const disable = () => {
+    if (!userId || busy || !online) return;
+    const confirmed = window.confirm(
+      "Disable offline screen lock for this account on this device? Offline sessions will no longer ask the device to verify you. Your Study Space account sign-in and online security will not change."
+    );
+    if (!confirmed) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      disableOfflineDeviceUnlock(appId, userId);
+      setEnabled(false);
+      setDisabled(true);
+      setNotice("Offline screen lock is disabled on this device. You can enable it again while online.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The offline screen lock could not be disabled.");
     } finally {
       setBusy(false);
     }
@@ -71,11 +99,13 @@ export function OfflineDeviceLockSetup({
       <div className="offline-device-setup-copy">
         <strong id={appId + "-offline-device-title"}>Offline screen lock</strong>
         <p>
-          {enabled
-            ? "Enabled on this device. Offline access will ask the device to verify you with its configured unlock method."
-            : !online
-              ? "Reconnect first, then enable the device screen lock here before using the app offline."
-              : "Use the screen lock already set on this phone or computer. Study Space never sees or stores your device password, PIN, pattern or biometric."}
+          {disabled
+            ? "Disabled on this device. Offline access will not ask for device verification. You can enable the screen lock again at any time while online."
+            : enabled
+              ? "Enabled on this device. Offline access will ask the device to verify you with its configured unlock method."
+              : !online
+                ? "Reconnect first, then enable the device screen lock here before using the app offline."
+                : "Use the screen lock already set on this phone or computer. Study Space never sees or stores your device password, PIN, pattern or biometric."}
         </p>
         {available === false && !enabled && <small>This browser has not reported a supported built-in device authenticator.</small>}
         {error && <span className="offline-device-error" role="alert">{error}</span>}
@@ -83,9 +113,14 @@ export function OfflineDeviceLockSetup({
       </div>
       <div className="offline-device-setup-action">
         {enabled
-          ? <span className="offline-device-enabled"><ShieldCheck size={15}/> Enabled</span>
+          ? <div className="offline-device-enabled-controls">
+              <span className="offline-device-enabled"><ShieldCheck size={15}/> Enabled</span>
+              <button type="button" className="offline-device-disable-button" onClick={disable} disabled={!online || !userId || busy}>
+                {busy ? "Updating…" : "Disable on this device"}
+              </button>
+            </div>
           : <button type="button" className="secondary-button" onClick={() => void enable()} disabled={!online || !userId || busy || available === false}>
-              <LockKeyhole size={15}/>{busy ? "Setting up…" : "Enable device unlock"}
+              <LockKeyhole size={15}/>{busy ? "Setting up…" : disabled ? "Enable again" : "Enable device unlock"}
             </button>}
       </div>
     </section>
@@ -100,7 +135,7 @@ export default function OfflineDeviceLock({
   children,
 }: Props) {
   const [offline, setOffline] = useState(() => typeof navigator !== "undefined" && !navigator.onLine);
-  const [locked, setLocked] = useState(() => typeof navigator !== "undefined" && !navigator.onLine);
+  const [locked, setLocked] = useState(() => typeof navigator !== "undefined" && !navigator.onLine && !isOfflineDeviceUnlockDisabled(appId, userId));
   const [credentialReady, setCredentialReady] = useState(() => Boolean(userId && readOfflineDeviceUnlock(appId, userId)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -112,8 +147,18 @@ export default function OfflineDeviceLock({
         if (detail && (detail.appId !== appId || detail.userId !== userId)) return;
       }
       setCredentialReady(Boolean(userId && readOfflineDeviceUnlock(appId, userId)));
+      if (!navigator.onLine && isOfflineDeviceUnlockDisabled(appId, userId)) {
+        setLocked(false);
+        setError("");
+      } else if (!navigator.onLine) {
+        setLocked(true);
+      }
     };
-    const handleOffline = () => { setOffline(true); setLocked(true); setError(""); };
+    const handleOffline = () => {
+      setOffline(true);
+      setLocked(!isOfflineDeviceUnlockDisabled(appId, userId));
+      setError("");
+    };
     const handleOnline = () => {
       setOffline(false);
       // If offline access was blocked only because no device key existed,
@@ -121,13 +166,13 @@ export default function OfflineDeviceLock({
       if (!credentialReady) setLocked(false);
     };
     const handleVisibility = () => {
-      if (!navigator.onLine && document.visibilityState === "hidden") {
+      if (!navigator.onLine && !isOfflineDeviceUnlockDisabled(appId, userId) && document.visibilityState === "hidden") {
         setLocked(true);
         setError("");
       }
     };
     const handlePageHide = () => {
-      if (!navigator.onLine) {
+      if (!navigator.onLine && !isOfflineDeviceUnlockDisabled(appId, userId)) {
         setLocked(true);
         setError("");
       }
@@ -149,7 +194,7 @@ export default function OfflineDeviceLock({
 
   useEffect(() => {
     setCredentialReady(Boolean(userId && readOfflineDeviceUnlock(appId, userId)));
-    if (!navigator.onLine) setLocked(true);
+    if (!navigator.onLine) setLocked(!isOfflineDeviceUnlockDisabled(appId, userId));
   }, [appId, userId]);
 
   const unlock = async () => {
