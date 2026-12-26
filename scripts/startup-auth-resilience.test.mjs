@@ -13,7 +13,7 @@ const startupCss = read("src/startup-status.css");
 
 test("the streamlined splash with greeting and daily quote is rendered in one place only", () => {
   assert.equal(count(app, "<SplashScreen"), 1);
-  assert.ok(app.includes("setTimeout(() => setSplashDelayElapsed(true), 1400)"));
+  assert.ok(app.includes("setTimeout(() => setSplashDelayElapsed(true), 10_000)"));
   assert.match(app, /if\s*\(!splashDelayElapsed\s*\|\|\s*splashElapsed\s*\|\|\s*splashHandoffStartedRef\.current\)\s*return/);
   assert.ok(app.includes("const splashHandoffStartedRef = useRef(false)"));
   assert.ok(app.includes("splashHandoffStartedRef.current = true"));
