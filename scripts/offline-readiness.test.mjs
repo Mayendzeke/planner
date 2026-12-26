@@ -19,8 +19,12 @@ test("offline readiness and device-lock setup are available in learner Settings"
 test("the verified learner workspace is protected by the offline device lock", () => {
   assert.match(app, /<OfflineDeviceLock appId="student" userId=\{cloudUserId\}/);
   assert.match(app, /<\/OfflineDeviceLock>/);
-  assert.match(deviceLock, /const handleOffline = \(\) => \{ setOffline\(true\); setLocked\(true\)/);
+  assert.match(deviceLock, /const handleOffline = \(\) => \{\s*setOffline\(true\);\s*setLocked\(!isOfflineDeviceUnlockDisabled\(appId, userId\)\)/);
+  assert.match(deviceLock, /if \(!navigator\.onLine && !isOfflineDeviceUnlockDisabled\(appId, userId\) && document\.visibilityState === "hidden"\)/);
+  assert.match(deviceLock, /isOfflineDeviceUnlockDisabled\(appId, userId\)/);
   assert.match(deviceLock, /document\.visibilityState === "hidden"/);
+  assert.match(deviceUnlock, /offline-device-unlock-disabled:v1/);
+  assert.match(deviceUnlock, /export function disableOfflineDeviceUnlock/);
   assert.match(deviceLock, /await verifyOfflineDeviceUnlock\(appId, userId\)/);
   assert.match(deviceLock, /if \(!locked\) return <>\{children\}<\/>/);
 });
