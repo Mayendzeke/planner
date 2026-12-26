@@ -25,6 +25,12 @@ type PdfMiaMessage = { id: string; role: "user" | "assistant"; content: string }
 type PdfMiaPanelState = "open" | "minimized" | "hidden";
 type PdfFitMode = "width" | "page";
 
+function destroyPdfResource(resource: { destroy: () => Promise<void> } | null | undefined): void {
+  if (!resource) return;
+  try { void resource.destroy().catch(() => {}); }
+  catch { /* A cleanup failure must never replace the reader's recovery state. */ }
+}
+
 function canvasHasVisiblePdfContent(canvas: HTMLCanvasElement): boolean {
   try {
     const probe = document.createElement("canvas");
@@ -199,13 +205,13 @@ export default function PdfViewer({
           useSystemFonts: true,
           isEvalSupported: false,
         });
-        stopLoadingTask = () => { void task.destroy(); };
+        stopLoadingTask = () => destroyPdfResource(task);
         // A worker that never responds must not leave the reader on an endless
         // spinner. Switch explicitly to the independent browser PDF viewer.
         workerTimeout = window.setTimeout(() => {
           if (cancelled || loaded || loadingTimedOut) return;
           loadingTimedOut = true;
-          void task.destroy();
+          destroyPdfResource(task);
           setLoading(false);
           setWorkspaceReady(true);
           setError("");
@@ -223,7 +229,7 @@ export default function PdfViewer({
         if (workerTimeout) window.clearTimeout(workerTimeout);
         workerTimeout = 0;
         loaded = pdf;
-        if (cancelled || loadingTimedOut) { void pdf.destroy(); return; }
+        if (cancelled || loadingTimedOut) { destroyPdfResource(pdf); return; }
         setDocumentProxy(pdf);
         setPageCount(pdf.numPages);
         setLoading(false);
@@ -261,7 +267,7 @@ export default function PdfViewer({
     return () => {
       cancelled = true;
       if (workerTimeout) window.clearTimeout(workerTimeout);
-      if (loaded) void loaded.destroy();
+      if (loaded) destroyPdfResource(loaded);
       else stopLoadingTask?.();
     };
   }, [file, documentRetry]);
