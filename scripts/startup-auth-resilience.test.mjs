@@ -114,6 +114,6 @@ test("the official graduation-cap splash appears fully formed in one clean compo
   assert.match(splashCss, /\.studyspace-logo-cap-top,\s*\.studyspace-logo-cap-base,\s*\.studyspace-logo-cap-tassel\s*\{/);
   assert.match(splashCss, /studyspace-splash-tile-rise/);
   assert.match(splashCss, /studyspace-splash-cap-draw/);
-  assert.match(splashCss, /prefers-reduced-motion:\\s*reduce/);
+  assert.match(splashCss, /prefers-reduced-motion:\s*reduce/);
   assert.doesNotMatch(splashCss, /studyspace-splash-plinth-rise|backdrop-filter:blur\(18px\)/);
 });
