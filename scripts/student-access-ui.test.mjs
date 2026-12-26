@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const access = readFileSync("src/components/StudentAccess.tsx", "utf8");
+const authCss = readFileSync("src/auth-experience.css", "utf8");
+const app = readFileSync("src/App.tsx", "utf8");
+const entry = readFileSync("src/main.tsx", "utf8");
+const subscription = readFileSync("src/components/StudentSubscription.tsx", "utf8");
+
+test("Student sign-in uses the Study Space wordmark and separate entry cards", () => {
+  assert.match(access, /<strong>Study Space<\/strong>/);
+  assert.match(access, /className="student-access-actions"/);
+  assert.match(access, /className="student-access-action"/);
+  assert.match(access, /Already have a Student ID/);
+  assert.match(access, /New to Study Space/);
+  assert.doesNotMatch(access, /YOUR STUDY SPACE|BookOpen|student-access-tabs/);
+  assert.match(authCss, /\.student-access-actions\s*\{/);
+  assert.match(authCss, /\.student-access-guidance-grid\s*\{/);
+});
+
+test("Student access guidance explains ID sign-in, public registration, trials and PIN renewal", () => {
+  assert.match(access, /A student email address is not required/);
+  assert.match(access, /No enrolment PIN is needed/);
+  assert.match(access, /7-day trial after activation/);
+  assert.match(access, /guardian verification is approved/);
+  assert.match(access, /one-time access PIN issued for your Student ID/);
+  assert.match(access, /saved work remains linked to your account/);
+  assert.match(subscription, /redeem-access-pin/);
+});
+
+test("Authentication styling is loaded after the global Student styles", () => {
+  assert.ok(entry.indexOf('import "./auth-experience.css";') > entry.indexOf('import "./components/MiaExperienceRefresh.css";'));
+});
+
+test("Student workspace brand labels use the spaced brand name", () => {
+  assert.match(app, /className="brand-name">Study Space<\/span>/);
+  assert.match(app, /STUDY SPACE <span className="footer-dot">/);
+});
