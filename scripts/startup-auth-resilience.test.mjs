@@ -110,8 +110,8 @@ test("the official graduation-cap splash appears fully formed in one clean compo
   assert.match(splash, /<rect className="studyspace-logo-colour" x="0" y="0" width="512" height="512" rx="112"/);
   assert.match(css, /\.studyspace-splash\{[^}]*radial-gradient\(ellipse at 50% 42%/);
   assert.match(splashCss, /studyspace-splash-composition-in/);
-  assert.ok(splashCss.includes(".studyspace-logo-colour {"));
-  assert.ok(splashCss.includes(".studyspace-logo-cap-top,.studyspace-logo-cap-base,.studyspace-logo-cap-tassel {"));
+  assert.match(splashCss, /\.studyspace-logo-colour\s*\{/);
+  assert.match(splashCss, /\.studyspace-logo-cap-top,\s*\.studyspace-logo-cap-base,\s*\.studyspace-logo-cap-tassel\s*\{/);
   assert.match(splashCss, /studyspace-splash-tile-rise/);
   assert.match(splashCss, /studyspace-splash-cap-draw/);
   assert.match(splashCss, /prefers-reduced-motion:\\s*reduce/);
