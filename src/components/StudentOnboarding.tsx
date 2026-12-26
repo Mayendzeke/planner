@@ -242,7 +242,7 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
     <div className="onboarding-glow onboarding-glow-one" />
     <div className="onboarding-glow onboarding-glow-two" />
     <section className="onboarding-card glass-panel">
-      <div className="onboarding-brand"><span className="onboarding-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></span><span>studyspace<span className="brand-dot">.</span></span></div>
+      <div className="onboarding-brand"><span className="onboarding-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></span><span>Study Space</span></div>
       <div className="onboarding-progress"><span style={{ width: ((step + 1) / 4 * 100) + "%" }} /></div>
       <div className="onboarding-step-label"><span>GETTING STARTED</span><span>STEP {step + 1} OF 4</span></div>
       <div className="onboarding-heading"><span className="eyebrow"><Sparkles size={14}/> YOUR LEARNING JOURNEY</span>
@@ -253,7 +253,7 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
       {step === 0 && <div className="onboarding-fields">
         <div className="onboarding-avatar-choice">
           <div className="onboarding-avatar-preview">{avatarPreview ? <img src={avatarPreview} alt="Selected profile picture"/> : <UserRound size={28}/>}</div>
-          <div><strong>Profile picture <span className="field-optional">OPTIONAL</span></strong><p>Choose a PNG, JPG or WebP image up to 2 MB. It is stored privately and can be viewed by you and authorised StudySpace administrators only. A generated avatar appears when you skip this.</p>
+          <div><strong>Profile picture <span className="field-optional">OPTIONAL</span></strong><p>Choose a PNG, JPG or WebP image up to 2 MB. It is stored privately and can be viewed by you and authorised Study Space administrators only. A generated avatar appears when you skip this.</p>
             <label className="secondary-button onboarding-avatar-upload"><ImagePlus size={15}/>{avatarFile ? "Change picture" : "Upload picture"}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => chooseAvatar(event.target.files?.[0] || null)}/></label>
             {avatarFile && <button className="text-button" type="button" onClick={() => setAvatarFile(null)}>Remove picture</button>}
           </div>
@@ -355,7 +355,7 @@ export default function StudentOnboarding({ onComplete, initialFullName = "" }: 
         </button>
         <span>Your dashboard is ready even when your profile is incomplete.</span>
       </div>
-      <p className="onboarding-privacy">Your account profile is saved securely to StudySpace. You can complete the remaining details from your dashboard at any time.</p>
+      <p className="onboarding-privacy">Your account profile is saved securely to Study Space. You can complete the remaining details from your dashboard at any time.</p>
     </section>
   </main>;
 }
