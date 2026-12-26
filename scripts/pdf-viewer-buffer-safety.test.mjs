@@ -47,8 +47,8 @@ assert.ok(!source.includes("getOperatorList()"));
 // browser viewer. The learner can retry PDF.js after the worker cache or connection recovers.
 assert.match(source, /30_000/);
 assert.match(source, /loadingTimedOut/);
-assert.match(source, /Promise\\.race\\(\\[/);
-assert.match(source, /new Promise<never>\\(\\(_, reject\\) =>/);
+assert.ok(source.includes("Promise.race(["));
+assert.ok(source.includes("new Promise<never>((_, reject) =>"));
 assert.match(source, /file\.slice\(0, file\.size, "application\/pdf"\)/, "The browser PDF fallback must use an explicit PDF MIME type even when storage labelled the source as a generic binary blob.");
 assert.match(source, /setNativeViewer\(true\)/);
 assert.match(source, /setDocumentRetry\(value => value \+ 1\)/);
