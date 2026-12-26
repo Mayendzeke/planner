@@ -8,6 +8,7 @@ test("Student splash restores the complete welcome composition and daily inspira
   const splash = read("src/components/SplashScreen.tsx");
   const styles = read("src/splash-experience.css");
   const main = read("src/main.tsx");
+  const app = read("src/App.tsx");
 
   for (const fragment of [
     "studyspace-splash-wordmark",
@@ -23,6 +24,8 @@ test("Student splash restores the complete welcome composition and daily inspira
     "displayName",
   ]) assert.ok(splash.includes(fragment), "Missing splash content: " + fragment);
 
+  assert.match(app, /setTimeout\(\(\) => setSplashDelayElapsed\(true\), 10_000\)/);
+  assert.match(styles, /studyspace-splash-progress-fill 8\.7s/);
   assert.match(styles, /@keyframes studyspace-splash-tile-rise/);
   assert.match(styles, /studyspace-logo-colour[\s\S]*studyspace-splash-tile-rise/);
   assert.match(styles, /studyspace-logo-cap-top[\s\S]*studyspace-splash-cap-draw/);
