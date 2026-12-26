@@ -735,8 +735,12 @@ async function main() {
     await page.getByRole("button", { name: "Close navigation", exact: true }).click();
     await page.waitForFunction(() => {
       const drawer = document.querySelector("#student-navigation-drawer");
+      return Boolean(drawer && !drawer.classList.contains("sidebar-open"));
+    }, undefined, { timeout: 10_000 });
+    await page.waitForFunction(() => {
+      const drawer = document.querySelector("#student-navigation-drawer");
       return Boolean(drawer && drawer.getBoundingClientRect().right < 0);
-    });
+    }, undefined, { timeout: 10_000 });
     const mainWidthAfterDrawer = await page.locator(".main-area").evaluate((element) => element.getBoundingClientRect().width);
     assert.ok(Math.abs(mainWidthAfterDrawer - mainWidthBeforeDrawer) < 1, "Closing the mobile drawer must not resize or zoom the page.");
     assert.equal(await page.evaluate(() => document.body.style.overflow), "", "Closing the drawer must restore background scrolling.");
