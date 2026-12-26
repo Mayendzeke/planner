@@ -40,10 +40,15 @@ assert.match(source, /Math\.max\(0\.000001, \(stageWidth - 32\) \/ baseViewport\
 assert.match(source, /canvas\.width = Math\.max\(1, Math\.floor\(viewport\.width \* outputScale\)\)/);
 assert.match(source, /canvas\.style\.width = Math\.ceil\(viewport\.width\) \+ "px"/);
 assert.match(source, /transform, background: "#ffffff", intent: "display"/);
+assert.match(source, /if \\(!cancelled && !canvasHasVisiblePdfContent\\(canvas\\)\\)/);
+assert.doesNotMatch(source, /getOperatorList\\(\\)/);
 
 // Worker, parse, or page-render failures must exit the endless spinner and open the native
 // browser viewer. The learner can retry PDF.js after the worker cache or connection recovers.
-assert.match(source, /45_000/);
+assert.match(source, /30_000/);
+assert.match(source, /loadingTimedOut/);
+assert.match(source, /Promise\\.race\\(\\[/);
+assert.match(source, /new Promise<never>\\(\\(_, reject\\) =>/);
 assert.match(source, /file\.slice\(0, file\.size, "application\/pdf"\)/, "The browser PDF fallback must use an explicit PDF MIME type even when storage labelled the source as a generic binary blob.");
 assert.match(source, /setNativeViewer\(true\)/);
 assert.match(source, /setDocumentRetry\(value => value \+ 1\)/);
@@ -70,4 +75,7 @@ assert.ok(readerStyles.includes("flex-wrap: wrap !important;"));
 assert.ok(readerStyles.includes("overflow: visible !important;"));
 assert.ok(readerStyles.includes("flex: 1 1 100% !important;"));
 
-console.log("PDF worker installation, annotation transparency, responsive reader layout, offline precache and canvas safety contracts passed.");
+assert.match(preview, /30_000/);
+assert.match(preview, /PDF text extraction exceeded the 30-second reading limit/);
+assert.match(preview, /useSystemFonts:true,isEvalSupported:false/);
+console.log("PDF worker installation, deterministic timeout recovery, annotation transparency, responsive reader layout, offline precache and canvas safety contracts passed.");
