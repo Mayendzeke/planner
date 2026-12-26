@@ -43,6 +43,13 @@ test("expanded and collapsed navigation items use the same active, hover, focus 
   assert.match(shared, /grid-template-columns: minmax\(0,76px\) minmax\(0,1fr\)/);
 });
 
+test("shared mobile navigation keeps the More drawer off-canvas when closed and raised when open", () => {
+  assert.match(shared, /\.app-shell > #student-navigation-drawer\.glass-panel\s*\{[\s\S]*?transform: translate3d\(-105%,0,0\) !important/);
+  assert.match(shared, /\.app-shell > #student-navigation-drawer\.glass-panel\.sidebar-open\s*\{[\s\S]*?transform: translate3d\(0,0,0\) !important/);
+  assert.match(shared, /#student-navigation-drawer \.mobile-close:hover/);
+  assert.match(shared, /#student-navigation-drawer \.nav-item\.active/);
+});
+
 test("shared navigation preserves touch layouts and accessibility preferences", () => {
   assert.match(shared, /@media \(max-width: 760px\)/);
   assert.match(shared, /@media \(prefers-reduced-motion: reduce\)/);
