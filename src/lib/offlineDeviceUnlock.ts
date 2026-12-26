@@ -16,6 +16,30 @@ function storageKey(appId: StudySpaceOfflineApp, userId: string): string {
   return `studyspace:${appId}:offline-device-unlock:v1:${encodeURIComponent(userId)}`;
 }
 
+function disabledStorageKey(appId: StudySpaceOfflineApp, userId: string): string {
+  return `studyspace:${appId}:offline-device-unlock-disabled:v1:${encodeURIComponent(userId)}`;
+}
+
+/** True only when this account explicitly opted out on this browser/device. */
+export function isOfflineDeviceUnlockDisabled(appId: StudySpaceOfflineApp, userId: string | null): boolean {
+  if (!userId) return false;
+  try {
+    return localStorage.getItem(disabledStorageKey(appId, userId)) === "true";
+  } catch {
+    return false;
+  }
+}
+
+/** Disable the local offline screen-lock gate for this account on this device. */
+export function disableOfflineDeviceUnlock(appId: StudySpaceOfflineApp, userId: string): void {
+  if (!userId) throw new Error("Sign in before changing this device's offline screen-lock setting.");
+  localStorage.removeItem(storageKey(appId, userId));
+  localStorage.setItem(disabledStorageKey(appId, userId), "true");
+  window.dispatchEvent(new CustomEvent("studyspace:offline-device-unlock-updated", {
+    detail: { appId, userId, enabled: false },
+  }));
+}
+
 function bytesToBase64Url(value: Uint8Array): string {
   let binary = "";
   for (let index = 0; index < value.length; index += 1) binary += String.fromCharCode(value[index]);
@@ -89,7 +113,7 @@ export function readOfflineDeviceUnlock(
   appId: StudySpaceOfflineApp,
   userId: string,
 ): OfflineDeviceUnlockRecord | null {
-  if (!userId) return null;
+  if (!userId || isOfflineDeviceUnlockDisabled(appId, userId)) return null;
   try {
     const raw = localStorage.getItem(storageKey(appId, userId));
     if (!raw) return null;
@@ -193,7 +217,10 @@ export async function registerOfflineDeviceUnlock(
     createdAt: new Date().toISOString(),
   };
   localStorage.setItem(storageKey(appId, userId), JSON.stringify(record));
-  window.dispatchEvent(new CustomEvent("studyspace:offline-device-unlock-updated", { detail: { appId, userId } }));
+  localStorage.removeItem(disabledStorageKey(appId, userId));
+  window.dispatchEvent(new CustomEvent("studyspace:offline-device-unlock-updated", {
+    detail: { appId, userId, enabled: true },
+  }));
   return record;
 }
 
