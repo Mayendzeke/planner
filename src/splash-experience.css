@@ -25,7 +25,7 @@
   padding:0 0 clamp(78px,12vh,112px)!important;
   text-align:center!important;
   opacity:1!important;
-  transform:none!important;
+  transform:none;
   animation:studyspace-splash-composition-in .58s cubic-bezier(.2,.75,.25,1) both!important;
 }
 .studyspace-splash-logo-stage{
@@ -238,7 +238,7 @@
 }
 @media(max-height:660px){
   .studyspace-splash{padding:16px!important}
-  .studyspace-splash-logo-stage{width:150px!important;height:150px!important}
+  .studyspace-splash-logo-stage{width:150px;height:150px!important}
   .studyspace-splash-logo{width:134px!important;height:134px!important}
   .studyspace-splash-content{padding-bottom:100px!important}
   .studyspace-daily-content{bottom:38px!important}
