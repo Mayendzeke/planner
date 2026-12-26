@@ -383,7 +383,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
           <article><strong>Sign in</strong><p>Use your Student ID and password. A student email address is not required.</p></article>
           <article><strong>Registration</strong><p>{publicEnrolmentEnabled ? "Study Space creates your Student ID after public registration. No enrolment PIN is needed." : inviteEnrolmentEnabled ? "Use the Student ID and one-time enrolment PIN issued by your administrator." : "New learner registration is currently unavailable."}</p></article>
           <article><strong>7-day free trial</strong><p>Eligible adult learners receive a 7-day trial after activation. Learners under 18 stay locked until guardian verification is approved; their trial starts after approval.</p></article>
-          <article><strong>Renewal</strong><p>When a trial or paid plan ends, access pauses until you redeem the one-time access PIN issued for your Student ID. Your saved work remains linked to your account.</p></article>
+          <article><strong>Renewal</strong><p>When a trial or paid plan ends, access pauses until you redeem the one-time 8-digit access PIN issued for your Student ID. Your saved work remains linked to your account.</p></article>
         </div>
         <p className="student-access-guidance-security"><LockKeyhole size={13}/> Keep your password and one-time access PIN private.</p>
       </section>
