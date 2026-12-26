@@ -133,7 +133,11 @@ export default function PdfViewer({
   const currentPageMarks = useMemo(() => marks.filter(mark => mark.page === page), [marks, page]);
 
   useEffect(() => {
-    const url = URL.createObjectURL(file);
+    // Storage providers sometimes label valid PDFs as application/octet-stream.
+    // Give the built-in browser viewer an explicit PDF MIME type while keeping
+    // the original file bytes unchanged for PDF.js, annotations and export.
+    const nativePdfBlob = file.slice(0, file.size, "application/pdf");
+    const url = URL.createObjectURL(nativePdfBlob);
     setNativePdfUrl(url);
     setNativeViewer(false);
     return () => {
