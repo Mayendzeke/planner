@@ -119,24 +119,42 @@ function xlsxPreview(zip: Record<string, Uint8Array>): StudyMaterialPreview {
 
 async function pdfPreview(file:Blob):Promise<StudyMaterialPreview> {
   let document:pdfjs.PDFDocumentProxy|null=null;
+  let loadingTask:ReturnType<typeof pdfjs.getDocument>|null=null;
+  let timeoutId=0;
   try {
-    document=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
-    const pages:string[]=[];
-    const pageLimit=Math.min(document.numPages,100);
-    for(let pageNumber=1;pageNumber<=pageLimit;pageNumber++){
-      const page=await document.getPage(pageNumber);
-      const content=await page.getTextContent();
-      const text=content.items.map(item=>"str" in item?item.str:"").join(" ").replace(/\s+/g," ").trim();
-      if(text)pages.push("--- Page "+pageNumber+" ---\n"+text);
-      if(pages.join("\n\n").length>=180000)break;
-    }
-    const extracted=pages.join("\n\n").slice(0,180000);
-    if(extracted.trim().length<100)return {kind:"unsupported",message:"This PDF appears to be scanned or image-based, so readable text could not be extracted yet. Upload a text-based PDF or Word version to create a study pack."};
-    return {kind:"text",text:extracted};
+    const bytes=await file.arrayBuffer();
+    if(bytes.byteLength<8)throw new Error("This PDF file is empty or incomplete.");
+    const signature=new TextDecoder("latin1").decode(new Uint8Array(bytes.slice(0,1024)));
+    if(!signature.includes("%PDF-"))throw new Error("This file does not contain a valid PDF document.");
+    loadingTask=pdfjs.getDocument({data:new Uint8Array(bytes.slice(0)),useSystemFonts:true,isEvalSupported:false});
+    const work=async():Promise<StudyMaterialPreview>=>{
+      document=await loadingTask!.promise;
+      const pages:string[]=[];
+      const pageLimit=Math.min(document.numPages,100);
+      for(let pageNumber=1;pageNumber<=pageLimit;pageNumber++){
+        const page=await document.getPage(pageNumber);
+        const content=await page.getTextContent();
+        const text=content.items.map(item=>"str" in item?item.str:"").join(" ").replace(/\s+/g," ").trim();
+        if(text)pages.push("--- Page "+pageNumber+" ---\n"+text);
+        if(pages.join("\n\n").length>=180000)break;
+      }
+      const extracted=pages.join("\n\n").slice(0,180000);
+      if(extracted.trim().length<100)return {kind:"unsupported",message:"This PDF appears to be scanned or image-based, so readable text could not be extracted. You can still open it in the document reader; image-based pages are not converted into text for MIΛ study packs yet."};
+      return {kind:"text",text:extracted};
+    };
+    const deadline=new Promise<never>((_,reject)=>{
+      timeoutId=window.setTimeout(()=>{
+        void loadingTask?.destroy();
+        reject(new Error("PDF text extraction exceeded the 30-second reading limit. Reopen the document or use a text-based copy."));
+      },30_000);
+    });
+    return await Promise.race([work(),deadline]);
   } catch(reason) {
     return {kind:"unsupported",message:reason instanceof Error?reason.message:"This PDF could not be read. Download the original file to open it in a compatible app."};
   } finally {
+    if(timeoutId)window.clearTimeout(timeoutId);
     if(document)void document.destroy();
+    else if(loadingTask)void loadingTask.destroy();
   }
 }
 
@@ -153,6 +171,9 @@ export async function readStudyMaterialPreview(file: Blob, fileName: string, mim
   const mime = mimeType.split(";")[0].trim().toLowerCase();
   const mimeExtensions: Record<string, string> = {
     "application/pdf": ".pdf",
+    "application/msword": ".doc",
+    "application/vnd.ms-excel": ".xls",
+    "application/vnd.ms-powerpoint": ".ppt",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
     "application/vnd.openxmlformats-officedocument.presentationml.presentation": ".pptx",
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
@@ -170,6 +191,15 @@ export async function readStudyMaterialPreview(file: Blob, fileName: string, mim
       ? source.replace(/\\par[d]?/gi, "\n").replace(/\\'[0-9a-f]{2}/gi, "").replace(/\\[a-z]+-?\d* ?/gi, "").replace(/[{}]/g, "").trim()
       : source;
     return { kind: "text", text };
+  }
+  if (extension === ".doc") {
+    return {kind:"unsupported",message:"This is a legacy Word .doc file. Study Space previews modern .docx files in-app; download this original and save a .docx copy in Word or LibreOffice to preview its layout."};
+  }
+  if (extension === ".xls") {
+    return {kind:"unsupported",message:"This is a legacy Excel .xls file. Study Space previews modern .xlsx workbooks in-app; download this original and save an .xlsx copy in Excel or LibreOffice to preview its worksheets."};
+  }
+  if (extension === ".ppt") {
+    return {kind:"unsupported",message:"Legacy .ppt presentations open through the Study Space presentation viewer in your library. Download the original if the presentation engine cannot display it."};
   }
   if (extension === ".pptx" || extension === ".docx" || extension === ".xlsx") {
     try {
