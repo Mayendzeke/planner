@@ -29,6 +29,12 @@ function readZipEntry(zip: Record<string, Uint8Array>, path: string): string {
   return strFromU8(entry);
 }
 
+function destroyPdfPreviewResource(resource: { destroy: () => Promise<void> } | null | undefined): void {
+  if (!resource) return;
+  try { void resource.destroy().catch(() => {}); }
+  catch { /* Cleanup errors must not replace a readable preview or fallback message. */ }
+}
+
 function parseCsv(source: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
@@ -144,7 +150,7 @@ async function pdfPreview(file:Blob):Promise<StudyMaterialPreview> {
     };
     const deadline=new Promise<never>((_,reject)=>{
       timeoutId=window.setTimeout(()=>{
-        void loadingTask?.destroy();
+        destroyPdfPreviewResource(loadingTask);
         reject(new Error("PDF text extraction exceeded the 30-second reading limit. Reopen the document or use a text-based copy."));
       },30_000);
     });
@@ -153,8 +159,8 @@ async function pdfPreview(file:Blob):Promise<StudyMaterialPreview> {
     return {kind:"unsupported",message:reason instanceof Error?reason.message:"This PDF could not be read. Download the original file to open it in a compatible app."};
   } finally {
     if(timeoutId)window.clearTimeout(timeoutId);
-    if(document)void document.destroy();
-    else if(loadingTask)void loadingTask.destroy();
+    if(document)destroyPdfPreviewResource(document);
+    else if(loadingTask)destroyPdfPreviewResource(loadingTask);
   }
 }
 
