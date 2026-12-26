@@ -1170,7 +1170,7 @@ async function main() {
     await mkdir(miaDiagnosticRoot, { recursive: true });
     await page.screenshot({ path: `${miaDiagnosticRoot}/student-mia-mobile-debug.png`, fullPage: false, animations: "disabled" });
     assert.match(mobileMiaLayering.shellColumns, /^\d+(\.\d+)?px?$/ , "Mobile MIΛ should use one chat column, not reserve width for an always-visible history rail.");
-    assert.equal(mobileMiaLayering.historyPosition, "fixed", "History must be an overlay drawer on mobile.");
+    assert.equal(mobileMiaLayering.historyPosition, "absolute", "Mobile history must stay contained within the MIΛ workspace so it cannot cover Student navigation.");
     assert.ok(mobileMiaLayering.chatWidth >= mobileMiaLayering.viewportWidth - 30, "The conversation should receive nearly the full mobile width.");
 
     const miaScreenshotRoot = "artifacts/mia-responsive";

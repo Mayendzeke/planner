@@ -87,16 +87,18 @@ test("withTimeout rejects stalled work with the readable recovery message", asyn
 
 
 test("Student sign-in and enrolment are separate, individually labelled 3D actions", () => {
-  assert.match(access, /className="student-access-tabs" aria-label="Choose an account action"/);
-  assert.match(access, /<strong>Sign in<\/strong><small>Returning learner<\/small>/);
-  assert.match(access, /<strong>Enrol<\/strong>/);
+  assert.match(access, /className="student-access-actions"/);
+  assert.match(access, /aria-label="Choose an account action"/);
+  assert.match(access, /className=\{"student-access-action"/);
+  assert.match(access, /<strong>Sign in<\/strong><small>Already have a Student ID<\/small>/);
+  assert.match(access, /<strong>Create account<\/strong>/);
   assert.match(access, /aria-pressed=\{mode === "signin"\}/);
   assert.match(access, /aria-pressed=\{mode === "enrol"\}/);
   const authCss = read("src/auth-experience.css");
-  assert.match(authCss, /\.student-access-tabs\{[\s\S]*?gap:12px;[\s\S]*?background:transparent/);
-  assert.match(authCss, /\.student-access-tabs button\.active\{[\s\S]*?linear-gradient\(145deg,#927DF5/);
-  assert.match(authCss, /\.student-access-tab-icon/);
-  assert.match(authCss, /\.student-access-tab-copy/);
+  assert.match(authCss, /\.student-access-actions\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(authCss, /\.student-access-action\.active\{[\s\S]*?linear-gradient\(145deg,#8873EB/);
+  assert.match(authCss, /\.student-access-action-icon/);
+  assert.match(authCss, /\.student-access-action-copy/);
 });
 
 test("the official graduation-cap splash appears fully formed in one clean composition", () => {

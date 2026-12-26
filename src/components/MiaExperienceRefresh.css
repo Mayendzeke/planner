@@ -847,3 +847,79 @@
     margin:0!important;
   }
 }
+
+
+/* Final mobile correction: keep conversation history inside the MIΛ canvas.
+   Earlier ID-scoped fullscreen rules must not turn this into a viewport drawer. */
+@media(max-width:760px){
+  #mia-history-drawer:not([hidden]){
+    position:absolute!important;
+    inset:60px auto 0 0!important;
+    z-index:10!important;
+    width:min(310px,calc(100% - 20px))!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    padding:12px 13px max(12px,env(safe-area-inset-bottom))!important;
+    border:0!important;
+    border-right:1px solid rgba(217,225,239,.16)!important;
+    border-radius:0 16px 16px 0!important;
+    box-shadow:14px 0 36px rgba(0,0,0,.28)!important;
+    transform:translateX(-105%)!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  .app-shell-mia .mia-studio-shell:not(.mia-history-collapsed) > #mia-history-drawer:not([hidden]){
+    transform:translateX(0)!important;
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+  .app-shell-mia .mia-studio-shell.mia-history-collapsed > #mia-history-drawer[hidden]{
+    display:none!important;
+    transform:translateX(-105%)!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  .app-shell-mia .mia-studio-shell > .mia-history-scrim{
+    display:none!important;
+    position:absolute!important;
+    inset:60px 0 0!important;
+    z-index:9!important;
+    width:auto!important;
+    height:auto!important;
+    border:0!important;
+    border-radius:0!important;
+    background:rgba(3,8,20,.42)!important;
+    -webkit-backdrop-filter:blur(2px)!important;
+    backdrop-filter:blur(2px)!important;
+  }
+  .app-shell-mia .mia-studio-shell:not(.mia-history-collapsed) > .mia-history-scrim{
+    display:block!important;
+  }
+}
+
+
+/* Apply the contained position to both hidden and visible mobile history.
+   The closed drawer is also measured by responsive diagnostics and must not
+   retain the legacy fixed-to-viewport position. */
+@media(max-width:760px){
+  #mia-history-drawer{
+    position:absolute!important;
+    inset:60px auto 0 0!important;
+    z-index:10!important;
+  }
+  #mia-history-drawer[hidden]{
+    display:none!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  #mia-history-drawer:not([hidden]){
+    position:absolute!important;
+    inset:60px auto 0 0!important;
+    z-index:10!important;
+    width:min(310px,calc(100% - 20px))!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+  }
+}

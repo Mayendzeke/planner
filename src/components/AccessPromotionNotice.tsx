@@ -41,7 +41,7 @@ export default function AccessPromotionNotice({
         <div className="access-promotion-mark"><Sparkles size={24}/></div>
         <span className="access-promotion-eyebrow">STUDY SPACE · JANUARY OPEN ACCESS</span>
         <h2 id="access-promotion-title">Your learning space is open.</h2>
-        <p className="access-promotion-lead">Enjoy the full StudySpace learning experience at no charge through <strong>{JANUARY_ACCESS_PROMOTION_END_LOCAL_LABEL}, 23:59 (Eswatini time)</strong>.</p>
+        <p className="access-promotion-lead">Enjoy the full Study Space learning experience at no charge through <strong>{JANUARY_ACCESS_PROMOTION_END_LOCAL_LABEL}, 23:59 (Eswatini time)</strong>.</p>
         <div className="access-promotion-includes">
           <span><CheckCircle2 size={16}/> Learning resources and Reading Library</span>
           <span><CheckCircle2 size={16}/> Study tools, assessments and learning labs</span>
