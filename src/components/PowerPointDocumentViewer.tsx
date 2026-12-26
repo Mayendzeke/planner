@@ -125,7 +125,6 @@ export default function PowerPointDocumentViewer({
               defaultZoom="fit-page"
               showThumbnails
               showToolbar
-              showDiagnostics
               onSlideChange={saveSlide}
               onWarning={(warning) => {
                 const message = String(warning.message || warning.code || "The presentation contains content that may render differently in a browser.");
