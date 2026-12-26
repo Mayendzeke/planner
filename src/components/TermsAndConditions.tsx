@@ -154,7 +154,7 @@ export default function TermsAndConditions({
         <h3>{section.heading}</h3>
         {section.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
       </section>)}
-      <p className="terms-version-note">StudySpace Terms &amp; Conditions · {TERMS_VERSION}</p>
+      <p className="terms-version-note">Study Space Terms &amp; Conditions · {TERMS_VERSION}</p>
     </div>}
     <p className="terms-policy-links">For privacy, local-storage or payment questions, <a href="https://mayendzeke.github.io/studyspace-website/#contact" target="_blank" rel="noreferrer">contact Study Space</a>. The full public notices are being prepared and will be published after the relevant details have been verified and reviewed.</p>
     {!readOnly && !adultLearnerOnly && <label className="terms-role-label">Who is accepting these terms?
