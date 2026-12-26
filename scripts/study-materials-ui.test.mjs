@@ -97,8 +97,7 @@ test('teacher-assigned files infer their real format when titles omit filename e
 test('PowerPoint files use a native slide viewer with images, thumbnails and navigation', () => {
   const powerpoint = read('src/components/PowerPointDocumentViewer.tsx');
   assert.ok(library.includes('lazy(() => import("./PowerPointDocumentViewer"))'));
-  assert.ok(library.includes('extension === ".pptx"'));
-  assert.ok(!library.includes('extension === ".pptx" || extension === ".ppt"'), 'legacy binary PPT files must not be sent to the OOXML PPTX renderer');
+  assert.ok(library.includes('extension === ".pptx" || extension === ".ppt"'), 'modern and legacy PowerPoint files must reach the browser-native presentation viewer');
   assert.ok(library.includes('kind: "powerpoint"'));
   assert.ok(library.includes('preview.kind==="powerpoint"'));
   assert.ok(powerpoint.includes('ReactPptxViewer'));
@@ -106,6 +105,7 @@ test('PowerPoint files use a native slide viewer with images, thumbnails and nav
   assert.ok(powerpoint.includes('showThumbnails'));
   assert.ok(powerpoint.includes('showToolbar'));
   assert.ok(!powerpoint.includes('showDiagnostics'), 'student previews must not expose developer diagnostics');
+  assert.ok(powerpoint.includes('onWarning={(warning) =>'), 'presentation compatibility notices must use the learner-facing warning handler');
   assert.ok(powerpoint.includes('@extend-ai/react-pptx/styles.css'));
   assert.ok(powerpoint.includes('ViewerErrorBoundary'));
   assert.ok(powerpoint.includes('Browse slides with the thumbnail rail'));
