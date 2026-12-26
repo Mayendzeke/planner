@@ -18,6 +18,7 @@ import "./mobile-experience-polish.css";
 import "./depth-experience.css";
 import "./responsive-shell-audit.css";
 import "./components/MiaExperienceRefresh.css";
+import "./auth-experience.css";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });
