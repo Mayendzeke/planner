@@ -21,8 +21,8 @@ test("PowerPoint resume waits for the learner and matching resource before mount
   assert.match(library, /extension === "\.pptx" \|\| extension === "\.ppt"/);
 });
 
-test("PowerPoint compatibility diagnostics and retry affordance are visible", () => {
-  assert.match(viewer, /showDiagnostics/);
+test("PowerPoint compatibility warnings are captured without exposing developer diagnostics", () => {
+  assert.doesNotMatch(viewer, /showDiagnostics/);
   assert.match(viewer, /onWarning=\{\(warning\) =>/);
   assert.match(viewer, /Presentation compatibility notes/);
   assert.match(viewer, /Retry preview/);
