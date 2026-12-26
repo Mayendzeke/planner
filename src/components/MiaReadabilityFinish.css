@@ -792,3 +792,15 @@
     display:block!important;
   }
 }
+
+
+/* The mobile history scrim must sit above the chat cards it dismisses. */
+@media(max-width:760px){
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-history-scrim{
+    z-index:9!important;
+    pointer-events:auto!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell > .mia-history-drawer{
+    z-index:10!important;
+  }
+}
