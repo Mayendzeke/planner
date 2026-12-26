@@ -40,8 +40,8 @@ assert.match(source, /Math\.max\(0\.000001, \(stageWidth - 32\) \/ baseViewport\
 assert.match(source, /canvas\.width = Math\.max\(1, Math\.floor\(viewport\.width \* outputScale\)\)/);
 assert.match(source, /canvas\.style\.width = Math\.ceil\(viewport\.width\) \+ "px"/);
 assert.match(source, /transform, background: "#ffffff", intent: "display"/);
-assert.match(source, /if \\(!cancelled && !canvasHasVisiblePdfContent\\(canvas\\)\\)/);
-assert.doesNotMatch(source, /getOperatorList\\(\\)/);
+assert.ok(source.includes("if (!cancelled && !canvasHasVisiblePdfContent(canvas))"));
+assert.ok(!source.includes("getOperatorList()"));
 
 // Worker, parse, or page-render failures must exit the endless spinner and open the native
 // browser viewer. The learner can retry PDF.js after the worker cache or connection recovers.
