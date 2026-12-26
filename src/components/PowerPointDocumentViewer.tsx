@@ -113,7 +113,7 @@ export default function PowerPointDocumentViewer({
             <p>Preparing your last-read slide.</p>
           </div>
         ) : (
-          <ViewerErrorBoundary key={retryKey} onRetry={() => {
+          <ViewerErrorBoundary key={resourceKey + ":" + file.size + ":" + retryKey} onRetry={() => {
             setHasDegradedSlides(false);
             setWarnings([]);
             setRetryKey(value => value + 1);
