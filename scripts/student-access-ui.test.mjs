@@ -11,7 +11,7 @@ const subscription = readFileSync("src/components/StudentSubscription.tsx", "utf
 test("Student sign-in uses the Study Space wordmark and separate entry cards", () => {
   assert.match(access, /<strong>Study Space<\/strong>/);
   assert.match(access, /className="student-access-actions"/);
-  assert.match(access, /className="student-access-action"/);
+  assert.match(access, /className=\{"student-access-action"/);
   assert.match(access, /Already have a Student ID/);
   assert.match(access, /New to Study Space/);
   assert.doesNotMatch(access, /YOUR STUDY SPACE|BookOpen|student-access-tabs/);
@@ -29,8 +29,11 @@ test("Student access guidance explains ID sign-in, public registration, trials a
   assert.match(subscription, /redeem-access-pin/);
 });
 
-test("Authentication styling is loaded after the global Student styles", () => {
-  assert.ok(entry.indexOf('import "./auth-experience.css";') > entry.indexOf('import "./components/MiaExperienceRefresh.css";'));
+test("Authentication styling follows the base Student styles without displacing the depth layer", () => {
+  const auth = entry.indexOf('import "./auth-experience.css";');
+  const mobile = entry.indexOf('import "./mobile-experience-polish.css";');
+  const depth = entry.indexOf('import "./depth-experience.css";');
+  assert.ok(auth > mobile && auth < depth);
 });
 
 test("Student workspace brand labels use the spaced brand name", () => {
