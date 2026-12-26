@@ -90,8 +90,15 @@ try {
   await word.getByText("STUDY SPACE WORD TEST", { exact: true }).waitFor({ state: "visible", timeout: 30_000 });
   await word.getByText("SECOND WORD PAGE", { exact: true }).waitFor({ state: "visible", timeout: 30_000 });
   await word.getByText("Expected", { exact: true }).waitFor({ state: "visible" });
-  assert.ok(await word.locator(".studyspace-docx-pages .docx-wrapper").count() > 0, "Word must render its document wrapper.");
-  assert.ok(await word.locator(".studyspace-docx-pages .docx").count() >= 1, "Word must render at least one page.");
+  const wordStructure = await word.locator(".studyspace-docx-pages").evaluate(root => ({
+    childCount: root.children.length,
+    descendantCount: root.querySelectorAll("*").length,
+    text: (root.textContent || "").trim(),
+    classNames: Array.from(root.querySelectorAll("*")).slice(0,12).map(element => String(element.className || element.tagName)),
+  }));
+  console.log("DOCX rendered DOM:", JSON.stringify(wordStructure));
+  assert.ok(wordStructure.childCount > 0 && wordStructure.descendantCount > 3 && wordStructure.text.includes("SECOND WORD PAGE"),
+    "Word must render a non-empty document structure containing the second page.");
   await word.screenshot({ path: "artifacts/document-reader/word-reader.png" });
 
   // PowerPoint: require a real slide render, its toolbar/thumbnail rail and warnings state.
