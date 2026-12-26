@@ -100,8 +100,8 @@ export default function GoogleRegistrationPage({ onComplete, onSignOut }: { onCo
     if (!supabase || busy || result) return;
     setError("");
     if (fullName.trim().length < 2 || fullName.trim().length > 120) { setError("Enter your full legal name."); return; }
-    if (!preferredName.trim() || preferredName.trim().length > 80) { setError("Choose the name you would like StudySpace to call you."); return; }
-    if (!eligibleAge) { setError(age !== null && age < 9 ? "StudySpace registration is not available for children under 9 years old." : "Enter a valid date of birth."); return; }
+    if (!preferredName.trim() || preferredName.trim().length > 80) { setError("Choose the name you would like Study Space to call you."); return; }
+    if (!eligibleAge) { setError(age !== null && age < 9 ? "Study Space registration is not available for children under 9 years old." : "Enter a valid date of birth."); return; }
     if (sex !== "male" && sex !== "female") { setError("Select your sex to complete registration."); return; }
     if (country.trim().length < 2 || country.trim().length > 80) { setError("Enter your country."); return; }
     if (!validAdultConsent) { setError("Read and accept the current Terms & Conditions using your full legal name before continuing."); return; }
@@ -131,7 +131,7 @@ export default function GoogleRegistrationPage({ onComplete, onSignOut }: { onCo
       }), 20000, "Google registration is taking longer than expected. Refresh before submitting again.");
       if (invokeError) throw invokeError;
       if (!data?.success || !data.studentId || !["active", "pending_guardian_verification"].includes(data.accountStatus)) {
-        throw new Error(data?.error || "StudySpace could not finish your registration. Please try again.");
+        throw new Error(data?.error || "Study Space could not finish your registration. Please try again.");
       }
       setResult({
         studentId: String(data.studentId),
@@ -148,17 +148,17 @@ export default function GoogleRegistrationPage({ onComplete, onSignOut }: { onCo
 
   if (result) {
     return <main className="terms-gate-shell"><section className="terms-gate-card google-registration-card">
-      <div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div>
+      <div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>Study Space</strong></div>
       <div className="eyebrow"><CheckCircle2 size={14}/> GOOGLE REGISTRATION</div>
-      <h1>{result.accountStatus === "active" ? "Your StudySpace account is ready." : "Guardian verification is required."}</h1>
+      <h1>{result.accountStatus === "active" ? "Your Study Space account is ready." : "Guardian verification is required."}</h1>
       <p>{result.message}</p>
-      <div className="google-registration-student-id"><span>YOUR STUDENT ID</span><strong>{result.studentId}</strong><small>Save this ID. It is your permanent StudySpace learner reference for support and account recovery.</small></div>
+      <div className="google-registration-student-id"><span>YOUR STUDENT ID</span><strong>{result.studentId}</strong><small>Save this ID. It is your permanent Study Space learner reference for support and account recovery.</small></div>
       {result.accountStatus === "active" ? <button type="button" className="primary-button terms-accept-button" onClick={onComplete}>Continue to academic setup <ArrowRight size={16}/></button> : <button type="button" className="secondary-button" onClick={onSignOut}>Sign out while your guardian completes verification</button>}
     </section></main>;
   }
 
   return <main className="terms-gate-shell"><section className="terms-gate-card google-registration-card">
-    <div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div>
+    <div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>Study Space</strong></div>
     <div className="eyebrow"><UserRound size={14}/> COMPLETE YOUR GOOGLE REGISTRATION</div>
     <h1>Let’s set up your study space.</h1>
     <p>Your Google email is verified. Confirm the important account details below. Your Student ID will be generated automatically, then you can choose your education level, subjects and study preferences.</p>
@@ -171,11 +171,11 @@ export default function GoogleRegistrationPage({ onComplete, onSignOut }: { onCo
         <label className="field-label">Sex<select required value={sex} onChange={event => setSex(event.target.value as "male" | "female" | "")}><option value="">Select</option><option value="female">Female</option><option value="male">Male</option></select></label>
       </div>
       <label className="field-label">Country<CountrySelect value={country} onChange={setCountry} id="google-registration-country"/></label>
-      {age !== null && age < 9 && <p className="inline-message error-message" role="alert">StudySpace registration is not available for children under 9 years old.</p>}
-      {age !== null && age < 18 && <div className="google-registration-guardian-note"><ShieldCheck size={17}/><p>A parent or legal guardian must approve your account. StudySpace will keep it locked until guardian verification is completed. You cannot accept the terms on your own.</p></div>}
+      {age !== null && age < 9 && <p className="inline-message error-message" role="alert">Study Space registration is not available for children under 9 years old.</p>}
+      {age !== null && age < 18 && <div className="google-registration-guardian-note"><ShieldCheck size={17}/><p>A parent or legal guardian must approve your account. Study Space will keep it locked until guardian verification is completed. You cannot accept the terms on your own.</p></div>}
       {adultLearner && <TermsAndConditions accepted={accepted} onAcceptedChange={setAccepted} acceptedByName={acceptedByName} onAcceptedByNameChange={setAcceptedByName} acceptanceRole="adult_learner" onAcceptanceRoleChange={() => undefined} adultLearnerOnly/>}
       {error && <p className="inline-message error-message" role="alert">{error}</p>}
-      <button type="submit" className="primary-button terms-accept-button" disabled={busy || !eligibleAge || !validAdultConsent}>{busy ? "Creating your StudySpace account…" : "Create my StudySpace account"}</button>
+      <button type="submit" className="primary-button terms-accept-button" disabled={busy || !eligibleAge || !validAdultConsent}>{busy ? "Creating your Study Space account…" : "Create my Study Space account"}</button>
     </form>
     <button type="button" className="secondary-button" onClick={onSignOut}>Cancel and sign out</button>
   </section></main>;
