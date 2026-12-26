@@ -47,21 +47,25 @@ try {
     if (message.type() === "error") browserErrors.push(message.text());
   });
   await page.goto(base + "scripts/document-reader-fixture.html", { waitUntil: "domcontentloaded" });
-  await page.getByTestId("reader-fixture-loading").waitFor({ state: "detached", timeout: 45_000 }).catch(async () => {
-    const error = await page.getByTestId("reader-fixture-error").textContent().catch(() => "");
-    if (error) throw new Error("Document fixtures failed to load: " + error);
-    throw new Error("Document fixture setup timed out.");
-  });
+  await page.waitForFunction(() => Boolean(
+    document.querySelector('[data-testid="reader-fixture-error"]')
+    || document.querySelector('[data-testid="pdf-reader"]')
+  ), null, { timeout: 45_000 });
+  const fixtureError = await page.getByTestId("reader-fixture-error").textContent().catch(() => "");
+  if (fixtureError) throw new Error("Document fixtures failed to load: " + fixtureError);
   await page.getByTestId("pdf-reader").waitFor({ state: "visible" });
 
   // PDF: load a two-page, text-and-vector document, paint a real page, and navigate.
   const pdf = page.getByTestId("pdf-reader");
-  await pdf.locator(".pdf-page-shell canvas").waitFor({ state: "visible", timeout: 45_000 }).catch(async () => {
-    const fallback = await pdf.locator("iframe.pdf-native-fallback").count();
-    if (!fallback) throw new Error("PDF neither painted in PDF.js nor reached the browser-reader fallback.");
-  });
+  await page.waitForFunction(() => {
+    const root = document.querySelector('[data-testid="pdf-reader"]');
+    return Boolean(root && (root.querySelector(".pdf-page-shell canvas") || root.querySelector("iframe.pdf-native-fallback") || root.querySelector(".pdf-viewer-error")));
+  }, null, { timeout: 45_000 });
+  if (await pdf.locator(".pdf-viewer-error").count()) {
+    throw new Error("PDF reader displayed a rendering error instead of a page or recovery viewer: " + await pdf.locator(".pdf-viewer-error").innerText());
+  }
   const pdfCanvas = pdf.locator(".pdf-page-shell canvas").first();
-  const pdfCanvasState = await pdfCanvas.evaluate((canvas: HTMLCanvasElement) => {
+  const pdfCanvasState = await pdfCanvas.evaluate(canvas => {
     const ctx = canvas.getContext("2d");
     if (!ctx || canvas.width < 2 || canvas.height < 2) return { width: canvas.width, height: canvas.height, visiblePixels: 0 };
     const data = ctx.getImageData(0,0,Math.min(canvas.width,180),Math.min(canvas.height,180)).data;
@@ -98,7 +102,7 @@ try {
     if (!root) return false;
     const visual = root.querySelector("canvas,svg");
     const text = root.textContent || "";
-    return Boolean(visual && (visual as HTMLElement).getBoundingClientRect().width > 0 && (visual as HTMLElement).getBoundingClientRect().height > 0)
+    return Boolean(visual && visual.getBoundingClientRect().width > 0 && visual.getBoundingClientRect().height > 0)
       || text.includes("STUDY SPACE POWERPOINT TEST");
   }, null, { timeout: 60_000 });
   assert.equal(await presentation.getByText("Preparing your last-read slide.").count(), 0, "PowerPoint must finish restoring its initial slide.");
