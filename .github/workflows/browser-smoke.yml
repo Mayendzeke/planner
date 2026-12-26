@@ -13,7 +13,7 @@ permissions:
 jobs:
   browser-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -28,7 +28,7 @@ jobs:
 
       - name: Install Chromium test runner
         run: |
-          npm install --no-save playwright
+          npm install --no-save playwright pptxgenjs@3.12.0
           npx playwright install --with-deps chromium
 
       - name: Build the production bundle for an isolated browser session
@@ -43,6 +43,18 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://tibcoottzstnqkfpwabk.supabase.co
         run: node scripts/student-browser-smoke.mjs
+
+      - name: Verify PDF, Word, PowerPoint and workbook previews in Chromium
+        run: node scripts/document-reader-browser-smoke.mjs
+
+      - name: Upload document reader screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: student-document-reader-visual-audit
+          path: artifacts/document-reader/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload Student and MIΛ responsive screenshots
         if: always()
