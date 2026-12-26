@@ -804,3 +804,16 @@
     z-index:10!important;
   }
 }
+
+
+/* Keep the outer desktop MIΛ viewport fixed; scrolling belongs to the transcript
+   and the independent conversation-history list, not the app page wrappers. */
+@media(min-width:761px){
+  .app-shell-mia > .main-area.main-area-mia,
+  .app-shell-mia.app-shell-sidebar-collapsed > .main-area.main-area-mia{
+    overflow:hidden!important;
+  }
+  .app-shell-mia > .main-area.main-area-mia > .page-content{
+    overflow:hidden!important;
+  }
+}
