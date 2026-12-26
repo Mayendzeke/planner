@@ -1,0 +1,594 @@
+/* Study Space Student — one shared navigation experience across every route.
+   MIΛ keeps its own conversation-history rail; this stylesheet owns the outer
+   Study Space menu and makes its collapse/hover language identical everywhere. */
+
+@media (min-width: 761px) {
+  .app-shell {
+    transition:
+      grid-template-columns 420ms cubic-bezier(.22,.78,.22,1),
+      column-gap 420ms cubic-bezier(.22,.78,.22,1);
+  }
+
+  .app-shell-sidebar-collapsed {
+    grid-template-columns: minmax(0,76px) minmax(0,1fr) !important;
+    column-gap: 18px !important;
+  }
+
+  .app-shell > #student-navigation-drawer {
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    border: 1px solid color-mix(in srgb,var(--border) 82%,var(--brand-primary) 18%) !important;
+    border-radius: 23px !important;
+    background:
+      radial-gradient(ellipse at 10% 0%,color-mix(in srgb,var(--brand-primary) 12%,transparent),transparent 43%),
+      radial-gradient(ellipse at 100% 82%,color-mix(in srgb,var(--mint) 8%,transparent),transparent 42%),
+      linear-gradient(158deg,color-mix(in srgb,var(--panel-strong) 96%,var(--brand-primary) 4%),var(--panel-strong)) !important;
+    box-shadow:
+      0 20px 48px rgba(2,10,25,.22),
+      inset 0 1px 0 rgba(255,255,255,.12),
+      inset 0 -1px 0 rgba(0,0,0,.12) !important;
+    transition:
+      width 420ms cubic-bezier(.22,.78,.22,1),
+      padding 420ms cubic-bezier(.22,.78,.22,1),
+      border-radius 420ms cubic-bezier(.22,.78,.22,1),
+      border-color 260ms ease,
+      box-shadow 260ms ease !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .brand {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    min-height: 56px !important;
+    padding: 0 4px 13px !important;
+    margin: 0 0 12px !important;
+    border-bottom: 1px solid color-mix(in srgb,var(--border) 84%,transparent) !important;
+    transition:
+      min-height 300ms ease,
+      padding 300ms ease,
+      margin 300ms ease,
+      gap 300ms ease !important;
+  }
+
+  #student-navigation-drawer .brand-home-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    padding: 2px !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    transition:
+      transform 200ms cubic-bezier(.2,.75,.25,1),
+      background 200ms ease,
+      filter 200ms ease !important;
+  }
+
+  #student-navigation-drawer .brand-home-link:hover {
+    transform: translateY(-1px) !important;
+    background: color-mix(in srgb,var(--brand-primary) 7%,transparent) !important;
+  }
+
+  #student-navigation-drawer .brand-mark,
+  #student-navigation-drawer .brand-logo-image {
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    object-fit: contain !important;
+    transition: transform 220ms cubic-bezier(.2,.75,.25,1),filter 220ms ease !important;
+  }
+
+  #student-navigation-drawer .brand-home-link:hover .brand-mark {
+    transform: translateY(-1px) scale(1.035) !important;
+    filter: drop-shadow(0 5px 10px color-mix(in srgb,var(--brand-primary) 25%,transparent)) !important;
+  }
+
+  #student-navigation-drawer .brand-home-link > div:last-child {
+    min-width: 0 !important;
+    max-width: 190px !important;
+    opacity: 1 !important;
+    transform: translateX(0) !important;
+    transition: opacity 220ms ease,max-width 300ms ease,transform 300ms ease !important;
+  }
+
+  #student-navigation-drawer .desktop-sidebar-toggle {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    margin: 0 0 0 auto !important;
+    padding: 0 !important;
+    border: 1px solid rgba(217,225,239,.17) !important;
+    border-radius: 13px !important;
+    color: #E9EEF8 !important;
+    background: linear-gradient(145deg,#1B385B,#102440) !important;
+    box-shadow:
+      0 7px 16px rgba(0,0,0,.22),
+      inset 0 1px 0 rgba(255,255,255,.09),
+      inset 0 -2px 3px rgba(0,0,0,.13) !important;
+    cursor: pointer !important;
+    transform: translateY(0) scale(1) !important;
+    transition:
+      transform 190ms cubic-bezier(.2,.75,.25,1),
+      border-color 190ms ease,
+      color 190ms ease,
+      background 190ms ease,
+      box-shadow 190ms ease !important;
+  }
+
+  #student-navigation-drawer .desktop-sidebar-toggle:hover {
+    transform: translateY(-2px) scale(1.035) !important;
+    border-color: rgba(169,154,251,.56) !important;
+    color: #E2DCFF !important;
+    background: linear-gradient(145deg,#25446D,#152D4B) !important;
+    box-shadow:
+      0 12px 22px rgba(0,0,0,.29),
+      0 0 0 3px rgba(169,154,251,.075),
+      inset 0 1px 0 rgba(255,255,255,.13) !important;
+  }
+
+  #student-navigation-drawer .desktop-sidebar-toggle:active {
+    transform: translateY(1px) scale(.96) !important;
+    box-shadow:
+      inset 3px 3px 7px rgba(0,0,0,.3),
+      inset -2px -2px 6px rgba(255,255,255,.025) !important;
+  }
+
+  #student-navigation-drawer .desktop-sidebar-toggle:focus-visible {
+    outline: 2px solid #BDB2FF !important;
+    outline-offset: 3px !important;
+  }
+
+  #student-navigation-drawer .sidebar-panel-icon {
+    width: 18px !important;
+    height: 18px !important;
+    transition: transform 220ms cubic-bezier(.2,.75,.25,1) !important;
+  }
+
+  #student-navigation-drawer .sidebar-panel-icon.is-expanded {
+    transform: rotate(180deg) !important;
+  }
+
+  #student-navigation-drawer .nav-label,
+  #student-navigation-drawer .nav-group-label {
+    color: color-mix(in srgb,var(--muted) 84%,var(--brand-primary)) !important;
+    font-weight: 850 !important;
+    letter-spacing: 1.35px !important;
+  }
+
+  #student-navigation-drawer .nav-group {
+    min-width: 0 !important;
+    margin: 0 0 8px !important;
+    padding: 0 0 9px !important;
+    border-bottom: 1px solid color-mix(in srgb,var(--border) 82%,transparent) !important;
+  }
+
+  #student-navigation-drawer .nav-group:last-child {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    border-bottom: 0 !important;
+  }
+
+  #student-navigation-drawer .nav-group-label {
+    padding: 9px 10px 6px !important;
+    font-size: 8px !important;
+  }
+
+  #student-navigation-drawer .nav-item {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-width: 0 !important;
+    min-height: 41px !important;
+    padding: 9px 11px !important;
+    border: 1px solid rgba(217,225,239,.075) !important;
+    border-radius: 12px !important;
+    color: var(--muted) !important;
+    background: linear-gradient(145deg,rgba(29,55,87,.38),rgba(12,30,53,.42)) !important;
+    box-shadow:
+      inset 1px 1px 0 rgba(255,255,255,.035),
+      inset -1px -2px 3px rgba(0,0,0,.08) !important;
+    transform: translateY(0) !important;
+    transition:
+      transform 180ms cubic-bezier(.2,.75,.25,1),
+      color 180ms ease,
+      border-color 180ms ease,
+      background 180ms ease,
+      box-shadow 180ms ease !important;
+  }
+
+  #student-navigation-drawer .nav-item > svg {
+    flex: 0 0 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    transition: transform 180ms ease,color 180ms ease !important;
+  }
+
+  #student-navigation-drawer .nav-item:hover:not(:disabled) {
+    z-index: 2 !important;
+    transform: translateX(2px) translateY(-1px) !important;
+    border-color: rgba(169,154,251,.38) !important;
+    color: #F1EEFF !important;
+    background: linear-gradient(115deg,rgba(169,154,251,.15),rgba(112,215,182,.07)),#172F4F !important;
+    box-shadow:
+      0 8px 17px rgba(0,0,0,.2),
+      inset 0 1px 0 rgba(255,255,255,.09) !important;
+  }
+
+  #student-navigation-drawer .nav-item:hover:not(:disabled) > svg {
+    transform: scale(1.08) !important;
+    color: #CFC3FF !important;
+  }
+
+  #student-navigation-drawer .nav-item.active {
+    border-color: rgba(169,154,251,.45) !important;
+    color: #F0ECFF !important;
+    background: linear-gradient(110deg,rgba(169,154,251,.19),rgba(112,215,182,.075)),#142B49 !important;
+    box-shadow:
+      inset 3px 0 0 #A99AFB,
+      inset 0 1px 0 rgba(255,255,255,.09),
+      0 7px 17px rgba(0,0,0,.18) !important;
+  }
+
+  #student-navigation-drawer .nav-item.active > svg {
+    color: #C8BBFF !important;
+  }
+
+  #student-navigation-drawer .nav-item:active:not(:disabled) {
+    transform: translateY(1px) scale(.985) !important;
+    box-shadow:
+      inset 3px 3px 7px rgba(0,0,0,.28),
+      inset -2px -2px 6px rgba(255,255,255,.025) !important;
+  }
+
+  #student-navigation-drawer .nav-item:focus-visible {
+    outline: 2px solid #BDB2FF !important;
+    outline-offset: 3px !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer {
+    width: 76px !important;
+    padding: 15px 7px 11px !important;
+    border-radius: 21px !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .brand {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    min-height: 0 !important;
+    padding: 0 0 13px !important;
+    margin: 0 0 11px !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .brand-home-link {
+    display: flex !important;
+    flex: 0 0 44px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .brand-home-link > div:last-child {
+    display: block !important;
+    max-width: 0 !important;
+    margin: 0 !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
+    transform: translateX(-7px) !important;
+    visibility: hidden !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .brand-mark,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .brand-logo-image {
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .desktop-sidebar-toggle {
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 40px !important;
+    margin: 0 !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .nav-label,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-group-label,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .profile-copy,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .profile-card-id-copy,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .install-help {
+    display: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-nav-slot {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .main-nav {
+    display: grid !important;
+    flex: 1 1 auto !important;
+    align-content: start !important;
+    justify-items: stretch !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    gap: 8px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: none !important;
+    padding: 4px 0 10px !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .main-nav::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-group {
+    display: grid !important;
+    justify-items: center !important;
+    align-content: start !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 0 9px !important;
+    border-bottom: 1px solid rgba(217,225,239,.12) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-group:last-child {
+    padding-bottom: 0 !important;
+    border-bottom: 0 !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-item {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    min-width: 46px !important;
+    max-width: 46px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border: 1px solid rgba(217,225,239,.14) !important;
+    border-radius: 15px !important;
+    color: #BDCAE0 !important;
+    background: linear-gradient(145deg,#183658,#102440) !important;
+    box-shadow:
+      0 6px 13px rgba(0,0,0,.19),
+      inset 0 1px 0 rgba(255,255,255,.075),
+      inset 0 -2px 3px rgba(0,0,0,.15) !important;
+    transform: translateY(0) scale(1) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-item > span {
+    display: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-item > svg {
+    display: block !important;
+    flex: 0 0 20px !important;
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 !important;
+    color: inherit !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-item:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.035) !important;
+    border-color: rgba(169,154,251,.56) !important;
+    color: #EAE5FF !important;
+    background: linear-gradient(145deg,#27486F,#162F50) !important;
+    box-shadow:
+      0 11px 20px rgba(0,0,0,.28),
+      0 0 0 3px rgba(169,154,251,.055),
+      inset 0 1px 0 rgba(255,255,255,.12) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-item.active {
+    border-color: rgba(169,154,251,.58) !important;
+    color: #F1ECFF !important;
+    background: linear-gradient(145deg,rgba(169,154,251,.27),rgba(112,215,182,.10)),#172F50 !important;
+    box-shadow:
+      inset 0 0 0 1px rgba(169,154,251,.12),
+      0 8px 17px rgba(0,0,0,.22) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-item:active:not(:disabled) {
+    transform: translateY(1px) scale(.96) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom {
+    display: grid !important;
+    flex: 0 0 auto !important;
+    justify-items: center !important;
+    gap: 7px !important;
+    width: 100% !important;
+    margin: 8px 0 0 !important;
+    padding: 9px 0 4px !important;
+    border-top: 1px solid rgba(217,225,239,.12) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .install-app-link {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .install-app-link > span,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .offline-status {
+    display: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .profile-card {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    margin: 0 auto !important;
+    padding: 4px !important;
+    border: 0 !important;
+    border-radius: 15px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .profile-card-main {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .avatar {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    height: 38px !important;
+    margin: 0 !important;
+  }
+}
+
+@media (max-width: 760px) {
+  #student-navigation-drawer .desktop-sidebar-toggle {
+    display: none !important;
+  }
+}
+
+/* Mobile drawer: keep the existing More-menu interaction, but make its
+   open and closed transform states explicit after all legacy shell layers. */
+@media (max-width: 760px) {
+  .app-shell > #student-navigation-drawer.glass-panel {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    width: min(320px,88vw) !important;
+    max-width: calc(100vw - 28px) !important;
+    min-width: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    transform: translate3d(-105%,0,0) !important;
+    transition: transform 260ms cubic-bezier(.2,.75,.25,1) !important;
+    will-change: transform;
+  }
+
+  .app-shell > #student-navigation-drawer.glass-panel.sidebar-open {
+    transform: translate3d(0,0,0) !important;
+  }
+
+  #student-navigation-drawer .mobile-close {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    border: 1px solid rgba(217,225,239,.17) !important;
+    border-radius: 13px !important;
+    color: #E9EEF8 !important;
+    background: linear-gradient(145deg,#1B385B,#102440) !important;
+    box-shadow: 0 7px 16px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.09) !important;
+    transition: transform 180ms cubic-bezier(.2,.75,.25,1),border-color 180ms ease,box-shadow 180ms ease !important;
+  }
+
+  #student-navigation-drawer .mobile-close:hover {
+    transform: translateY(-2px) scale(1.035) !important;
+    border-color: rgba(169,154,251,.56) !important;
+    box-shadow: 0 11px 20px rgba(0,0,0,.26),0 0 0 3px rgba(169,154,251,.07) !important;
+  }
+
+  #student-navigation-drawer .mobile-close:active {
+    transform: translateY(1px) scale(.96) !important;
+  }
+
+  #student-navigation-drawer .nav-item {
+    min-height: 44px !important;
+    border: 1px solid rgba(217,225,239,.08) !important;
+    border-radius: 12px !important;
+    background: linear-gradient(145deg,rgba(29,55,87,.42),rgba(12,30,53,.45)) !important;
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,.035),inset -1px -2px 3px rgba(0,0,0,.08) !important;
+    transition: transform 180ms cubic-bezier(.2,.75,.25,1),color 180ms ease,border-color 180ms ease,background 180ms ease,box-shadow 180ms ease !important;
+  }
+
+  #student-navigation-drawer .nav-item:hover:not(:disabled) {
+    transform: translateX(2px) translateY(-1px) !important;
+    border-color: rgba(169,154,251,.38) !important;
+    color: #F1EEFF !important;
+    background: linear-gradient(115deg,rgba(169,154,251,.15),rgba(112,215,182,.07)),#172F4F !important;
+    box-shadow: 0 8px 17px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.09) !important;
+  }
+
+  #student-navigation-drawer .nav-item.active {
+    border-color: rgba(169,154,251,.45) !important;
+    color: #F0ECFF !important;
+    background: linear-gradient(110deg,rgba(169,154,251,.19),rgba(112,215,182,.075)),#142B49 !important;
+    box-shadow: inset 3px 0 0 #A99AFB,inset 0 1px 0 rgba(255,255,255,.09),0 7px 17px rgba(0,0,0,.18) !important;
+  }
+
+  #student-navigation-drawer .nav-item:focus-visible,
+  #student-navigation-drawer .mobile-close:focus-visible {
+    outline: 2px solid #BDB2FF !important;
+    outline-offset: 3px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #student-navigation-drawer *,
+  .app-shell > .main-area > .page-content {
+    scroll-behavior: auto !important;
+  }
+
+  #student-navigation-drawer .brand-home-link,
+  #student-navigation-drawer .brand-mark,
+  #student-navigation-drawer .desktop-sidebar-toggle,
+  #student-navigation-drawer .sidebar-panel-icon,
+  #student-navigation-drawer .nav-item,
+  .app-shell,
+  .app-shell > .sidebar {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-shell > #student-navigation-drawer {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--panel-strong) !important;
+  }
+}
