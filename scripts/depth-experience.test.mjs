@@ -7,11 +7,12 @@ const entry = readFileSync("src/main.tsx", "utf8");
 
 test("Student loads entry refinements after the depth, responsive and MIΛ visual layers", () => {
   const imports = [...entry.matchAll(/import ["']\.\/([^"']+\.css)["'];?/g)].map(match => match[1]);
-  assert.equal(imports.at(-5), "depth-experience.css");
-  assert.equal(imports.at(-4), "responsive-shell-audit.css");
-  assert.equal(imports.at(-3), "components/MiaExperienceRefresh.css");
-  assert.equal(imports.at(-2), "splash-experience.css");
-  assert.equal(imports.at(-1), "student-entry-finish.css");
+  assert.equal(imports.at(-6), "depth-experience.css");
+  assert.equal(imports.at(-5), "responsive-shell-audit.css");
+  assert.equal(imports.at(-4), "components/MiaExperienceRefresh.css");
+  assert.equal(imports.at(-3), "splash-experience.css");
+  assert.equal(imports.at(-2), "student-entry-finish.css");
+  assert.equal(imports.at(-1), "student-navigation-unified.css");
   assert.match(source, /--ss-depth-card:/);
   assert.match(source, /--ss-depth-control:/);
   assert.match(source, /--ss-depth-inset:/);
