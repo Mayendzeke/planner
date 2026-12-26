@@ -24,7 +24,7 @@ test("Student access guidance explains ID sign-in, public registration, trials a
   assert.match(access, /No enrolment PIN is needed/);
   assert.match(access, /7-day trial after activation/);
   assert.match(access, /guardian verification is approved/);
-  assert.match(access, /one-time access PIN issued for your Student ID/);
+  assert.match(access, /one-time 8-digit access PIN issued for your Student ID/);
   assert.match(access, /saved work remains linked to your account/);
   assert.match(subscription, /redeem-access-pin/);
 });
