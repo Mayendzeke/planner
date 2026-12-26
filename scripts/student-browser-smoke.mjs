@@ -164,6 +164,11 @@ async function main() {
     }
     const restoredQuote = await entryPage.locator(".studyspace-daily-content p").innerText();
     assert.ok(restoredQuote.trim().length > 20, "The daily quote should contain the restored daily content.");
+    await entryPage.waitForFunction(() => {
+      const quote = document.querySelector(".studyspace-daily-content p");
+      return Boolean(quote && Number.parseFloat(getComputedStyle(quote).opacity) >= 0.99);
+    });
+    const quoteFullyVisibleAt = Date.now();
     await entryPage.screenshot({
       path: "artifacts/mia-responsive/student-splash-desktop.png",
       fullPage: false,
@@ -171,6 +176,8 @@ async function main() {
     });
 
     await entryPage.locator(".student-access-card").waitFor({ state: "visible", timeout: 20_000 });
+    assert.ok(Date.now() - quoteFullyVisibleAt >= 8_000,
+      "Students must have at least eight seconds to read the fully displayed daily quote before the splash hands off.");
     const measureEntryActions = async () => entryPage.locator(".student-access-actions").evaluate((root) => {
       const buttons = [...root.querySelectorAll(".student-access-action")].map((button) => {
         const rect = button.getBoundingClientRect();
@@ -424,7 +431,9 @@ async function main() {
     const samplePdfBytes = Buffer.from(await samplePdf.save());
     await page.locator('input[type="file"]').setInputFiles({
       name: "qa-material.pdf",
-      mimeType: "application/pdf",
+      // Reproduce storage responses that preserve a valid PDF payload but report
+      // a generic binary MIME type. The browser fallback must still recognise PDF.
+      mimeType: "application/octet-stream",
       buffer: samplePdfBytes,
     });
     await page.getByRole("button", { name: "Save 1 material(s)", exact: true }).click();
@@ -565,7 +574,14 @@ async function main() {
     }, undefined, { timeout: 20_000 });
     await page.getByRole("button", { name: "Use browser PDF view", exact: true }).click();
     await page.locator(".pdf-native-fallback").waitFor({ state: "visible", timeout: 10_000 });
-    assert.ok((await page.locator(".pdf-native-fallback").getAttribute("src"))?.startsWith("blob:"), "The alternate PDF view must use the original local file bytes.");
+    const nativeFallbackUrl = await page.locator(".pdf-native-fallback").getAttribute("src");
+    assert.ok(nativeFallbackUrl?.startsWith("blob:"), "The alternate PDF view must use the original local file bytes.");
+    const nativeFallbackMime = await page.evaluate(async (url) => {
+      const response = await fetch(url);
+      return response.headers.get("content-type") || "";
+    }, nativeFallbackUrl);
+    assert.match(nativeFallbackMime, /application\/pdf/i,
+      "The browser fallback must expose a PDF MIME type even when the uploaded file was labelled application/octet-stream.");
     await page.getByRole("button", { name: "Return to Study Space reader", exact: true }).click();
     await page.locator(".pdf-viewer canvas[aria-label='PDF page 4']").waitFor({ state: "visible" });
     await page.setViewportSize({ width: 1440, height: 900 });

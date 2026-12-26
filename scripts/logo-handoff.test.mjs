@@ -25,5 +25,5 @@ test("student splash restores the branded greeting, role, quote and single-tile 
   assert.match(splashCss,/studyspace-logo-cap-top/);
   assert.match(splashCss,/prefers-reduced-motion:\s*reduce/);
   assert.doesNotMatch(splashCss,/studyspace-splash-plinth-rise|backdrop-filter:blur\(18px\)/);
-  assert.ok(app.includes("setTimeout(() => setSplashDelayElapsed(true), 1400)"));
+  assert.ok(app.includes("setTimeout(() => setSplashDelayElapsed(true), 10_000)"));
 });
