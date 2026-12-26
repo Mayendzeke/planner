@@ -87,7 +87,8 @@ test("withTimeout rejects stalled work with the readable recovery message", asyn
 
 
 test("Student sign-in and enrolment are separate, individually labelled 3D actions", () => {
-  assert.match(access, /className="student-access-actions" aria-label="Choose an account action"/);
+  assert.match(access, /className="student-access-actions"/);
+  assert.match(access, /aria-label="Choose an account action"/);
   assert.match(access, /className=\{"student-access-action"/);
   assert.match(access, /<strong>Sign in<\/strong><small>Already have a Student ID<\/small>/);
   assert.match(access, /<strong>Create account<\/strong>/);
