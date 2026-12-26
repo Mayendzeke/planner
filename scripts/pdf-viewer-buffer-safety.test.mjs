@@ -44,6 +44,7 @@ assert.match(source, /transform, background: "#ffffff", intent: "display"/);
 // Worker, parse, or page-render failures must exit the endless spinner and open the native
 // browser viewer. The learner can retry PDF.js after the worker cache or connection recovers.
 assert.match(source, /45_000/);
+assert.match(source, /file\.slice\(0, file\.size, "application\/pdf"\)/, "The browser PDF fallback must use an explicit PDF MIME type even when storage labelled the source as a generic binary blob.");
 assert.match(source, /setNativeViewer\(true\)/);
 assert.match(source, /setDocumentRetry\(value => value \+ 1\)/);
 assert.match(source, /Switched to your browser's built-in PDF reader/);
