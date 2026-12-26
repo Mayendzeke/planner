@@ -897,3 +897,29 @@
     display:block!important;
   }
 }
+
+
+/* Apply the contained position to both hidden and visible mobile history.
+   The closed drawer is also measured by responsive diagnostics and must not
+   retain the legacy fixed-to-viewport position. */
+@media(max-width:760px){
+  #mia-history-drawer{
+    position:absolute!important;
+    inset:60px auto 0 0!important;
+    z-index:10!important;
+  }
+  #mia-history-drawer[hidden]{
+    display:none!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  #mia-history-drawer:not([hidden]){
+    position:absolute!important;
+    inset:60px auto 0 0!important;
+    z-index:10!important;
+    width:min(310px,calc(100% - 20px))!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+  }
+}
