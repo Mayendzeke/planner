@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const viewer = readFileSync(new URL("../src/components/ViewerTools.tsx", import.meta.url), "utf8");
-const css = readFileSync(new URL("../src/components/ViewerTools.css", import.meta.url), "utf8");
-const pdf = readFileSync(new URL("../src/components/PdfViewer.tsx", import.meta.url), "utf8");
+const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+const viewer = read("src/components/ViewerTools.tsx");
+const css = read("src/components/ViewerTools.css");
+const pdf = read("src/components/PdfViewer.tsx");
 
 test("the shared document reader exposes exactly two appearance modes", () => {
   assert.match(viewer, /type Theme = "light" \| "dark"/);
@@ -35,9 +36,7 @@ test("dark appearance styles the complete reader chrome for every supported form
     ".viewer-tools-dark .library-preview-text",
     ".viewer-tools-dark .library-preview-slide",
     ".viewer-tools-dark .library-preview-table-wrap",
-  ]) {
-    assert.ok(css.includes(selector), "Missing dark reader surface: " + selector);
-  }
+  ]) assert.ok(css.includes(selector), "Missing dark reader surface: " + selector);
 });
 
 test("appearance changes never invert or recolour original document pages", () => {
@@ -53,9 +52,10 @@ test("reader zoom and resume behaviour remain available", () => {
   assert.match(viewer, /Resumed where you left off/);
 });
 
-test("PDF reading has both automatic blank-canvas recovery and a manual retry action", () => {
+test("PDF reading has automatic blank-canvas recovery and a manual retry action", () => {
   assert.match(pdf, /function canvasHasVisiblePdfContent/);
-  assert.match(pdf, /operators\.fnArray\.length > 0 && !canvasHasVisiblePdfContent\(canvas\)/);
+  assert.ok(pdf.includes("if (!cancelled && !canvasHasVisiblePdfContent(canvas))"));
+  assert.doesNotMatch(pdf, /getOperatorList\(\)/);
   assert.match(pdf, /setNativeViewer\(true\)/);
   assert.match(pdf, /function retryPageRender\(\)/);
   assert.match(pdf, /setRenderRetry\(value => value \+ 1\)/);
