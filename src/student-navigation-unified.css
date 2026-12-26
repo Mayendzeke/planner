@@ -284,6 +284,7 @@
   }
 
   .app-shell-sidebar-collapsed > #student-navigation-drawer .brand-home-link > div:last-child {
+    display: block !important;
     max-width: 0 !important;
     margin: 0 !important;
     opacity: 0 !important;
