@@ -94,9 +94,9 @@ test("Student sign-in and enrolment are separate, individually labelled 3D actio
   assert.match(access, /<strong>Create account<\/strong>/);
   assert.match(access, /aria-pressed=\{mode === "signin"\}/);
   assert.match(access, /aria-pressed=\{mode === "enrol"\}/);
-  const authCss = read("src/auth-experience.css");
-  assert.match(authCss, /\.student-access-actions\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
-  assert.match(authCss, /\.student-access-action\.active\{[\s\S]*?linear-gradient\(145deg,#8873EB/);
+  const authCss = read("src/student-entry-finish.css");
+  assert.match(authCss, /\.student-access-actions[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(authCss, /\.student-access-action\.active[\s\S]*?linear-gradient\(145deg,#927DF5/);
   assert.match(authCss, /\.student-access-action-icon/);
   assert.match(authCss, /\.student-access-action-copy/);
 });
@@ -104,15 +104,16 @@ test("Student sign-in and enrolment are separate, individually labelled 3D actio
 test("the official graduation-cap splash appears fully formed in one clean composition", () => {
   const splash = read("src/components/SplashScreen.tsx");
   const css = read("src/styles.css");
-  const splashCss = css.slice(css.lastIndexOf("/* One calm entrance"));
+  const splashCss = read("src/splash-experience.css");
   assert.match(splash, /className="studyspace-splash-logo"/);
   assert.match(splash, /className="studyspace-splash-logo-stage"/);
   assert.match(splash, /<rect className="studyspace-logo-colour" x="0" y="0" width="512" height="512" rx="112"/);
   assert.match(css, /\.studyspace-splash\{[^}]*radial-gradient\(ellipse at 50% 42%/);
   assert.match(splashCss, /studyspace-splash-composition-in/);
-  assert.ok(splashCss.includes(".studyspace-logo-colour {"));
-  assert.ok(splashCss.includes(".studyspace-logo-cap-top,.studyspace-logo-cap-base,.studyspace-logo-cap-tassel {"));
-  assert.ok(splashCss.includes("animation:none !important;"));
-  assert.doesNotMatch(splashCss, /studyspace-splash-single-rise|studyspace-splash-single-colour|animation-delay/);
+  assert.match(splashCss, /\.studyspace-logo-colour\s*\{/);
+  assert.match(splashCss, /\.studyspace-logo-cap-top,\s*\.studyspace-logo-cap-base,\s*\.studyspace-logo-cap-tassel\s*\{/);
+  assert.match(splashCss, /studyspace-splash-tile-rise/);
+  assert.match(splashCss, /studyspace-splash-cap-draw/);
+  assert.match(splashCss, /prefers-reduced-motion:\s*reduce/);
   assert.doesNotMatch(splashCss, /studyspace-splash-plinth-rise|backdrop-filter:blur\(18px\)/);
 });

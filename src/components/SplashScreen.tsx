@@ -35,6 +35,8 @@ export default function SplashScreen({ theme = "dark", displayName = "" }: Props
       aria-busy="true"
       aria-label="Study Space is loading"
     >
+      <div className="studyspace-splash-glow studyspace-splash-glow-one" aria-hidden="true" />
+      <div className="studyspace-splash-glow studyspace-splash-glow-two" aria-hidden="true" />
       <div className="studyspace-splash-content">
         <div className="studyspace-splash-logo-stage">
           <svg className="studyspace-splash-logo" viewBox="0 0 512 512" role="img" aria-label="Study Space graduation cap logo">
@@ -52,13 +54,20 @@ export default function SplashScreen({ theme = "dark", displayName = "" }: Props
             </g>
           </svg>
         </div>
+        <div className="studyspace-splash-wordmark">Study Space<span>.</span></div>
+        <div className="studyspace-splash-app-name">STUDENT</div>
+        <div className="studyspace-splash-divider" />
         <p className="studyspace-splash-welcome">
           {name ? `Welcome, ${name}` : "Welcome to Study Space"}
         </p>
-        <aside className="studyspace-daily-content" aria-label="Daily quote">
-          <p>“{today.text}”</p>
-        </aside>
+        <p className="studyspace-splash-tagline">A focused space for learning, teaching and progress.</p>
+        <div className="studyspace-splash-progress" aria-hidden="true"><span /></div>
       </div>
+      <aside className="studyspace-daily-content" aria-label="Daily inspiration">
+        <span className="studyspace-daily-content-label">{today.category}</span>
+        <p>“{today.text}”</p>
+      </aside>
+      <span className="studyspace-consortium-credit">Powered by Λ Consortium</span>
     </main>
   );
 }

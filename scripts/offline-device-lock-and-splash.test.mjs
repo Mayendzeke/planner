@@ -4,18 +4,32 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
-test("Student splash shows one quiet logo composition, a named greeting and the daily quote",()=>{
-  const css=read("src/styles.css");
-  const splashCss=css.slice(css.lastIndexOf("/* One calm entrance"));
-  const splash=read("src/components/SplashScreen.tsx");
-  assert.match(splash,/displayName/);
-  assert.match(splash,/today\.text/);
-  assert.match(splashCss,/studyspace-splash-composition-in/);
-  assert.ok(splashCss.includes("animation:none !important;"));
-  assert.doesNotMatch(splashCss,/studyspace-splash-single-rise|studyspace-splash-single-colour|animation-delay/);
-  assert.doesNotMatch(splash,/studyspace-splash-wordmark|studyspace-splash-app-name|studyspace-splash-divider|studyspace-splash-tagline|studyspace-splash-progress|studyspace-consortium-credit/);
-  assert.match(css,/prefers-reduced-motion:reduce/);
+test("Student splash restores the complete welcome composition and daily inspiration", () => {
+  const splash = read("src/components/SplashScreen.tsx");
+  const styles = read("src/splash-experience.css");
+  const main = read("src/main.tsx");
+
+  for (const fragment of [
+    "studyspace-splash-wordmark",
+    "studyspace-splash-app-name",
+    "studyspace-splash-divider",
+    "studyspace-splash-welcome",
+    "studyspace-splash-tagline",
+    "studyspace-splash-progress",
+    "studyspace-daily-content-label",
+    "today.category",
+    "today.text",
+    "studyspace-consortium-credit",
+    "displayName",
+  ]) assert.ok(splash.includes(fragment), "Missing splash content: " + fragment);
+
+  assert.match(styles, /@keyframes studyspace-splash-tile-rise/);
+  assert.match(styles, /studyspace-logo-colour[\s\S]*studyspace-splash-tile-rise/);
+  assert.match(styles, /studyspace-logo-cap-top[\s\S]*studyspace-splash-cap-draw/);
+  assert.match(styles, /prefers-reduced-motion:\s*reduce/);
+  assert.ok(main.indexOf('import "./splash-experience.css"') > main.indexOf('import "./components/MiaExperienceRefresh.css"'));
 });
+
 test("Student offline lock uses platform user verification and verifies the device signature locally", () => {
   const lock = read("src/lib/offlineDeviceUnlock.ts");
   const ui = read("src/components/OfflineDeviceLock.tsx");
@@ -43,12 +57,4 @@ test("Student offline preparation excludes MIΛ while preparing local learning a
   assert.match(app, /nextPage === "MIΛ" && !isOnline/);
   assert.match(app, /const miaUnavailable = name === "MIΛ" && !isOnline/);
   assert.match(app, /<OfflineDeviceLock appId="student"/);
-});
-
-
-test("Student splash keeps only the logo, named greeting and daily quote",()=>{
-  const splash=read("src/components/SplashScreen.tsx");
-  assert.match(splash,/displayName/);
-  assert.match(splash,/today\.text/);
-  for(const removed of ["studyspace-splash-wordmark","studyspace-splash-app-name","studyspace-splash-divider","studyspace-splash-tagline","studyspace-splash-progress","studyspace-consortium-credit"]) assert.ok(!splash.includes(removed));
 });

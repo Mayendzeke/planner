@@ -19,6 +19,8 @@ import "./auth-experience.css";
 import "./depth-experience.css";
 import "./responsive-shell-audit.css";
 import "./components/MiaExperienceRefresh.css";
+import "./splash-experience.css";
+import "./student-entry-finish.css";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });
