@@ -31,7 +31,7 @@ class ViewerErrorBoundary extends Component<ViewerErrorBoundaryProps, ViewerErro
   }
 }
 
-type ReadingPosition = { storageKey: string; initialSlide: number };
+type ReadingPosition = { resourceKey: string; storageKey: string; initialSlide: number };
 
 function readSavedSlide(storageKey: string): number {
   try {
@@ -51,11 +51,15 @@ export default function PowerPointDocumentViewer({
 }) {
   const [retryKey, setRetryKey] = useState(0);
   const [hasDegradedSlides, setHasDegradedSlides] = useState(false);
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [readingPosition, setReadingPosition] = useState<ReadingPosition | null>(null);
 
   useEffect(() => {
     let active = true;
     setReadingPosition(null);
+    setHasDegradedSlides(false);
+    setWarnings([]);
+
     const restore = async () => {
       let learnerId = "";
       if (supabase) {
@@ -68,20 +72,22 @@ export default function PowerPointDocumentViewer({
       }
       if (!active) return;
       const storageKey = "studyspace:ppt-slide:" + (learnerId || "guest") + ":" + resourceKey;
-      setReadingPosition({ storageKey, initialSlide: readSavedSlide(storageKey) });
+      setReadingPosition({ resourceKey, storageKey, initialSlide: readSavedSlide(storageKey) });
     };
     void restore();
     return () => { active = false; };
-  }, [resourceKey]);
+  }, [resourceKey, file]);
 
   const saveSlide = (index: number) => {
-    if (!readingPosition || !Number.isSafeInteger(index) || index < 0) return;
+    if (!readingPosition || readingPosition.resourceKey !== resourceKey || !Number.isSafeInteger(index) || index < 0) return;
     try {
       localStorage.setItem(readingPosition.storageKey, String(index));
     } catch {
       // Reading remains available when browser storage is unavailable.
     }
   };
+
+  const activeReadingPosition = readingPosition?.resourceKey === resourceKey ? readingPosition : null;
 
   return (
     <div className="library-powerpoint-viewer" aria-label="PowerPoint presentation viewer">
@@ -94,23 +100,36 @@ export default function PowerPointDocumentViewer({
           Some advanced effects or embedded objects may look different in a browser. The original PowerPoint remains available to download.
         </div>
       )}
+      {warnings.length > 0 && (
+        <details className="library-powerpoint-diagnostics">
+          <summary>Presentation compatibility notes ({warnings.length})</summary>
+          <ul>{warnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
+        </details>
+      )}
       <div className="library-powerpoint-viewer-stage">
-        {!readingPosition ? (
+        {!activeReadingPosition ? (
           <div className="library-viewer-unsupported" role="status">
             <strong>Restoring your presentation…</strong>
             <p>Preparing your last-read slide.</p>
           </div>
         ) : (
-          <ViewerErrorBoundary key={retryKey} onRetry={() => { setHasDegradedSlides(false); setRetryKey(value => value + 1); }}>
+          <ViewerErrorBoundary key={retryKey} onRetry={() => {
+            setHasDegradedSlides(false);
+            setWarnings([]);
+            setRetryKey(value => value + 1);
+          }}>
             <ReactPptxViewer
               source={file}
               mode="continuous"
-              initialSlide={readingPosition.initialSlide}
+              initialSlide={activeReadingPosition.initialSlide}
               defaultZoom="fit-page"
               showThumbnails
               showToolbar
+              showDiagnostics
               onSlideChange={saveSlide}
               onWarning={(warning) => {
+                const message = String(warning.message || warning.code || "The presentation contains content that may render differently in a browser.");
+                setWarnings(current => current.includes(message) ? current : [...current, message].slice(-4));
                 if (warning.code === "degraded-rendering") setHasDegradedSlides(true);
               }}
             />
