@@ -490,6 +490,82 @@
   }
 }
 
+/* Mobile drawer: keep the existing More-menu interaction, but make its
+   open and closed transform states explicit after all legacy shell layers. */
+@media (max-width: 760px) {
+  .app-shell > #student-navigation-drawer.glass-panel {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    width: min(320px,88vw) !important;
+    max-width: calc(100vw - 28px) !important;
+    min-width: 0 !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    transform: translate3d(-105%,0,0) !important;
+    transition: transform 260ms cubic-bezier(.2,.75,.25,1) !important;
+    will-change: transform;
+  }
+
+  .app-shell > #student-navigation-drawer.glass-panel.sidebar-open {
+    transform: translate3d(0,0,0) !important;
+  }
+
+  #student-navigation-drawer .mobile-close {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    border: 1px solid rgba(217,225,239,.17) !important;
+    border-radius: 13px !important;
+    color: #E9EEF8 !important;
+    background: linear-gradient(145deg,#1B385B,#102440) !important;
+    box-shadow: 0 7px 16px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.09) !important;
+    transition: transform 180ms cubic-bezier(.2,.75,.25,1),border-color 180ms ease,box-shadow 180ms ease !important;
+  }
+
+  #student-navigation-drawer .mobile-close:hover {
+    transform: translateY(-2px) scale(1.035) !important;
+    border-color: rgba(169,154,251,.56) !important;
+    box-shadow: 0 11px 20px rgba(0,0,0,.26),0 0 0 3px rgba(169,154,251,.07) !important;
+  }
+
+  #student-navigation-drawer .mobile-close:active {
+    transform: translateY(1px) scale(.96) !important;
+  }
+
+  #student-navigation-drawer .nav-item {
+    min-height: 44px !important;
+    border: 1px solid rgba(217,225,239,.08) !important;
+    border-radius: 12px !important;
+    background: linear-gradient(145deg,rgba(29,55,87,.42),rgba(12,30,53,.45)) !important;
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,.035),inset -1px -2px 3px rgba(0,0,0,.08) !important;
+    transition: transform 180ms cubic-bezier(.2,.75,.25,1),color 180ms ease,border-color 180ms ease,background 180ms ease,box-shadow 180ms ease !important;
+  }
+
+  #student-navigation-drawer .nav-item:hover:not(:disabled) {
+    transform: translateX(2px) translateY(-1px) !important;
+    border-color: rgba(169,154,251,.38) !important;
+    color: #F1EEFF !important;
+    background: linear-gradient(115deg,rgba(169,154,251,.15),rgba(112,215,182,.07)),#172F4F !important;
+    box-shadow: 0 8px 17px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.09) !important;
+  }
+
+  #student-navigation-drawer .nav-item.active {
+    border-color: rgba(169,154,251,.45) !important;
+    color: #F0ECFF !important;
+    background: linear-gradient(110deg,rgba(169,154,251,.19),rgba(112,215,182,.075)),#142B49 !important;
+    box-shadow: inset 3px 0 0 #A99AFB,inset 0 1px 0 rgba(255,255,255,.09),0 7px 17px rgba(0,0,0,.18) !important;
+  }
+
+  #student-navigation-drawer .nav-item:focus-visible,
+  #student-navigation-drawer .mobile-close:focus-visible {
+    outline: 2px solid #BDB2FF !important;
+    outline-offset: 3px !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #student-navigation-drawer *,
   .app-shell > .main-area > .page-content {
