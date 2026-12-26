@@ -478,7 +478,7 @@ export default function App() {
           return;
         }
         setStudentNumber("");
-        setAccessStatusError("StudySpace could not verify this account’s access status. Reconnect and retry. This device has no previously verified offline access record.");
+        setAccessStatusError("Study Space could not verify this account’s access status. Reconnect and retry. This device has no previously verified offline access record.");
         setAccessLoading(false);
         setExpiredAccess(true);
         suppressCloudSyncRef.current = true;
@@ -512,7 +512,7 @@ export default function App() {
       setGoogleRegistrationRequired(false);
       if (!data.student_id) {
         clearVerifiedOfflineAccessSnapshot(cloudUserId);
-        setAccessStatusError("This Google account is not linked to a StudySpace learner profile. Sign in with your Student ID and password first, then connect Google from Settings → Account security.");
+        setAccessStatusError("This Google account is not linked to a Study Space learner profile. Sign in with your Student ID and password first, then connect Google from Settings → Account security.");
         setTermsAccepted(true);
         setExpiredAccess(true);
         setAccessLoading(false);
@@ -522,7 +522,7 @@ export default function App() {
 
       if (!learnerMeetsApprovedAge(data.date_of_birth)) {
         clearVerifiedOfflineAccessSnapshot(cloudUserId);
-        setAccessStatusError("StudySpace can only be used by learners aged 9 or older. This account’s date of birth has not yet been verified. Please contact the administrator to record it using the approved age-verification method. Access is paused until eligibility is confirmed.");
+        setAccessStatusError("Study Space can only be used by learners aged 9 or older. This account’s date of birth has not yet been verified. Please contact the administrator to record it using the approved age-verification method. Access is paused until eligibility is confirmed.");
         setTermsAccepted(false);
         setExpiredAccess(true);
         setAccessLoading(false);
@@ -595,7 +595,7 @@ export default function App() {
           return;
         }
         setStudentNumber("");
-        setAccessStatusError("StudySpace could not verify this account’s access status. "
+        setAccessStatusError("Study Space could not verify this account’s access status. "
           + (reason instanceof Error ? reason.message : "Reconnect and retry.")
           + " This device has no previously verified offline access record.");
         setAccessLoading(false);
@@ -834,7 +834,7 @@ export default function App() {
       }
 
       try {
-        if (!supabase) throw new Error("Studyspace is not connected.");
+        if (!supabase) throw new Error("Study Space is not connected.");
         // Always refresh from the cloud when online. A local cache must not
         // silently overwrite profile changes made on another signed-in device.
         const [profileResult, goalResult, subjectsResult] = await withTimeout(Promise.all([
@@ -1101,8 +1101,8 @@ export default function App() {
         if (!alive) return;
         setSyncStatus("synced");
         setSyncMessage(result.uploaded || result.downloaded || result.deleted
-          ? "Studyspace is up to date. " + result.uploaded + " uploaded, " + result.downloaded + " downloaded, " + result.deleted + " deletion(s) applied."
-          : "Studyspace is up to date on this device and your other signed-in devices.");
+          ? "Study Space is up to date. " + result.uploaded + " uploaded, " + result.downloaded + " downloaded, " + result.deleted + " deletion(s) applied."
+          : "Study Space is up to date on this device and your other signed-in devices.");
         setLastSyncAt(result.syncedAt);
         if (typeof result.weeklyHours === "number" && result.weeklyHours !== goal) setGoal(result.weeklyHours);
         if (result.reminderSettings) {
@@ -1140,7 +1140,7 @@ export default function App() {
 
   async function finishOnboarding(nextProfile: StudentProfile, avatarFile?: File | null, skipSetup = false) {
     try {
-      if (!supabase) throw new Error("Studyspace is not connected. Reconnect and sign in again.");
+      if (!supabase) throw new Error("Study Space is not connected. Reconnect and sign in again.");
       const { data: authState, error: sessionError } = await supabase.auth.getSession();
       if (sessionError || !authState.session) throw new Error("Your secure session has expired. Sign in again before completing setup.");
       const accountName = String(authState.session.user.user_metadata?.full_name ?? authState.session.user.user_metadata?.fullName ?? cloudUserName ?? "").trim();
@@ -1241,7 +1241,7 @@ export default function App() {
       }
       if (skipSetup) {
         const { error: dismissalError } = await supabase.rpc("dismiss_studyspace_learner_profile_setup");
-        if (dismissalError) throw new Error("Your details were saved, but StudySpace could not remember that setup was skipped. Please try again.");
+        if (dismissalError) throw new Error("Your details were saved, but Study Space could not remember that setup was skipped. Please try again.");
       }
       const savedProfile: StudentProfile = { ...profileToSave, avatarPath };
       localStorage.setItem("studyspace-profile:" + authState.session.user.id, JSON.stringify(savedProfile));
@@ -1420,7 +1420,7 @@ export default function App() {
       const sessionWorkspace = (() => { try { return JSON.parse(localStorage.getItem(studentStorageKey("studyspace-current-session-v1")) || "null"); } catch { return null; } })();
       const data = { format:"Studyspace backup", version:5, exportedAt:new Date().toISOString(), profile, goal, subjects, tasks, sessions, academicPeriods, events, sessionWorkspace };
       downloadJson("studyspace-backup-" + today + ".json", data);
-      setImportMessage("Studyspace backup exported successfully. Personal library files are kept in your secure cloud library and are not included in this JSON file.");
+      setImportMessage("Study Space backup exported successfully. Personal library files are kept in your secure cloud library and are not included in this JSON file.");
     } catch (reason) {
       setImportMessage(reason instanceof Error ? "Backup export failed: " + reason.message : "Backup export failed. Check device storage and try again.");
     }
@@ -1429,7 +1429,7 @@ export default function App() {
     const file = e.target.files?.[0]; if (!file) return;
     try {
       const raw = JSON.parse(await file.text());
-      if (raw?.format !== "Studyspace backup" || ![1, 2, 3, 4, 5].includes(raw?.version) || !Array.isArray(raw.subjects) || !Array.isArray(raw.tasks) || !Array.isArray(raw.sessions) || (raw.version >= 2 && !Array.isArray(raw.academicPeriods)) || (raw.version >= 3 && !Array.isArray(raw.events))) throw new Error("This is not a valid Studyspace backup.");
+      if (raw?.format !== "Studyspace backup" || ![1, 2, 3, 4, 5].includes(raw?.version) || !Array.isArray(raw.subjects) || !Array.isArray(raw.tasks) || !Array.isArray(raw.sessions) || (raw.version >= 2 && !Array.isArray(raw.academicPeriods)) || (raw.version >= 3 && !Array.isArray(raw.events))) throw new Error("This is not a valid Study Space backup.");
       const validSubjects = raw.subjects.every((s: any) => Number.isSafeInteger(s?.id) && typeof s?.name === "string" && s.name.trim().length > 0 && typeof s?.color === "string" && typeof s?.createdAt === "string" && (s.code === undefined || (typeof s.code === "string" && s.code.length <= 20)) && (s.description === undefined || (typeof s.description === "string" && s.description.length <= 500)) && (s.category === undefined || (typeof s.category === "string" && ["Core","Elective","Language","Science","Humanities","Technical / Vocational","Other"].includes(s.category))) && (s.targetMark === undefined || (Number.isInteger(s.targetMark) && s.targetMark >= 0 && s.targetMark <= 100)) && (s.periodIds === undefined || (Array.isArray(s.periodIds) && s.periodIds.every((id: unknown) => Number.isSafeInteger(id)) && new Set(s.periodIds).size === s.periodIds.length)));
       const validTasks = raw.tasks.every((t: any) => Number.isFinite(t?.id) && typeof t?.title === "string" && (t?.subjectId === null || Number.isFinite(t?.subjectId)) && typeof t?.dueAt === "string" && Number.isFinite(t?.minutes) && ["High","Medium","Low"].includes(t?.priority) && ["Study","Assignment","Exam","Reading","Other"].includes(t?.kind) && typeof t?.notes === "string" && typeof t?.done === "boolean" && typeof t?.createdAt === "string" && (t?.completedAt === null || typeof t?.completedAt === "string"));
       const validSessions = raw.sessions.every((s: any) => Number.isFinite(s?.id) && (s?.subjectId === null || Number.isFinite(s?.subjectId)) && typeof s?.date === "string" && !Number.isNaN(Date.parse(s.date)) && Number.isFinite(s?.minutes) && s.minutes > 0 && typeof s?.notes === "string");
@@ -1443,10 +1443,10 @@ export default function App() {
       const periodIds = new Set(academicPeriods.map((p: any) => p.id));
       const linkedRecordsValid = raw.tasks.every((t: any) => t.subjectId === null || subjectIds.has(t.subjectId)) && raw.sessions.every((s: any) => s.subjectId === null || subjectIds.has(s.subjectId)) && raw.subjects.every((s: any) => (s.periodIds ?? []).every((id: number) => periodIds.has(id)));
       if (!validGoal || !validProfile || !validSubjects || !validTasks || !validSessions || !validAcademicPeriods || !validEvents || !linkedRecordsValid) throw new Error("The backup contains invalid, incomplete or incorrectly linked records. Nothing was changed.");
-      if (!window.confirm("Import this backup and replace all Studyspace data on this device? Export a backup first if you need the current data.")) { e.target.value = ""; return; }
+      if (!window.confirm("Import this backup and replace all Study Space data on this device? Export a backup first if you need the current data.")) { e.target.value = ""; return; }
       let restoreProfileKey: string | null = null;
       if (raw.profile) {
-        if (!supabase) throw new Error("Studyspace is not connected. Sign in again before restoring a profile.");
+        if (!supabase) throw new Error("Study Space is not connected. Sign in again before restoring a profile.");
         const { data: sessionState, error: sessionError } = await supabase.auth.getSession();
         const userId = sessionState.session?.user.id;
         if (sessionError || !userId) throw new Error("Your secure session has expired. Sign in again before restoring this profile.");
@@ -1498,7 +1498,7 @@ export default function App() {
   async function clearAll() {
     if (!cloudUserId || !supabase || signOutBusy) return;
     if (syncStatus === "syncing") { setError("Wait for the current cloud synchronisation to finish before clearing this device."); return; }
-    if (!window.confirm("Clear this student's offline copy from this device and sign out? Your Studyspace account and cloud records will remain safe. They will synchronise again the next time you sign in. Export a backup first if you also need a separate file copy.")) return;
+    if (!window.confirm("Clear this student's offline copy from this device and sign out? Your Study Space account and cloud records will remain safe. They will synchronise again the next time you sign in. Export a backup first if you also need a separate file copy.")) return;
     suppressCloudSyncRef.current = true;
     setSignOutBusy(true);
     try {
@@ -1532,7 +1532,7 @@ export default function App() {
   async function signOutStudent() {
     const signedInUserId = cloudUserId;
     if (!supabase || !signedInUserId || signOutBusy) return;
-    if (!window.confirm("Sign out of this Studyspace account on this device? Your locally saved study data will remain here for your next sign-in.")) return;
+    if (!window.confirm("Sign out of this Study Space account on this device? Your locally saved study data will remain here for your next sign-in.")) return;
     setSignOutBusy(true);
     try {
       const { error: signOutError } = await supabase.auth.signOut();
@@ -1552,7 +1552,7 @@ export default function App() {
       return;
     }
     if (!supabase || !cloudUserId || googleLinkPromptBusy) {
-      setGoogleLinkPromptError("Google connection is unavailable because your StudySpace sign-in session is not ready. Refresh the app and try again.");
+      setGoogleLinkPromptError("Google connection is unavailable because your Study Space sign-in session is not ready. Refresh the app and try again.");
       return;
     }
     setGoogleLinkPromptBusy(true);
@@ -1560,7 +1560,7 @@ export default function App() {
     try {
       const { data: current, error: currentError } = await supabase.auth.getUser();
       if (currentError || !current.user || current.user.id !== cloudUserId) {
-        throw new Error("Your StudySpace session could not be verified. Sign in again before connecting Google.");
+        throw new Error("Your Study Space session could not be verified. Sign in again before connecting Google.");
       }
       if (current.user.identities?.some(identity => identity.provider === "google")) {
         setGoogleLinkPromptOpen(false);
@@ -1608,25 +1608,25 @@ export default function App() {
   if (!cloudAuthReady) return <StartupStatus theme={theme} message="Checking your secure sign-in…" />;
   if (!cloudAuthenticated) return <><StudentAccess installAvailable={Boolean(installPrompt)} onInstall={() => void installStudyspace()} /><CookieConsentBanner /></>;
   if (accessLoading) return <StartupStatus theme={theme} message="Verifying your Study Space account…" detail="Your learning space will open as soon as your access is confirmed." />;
-  if (adminAccountDetected) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div>
+  if (adminAccountDetected) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>Study Space</strong></div>
     <div className="eyebrow"><ShieldCheck size={14}/> ADMINISTRATOR ACCOUNT DETECTED</div>
-    <h1>Welcome to StudySpace.</h1>
-    <p>This is an administrator account, not a learner account. Administrator tools, MIΛ and Classroom Studio are available in StudySpace Monitor. You do not need to accept learner terms here.</p>
-    <a className="primary-button terms-accept-button" href="https://mayendzeke.github.io/studyspace-monitor/">Open StudySpace Monitor</a>
+    <h1>Welcome to Study Space.</h1>
+    <p>This is an administrator account, not a learner account. Administrator tools, MIΛ and Classroom Studio are available in Study Space Monitor. You do not need to accept learner terms here.</p>
+    <a className="primary-button terms-accept-button" href="https://mayendzeke.github.io/studyspace-monitor/">Open Study Space Monitor</a>
     <button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button>
   </section></main>;
-  if (mustChangePassword) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div>
+  if (mustChangePassword) return <main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>Study Space</strong></div>
     <div className="eyebrow"><ShieldCheck size={14}/> SECURE YOUR ACCOUNT</div>
     <h1>Set your own password.</h1>
-    <p>Your StudySpace representative has issued a temporary password. Before entering your learning space, replace it with a private password that only you know. Your Student ID will stay the same.</p>
+    <p>Your Study Space representative has issued a temporary password. Before entering your learning space, replace it with a private password that only you know. Your Student ID will stay the same.</p>
     <StudentAccountSecurity required expectedUserId={cloudUserId ?? undefined} onPasswordChanged={() => setMustChangePassword(false)}/>
     <button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button>
   </section></main>;
   if (googleRegistrationRequired) return <><GoogleRegistrationPage onComplete={() => { setGoogleRegistrationRequired(false); setAccessRetry(value => value + 1); }} onSignOut={() => void signOutStudent()}/><CookieConsentBanner /></>;
-  if (accessStatusError) return <><main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div><h1>Unable to verify access</h1><p>{accessStatusError}</p><button className="primary-button" onClick={() => setAccessRetry(value => value + 1)}>Retry access check</button><button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button></section></main><CookieConsentBanner /></>;
+  if (accessStatusError) return <><main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>Study Space</strong></div><h1>Unable to verify access</h1><p>{accessStatusError}</p><button className="primary-button" onClick={() => setAccessRetry(value => value + 1)}>Retry access check</button><button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button></section></main><CookieConsentBanner /></>;
   if (termsAccepted === null) return <StartupStatus theme={theme} message="Preparing your account…" detail="Checking your learner permissions and account agreement." />;
-  if (termsAccepted === false) return <><main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>studyspace<span>.</span></strong></div>
-    <div className="eyebrow"><ShieldCheck size={14}/> STUDYSPACE AGREEMENT</div>
+  if (termsAccepted === false) return <><main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>Study Space</strong></div>
+    <div className="eyebrow"><ShieldCheck size={14}/> STUDY SPACE AGREEMENT</div>
     <h1>Before you enter your study space</h1>
     <p>Please review the Terms &amp; Conditions and Privacy Notice. Learners under 18 must have a parent or legal guardian complete this acceptance step.</p>
     <TermsAndConditions
@@ -1645,7 +1645,7 @@ export default function App() {
   if (profileRestoreError) return <StartupStatus theme={theme} busy={false} message="Your learning profile could not be restored." detail={profileRestoreError} actionLabel="Try again" onAction={() => setAccessRetry(value => value + 1)} />;
   if (!profile && expiredAccess) return <main className="onboarding-shell">
     <section className="onboarding-card glass-panel access-expired-setup-card">
-      <div className="onboarding-brand"><span className="onboarding-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></span><span>studyspace<span className="brand-dot">.</span></span></div>
+      <div className="onboarding-brand"><span className="onboarding-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></span><span>Study Space</span></div>
       <div className="eyebrow"><LockKeyhole size={14}/> ACCESS PAUSED</div>
       <div className="onboarding-heading">
         <h1>Your free trial has ended.</h1>
@@ -1668,7 +1668,7 @@ export default function App() {
     <DailyXpRewardToast learnerId={cloudUserId} enabled={Boolean(profileProgressReady && !expiredAccess && !subscriptionExpired && termsAccepted === true && !profileSetupPromptOpen)} />
     <div className="ambient ambient-one" /><div className="ambient ambient-two" />
     <aside id="student-navigation-drawer" role={mobileMenu ? "dialog" : undefined} aria-modal={mobileMenu ? true : undefined} aria-label="Student navigation" tabIndex={-1} className={"sidebar glass-panel " + (mobileMenu ? "sidebar-open" : "")}>
-      <div className="brand"><button type="button" className="brand-home-link" onClick={() => { navigateToPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">studyspace<span className="brand-dot">.</span></span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className="desktop-sidebar-toggle" aria-label={sidebarCollapsed ? "Expand left navigation" : "Collapse left navigation"} aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title={sidebarCollapsed ? "Expand left navigation" : "Collapse left navigation"} onClick={() => setSidebarCollapsed(value => !value)}><PanelLeftClose size={18} className={sidebarCollapsed ? "sidebar-panel-icon is-expanded" : "sidebar-panel-icon"}/></button><button type="button" className="icon-button mobile-close" aria-label="Close navigation" title="Close navigation" onClick={() => setMobileMenu(false)}><ChevronLeft size={20}/></button></div>
+      <div className="brand"><button type="button" className="brand-home-link" onClick={() => { navigateToPage("Overview"); setMobileMenu(false); }} aria-label="Go to Study Space home" title="Home"><div className="brand-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt=""/></div><div><span className="brand-name">Study Space</span><span className="brand-subtitle">YOUR LEARNING COMPANION</span></div></button><button type="button" className="desktop-sidebar-toggle" aria-label={sidebarCollapsed ? "Expand left navigation" : "Collapse left navigation"} aria-expanded={!sidebarCollapsed} aria-controls="student-navigation-drawer" title={sidebarCollapsed ? "Expand left navigation" : "Collapse left navigation"} onClick={() => setSidebarCollapsed(value => !value)}><PanelLeftClose size={18} className={sidebarCollapsed ? "sidebar-panel-icon is-expanded" : "sidebar-panel-icon"}/></button><button type="button" className="icon-button mobile-close" aria-label="Close navigation" title="Close navigation" onClick={() => setMobileMenu(false)}><ChevronLeft size={20}/></button></div>
       <div className="nav-label">STUDY</div>
       <div className="sidebar-nav-slot">
         <nav className="main-nav" aria-label="Main navigation">
@@ -1697,7 +1697,7 @@ export default function App() {
           })}
         </nav>
       </div>
-      <div className="sidebar-bottom">{!expiredAccess && <><button type="button" className="nav-item install-app-link" aria-label="Install StudySpace" title="Install StudySpace" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install StudySpace":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install StudySpace</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="profile-card profile-card-with-id">
+      <div className="sidebar-bottom">{!expiredAccess && <><button type="button" className="nav-item install-app-link" aria-label="Install Study Space" title="Install Study Space" onClick={()=>void installStudyspace()}><Download size={18}/><span>{installPrompt?"Install Study Space":"Install / add to home screen"}</span></button>{installHelpOpen&&<div className="install-help"><strong>Install Study Space</strong><p>For a full app-style install on Android, open this page in an up-to-date Chrome browser, then use the browser menu (⋮) and choose “Install app” when that option is available. Do not choose “Create shortcut” when you want an installed app. On iPhone/iPad Safari, use Share → Add to Home Screen; iOS installs web apps through that flow.</p></div>}</>}<div className="profile-card profile-card-with-id">
         <button type="button" className="profile-card-main" aria-label="Open student profile settings" onClick={()=>{navigateToPage("My profile");setMobileMenu(false);}}>
           <div className="avatar">{avatarUrl ? <img src={avatarUrl} alt=""/> : <span>{(profile?.preferredName || profile?.fullName || "S").trim().split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</div>
           <div className="profile-copy">
@@ -1707,7 +1707,7 @@ export default function App() {
           </div>
         </button>
         {studentNumber&&<button type="button" className="student-id-copy profile-card-id-copy" onClick={()=>void copyStudentNumber()} aria-label={studentNumberCopied?"Student ID copied":"Copy Student ID"} title={studentNumberCopied?"Copied":"Copy Student ID"}>{studentNumberCopied?<Check size={13}/>:<Copy size={13}/>}</button>}
-      </div><div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Account access paused":subscriptionExpired?"Subscription expired · saved work available":error?"Storage issue":syncStatus==="syncing"?"Syncing to Studyspace…":syncStatus==="synced"?"Synced to Studyspace":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to StudySpace":"Opening workspace"}</div></div>
+      </div><div className="offline-status"><span className={"status-dot "+(error?"status-error":"")}/>{expiredAccess?"Account access paused":subscriptionExpired?"Subscription expired · saved work available":error?"Storage issue":syncStatus==="syncing"?"Syncing to Study Space…":syncStatus==="synced"?"Synced to Study Space":syncStatus==="offline"?"Offline · changes saved":syncStatus==="error"?"Sync needs attention":ready?"Synced to Study Space":"Opening workspace"}</div></div>
     </aside>
     {mobileMenu&&<button className="mobile-scrim" aria-label="Close navigation overlay" onClick={()=>setMobileMenu(false)}/>}
     <main ref={mainAreaRef} className={"main-area" + (page === "MIΛ" ? " main-area-mia" : "")}>
@@ -1716,7 +1716,7 @@ export default function App() {
       {liveFocusSession && <section className="live-session-focus-banner" role="status" aria-live="polite"><span className="live-session-focus-indicator"/><div><strong>Focus mode is active · {liveFocusSession.title}</strong><span>{liveFocusSession.subject_name} · Your tutor has started the live lesson. Games, rewards and social features are paused until the session ends.</span></div><button type="button" onClick={() => navigateToPage("Today's Session")}>Open session</button></section>}
       <div key={page} data-page={page} className={"page-content ss-motion-reveal "+(expiredAccess && page!=="Subscription" ? "access-locked-content" : "")} aria-disabled={expiredAccess && page!=="Subscription"}>
         {subscriptionExpired && !expiredAccess && page!=="Subscription" && <section className="glass-panel" role="status" aria-live="polite" style={{ marginBottom: 18, padding: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><div><strong>Your subscription has expired.</strong><p style={{ margin: "5px 0 0" }}>Materials already saved on this device and your offline study work remain available. New downloads and subscription-based online services are paused until renewal.</p></div><button type="button" className="primary-button" onClick={() => navigateToPage("Subscription")}>Review subscription</button></section>}
-        {page !== "MIΛ" && <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR PERSONAL STUDY SPACE</div><h1>{page==="Learning Studio"?"Your learning studio.":page==="Languages"?"Grow your language skills.":page==="Settings"?"Your account and preferences.":page==="My profile"?"Your profile.":page==="Overview"?`${new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening"}, ${profile.preferredName.trim()||profile.fullName.split(" ")[0]||"there"}.`:page==="Today's Session"?"Your classroom is ready.":page==="Subjects"?"Your subjects.":page==="Labs"?"Explore your subject labs.":page==="Planner"?"Your study plan.":page==="Timetable"?"Your timetable, organised.":page==="Testimonials"?"Your StudySpace story.":page==="Study & Exams"?"Test your knowledge.":page==="Study Materials & Resources"?"Your study materials, organised.":page==="Reading Library"?"Your reading room.":page==="Academic Calendar"?"Your academic year.":page==="Progress"?"Progress you can measure.":page==="Games"?"Games":page==="My Level & Badges"?"Your level, badges and learner leaderboard.":page==="Rewards & referrals"?"Invite friends and earn rewards.":page==="Messages"?"Your conversations.":page==="Friends"?"Your StudySpace friends.":page==="Help & feedback"?"We are here to help.":page==="Subscription"?"Your Studyspace plan.":"Make it yours."}</h1><p className="welcome-subtitle">{page==="Learning Studio"?"Study, practise, build visual understanding and keep your revision moving.":page==="Languages"?"Practise SiSwati vocabulary, grammar, reading, writing and examination skills with MIΛ.":page==="Settings"?"Manage reminders, privacy, account security and backups. The shared Study Space 3D design is active.":page==="My profile"?"View and update the details you choose to share.":page==="Overview"?"Welcome back. Let’s make today count.":page==="Today's Session"?"Continue your lesson, work through the worksheet, review notes and manage homework.":page==="Subjects"?"Organise the subjects that shape your learning.":page==="Labs"?"Interactive tools matched to your enrolled subjects and assigned modules.":page==="Planner"?"Keep deadlines, assignments and study tasks together.":page==="Timetable"?"View your school lessons and personal study availability in one place.":page==="Testimonials"?"Share how StudySpace has helped you learn. Your testimonial stays private unless separate marketing permission is given and it is approved.":page==="Study & Exams"?"Complete teacher assignments, practise by subject and prepare for examinations.":page==="Study Materials & Resources"?"Keep your own notes and teacher-assigned learning materials together, ready to preview and study.":page==="Reading Library"?"Explore original stories and novels selected for your education level.":page==="Academic Calendar"?"Keep school terms, holidays and examinations in one place.":page==="Progress"?"Your results, learning history and MIΛ guidance.":page==="Games"?"Play, practise and build skills through short challenges.":page==="My Level & Badges"?"Track your level, celebrate earned badges and choose whether to join the learner leaderboard.":page==="Rewards & referrals"?"Share your invitation code, track successful referrals and discover your surprise rewards.":page==="Messages"?"Contact your teacher, ask for help or connect with approved classmates.":page==="Friends"?"Find learners, manage friend requests and message accepted connections.":page==="Help & feedback"?"Send a private report, share an idea or contact the Studyspace team directly.":page==="Subscription"?"View your current access and choose a plan to request.":"Control your appearance, privacy and backups."}</p></div>{(page==="Overview"||page==="Planner")&&<button className="primary-button" onClick={() => openNewTask()}><Plus size={17}/> Add a task</button>}{page==="Learning Studio"&&<div className="welcome-actions"><button type="button" className="secondary-button" onClick={()=>navigateToPage("Study Materials & Resources")}><BookOpen size={15}/> Resources</button><button type="button" className="primary-button" onClick={()=>navigateToPage("Study & Exams")}><GraduationCap size={15}/> Assessments</button></div>}{page==="Today's Session"&&<button type="button" className="secondary-button" disabled={!isOnline} title={!isOnline ? "MIΛ needs an internet connection" : "Ask MIΛ"} onClick={()=>navigateToPage("MIΛ")}><Brain size={15}/> Ask MIΛ</button>}</section>}
+        {page !== "MIΛ" && <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR PERSONAL STUDY SPACE</div><h1>{page==="Learning Studio"?"Your learning studio.":page==="Languages"?"Grow your language skills.":page==="Settings"?"Your account and preferences.":page==="My profile"?"Your profile.":page==="Overview"?`${new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening"}, ${profile.preferredName.trim()||profile.fullName.split(" ")[0]||"there"}.`:page==="Today's Session"?"Your classroom is ready.":page==="Subjects"?"Your subjects.":page==="Labs"?"Explore your subject labs.":page==="Planner"?"Your study plan.":page==="Timetable"?"Your timetable, organised.":page==="Testimonials"?"Your Study Space story.":page==="Study & Exams"?"Test your knowledge.":page==="Study Materials & Resources"?"Your study materials, organised.":page==="Reading Library"?"Your reading room.":page==="Academic Calendar"?"Your academic year.":page==="Progress"?"Progress you can measure.":page==="Games"?"Games":page==="My Level & Badges"?"Your level, badges and learner leaderboard.":page==="Rewards & referrals"?"Invite friends and earn rewards.":page==="Messages"?"Your conversations.":page==="Friends"?"Your Study Space friends.":page==="Help & feedback"?"We are here to help.":page==="Subscription"?"Your Study Space plan.":"Make it yours."}</h1><p className="welcome-subtitle">{page==="Learning Studio"?"Study, practise, build visual understanding and keep your revision moving.":page==="Languages"?"Practise SiSwati vocabulary, grammar, reading, writing and examination skills with MIΛ.":page==="Settings"?"Manage reminders, privacy, account security and backups. The shared Study Space 3D design is active.":page==="My profile"?"View and update the details you choose to share.":page==="Overview"?"Welcome back. Let’s make today count.":page==="Today's Session"?"Continue your lesson, work through the worksheet, review notes and manage homework.":page==="Subjects"?"Organise the subjects that shape your learning.":page==="Labs"?"Interactive tools matched to your enrolled subjects and assigned modules.":page==="Planner"?"Keep deadlines, assignments and study tasks together.":page==="Timetable"?"View your school lessons and personal study availability in one place.":page==="Testimonials"?"Share how Study Space has helped you learn. Your testimonial stays private unless separate marketing permission is given and it is approved.":page==="Study & Exams"?"Complete teacher assignments, practise by subject and prepare for examinations.":page==="Study Materials & Resources"?"Keep your own notes and teacher-assigned learning materials together, ready to preview and study.":page==="Reading Library"?"Explore original stories and novels selected for your education level.":page==="Academic Calendar"?"Keep school terms, holidays and examinations in one place.":page==="Progress"?"Your results, learning history and MIΛ guidance.":page==="Games"?"Play, practise and build skills through short challenges.":page==="My Level & Badges"?"Track your level, celebrate earned badges and choose whether to join the learner leaderboard.":page==="Rewards & referrals"?"Share your invitation code, track successful referrals and discover your surprise rewards.":page==="Messages"?"Contact your teacher, ask for help or connect with approved classmates.":page==="Friends"?"Find learners, manage friend requests and message accepted connections.":page==="Help & feedback"?"Send a private report, share an idea or contact the Study Space team directly.":page==="Subscription"?"View your current access and choose a plan to request.":"Control your appearance, privacy and backups."}</p></div>{(page==="Overview"||page==="Planner")&&<button className="primary-button" onClick={() => openNewTask()}><Plus size={17}/> Add a task</button>}{page==="Learning Studio"&&<div className="welcome-actions"><button type="button" className="secondary-button" onClick={()=>navigateToPage("Study Materials & Resources")}><BookOpen size={15}/> Resources</button><button type="button" className="primary-button" onClick={()=>navigateToPage("Study & Exams")}><GraduationCap size={15}/> Assessments</button></div>}{page==="Today's Session"&&<button type="button" className="secondary-button" disabled={!isOnline} title={!isOnline ? "MIΛ needs an internet connection" : "Ask MIΛ"} onClick={()=>navigateToPage("MIΛ")}><Brain size={15}/> Ask MIΛ</button>}</section>}
         {profileProgressReady && !profileSetupPromptOpen && page !== "Subscription" && (profileCompletion < 100 || page === "Settings") && <section className={"profile-completion-card " + (profileCompletion === 100 ? "is-complete" : "")}>
           <div className="profile-completion-top">
             <div>
@@ -1741,7 +1741,7 @@ export default function App() {
         </section>
           <section className="dashboard-referral-promo glass-panel">
             <span className="dashboard-referral-promo-icon"><Gift size={21}/></span>
-            <div><span className="eyebrow">SHARE THE STUDYSPACE EXPERIENCE</span><h2>Invite a study partner. Get a surprise reward.</h2><p>Every successful referral unlocks an automatic reward for both learners.</p></div>
+            <div><span className="eyebrow">SHARE THE STUDY SPACE EXPERIENCE</span><h2>Invite a study partner. Get a surprise reward.</h2><p>Every successful referral unlocks an automatic reward for both learners.</p></div>
             <button type="button" className="primary-button" onClick={()=>navigateToPage("Rewards & referrals")}>Invite &amp; earn <ChevronRight size={15}/></button>
           </section>
           <section className="dashboard-shortcuts" aria-label="Study Space quick navigation">
@@ -1775,7 +1775,7 @@ export default function App() {
           <section className="dashboard-grid"><div className="glass-panel focus-panel"><div className="section-heading"><div><h2>Up next</h2><p>Your nearest deadlines and priorities.</p></div><button className="icon-button" aria-label="Open planner" onClick={()=>navigateToPage("Planner")}><ChevronRight size={19}/></button></div>{openTasks.length?<TaskList tasks={openTasks.slice(0,5)} subjects={subjectById} onToggle={toggleTask} onEdit={openEditTask} onDelete={deleteTask}/>:<Empty icon={<Check size={21}/>} title="Nothing waiting on you" text="Add a task when you have something to plan." action="Add your first task" onAction={()=>openNewTask()}/>}<button className="text-button" onClick={()=>navigateToPage("Planner")}>Open full planner <ArrowDownRight size={15}/></button></div>
           <div className="glass-panel week-panel"><div className="section-heading"><div><h2>Study time</h2><p>Minutes you have logged this week.</p></div><Clock3 size={20}/></div><div className="week-summary"><div><strong>{Math.floor(weekMinutes/60)}h {weekMinutes%60}m</strong><span>recorded this week</span></div><span className="week-trend">{Math.min(100,Math.round(weeklyHours/Math.max(1,goal)*100))}% of goal</span></div><div className="goal-track"><span style={{width:Math.min(100,weeklyHours/Math.max(1,goal)*100)+"%"}}/></div><div className="goal-label"><span>0h</span><span>{goal}h weekly goal</span></div><div className="session-actions"><label>Log a session<select id="quick-session-subject" defaultValue=""><option value="">General study</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><button className="secondary-button" onClick={()=>{const el=document.getElementById("quick-session-subject") as HTMLSelectElement|null;void logSession(el?.value?Number(el.value):null,25);}}>+25 min</button><button className="secondary-button" onClick={()=>{const el=document.getElementById("quick-session-subject") as HTMLSelectElement|null;void logSession(el?.value?Number(el.value):null,50);}}>+50 min</button></div><p className="subtle-note">Sessions are logged when you choose a duration. This does not run a background timer.</p></div></section>
           <UpcomingCalendar tasks={tasks} compact/>
-          <section className="bottom-note"><div className="note-icon"><Check size={15}/></div><p><strong>Your Studyspace data travels with your account.</strong> Subjects, tasks, study sessions, academic calendar records and personal files sync to your private Studyspace account when online. This device keeps an offline copy so you can continue studying without a connection.</p><span className="note-pill">CLOUD + OFFLINE</span></section></>}
+          <section className="bottom-note"><div className="note-icon"><Check size={15}/></div><p><strong>Your Study Space data travels with your account.</strong> Subjects, tasks, study sessions, academic calendar records and personal files sync to your private Study Space account when online. This device keeps an offline copy so you can continue studying without a connection.</p><span className="note-pill">CLOUD + OFFLINE</span></section></>}
         {page==="Today's Session"&&<TodaySession subjects={subjects}/>}
         {page==="MIΛ"&&profile&&<MiaChatErrorBoundary><MiaChat profile={profile} subjects={subjects} variant="studio" initialAttachment={miaResourceStart?.file} initialPrompt={miaResourceStart?.prompt} onAttachmentConsumed={consumeMiaResourceStart}/></MiaChatErrorBoundary>}
         {page==="Learning Studio"&&profile&&<LearningStudio subjects={subjects} learnerLevel={profile.level} grade={profile.grade} curriculum={profile.curriculum} onAskMia={startMiaWithPrompt} onOpenAssessments={()=>navigateToPage("Study & Exams")} onOpenMaterials={()=>navigateToPage("Study Materials & Resources")}/>}
@@ -1805,11 +1805,11 @@ export default function App() {
           <OfflineContentManager />
           <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Cloud synchronisation</h2><p>Keep your planner consistent across devices. Offline changes are queued on this device and uploaded when your connection returns.</p></div><Cloud size={20}/></div><div className="setting-row"><div><strong>{syncStatus==="synced"?"Connected and synchronised":syncStatus==="syncing"?"Synchronising your workspace":syncStatus==="offline"?"Offline · safe to keep studying":syncStatus==="error"?"Synchronisation needs attention":"Checking your connection"}</strong><span>{syncMessage || "Studyspace is checking your student account and available cloud records."}{lastSyncAt ? " Last successful sync: " + new Date(lastSyncAt).toLocaleString() + "." : ""}</span></div><button className="secondary-button" onClick={()=>setSyncRequested(value=>value+1)} disabled={syncStatus==="syncing" || !navigator.onLine}><RefreshCw size={15}/>{syncStatus==="syncing"?"Syncing…":"Sync now"}</button></div></div>
           <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Backup &amp; restore</h2><p>Keep a copy before changing devices or clearing site data.</p></div><Download size={20}/></div><div className="setting-row"><div><strong>Export backup</strong><span>Downloads your profile, subjects, tasks, study sessions, calendar periods and personal events as a JSON file.</span></div><button className="secondary-button" onClick={()=>void exportData()}><Download size={15}/> Export data</button></div><div className="setting-row"><div><strong>Restore backup</strong><span>Replaces local data with a valid Studyspace backup file.</span></div><label className="secondary-button upload-button"><Upload size={15}/> Choose file<input type="file" accept="application/json,.json" onChange={importData}/></label></div>{importMessage&&<p className="inline-message" role="status">{importMessage}</p>}</div>
-          <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Studyspace account</h2><p>Your student account is authenticated by Supabase. Sign out before handing this device to another learner.</p></div><LockKeyhole size={20}/></div><div className="setting-row"><div><strong>Sign out of this device</strong><span>Your study data remains in this student's separate local workspace and will be available after signing in again.</span></div><button className="secondary-button" onClick={()=>void signOutStudent()} disabled={signOutBusy}><LockKeyhole size={15}/>{signOutBusy?"Signing out…":"Sign out"}</button></div></div>
-          <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Privacy &amp; local data</h2><p>Your Studyspace account is secured online. Subjects, tasks, study sessions, calendar records and personal library files synchronise to your account; this browser keeps an offline copy.</p></div><CircleHelp size={20}/></div><div className="privacy-list"><p><Check size={16}/> Subjects, tasks and sessions are synchronised to your Studyspace account and cached on this device for offline use.</p><p><Check size={16}/> Each student has a separate cloud account and a separate local offline database.</p><p><Check size={16}/> Your profile and planner records synchronise with the signed-in student account when online.</p><p><CircleHelp size={16}/> Clearing browser/site data can erase your records. Export backups regularly.</p></div><div className="danger-row"><div><strong>Clear this device's offline copy</strong><span>Clears this device's offline copy and signs you out. Your secure cloud copy remains intact and returns after your next sign-in.</span></div><button className="danger-button" onClick={()=>void clearAll()} disabled={signOutBusy}><Trash2 size={15}/>{signOutBusy?"Clearing…":"Clear device copy & sign out"}</button></div></div></section>}
+          <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Study Space account</h2><p>Your student account is authenticated by Supabase. Sign out before handing this device to another learner.</p></div><LockKeyhole size={20}/></div><div className="setting-row"><div><strong>Sign out of this device</strong><span>Your study data remains in this student's separate local workspace and will be available after signing in again.</span></div><button className="secondary-button" onClick={()=>void signOutStudent()} disabled={signOutBusy}><LockKeyhole size={15}/>{signOutBusy?"Signing out…":"Sign out"}</button></div></div>
+          <div className="glass-panel settings-card"><div className="section-heading"><div><h2>Privacy &amp; local data</h2><p>Your Study Space account is secured online. Subjects, tasks, study sessions, calendar records and personal library files synchronise to your account; this browser keeps an offline copy.</p></div><CircleHelp size={20}/></div><div className="privacy-list"><p><Check size={16}/> Subjects, tasks and sessions are synchronised to your Study Space account and cached on this device for offline use.</p><p><Check size={16}/> Each student has a separate cloud account and a separate local offline database.</p><p><Check size={16}/> Your profile and planner records synchronise with the signed-in student account when online.</p><p><CircleHelp size={16}/> Clearing browser/site data can erase your records. Export backups regularly.</p></div><div className="danger-row"><div><strong>Clear this device's offline copy</strong><span>Clears this device's offline copy and signs you out. Your secure cloud copy remains intact and returns after your next sign-in.</span></div><button className="danger-button" onClick={()=>void clearAll()} disabled={signOutBusy}><Trash2 size={15}/>{signOutBusy?"Clearing…":"Clear device copy & sign out"}</button></div></div></section>}
         </>}
         </Suspense>
-        <footer className="page-footer"><span>STUDYSPACE <span className="footer-dot">●</span> BUILT FOR YOUR NEXT STEP</span><span><span className={"status-dot "+(error?"status-error":"")}/>{error?"Storage issue":syncStatus==="synced"?"Signed in · Cloud synced":syncStatus==="offline"?"Signed in · Offline cache":syncStatus==="syncing"?"Synchronising…":syncStatus==="error"?"Signed in · Sync needs attention":"Signed in · Connecting"}</span></footer>
+        <footer className="page-footer"><span>STUDY SPACE <span className="footer-dot">●</span> BUILT FOR YOUR NEXT STEP</span><span><span className={"status-dot "+(error?"status-error":"")}/>{error?"Storage issue":syncStatus==="synced"?"Signed in · Cloud synced":syncStatus==="offline"?"Signed in · Offline cache":syncStatus==="syncing"?"Synchronising…":syncStatus==="error"?"Signed in · Sync needs attention":"Signed in · Connecting"}</span></footer>
       </div>
     </main>
     {!expiredAccess && <nav className="mobile-bottom-nav" aria-label="Quick navigation">
@@ -1827,7 +1827,7 @@ export default function App() {
     </nav>}
     {globalSearchOpen&&<div className="global-search-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setGlobalSearchOpen(false);}}>
       <section className="global-search-dialog glass-panel" role="dialog" aria-modal="true" aria-labelledby="global-search-title">
-        <div className="global-search-heading"><span className="global-search-mark"><Search size={18}/></span><div><span className="eyebrow">STUDYSPACE FINDER</span><h2 id="global-search-title">Where would you like to go?</h2></div><button type="button" className="icon-button" onClick={()=>setGlobalSearchOpen(false)} aria-label="Close search"><X size={18}/></button></div>
+        <div className="global-search-heading"><span className="global-search-mark"><Search size={18}/></span><div><span className="eyebrow">STUDY SPACE SEARCH</span><h2 id="global-search-title">Where would you like to go?</h2></div><button type="button" className="icon-button" onClick={()=>setGlobalSearchOpen(false)} aria-label="Close search"><X size={18}/></button></div>
         <input className="global-search-input" autoFocus value={globalSearchQuery} onChange={event=>setGlobalSearchQuery(event.target.value)} placeholder="Search pages, subjects, tasks, materials or tests…" aria-label="Search pages, subjects, tasks, materials or tests" onKeyDown={event=>{if(event.key==="Enter"&&globalSearchResults[0])openGlobalSearchResult(globalSearchResults[0]);}}/>
         <div className="global-search-hint">Search Study Space sections, registered subjects, planner tasks, saved resources and assigned tests. Press Enter to open the first match.</div>
         <div className="global-search-results" aria-label="Search results">
@@ -1839,7 +1839,7 @@ export default function App() {
         <div className="global-search-footer"><kbd>Esc</kbd><span>Close</span><kbd>Ctrl</kbd><kbd>K</kbd><span>Open search</span></div>
       </section>
     </div>}
-    {taskOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setTaskOpen(false);}}><section className="task-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="task-modal-title"><div className="modal-heading"><div><span className="eyebrow">YOUR NEXT STEP</span><h2 id="task-modal-title">{editingTask===null?"Add a study task":"Edit study task"}</h2></div><button className="icon-button" aria-label="Close form" onClick={()=>setTaskOpen(false)}><X size={19}/></button></div><form onSubmit={e=>void saveTask(e)}><label className="field-label">Task title<input autoFocus required maxLength={160} value={taskForm.title} onChange={e=>setTaskForm({...taskForm,title:e.target.value})} placeholder="e.g. Revise chapter 3"/></label><div className="form-grid"><label className="field-label">Subject<select value={taskForm.subjectId} onChange={e=>setTaskForm({...taskForm,subjectId:e.target.value})}><option value="">No subject</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><label className="field-label">Task type<select value={taskForm.kind} onChange={e=>setTaskForm({...taskForm,kind:e.target.value as PlannerTask["kind"]})}>{["Study","Assignment","Exam","Reading","Other"].map(v=><option key={v}>{v}</option>)}</select></label><label className="field-label">Deadline<input type="datetime-local" value={taskForm.dueAt} onChange={e=>setTaskForm({...taskForm,dueAt:e.target.value})}/></label><label className="field-label">Estimated minutes<input type="number" min="5" max="1440" step="5" value={taskForm.minutes} onChange={e=>setTaskForm({...taskForm,minutes:e.target.value})}/></label><label className="field-label">Priority<select value={taskForm.priority} onChange={e=>setTaskForm({...taskForm,priority:e.target.value as PlannerTask["priority"]})}>{["High","Medium","Low"].map(v=><option key={v}>{v}</option>)}</select></label></div><label className="field-label">Notes (optional)<textarea rows={3} maxLength={1500} value={taskForm.notes} onChange={e=>setTaskForm({...taskForm,notes:e.target.value})} placeholder="Add instructions or details"/></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setTaskOpen(false)}>Cancel</button><button type="submit" className="primary-button"><Check size={16}/>{editingTask===null?"Save task":"Save changes"}</button></div></form><p className="privacy-hint"><span className="status-dot"/> Saved on this device and synchronised to your Studyspace account when online.</p></section></div>}
+    {taskOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setTaskOpen(false);}}><section className="task-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="task-modal-title"><div className="modal-heading"><div><span className="eyebrow">YOUR NEXT STEP</span><h2 id="task-modal-title">{editingTask===null?"Add a study task":"Edit study task"}</h2></div><button className="icon-button" aria-label="Close form" onClick={()=>setTaskOpen(false)}><X size={19}/></button></div><form onSubmit={e=>void saveTask(e)}><label className="field-label">Task title<input autoFocus required maxLength={160} value={taskForm.title} onChange={e=>setTaskForm({...taskForm,title:e.target.value})} placeholder="e.g. Revise chapter 3"/></label><div className="form-grid"><label className="field-label">Subject<select value={taskForm.subjectId} onChange={e=>setTaskForm({...taskForm,subjectId:e.target.value})}><option value="">No subject</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><label className="field-label">Task type<select value={taskForm.kind} onChange={e=>setTaskForm({...taskForm,kind:e.target.value as PlannerTask["kind"]})}>{["Study","Assignment","Exam","Reading","Other"].map(v=><option key={v}>{v}</option>)}</select></label><label className="field-label">Deadline<input type="datetime-local" value={taskForm.dueAt} onChange={e=>setTaskForm({...taskForm,dueAt:e.target.value})}/></label><label className="field-label">Estimated minutes<input type="number" min="5" max="1440" step="5" value={taskForm.minutes} onChange={e=>setTaskForm({...taskForm,minutes:e.target.value})}/></label><label className="field-label">Priority<select value={taskForm.priority} onChange={e=>setTaskForm({...taskForm,priority:e.target.value as PlannerTask["priority"]})}>{["High","Medium","Low"].map(v=><option key={v}>{v}</option>)}</select></label></div><label className="field-label">Notes (optional)<textarea rows={3} maxLength={1500} value={taskForm.notes} onChange={e=>setTaskForm({...taskForm,notes:e.target.value})} placeholder="Add instructions or details"/></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setTaskOpen(false)}>Cancel</button><button type="submit" className="primary-button"><Check size={16}/>{editingTask===null?"Save task":"Save changes"}</button></div></form><p className="privacy-hint"><span className="status-dot"/> Saved on this device and synchronised to your Study Space account when online.</p></section></div>}
     {dailyLoginRewardOpen && !expiredAccess && <div className="daily-login-reward-backdrop" role="status" aria-live="polite" aria-label={"Daily login reward: plus " + dailyLoginRewardPoints + " XP"}>
       <section className="daily-login-reward-card">
         <div className="daily-login-reward-burst"><span>+{dailyLoginRewardPoints}</span><small>XP</small></div>
@@ -1855,7 +1855,7 @@ export default function App() {
         <div className="google-link-prompt-mark" aria-hidden="true">G</div>
         <span className="eyebrow">CONNECTED ACCOUNTS</span>
         <h2 id="google-link-prompt-title">Connect your Google account</h2>
-        <p>Link Google to your existing StudySpace account for easier sign-in. Your Student ID, learning history, subscription and saved work stay with the same StudySpace account.</p>
+        <p>Link Google to your existing Study Space account for easier sign-in. Your Student ID, learning history, subscription and saved work stay with the same Study Space account.</p>
         <div className="google-link-prompt-note"><Cloud size={16}/><span>Google Drive backup and other Google services will be offered separately when those integrations are enabled.</span></div>
         {googleLinkPromptError && <p className="inline-message error-message" role="alert">{googleLinkPromptError}</p>}
         <button type="button" className="primary-button google-link-prompt-primary" disabled={googleLinkPromptBusy} onClick={() => void connectGoogleFromPrompt()}>{googleLinkPromptBusy ? "Opening Google…" : "Connect Google account"}</button>
@@ -1886,10 +1886,10 @@ export default function App() {
     {expiredAccess && page !== "Subscription" && <div className="access-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="access-lock-title">
       <section className="access-lock-dialog">
         <div className="access-lock-symbol"><LockKeyhole size={24}/></div>
-        <span className="eyebrow">STUDYSPACE ACCESS PAUSED</span>
+        <span className="eyebrow">STUDY SPACE ACCESS PAUSED</span>
         <h2 id="access-lock-title">Your learning space is locked</h2>
         <p>Your free trial or paid plan has ended. Your Student ID, profile and saved work remain linked to your account, but learning features are paused until a paid plan is activated.</p>
-        <p>Open Subscriptions to choose a plan. You will be taken to WhatsApp to send your Student ID and selected plan to StudySpace.</p>
+        <p>Open Subscriptions to choose a plan. You will be taken to WhatsApp to send your Student ID and selected plan to Study Space.</p>
         <button className="primary-button" onClick={() => { navigateToPage("Subscription"); setMobileMenu(false); }}>Choose a subscription plan</button>
       </section>
     </div>}
@@ -1898,7 +1898,7 @@ export default function App() {
         <div className="access-lock-symbol"><Clock3 size={23}/></div>
         <span className="eyebrow">24-HOUR TRIAL REMINDER</span>
         <h2 id="trial-reminder-title">Your free trial ends tomorrow</h2>
-        <p>You have enjoyed 6 days of free StudySpace access. There are 24 hours remaining. Choose a plan now to avoid interruption when your trial ends.</p>
+        <p>You have enjoyed 6 days of free Study Space access. There are 24 hours remaining. Choose a plan now to avoid interruption when your trial ends.</p>
         <button className="primary-button" onClick={() => { setTrialReminder(false); navigateToPage("Subscription"); }}>Choose a plan</button>
         <button className="access-expiry-secondary" onClick={() => setTrialReminder(false)}>Continue studying</button>
       </section>
