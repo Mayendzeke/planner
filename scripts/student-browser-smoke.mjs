@@ -111,6 +111,109 @@ async function main() {
   try {
     await waitForPreview(server);
     browser = await chromium.launch({ headless: true });
+
+    // Verify the unauthenticated entry and splash independently of the
+    // authenticated Student/MIΛ regression flow below.
+    const entryContext = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      serviceWorkers: "block",
+      reducedMotion: "reduce",
+    });
+    await entryContext.addInitScript(() => {
+      window.localStorage.setItem("studyspace-theme", "dark");
+    });
+    await entryContext.route("**/*", async (route) => {
+      const requestUrl = new URL(route.request().url());
+      if (requestUrl.origin !== supabaseUrl) {
+        await route.continue();
+        return;
+      }
+      if (requestUrl.pathname === "/auth/v1/user") {
+        await route.fulfill({
+          status: 401,
+          contentType: "application/json",
+          body: JSON.stringify({ code: "session_not_found", message: "No active Student session." }),
+        });
+        return;
+      }
+      if (requestUrl.pathname.startsWith("/rest/v1/")) {
+        await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+        return;
+      }
+      if (requestUrl.pathname.startsWith("/functions/v1/")) {
+        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true }) });
+        return;
+      }
+      await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+    });
+
+    const entryPage = await entryContext.newPage();
+    await entryPage.goto(previewUrl, { waitUntil: "domcontentloaded" });
+    await entryPage.locator(".studyspace-splash-wordmark").waitFor({ state: "visible", timeout: 12_000 });
+    for (const selector of [
+      ".studyspace-splash-logo-stage",
+      ".studyspace-splash-app-name",
+      ".studyspace-splash-divider",
+      ".studyspace-splash-welcome",
+      ".studyspace-splash-tagline",
+      ".studyspace-daily-content-label",
+      ".studyspace-daily-content p",
+      ".studyspace-consortium-credit",
+    ]) {
+      assert.equal(await entryPage.locator(selector).isVisible(), true, "The restored splash element must be visible: " + selector);
+    }
+    const restoredQuote = await entryPage.locator(".studyspace-daily-content p").innerText();
+    assert.ok(restoredQuote.trim().length > 20, "The daily quote should contain the restored daily content.");
+    await entryPage.screenshot({
+      path: "artifacts/mia-responsive/student-splash-desktop.png",
+      fullPage: false,
+      animations: "disabled",
+    });
+
+    await entryPage.locator(".student-access-card").waitFor({ state: "visible", timeout: 20_000 });
+    const measureEntryActions = async () => entryPage.locator(".student-access-actions").evaluate((root) => {
+      const buttons = [...root.querySelectorAll(".student-access-action")].map((button) => {
+        const rect = button.getBoundingClientRect();
+        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+      });
+      return {
+        display: getComputedStyle(root).display,
+        columns: getComputedStyle(root).gridTemplateColumns,
+        buttons,
+        documentWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+      };
+    });
+    const desktopEntry = await measureEntryActions();
+    assert.equal(desktopEntry.display, "grid", "The account actions should use a real grid.");
+    assert.equal(desktopEntry.buttons.length, 2, "Both account actions should be present.");
+    assert.ok(
+      Math.abs(desktopEntry.buttons[0].y - desktopEntry.buttons[1].y) <= 1
+        && desktopEntry.buttons[1].x >= desktopEntry.buttons[0].x + desktopEntry.buttons[0].width - 1,
+      "Sign In and Create Account must sit side by side on desktop: " + JSON.stringify(desktopEntry),
+    );
+    assert.ok(desktopEntry.buttons.every((button) => button.width > 120 && button.height >= 64));
+    await entryPage.screenshot({
+      path: "artifacts/mia-responsive/student-entry-desktop.png",
+      fullPage: false,
+      animations: "disabled",
+    });
+
+    await entryPage.setViewportSize({ width: 320, height: 740 });
+    const mobileEntry = await measureEntryActions();
+    assert.equal(mobileEntry.buttons.length, 2);
+    assert.ok(
+      Math.abs(mobileEntry.buttons[0].y - mobileEntry.buttons[1].y) <= 1
+        && mobileEntry.buttons[1].x >= mobileEntry.buttons[0].x + mobileEntry.buttons[0].width - 1,
+      "Sign In and Create Account must remain side by side on a 320px screen: " + JSON.stringify(mobileEntry),
+    );
+    assert.ok(mobileEntry.documentWidth <= mobileEntry.viewportWidth, "The entry screen must not overflow horizontally on a narrow phone.");
+    await entryPage.screenshot({
+      path: "artifacts/mia-responsive/student-entry-mobile-320.png",
+      fullPage: false,
+      animations: "disabled",
+    });
+    await entryContext.close();
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       serviceWorkers: "allow",
