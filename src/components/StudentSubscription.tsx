@@ -28,7 +28,7 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
   useEffect(() => {
     let alive = true;
     async function load() {
-      if (!supabase) { if (alive) { setLoading(false); setError("Subscription details are unavailable because StudySpace is not connected."); } return; }
+      if (!supabase) { if (alive) { setLoading(false); setError("Subscription details are unavailable because Study Space is not connected."); } return; }
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { if (alive) setLoading(false); return; }
       const { data, error: queryError } = await supabase.from("profiles")
@@ -83,14 +83,14 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
   }
 
   function requestPlan(plan: Plan) {
-    if (!studentId) { setError("Your Student ID could not be loaded. Please sign out and sign in again, or contact StudySpace support."); return; }
+    if (!studentId) { setError("Your Student ID could not be loaded. Please sign out and sign in again, or contact Study Space support."); return; }
     const message = [
-      "Hello StudySpace, I would like to request the " + plan.name + " plan.",
+      "Hello Study Space, I would like to request the " + plan.name + " plan.",
       "Plan duration: " + plan.duration,
       "Amount: E" + plan.price,
       "My Student ID: " + studentId,
       "",
-      "I will pay by MTN MoMo to " + MOMO_PAYMENT_NUMBER + ", using my Student ID as the payment reference, then send the payment confirmation to StudySpace on WhatsApp.",
+      "I will pay by MTN MoMo to " + MOMO_PAYMENT_NUMBER + ", using my Student ID as the payment reference, then send the payment confirmation to Study Space on WhatsApp.",
       "I understand that my learning access will be restored only after payment is verified and the plan is activated. Thank you."
     ].join("\n");
     window.location.href = "https://wa.me/" + STUDYSPACE_SUPPORT_NUMBER + "?text=" + encodeURIComponent(message);
@@ -98,7 +98,7 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
 
   return <div className="settings-stack subscription-stack">
     <section className="glass-panel settings-card subscription-current">
-      <div className="section-heading"><div><h2>StudySpace access</h2><p>Your Student ID stays the same when you renew or change plans.</p></div><CreditCard size={21}/></div>
+      <div className="section-heading"><div><h2>Study Space access</h2><p>Your Student ID stays the same when you renew or change plans.</p></div><CreditCard size={21}/></div>
       {loading ? <p className="subtle-note">Loading your subscription…</p> : <>
         <div className="subscription-current-grid">
           <div><span className="subscription-label">STUDENT ID</span><strong>{studentId || "Unavailable"}</strong></div>
@@ -106,7 +106,7 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
           <div><span className="subscription-label">ACCESS STATUS</span><strong className={accessExpired ? "subscription-expired" : "subscription-active"}>{accessExpired ? "Paused / expired" : promotionExtendsAccess ? "Complimentary access active" : "Active"}</strong></div>
           <div><span className="subscription-label">ACCESS ENDS</span><strong>{effectiveExpiry ? formatDate(effectiveExpiry) : "Not available"}</strong></div>
         </div>
-        {promotionExtendsAccess && <p className="subscription-note"><ShieldCheck size={16}/> Your full StudySpace access is complimentary through {JANUARY_ACCESS_PROMOTION_END_LOCAL_LABEL}, 23:59 Eswatini time. No payment is required during this period. Your existing paid-plan records are unchanged; normal access rules resume on 1 February 2027.</p>}
+        {promotionExtendsAccess && <p className="subscription-note"><ShieldCheck size={16}/> Your full Study Space access is complimentary through {JANUARY_ACCESS_PROMOTION_END_LOCAL_LABEL}, 23:59 Eswatini time. No payment is required during this period. Your existing paid-plan records are unchanged; normal access rules resume on 1 February 2027.</p>}
         <p className="subscription-note"><ShieldCheck size={16}/> Selecting a plan opens WhatsApp with your Student ID and plan details. It does not charge you or activate access automatically.</p>
       </>}
     </section>
@@ -122,7 +122,7 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
       {redeemError && <p className="subscription-message" role="alert">{redeemError}</p>}
     </section>}
     <section className="glass-panel settings-card">
-      <div className="section-heading"><div><h2>Choose your plan</h2><p>Choose one option below to send your request to StudySpace on WhatsApp.</p></div><Clock3 size={20}/></div>
+      <div className="section-heading"><div><h2>Choose your plan</h2><p>Choose one option below to send your request to Study Space on WhatsApp.</p></div><Clock3 size={20}/></div>
       <p className="subscription-note"><ShieldCheck size={16}/> Each plan is a one-off purchase for the stated number of days. There is no automatic renewal or recurring charge. Check the displayed plan price and any MTN MoMo provider fee before confirming payment. Study Space will not request an undisclosed extra payment. For payment or refund enquiries, <a href="https://mayendzeke.github.io/studyspace-website/#contact" target="_blank" rel="noreferrer">contact Study Space</a>.</p>
       <div className="subscription-plans">
         {plans.map(plan => <button type="button" key={plan.id} className={"subscription-plan " + (plan.id === "monthly" ? "subscription-plan-premium" : "")} onClick={() => requestPlan(plan)} disabled={loading || !studentId}>
@@ -136,13 +136,13 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
     </section>
 
     <section className="glass-panel settings-card payment-instructions">
-      <div className="section-heading"><div><h2>Payment instructions</h2><p>StudySpace currently accepts MTN MoMo only.</p></div><LockKeyhole size={20}/></div>
-      <div className="payment-recipient-card"><span className="subscription-label">MTN MOMO PAYMENT NUMBER</span><strong>StudySpace payments</strong><b>{MOMO_PAYMENT_NUMBER}</b><small>Use your Student ID as the payment reference. Before confirming, verify that the recipient name shown in MTN MoMo matches the payment instructions you received. Do not proceed if it does not match.</small></div>
+      <div className="section-heading"><div><h2>Payment instructions</h2><p>Study Space currently accepts MTN MoMo only.</p></div><LockKeyhole size={20}/></div>
+      <div className="payment-recipient-card"><span className="subscription-label">MTN MOMO PAYMENT NUMBER</span><strong>Study Space payments</strong><b>{MOMO_PAYMENT_NUMBER}</b><small>Use your Student ID as the payment reference. Before confirming, verify that the recipient name shown in MTN MoMo matches the payment instructions you received. Do not proceed if it does not match.</small></div>
       <ol>
         <li>Choose your plan above. WhatsApp will open with your Student ID, plan, amount and recipient details.</li>
         <li>Pay the exact amount to the MTN MoMo number shown above after confirming the recipient name in the payment app.</li>
         <li>Enter your exact Student ID as the payment reference.</li>
-        <li>Send the payment confirmation or transaction reference to StudySpace on WhatsApp.</li>
+        <li>Send the payment confirmation or transaction reference to Study Space on WhatsApp.</li>
         <li>Your access is restored after the payment is verified and your plan is activated by the administrator.</li>
       </ol>
       <p className="subscription-note"><ShieldCheck size={16}/> Do not pay a different number or share your MTN MoMo PIN or one-time security codes. A payment message alone does not unlock your account.</p>
