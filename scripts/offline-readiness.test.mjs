@@ -96,3 +96,24 @@ test("the Student service worker precaches app assets and caches on-demand code 
   assert.match(pwa, /maxAgeSeconds: 60 \* 60 \* 24 \* 30/);
   assert.match(pwa, /MiaChat\|MiaStudio\|MiaMessageContent/);
 });
+
+
+test("Student offline screen lock is exposed as a visible, accessible On/Off preference", () => {
+  assert.match(card, /<OfflineDeviceLockSetup appId="student"/);
+  assert.match(deviceLock, /role="switch"/);
+  assert.match(deviceLock, /aria-checked=\{enabled\}/);
+  assert.match(deviceLock, /aria-label="Require device screen lock for offline access"/);
+  assert.match(deviceLock, /onClick=\{\(\) => enabled \? disable\(\) : void enable\(\)\}/);
+  assert.match(deviceLock, /Turn off to skip device verification offline/);
+  assert.match(deviceLock, /Reconnect to change this setting/);
+  assert.match(deviceLock, /Anyone with access to this browser profile may open its cached Student workspace/);
+  assert.match(deviceLock, /Your Study Space account sign-in, online security and existing offline access limits remain unchanged/);
+  assert.match(deviceUnlock, /export function disableOfflineDeviceUnlock/);
+  assert.match(deviceUnlock, /localStorage\.removeItem\(storageKey\(appId, userId\)\)/);
+  assert.match(deviceUnlock, /localStorage\.setItem\(disabledStorageKey\(appId, userId\), "true"\)/);
+  assert.match(deviceLock, /isOfflineDeviceUnlockDisabled\(appId, userId\)/);
+  assert.match(read("src/components/offline-device-lock.css"), /\.offline-device-switch\.is-on/);
+  assert.match(read("src/components/offline-device-lock.css"), /\.offline-device-switch\.is-off/);
+  assert.match(read("src/components/offline-device-lock.css"), /\.offline-device-switch:focus-visible/);
+  assert.match(read("src/components/offline-device-lock.css"), /prefers-reduced-motion:reduce/);
+});
