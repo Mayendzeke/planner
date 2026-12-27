@@ -100,6 +100,10 @@
   cursor:pointer;
   transition:background .2s ease,border-color .2s ease,box-shadow .2s ease;
 }
+.offline-device-switch.is-off{
+  border-color:rgba(173,188,218,.28);
+  background:linear-gradient(145deg,#263955,#13243d);
+}
 .offline-device-switch.is-on{
   border-color:rgba(111,220,184,.55);
   background:linear-gradient(115deg,rgba(169,154,251,.62),rgba(76,190,157,.78));
