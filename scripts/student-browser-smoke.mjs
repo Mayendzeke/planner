@@ -825,19 +825,62 @@ async function main() {
             : null,
         }));
         console.log("Student QA platform authenticator availability:", JSON.stringify(availability));
-        const setupButton = deviceSetup.getByRole("button", { name: /Enable device unlock/ });
-        if (await setupButton.isDisabled()) {
+        const setupSwitch = deviceSetup.getByRole("switch", { name: "Require device screen lock for offline access" });
+        const setupError = deviceSetup.locator(".offline-device-error");
+        if (await setupSwitch.isDisabled()) {
           throw new Error("Student offline device unlock setup is disabled: " + JSON.stringify(availability));
         }
-        await setupButton.click();
-        const setupEnabled = deviceSetup.locator(".offline-device-enabled");
-        const setupError = deviceSetup.locator(".offline-device-error");
+        assert.equal(await setupSwitch.getAttribute("aria-checked"), "false", "A fresh device must show the screen-lock switch as off.");
+        await setupSwitch.click();
         await Promise.race([
-          setupEnabled.waitFor({ state: "visible", timeout: 12_000 }),
+          page.waitForFunction(() => document.querySelector(".offline-device-switch")?.getAttribute("aria-checked") === "true", null, { timeout: 12_000 }),
           setupError.waitFor({ state: "visible", timeout: 12_000 }),
         ]);
-        if (!(await setupEnabled.isVisible())) {
+        if (await setupSwitch.getAttribute("aria-checked") !== "true") {
           throw new Error("Student offline device unlock registration failed: " + (await setupError.textContent()));
+        }
+
+        // Explicitly switch it off, verify the per-account device flag, and
+        // prove that going offline no longer displays the device-verification gate.
+        page.once("dialog", dialog => dialog.accept());
+        await setupSwitch.click();
+        await page.waitForFunction(() => document.querySelector(".offline-device-switch")?.getAttribute("aria-checked") === "false");
+        const disabledPreference = await page.evaluate(() => {
+          const keys = Object.keys(localStorage);
+          const disabled = keys.find(key => key.startsWith("studyspace:student:offline-device-unlock-disabled:v1:"));
+          const credentials = keys.filter(key => key.startsWith("studyspace:student:offline-device-unlock:v1:"));
+          return {
+            disabledFlag: disabled ? localStorage.getItem(disabled) : null,
+            remainingCredentialCount: credentials.length,
+          };
+        });
+        assert.equal(disabledPreference.disabledFlag, "true", "Switching off must persist the per-device opt-out.");
+        assert.equal(disabledPreference.remainingCredentialCount, 0, "Switching off must remove the local public-key record.");
+
+        await page.evaluate(() => {
+          Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
+          window.dispatchEvent(new Event("offline"));
+        });
+        await delay(250);
+        assert.equal(await page.locator(".offline-device-lock").count(), 0, "An explicitly disabled device lock must not block offline access.");
+
+        // Restore connectivity and switch it back on to ensure re-enrolment
+        // still works after an opt-out.
+        await page.evaluate(() => {
+          Object.defineProperty(navigator, "onLine", { configurable: true, get: () => true });
+          window.dispatchEvent(new Event("online"));
+        });
+        await page.waitForFunction(() => {
+          const control = document.querySelector(".offline-device-switch");
+          return Boolean(control && !(control instanceof HTMLButtonElement && control.disabled));
+        });
+        await setupSwitch.click();
+        await Promise.race([
+          page.waitForFunction(() => document.querySelector(".offline-device-switch")?.getAttribute("aria-checked") === "true", null, { timeout: 12_000 }),
+          setupError.waitFor({ state: "visible", timeout: 12_000 }),
+        ]);
+        if (await setupSwitch.getAttribute("aria-checked") !== "true") {
+          throw new Error("Student offline device unlock could not be re-enabled: " + (await setupError.textContent()));
         }
 
         await sidebar.getByRole("button", { name: "Games", exact: true }).click();
