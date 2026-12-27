@@ -50,12 +50,15 @@ test("Student offline lock uses platform user verification and verifies the devi
   assert.match(lock, /export function disableOfflineDeviceUnlock/);
   assert.match(lock, /localStorage\.removeItem\(storageKey\(appId, userId\)\)/);
   assert.match(ui, /role="switch"/);
-  assert.match(ui, /aria-checked=\\{enabled\\}/);
-  assert.match(ui, /Require device screen lock for offline access/);\n  assert.match(ui, /Turn off to skip device verification offline/);\n  assert.match(ui, /Turn on to protect offline access/);\n  assert.match(ui, /window\\.confirm/);
+  assert.match(ui, /aria-checked=\{enabled\}/);
+  assert.match(ui, /Require device screen lock for offline access/);
+  assert.match(ui, /Turn off to skip device verification offline/);
+  assert.match(ui, /Turn on to protect offline access/);
+  assert.match(ui, /window\.confirm/);
   assert.match(ui, /Your Study Space account sign-in, online security and existing offline access limits remain unchanged/);
   assert.match(ui, /setLocked\(!isOfflineDeviceUnlockDisabled\(appId, userId\)\)/);
   assert.match(ui, /document\.visibilityState === "hidden"/);
-  assert.match(read("src/components/offline-device-lock.css"), /\\.offline-device-switch/);
+  assert.match(read("src/components/offline-device-lock.css"), /\.offline-device-switch/);
 });
 
 test("Student offline preparation excludes MIΛ while preparing local learning and document modules", () => {
