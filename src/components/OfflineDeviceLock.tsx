@@ -75,7 +75,7 @@ export function OfflineDeviceLockSetup({
   const disable = () => {
     if (!userId || busy || !online) return;
     const confirmed = window.confirm(
-      "Disable offline screen lock for this account on this device? Offline sessions will no longer ask the device to verify you. Your Study Space account sign-in and online security will not change."
+      "Turn off offline screen lock for this account on this device? Offline sessions in this browser profile will no longer ask the device to verify you. Anyone with access to this browser profile may be able to open its cached Student workspace. Your Study Space account sign-in and online security will not change."
     );
     if (!confirmed) return;
     setBusy(true);
@@ -85,9 +85,9 @@ export function OfflineDeviceLockSetup({
       disableOfflineDeviceUnlock(appId, userId);
       setEnabled(false);
       setDisabled(true);
-      setNotice("Offline screen lock is disabled on this device. You can enable it again while online.");
+      setNotice("Offline screen lock is off on this device. Cached learning remains subject to your existing offline access rules. You can turn the lock on again while connected.");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The offline screen lock could not be disabled.");
+      setError(reason instanceof Error ? reason.message : "The offline screen lock could not be turned off.");
     } finally {
       setBusy(false);
     }
@@ -98,30 +98,53 @@ export function OfflineDeviceLockSetup({
       <div className="offline-device-setup-mark"><LockKeyhole size={19}/></div>
       <div className="offline-device-setup-copy">
         <strong id={appId + "-offline-device-title"}>Offline screen lock</strong>
-        <p>
+        <p id={appId + "-offline-device-description"}>
           {disabled
-            ? "Disabled on this device. Offline access will not ask for device verification. You can enable the screen lock again at any time while online."
+            ? "Off on this device. Offline access will not ask for device verification. Anyone with access to this browser profile may open its cached Student workspace."
             : enabled
-              ? "Enabled on this device. Offline access will ask the device to verify you with its configured unlock method."
+              ? "On for this device. Offline access will ask for its configured screen-unlock method before opening your cached workspace."
               : !online
-                ? "Reconnect first, then enable the device screen lock here before using the app offline."
+                ? "Reconnect first, then turn on device verification here before using the app offline."
                 : "Use the screen lock already set on this phone or computer. Study Space never sees or stores your device password, PIN, pattern or biometric."}
         </p>
+        <small className="offline-device-setup-security-note">
+          This setting affects only the device-unlock prompt. Your Study Space account sign-in, online security and existing offline access limits remain unchanged.
+        </small>
         {available === false && !enabled && <small>This browser has not reported a supported built-in device authenticator.</small>}
         {error && <span className="offline-device-error" role="alert">{error}</span>}
         {notice && <span className="offline-device-notice" role="status">{notice}</span>}
       </div>
       <div className="offline-device-setup-action">
-        {enabled
-          ? <div className="offline-device-enabled-controls">
-              <span className="offline-device-enabled"><ShieldCheck size={15}/> Enabled</span>
-              <button type="button" className="offline-device-disable-button" onClick={disable} disabled={!online || !userId || busy}>
-                {busy ? "Updating…" : "Disable on this device"}
-              </button>
-            </div>
-          : <button type="button" className="secondary-button" onClick={() => void enable()} disabled={!online || !userId || busy || available === false}>
-              <LockKeyhole size={15}/>{busy ? "Setting up…" : disabled ? "Enable again" : "Enable device unlock"}
-            </button>}
+        <div className="offline-device-toggle-wrap">
+          <span className={"offline-device-toggle-state " + (enabled ? "is-on" : "is-off")}>
+            {enabled ? "ON" : "OFF"}
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={enabled}
+            aria-label="Require device screen lock for offline access"
+            aria-describedby={appId + "-offline-device-description " + appId + "-offline-device-setting-note"}
+            className={"offline-device-switch " + (enabled ? "is-on" : "is-off")}
+            onClick={() => enabled ? disable() : void enable()}
+            disabled={!online || !userId || busy || (!enabled && available === false)}
+          >
+            <span className="offline-device-switch-thumb" aria-hidden="true"/>
+          </button>
+        </div>
+        <small id={appId + "-offline-device-setting-note"} className="offline-device-toggle-hint">
+          {busy
+            ? "Updating this device…"
+            : !online
+              ? "Reconnect to change this setting."
+              : enabled
+                ? "Turn off to skip device verification offline."
+                : available === false
+                  ? "This browser does not report a supported device authenticator."
+                  : disabled
+                    ? "Turn on to set up device verification again."
+                    : "Turn on to protect offline access."}
+        </small>
       </div>
     </section>
   );
