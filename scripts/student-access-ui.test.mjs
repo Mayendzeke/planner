@@ -22,7 +22,7 @@ test("Student sign-in uses the Study Space wordmark and separate entry cards", (
 test("Student access guidance explains ID sign-in, public registration, trials and PIN renewal", () => {
   assert.match(access, /A student email address is not required/);
   assert.match(access, /No enrolment PIN is needed/);
-  assert.match(access, /7-day trial after activation/);
+  assert.match(access, /30-day trial after activation/);
   assert.match(access, /guardian verification is approved/);
   assert.match(access, /one-time 8-digit access PIN issued for your Student ID/);
   assert.match(access, /saved work remains linked to your account/);

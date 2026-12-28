@@ -6,8 +6,8 @@ const app = readFileSync("src/App.tsx", "utf8");
 const guardian = readFileSync("src/components/GuardianConsentPage.tsx", "utf8");
 const choices = readFileSync("src/components/CookieConsentBanner.tsx", "utf8");
 
-test("guardian approval states the correct seven-day 168-hour trial", () => {
-  assert.match(guardian, /7-day \(168-hour\) learning trial/);
+test("guardian approval states the correct thirty-day 720-hour trial", () => {
+  assert.match(guardian, /30-day \(720-hour\) learning trial/);
   assert.doesNotMatch(guardian, /48-hour learning trial/);
 });
 

@@ -16,7 +16,7 @@ function getSecretKey(): string {
   return getNamedKey("SUPABASE_SECRET_KEYS") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 }
 
-const TERMS_VERSION = "2026-11-24-v9";
+const TERMS_VERSION = "2026-12-28-v10";
 const allowedOrigin = Deno.env.get("APP_ORIGIN") ?? "https://mayendzeke.github.io";
 const headers = {
   "Access-Control-Allow-Origin": allowedOrigin ?? "null",
@@ -200,8 +200,8 @@ Deno.serve(async request => {
       });
     }
     return json(200, {
-      success: true, studentId, accountStatus: "active", trialHours: 168,
-      message: "Your StudySpace account is ready. Your 7-day free trial has started.",
+      success: true, studentId, accountStatus: "active", trialHours: 720,
+      message: "Your StudySpace account is ready. Your 30-day free trial has started.",
     });
   }
 

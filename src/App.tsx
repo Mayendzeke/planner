@@ -29,7 +29,7 @@ import StudyExamsPage, { StudyExamsErrorBoundary } from "./components/StudyExams
 import ConnectionStatus from "./components/ConnectionStatus";
 import "./brand-home-link.css";
 
-import TermsAndConditions, { TERMS_VERSION, type TermsAcceptanceRole } from "./components/TermsAndConditions";
+import TermsAndConditions, { TERMS_VERSION, isAcceptedTermsVersion, type TermsAcceptanceRole } from "./components/TermsAndConditions";
 import SplashScreen from "./components/SplashScreen";
 import StartupStatus from "./components/StartupStatus";
 import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "./lib/supabase";
@@ -444,7 +444,7 @@ export default function App() {
         const cachedAccess = readVerifiedOfflineAccessSnapshot(cloudUserId);
         if (cachedAccess) {
           setStudentNumber(cachedAccess.studentId);
-          setTermsAccepted(cachedAccess.termsAccepted && cachedAccess.termsVersion === TERMS_VERSION);
+          setTermsAccepted(cachedAccess.termsAccepted && isAcceptedTermsVersion(cachedAccess.termsVersion));
           setExpiredAccess(false);
           setSubscriptionExpired(isOfflineSnapshotExpired(cachedAccess));
           setAccessStatusError("");
@@ -466,7 +466,7 @@ export default function App() {
         const cachedAccess = readVerifiedOfflineAccessSnapshot(cloudUserId);
         if (cachedAccess) {
           setStudentNumber(cachedAccess.studentId);
-          setTermsAccepted(cachedAccess.termsAccepted && cachedAccess.termsVersion === TERMS_VERSION);
+          setTermsAccepted(cachedAccess.termsAccepted && isAcceptedTermsVersion(cachedAccess.termsVersion));
           setExpiredAccess(false);
           setSubscriptionExpired(isOfflineSnapshotExpired(cachedAccess));
           setAccessStatusError("");
@@ -544,7 +544,7 @@ export default function App() {
       const locked = !isActiveAccount;
       setSubscriptionExpired(!hasPaidPlan && !hasTrial && !promotionActive);
       if (!isActiveAccount) clearVerifiedOfflineAccessSnapshot(cloudUserId);
-      const acceptedCurrentTerms = Boolean(data.terms_accepted_at && data.terms_version === TERMS_VERSION);
+      const acceptedCurrentTerms = Boolean(data.terms_accepted_at && isAcceptedTermsVersion(data.terms_version));
 
       // Persist a minimal offline continuity record only after the authenticated
       // server has confirmed learner role, active status and age eligibility.
@@ -585,7 +585,7 @@ export default function App() {
         const cachedAccess = readVerifiedOfflineAccessSnapshot(cloudUserId);
         if (cachedAccess) {
           setStudentNumber(cachedAccess.studentId);
-          setTermsAccepted(cachedAccess.termsAccepted && cachedAccess.termsVersion === TERMS_VERSION);
+          setTermsAccepted(cachedAccess.termsAccepted && isAcceptedTermsVersion(cachedAccess.termsVersion));
           setExpiredAccess(false);
           setSubscriptionExpired(isOfflineSnapshotExpired(cachedAccess));
           setAccessStatusError("");
