@@ -16,7 +16,11 @@ test("PowerPoint reading position is restored per signed-in learner and resource
 });
 
 test("PowerPoint resume waits for the learner and matching resource before mounting", () => {
-  assert.match(viewer, /!activeReadingPosition \?/);
+  assert.ok(viewer.includes('activeArchiveState?.status === "checking"'));
+  assert.ok(viewer.includes('activeArchiveState?.status === "error"'));
+  assert.ok(viewer.includes('!activeReadingPosition || activeArchiveState?.status !== "ready" ?'));
+  assert.match(viewer, /setArchiveState\(result\.ok/);
+  assert.match(viewer, /inspectOfficePreviewFile\(file, "powerpoint"\)/);
   assert.match(viewer, /setReadingPosition\(\{ resourceKey, storageKey, initialSlide: readSavedSlide\(storageKey\) \}\)/);
   assert.match(library, /extension === "\.pptx" \|\| extension === "\.ppt"/);
 });
