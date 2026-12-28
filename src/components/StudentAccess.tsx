@@ -198,7 +198,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
         } catch {
           // Account creation succeeded; fall back to the ordinary sign-in screen.
         }
-        setNotice("Your account is ready and your 7-day free trial has started. Your Student ID is " + registeredStudentId + ". Save this ID; you can sign in now or later with your password.");
+        setNotice("Your account is ready and your 30-day free trial has started. Your Student ID is " + registeredStudentId + ". Save this ID; you can sign in now or later with your password.");
         setPassword("");
         setMode("signin");
       } else {
@@ -382,7 +382,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
         <div className="student-access-guidance-grid">
           <article><strong>Sign in</strong><p>Use your Student ID and password. A student email address is not required.</p></article>
           <article><strong>Registration</strong><p>{publicEnrolmentEnabled ? "Study Space creates your Student ID after public registration. No enrolment PIN is needed." : inviteEnrolmentEnabled ? "Use the Student ID and one-time enrolment PIN issued by your administrator." : "New learner registration is currently unavailable."}</p></article>
-          <article><strong>7-day free trial</strong><p>Eligible adult learners receive a 7-day trial after activation. Learners under 18 stay locked; their trial does not begin until guardian verification is approved.</p></article>
+          <article><strong>30-day free trial</strong><p>Eligible adult learners receive a 30-day trial after activation. Learners under 18 stay locked; their trial does not begin until guardian verification is approved.</p></article>
           <article><strong>Renewal</strong><p>When a trial or paid plan ends, access pauses until you redeem the one-time 8-digit access PIN issued for your Student ID. Your saved work remains linked to your account.</p></article>
         </div>
         <p className="student-access-guidance-security"><LockKeyhole size={13}/> Keep your password and one-time access PIN private.</p>
