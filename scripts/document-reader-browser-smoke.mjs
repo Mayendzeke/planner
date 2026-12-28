@@ -53,6 +53,7 @@ try {
   ), null, { timeout: 45_000 });
   const fixtureError = await page.getByTestId("reader-fixture-error").textContent().catch(() => "");
   if (fixtureError) throw new Error("Document fixtures failed to load: " + fixtureError);
+  await page.getByTestId("office-archive-preflight").waitFor({ state: "visible", timeout: 30_000 });
   await page.getByTestId("pdf-reader").waitFor({ state: "visible" });
 
   // PDF: load a two-page, text-and-vector document, paint a real page, and navigate.
