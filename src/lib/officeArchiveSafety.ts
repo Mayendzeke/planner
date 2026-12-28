@@ -117,6 +117,9 @@ async function inspectZipArchive(file: Blob): Promise<OfficePreviewInspection> {
       if (unpackedSize > MAX_OFFICE_ARCHIVE_ENTRY_BYTES) {
         return invalid("One part of this Office file is too large for a safe browser preview. Download the original to open it in a desktop office app.");
       }
+      if (compressedSize === 0 && unpackedSize > 0) {
+        return invalid("This Office file contains an invalid empty compressed part. Download the original and try opening it in a compatible app.");
+      }
       if (unpackedSize > Math.max(1024 * 1024, compressedSize * 250)) {
         return invalid("This Office file has an unusually high compression ratio and cannot be safely previewed in the browser. Download the original and check it.");
       }
