@@ -36,7 +36,7 @@ function ReaderFixtureApp() {
       }
       setState({assets:{pdf,docx,pptx,xlsx},workbook:preview,archiveSafetyChecked:true,error:""});
     }).catch(reason => {
-      if (active) setState({assets:null,workbook:null,error:reason instanceof Error ? reason.message : String(reason)});
+      if (active) setState({assets:null,workbook:null,archiveSafetyChecked:false,error:reason instanceof Error ? reason.message : String(reason)});
     });
     return () => { active=false; };
   },[]);
