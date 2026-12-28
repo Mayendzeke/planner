@@ -8,7 +8,7 @@ const choices = readFileSync("src/components/CookieConsentBanner.tsx", "utf8");
 
 test("guardian approval states the correct thirty-day 720-hour trial", () => {
   assert.match(guardian, /30-day \(720-hour\) learning trial/);
-  assert.doesNotMatch(guardian, /168-hour learning trial/);
+  assert.doesNotMatch(guardian, /48-hour learning trial/);
 });
 
 test("student navigation places learning links before the profile card", () => {
