@@ -10,6 +10,15 @@ const googleRegistration = read("supabase/functions/complete-google-student-regi
 const terms = read("src/components/TermsAndConditions.tsx");
 const app = read("src/App.tsx");
 
+test("new terms v10 is current without forcing existing v8/v9 learners to re-accept", () => {
+  assert.match(terms, /TERMS_VERSION = "2026-12-28-v10"/);
+  assert.match(terms, /2026-11-09-v8/);
+  assert.match(terms, /2026-11-24-v9/);
+  assert.match(terms, /isAcceptedTermsVersion/);
+  assert.match(app, /isAcceptedTermsVersion\(cachedAccess\.termsVersion\)/);
+  assert.match(app, /isAcceptedTermsVersion\(data\.terms_version\)/);
+});
+
 test("new adult learner enrolment advertises the agreed thirty-day trial", () => {
   assert.match(enrolment, /accountStatus: "active",[\s\S]*trialHours: 720/);
   assert.match(enrolment, /2026-12-28-v10/);
@@ -30,7 +39,7 @@ test("the student reminder remains based on 24 hours before the actual expiry", 
   assert.doesNotMatch(app + terms + access, /trialStart \+ 6 \* 24|after 6 days|48-hour free trial|48 consecutive hours/i);
 });
 
-test("subscription screen labels the current plan as a 30-day free trial", () => {
+test("subscription screen calculates the duration from the learner’s recorded trial timestamps", () => {
   assert.match(subscription, /trialStartedAt/);
   assert.match(subscription, /trialDurationDays/);
   assert.doesNotMatch(access + terms + subscription, /48-hour free trial|48 consecutive hours/i);
