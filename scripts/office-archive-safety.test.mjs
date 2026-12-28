@@ -9,6 +9,7 @@ const word = read("src/components/DocxViewer.tsx");
 const powerpoint = read("src/components/PowerPointDocumentViewer.tsx");
 const library = read("src/components/StudentLibrary.tsx");
 const fixture = read("scripts/document-reader-fixture.tsx");
+const fixtureGenerator = read("scripts/document-reader-fixtures.mjs");
 const smoke = read("scripts/document-reader-browser-smoke.mjs");
 
 test("Office archive preflight bounds compressed and expanded document work before decompression", () => {
@@ -44,7 +45,7 @@ test("study-material ZIP previews and every Student Library format have bounded 
 });
 
 test("Chromium verifies an Office archive claiming 51 MB of unpacked parts is rejected before rendering", () => {
-  assert.match(fixture, /makeDeclaredOversizedOfficeArchive/);
+  assert.match(fixtureGenerator, /makeDeclaredOversizedOfficeArchive/);
   assert.match(fixture, /reader-oversized\.docx/);
   assert.match(fixture, /oversizedPreview\.kind !== "unsupported"/);
   assert.match(fixture, /oversizedPreview\.message\.includes\("48 MB"\)/);
