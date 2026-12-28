@@ -6,6 +6,57 @@ import PptxGenJS from "pptxgenjs";
 const output = "public/reader-fixtures";
 await mkdir(output, { recursive: true });
 
+function makeDeclaredOversizedOfficeArchive() {
+  const names = ["word/document.xml", "word/styles.xml", "word/numbering.xml"];
+  const compressedPartSize = 120_000;
+  const uncompressedPartSize = 17 * 1024 * 1024;
+  const encoder = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let localOffset = 0;
+
+  for (const name of names) {
+    const nameBytes = encoder.encode(name);
+    const local = new Uint8Array(30 + nameBytes.length + compressedPartSize);
+    const localView = new DataView(local.buffer);
+    localView.setUint32(0, 0x04034b50, true);
+    localView.setUint16(4, 20, true);
+    localView.setUint16(8, 8, true);
+    localView.setUint32(18, compressedPartSize, true);
+    localView.setUint32(22, uncompressedPartSize, true);
+    localView.setUint16(26, nameBytes.length, true);
+    local.set(nameBytes, 30);
+    // This payload is intentionally not a valid deflate stream. The browser
+    // must reject the declared expansion before it reaches a decompressor.
+    localParts.push(local);
+
+    const central = new Uint8Array(46 + nameBytes.length);
+    const centralView = new DataView(central.buffer);
+    centralView.setUint32(0, 0x02014b50, true);
+    centralView.setUint16(4, 20, true);
+    centralView.setUint16(6, 20, true);
+    centralView.setUint16(10, 8, true);
+    centralView.setUint32(20, compressedPartSize, true);
+    centralView.setUint32(24, uncompressedPartSize, true);
+    centralView.setUint16(28, nameBytes.length, true);
+    centralView.setUint32(42, localOffset, true);
+    central.set(nameBytes, 46);
+    centralParts.push(central);
+    localOffset += local.length;
+  }
+
+  const directorySize = centralParts.reduce((sum, part) => sum + part.length, 0);
+  const directoryOffset = localOffset;
+  const end = new Uint8Array(22);
+  const endView = new DataView(end.buffer);
+  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint16(8, names.length, true);
+  endView.setUint16(10, names.length, true);
+  endView.setUint32(12, directorySize, true);
+  endView.setUint32(16, directoryOffset, true);
+  return new Blob([...localParts, ...centralParts, end], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+}
+
 const pdf = await PDFDocument.create();
 const font = await pdf.embedFont(StandardFonts.HelveticaBold);
 const first = pdf.addPage([612, 792]);
@@ -59,4 +110,7 @@ const xlsx = zipSync({
   "xl/worksheets/sheet2.xml": xml(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>SECOND WORKSHEET</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>Workbook navigation test passed</t></is></c></row></sheetData></worksheet>`)
 });
 await writeFile(output + "/reader-smoke.xlsx", xlsx);
-console.log("Generated PDF, DOCX, PPTX and two-sheet XLSX reader fixtures in " + output);
+
+const oversizedOfficeArchive = makeDeclaredOversizedOfficeArchive();
+await writeFile(output + "/reader-oversized.docx", new Uint8Array(await oversizedOfficeArchive.arrayBuffer()));
+console.log("Generated PDF, DOCX, PPTX, XLSX and guarded Office archive fixtures in " + output);

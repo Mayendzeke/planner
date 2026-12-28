@@ -1,5 +1,8 @@
 import { strFromU8, unzipSync } from "fflate";
 import { pdfjs } from "./pdfjsRuntime";
+import { inspectOfficePreviewFile, MAX_OFFICE_PREVIEW_FILE_BYTES } from "./officeArchiveSafety";
+
+const MAX_TEXT_PREVIEW_BYTES = 12 * 1024 * 1024;
 
 export type StudyMaterialPreview =
   | { kind: "text"; text: string }
@@ -173,6 +176,12 @@ export function studyMaterialText(preview:StudyMaterialPreview):string {
 }
 
 export async function readStudyMaterialPreview(file: Blob, fileName: string, mimeType = file.type): Promise<StudyMaterialPreview> {
+  if (!Number.isFinite(file.size) || file.size <= 0) {
+    return { kind: "unsupported", message: "This file is empty or unavailable. Download the original again and try opening it." };
+  }
+  if (file.size > MAX_OFFICE_PREVIEW_FILE_BYTES) {
+    return { kind: "unsupported", message: "This file is larger than the 25 MB in-app preview limit. Download the original to open it in a compatible app." };
+  }
   const namedExtension = fileName.toLowerCase().match(/\.[a-z0-9]{1,8}$/)?.[0] || "";
   const mime = mimeType.split(";")[0].trim().toLowerCase();
   const mimeExtensions: Record<string, string> = {
@@ -191,6 +200,9 @@ export async function readStudyMaterialPreview(file: Blob, fileName: string, mim
   const extension = namedExtension || mimeExtensions[mime] || "";
   if (extension === ".pdf") return await pdfPreview(file);
   if (extension === ".txt" || extension === ".rtf" || extension === ".csv") {
+    if (file.size > MAX_TEXT_PREVIEW_BYTES) {
+      return { kind: "unsupported", message: "This text or CSV file is larger than the 12 MB in-app text-preview limit. Download the original to open it in a compatible app." };
+    }
     const source = await file.text();
     if (extension === ".csv") return { kind: "table", sheetName: "CSV", rows: parseCsv(source) };
     const text = extension === ".rtf"
@@ -208,6 +220,9 @@ export async function readStudyMaterialPreview(file: Blob, fileName: string, mim
     return {kind:"unsupported",message:"Legacy .ppt presentations open through the Study Space presentation viewer in your library. Download the original if the presentation engine cannot display it."};
   }
   if (extension === ".pptx" || extension === ".docx" || extension === ".xlsx") {
+    const kind = extension === ".docx" ? "word" : extension === ".pptx" ? "powerpoint" : "workbook";
+    const inspection = await inspectOfficePreviewFile(file, kind);
+    if (!inspection.ok) return { kind: "unsupported", message: inspection.message };
     try {
       const zip = unzipSync(new Uint8Array(await file.arrayBuffer()));
       if (extension === ".pptx") return pptxPreview(zip);

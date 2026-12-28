@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { renderAsync } from "docx-preview";
+import { inspectOfficePreviewFile } from "../lib/officeArchiveSafety";
 
 type PreviewStatus = "loading" | "ready" | "error";
 
@@ -32,17 +33,21 @@ export default function DocxViewer({ file }: { file: Blob }) {
       setErrorMessage("Word preview took too long to finish. Retry the preview or download the original DOCX.");
     }, 30_000);
 
-    void renderAsync(file, renderHost, undefined, {
-      className: "studyspace-docx",
-      inWrapper: true,
-      ignoreWidth: false,
-      ignoreHeight: false,
-      ignoreFonts: false,
-      breakPages: true,
-      renderHeaders: true,
-      renderFooters: true,
-      renderFootnotes: true,
-      renderEndnotes: true,
+    void inspectOfficePreviewFile(file, "word").then(inspection => {
+      if (!active) return null;
+      if (!inspection.ok) throw new Error(inspection.message);
+      return renderAsync(file, renderHost, undefined, {
+        className: "studyspace-docx",
+        inWrapper: true,
+        ignoreWidth: false,
+        ignoreHeight: false,
+        ignoreFonts: false,
+        breakPages: true,
+        renderHeaders: true,
+        renderFooters: true,
+        renderFootnotes: true,
+        renderEndnotes: true,
+      });
     }).then(() => {
       if (!active) {
         renderHost.remove();
@@ -63,7 +68,9 @@ export default function DocxViewer({ file }: { file: Blob }) {
         detail: reason instanceof Error ? reason.message : String(reason),
       });
       renderHost.remove();
-      setErrorMessage("This Word file could not be rendered. Retry the preview or download the original DOCX to open it in a compatible app.");
+      setErrorMessage(reason instanceof Error
+        ? reason.message
+        : "This Word file could not be rendered. Retry the preview or download the original DOCX to open it in a compatible app.");
       setStatus("error");
     });
 

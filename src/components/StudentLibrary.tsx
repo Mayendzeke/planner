@@ -408,6 +408,13 @@ export default function StudentLibrary({ subjects = [], onAskMia, initialSearchT
     setPreview({ kind: "loading" });
     let active = true;
     let imageUrl = "";
+    if (viewing.file.size > MAX_FILE_SIZE) {
+      setPreview({
+        kind: "unsupported",
+        message: "This file is larger than the 25 MB in-app preview limit. Download the original to open it in a compatible app.",
+      });
+      return () => { active = false; };
+    }
     const prepare = async () => {
       const extension = await detectFileExtension(viewing.file, viewing.name, viewing.mimeType || viewing.file.type);
       if (!active) return;

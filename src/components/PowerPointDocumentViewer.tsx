@@ -1,6 +1,7 @@
 import { Component, useEffect, useState, type ErrorInfo, type ReactNode } from "react";
 import { ReactPptxViewer } from "@extend-ai/react-pptx";
 import { supabase } from "../lib/supabase";
+import { inspectOfficePreviewFile } from "../lib/officeArchiveSafety";
 import "@extend-ai/react-pptx/styles.css";
 
 type ViewerErrorBoundaryProps = { children: ReactNode; onRetry: () => void };
@@ -53,9 +54,27 @@ export default function PowerPointDocumentViewer({
   const [hasDegradedSlides, setHasDegradedSlides] = useState(false);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [readingPosition, setReadingPosition] = useState<ReadingPosition | null>(null);
+  const [archiveState, setArchiveState] = useState<{
+    resourceKey: string;
+    status: "checking" | "ready" | "error";
+    message?: string;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
+    setArchiveState({ resourceKey, status: "checking" });
+    void inspectOfficePreviewFile(file, "powerpoint").then(result => {
+      if (!active) return;
+      setArchiveState(result.ok
+        ? { resourceKey, status: "ready" }
+        : { resourceKey, status: "error", message: result.message });
+    }).catch(() => {
+      if (active) setArchiveState({
+        resourceKey,
+        status: "error",
+        message: "This PowerPoint file could not be checked safely. Download the original to open it in a compatible app.",
+      });
+    });
     setReadingPosition(null);
     setHasDegradedSlides(false);
     setWarnings([]);
@@ -88,6 +107,7 @@ export default function PowerPointDocumentViewer({
   };
 
   const activeReadingPosition = readingPosition?.resourceKey === resourceKey ? readingPosition : null;
+  const activeArchiveState = archiveState?.resourceKey === resourceKey ? archiveState : null;
 
   return (
     <div className="library-powerpoint-viewer" aria-label="PowerPoint presentation viewer">
@@ -107,7 +127,18 @@ export default function PowerPointDocumentViewer({
         </details>
       )}
       <div className="library-powerpoint-viewer-stage">
-        {!activeReadingPosition ? (
+        {activeArchiveState?.status === "checking" ? (
+          <div className="library-viewer-unsupported" role="status">
+            <strong>Checking your presentation…</strong>
+            <p>Confirming the file is safe to prepare for an in-browser preview.</p>
+          </div>
+        ) : activeArchiveState?.status === "error" ? (
+          <div className="library-viewer-unsupported" role="alert">
+            <strong>Presentation preview unavailable</strong>
+            <p>{activeArchiveState.message}</p>
+            <p>Your original PowerPoint remains available from the Download button.</p>
+          </div>
+        ) : !activeReadingPosition || activeArchiveState?.status !== "ready" ? (
           <div className="library-viewer-unsupported" role="status">
             <strong>Restoring your presentation…</strong>
             <p>Preparing your last-read slide.</p>

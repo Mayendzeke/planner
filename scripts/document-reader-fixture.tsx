@@ -9,10 +9,10 @@ import { readStudyMaterialPreview } from "../src/lib/studyMaterialPreview";
 import type { StudyMaterialPreview } from "../src/lib/studyMaterialPreview";
 
 type Assets = { pdf: Blob; docx: Blob; pptx: Blob; xlsx: Blob };
-type State = { assets: Assets | null; workbook: Extract<StudyMaterialPreview,{kind:"workbook"}> | null; error: string };
+type State = { assets: Assets | null; workbook: Extract<StudyMaterialPreview,{kind:"workbook"}> | null; archiveSafetyChecked: boolean; error: string };
 
 function ReaderFixtureApp() {
-  const [state,setState] = useState<State>({assets:null,workbook:null,error:""});
+  const [state,setState] = useState<State>({assets:null,workbook:null,archiveSafetyChecked:false,error:""});
   useEffect(() => {
     let active = true;
     const get = async (name: string, type: string) => {
@@ -25,13 +25,18 @@ function ReaderFixtureApp() {
       get("reader-smoke.docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
       get("reader-smoke.pptx","application/vnd.openxmlformats-officedocument.presentationml.presentation"),
       get("reader-smoke.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-    ]).then(async ([pdf,docx,pptx,xlsx]) => {
+      get("reader-oversized.docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+    ]).then(async ([pdf,docx,pptx,xlsx,oversizedDocx]) => {
       const preview = await readStudyMaterialPreview(xlsx,"reader-smoke.xlsx",xlsx.type);
+      const oversizedPreview = await readStudyMaterialPreview(oversizedDocx,"reader-oversized.docx",oversizedDocx.type);
       if (!active) return;
       if (preview.kind !== "workbook") throw new Error(preview.kind === "unsupported" ? preview.message : "Workbook fixture did not parse into worksheets.");
-      setState({assets:{pdf,docx,pptx,xlsx},workbook:preview,error:""});
+      if (oversizedPreview.kind !== "unsupported" || !oversizedPreview.message.includes("48 MB")) {
+        throw new Error("An Office archive declaring 51 MB of uncompressed content was not rejected by the preflight guard.");
+      }
+      setState({assets:{pdf,docx,pptx,xlsx},workbook:preview,archiveSafetyChecked:true,error:""});
     }).catch(reason => {
-      if (active) setState({assets:null,workbook:null,error:reason instanceof Error ? reason.message : String(reason)});
+      if (active) setState({assets:null,workbook:null,archiveSafetyChecked:false,error:reason instanceof Error ? reason.message : String(reason)});
     });
     return () => { active=false; };
   },[]);
@@ -42,6 +47,7 @@ function ReaderFixtureApp() {
   const {pdf,docx,pptx} = state.assets;
   return <main style={{display:"grid",gap:28,padding:18,color:"#fff",fontFamily:"DM Sans,Arial,sans-serif"}}>
     <header><h1>Document reader acceptance</h1><p>Generated files used by Chromium to verify actual document rendering.</p></header>
+    {state.archiveSafetyChecked && <p data-testid="office-archive-preflight">Oversized Office archive rejected before decompression.</p>}
     <section data-testid="pdf-reader" style={{height:760,minWidth:0,border:"1px solid #51617a",borderRadius:16,overflow:"hidden"}}>
       <ViewerTools kind="pdf" title="Reader smoke PDF" resumeKey="reader-smoke-pdf">
         <PdfViewer file={pdf} fileName="reader-smoke.pdf" resourceKey="reader-smoke-pdf"/>
