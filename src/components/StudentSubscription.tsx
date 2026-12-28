@@ -16,6 +16,7 @@ const MOMO_PAYMENT_NUMBER = "+268 7824 0679";
 export default function StudentSubscription({ onAccessRestored }: { onAccessRestored?: () => void }) {
   const [tier, setTier] = useState("");
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
+  const [trialStartedAt, setTrialStartedAt] = useState<string | null>(null);
   const [trialExpiresAt, setTrialExpiresAt] = useState<string | null>(null);
   const [studentId, setStudentId] = useState("");
   const [loading, setLoading] = useState(true);
@@ -32,7 +33,7 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { if (alive) setLoading(false); return; }
       const { data, error: queryError } = await supabase.from("profiles")
-        .select("student_id,subscription_tier,subscription_expires_at,trial_expires_at")
+        .select("student_id,subscription_tier,subscription_expires_at,trial_started_at,trial_expires_at")
         .eq("id", user.id).single();
       if (!alive) return;
       if (queryError) setError("We could not load your subscription details. Please reconnect and try again.");
@@ -40,6 +41,7 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
         setStudentId(String(data?.student_id || ""));
         setTier(String(data?.subscription_tier || ""));
         setExpiresAt(data?.subscription_expires_at || null);
+        setTrialStartedAt(data?.trial_started_at || null);
         setTrialExpiresAt(data?.trial_expires_at || null);
       }
       setLoading(false);
@@ -51,6 +53,12 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
   const paidExpiry = expiresAt ? new Date(expiresAt) : null;
   const trialExpiry = trialExpiresAt ? new Date(trialExpiresAt) : null;
   const currentExpiry = tier ? paidExpiry : trialExpiry;
+  const trialDurationDays = trialStartedAt && trialExpiry && Number.isFinite(trialExpiry.getTime())
+    ? Math.max(1, Math.round((trialExpiry.getTime() - Date.parse(trialStartedAt)) / 86400000))
+    : null;
+  const trialPlanLabel = trialExpiry
+    ? trialDurationDays ? "Free " + trialDurationDays + "-day trial" : "Free trial"
+    : "No active plan";
   const currentExpired = currentExpiry ? currentExpiry.getTime() <= Date.now() : true;
   const promotionActive = isJanuaryAccessPromotionActive();
   const promotionEnd = new Date(JANUARY_ACCESS_PROMOTION_END_UTC);
@@ -102,7 +110,7 @@ export default function StudentSubscription({ onAccessRestored }: { onAccessRest
       {loading ? <p className="subtle-note">Loading your subscription…</p> : <>
         <div className="subscription-current-grid">
           <div><span className="subscription-label">STUDENT ID</span><strong>{studentId || "Unavailable"}</strong></div>
-          <div><span className="subscription-label">CURRENT PLAN</span><strong>{promotionExtendsAccess ? "Complimentary January access" : tier || (trialExpiry ? "Free 7-day trial" : "No active plan")}</strong></div>
+          <div><span className="subscription-label">CURRENT PLAN</span><strong>{promotionExtendsAccess ? "Complimentary January access" : tier || trialPlanLabel}</strong></div>
           <div><span className="subscription-label">ACCESS STATUS</span><strong className={accessExpired ? "subscription-expired" : "subscription-active"}>{accessExpired ? "Paused / expired" : promotionExtendsAccess ? "Complimentary access active" : "Active"}</strong></div>
           <div><span className="subscription-label">ACCESS ENDS</span><strong>{effectiveExpiry ? formatDate(effectiveExpiry) : "Not available"}</strong></div>
         </div>
