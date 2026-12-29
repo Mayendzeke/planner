@@ -1047,6 +1047,10 @@ async function main() {
         await sidebar.getByRole("button", { name: "Collapse left navigation" }).click();
         await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
         const miaFooterCollapsed = await readSidebarFooterMetrics();
+        console.log("Student compact footer metrics:", JSON.stringify({
+          normal: normalFooterCollapsed,
+          mia: miaFooterCollapsed,
+        }));
         for (const key of ["footer", "install", "profile"]) {
           assertSidebarMetricParity(
             miaFooterCollapsed[key],
