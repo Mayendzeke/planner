@@ -279,12 +279,30 @@ async function main() {
         const rect = button.getBoundingClientRect();
         return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, visible: getComputedStyle(button).display !== "none" };
       });
+      const overflowing = [...document.querySelectorAll("body *")].map((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          tag: element.tagName.toLowerCase(),
+          className: typeof element.className === "string" ? element.className : "",
+          right: Math.round(rect.right),
+          width: Math.round(rect.width),
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+        };
+      }).filter((element) => element.right > window.innerWidth + 1 || element.scrollWidth > element.clientWidth + 1)
+        .sort((a, b) => b.right - a.right).slice(0, 12);
       return {
         display: getComputedStyle(root).display,
         buttons,
         documentWidth: document.documentElement.scrollWidth,
         viewportWidth: window.innerWidth,
+        overflowing,
       };
+    });
+    await entryPage.screenshot({
+      path: "artifacts/mia-responsive/student-access-registration-mobile-320-debug.png",
+      fullPage: true,
+      animations: "disabled",
     });
     assert.equal(mobileTabs.buttons.length, 2);
     assert.ok(mobileTabs.buttons.every((button) => button.visible && button.width >= 100 && button.height >= 48),
