@@ -218,8 +218,11 @@ test("mobile visual effects degrade gracefully for older or constrained browsers
 
 test("heavy student workspaces remain on-demand and recover from stale route chunks", () => {
   for (const component of ["StudentLibrary", "LearningStudio", "MiaChat", "LanguageLearningHub", "StudentTimetable", "StudentMessagesPage", "StudentFriendsPage"]) {
+    const remainsLazyAndRecoverable = component === "MiaChat"
+      ? /const MiaChat = lazy\(loadMiaChatModule\)/.test(app) && /miaChatModulePromise = recoverableLazyImport\(/.test(app)
+      : app.includes(`lazy(() => recoverableLazyImport(() => import("./components/${component}"),`);
     assert.ok(
-      app.includes(`lazy(() => recoverableLazyImport(() => import("./components/${component}"),`),
+      remainsLazyAndRecoverable,
       `${component} must remain lazy-loaded with stale-chunk recovery`,
     );
   }
