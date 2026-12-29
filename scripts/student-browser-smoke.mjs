@@ -1054,7 +1054,7 @@ async function main() {
             `MIΛ compact sidebar ${key}`,
           );
         }
-        assert.equal(miaFooterCollapsed.profile?.display, "none", "MIΛ compact rail must follow the same profile visibility rule as other Student tabs.");
+        assert.notEqual(miaFooterCollapsed.profile?.display, "none", "MIΛ compact rail must keep the same profile shortcut visible as other Student tabs.");
         assert.equal(miaFooterCollapsed.install?.width, 44, "MIΛ compact Install action must use the shared 44px icon tile.");
         await sidebar.getByRole("button", { name: "Expand left navigation" }).click();
         await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
