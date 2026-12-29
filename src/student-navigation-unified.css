@@ -633,6 +633,7 @@
   }
 
   .app-shell > #student-navigation-drawer > .brand > .desktop-sidebar-toggle {
+    order: 1 !important;
     position: relative !important;
     z-index: 2 !important;
     display: grid !important;
