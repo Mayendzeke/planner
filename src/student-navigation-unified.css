@@ -1123,49 +1123,9 @@
     display: none !important;
   }
 
-  /* MIΛ's older embedded stylesheet hid this card in compact mode. Explicitly
-     retain the same avatar-only profile shortcut used by every other tab. */
+  /* Match the standard Student compact rail: Install remains visible as
+     an icon tile; the Profile card is available when the rail is expanded. */
   .app-shell-mia.app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .profile-card.profile-card-with-id {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex: 0 0 48px !important;
-    width: 48px !important;
-    min-width: 48px !important;
-    min-height: 48px !important;
-    margin: 5px auto 0 !important;
-    padding: 3px !important;
-    border: 0 !important;
-    border-radius: 12px !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-
-  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-main {
-    display: grid !important;
-    place-items: center !important;
-    flex: 0 0 46px !important;
-    width: 46px !important;
-    min-width: 46px !important;
-    height: 46px !important;
-    min-height: 46px !important;
-    margin: 0 !important;
-    padding: 3px !important;
-    border: 1px solid rgba(169,154,251,.2) !important;
-    border-radius: 14px !important;
-    background: linear-gradient(145deg,#1D385A,#10243E) !important;
-    box-shadow: 0 7px 16px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08) !important;
-  }
-
-  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-main .avatar {
-    width: 36px !important;
-    height: 36px !important;
-    margin: 0 !important;
-    border-radius: 11px !important;
-  }
-
-  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-main .profile-copy,
-  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-id-copy {
     display: none !important;
   }
 }
