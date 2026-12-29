@@ -37,7 +37,7 @@ async function main() {
     const page = await context.newPage();
 
     await page.goto(previewUrl, { waitUntil: "domcontentloaded" });
-    await page.locator(".student-access-shell").waitFor({ state: "visible", timeout: 30_000 });
+    await page.locator(".sa-page:not(.sa-page-single)").waitFor({ state: "visible", timeout: 30_000 });
 
     const registration = await page.evaluate(async () => {
       const registrations = await navigator.serviceWorker.getRegistrations();
@@ -69,17 +69,17 @@ async function main() {
     // Reload once while online so the current page is controlled by the worker.
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), { timeout: 15_000 });
-    await page.locator(".student-access-shell").waitFor({ state: "visible", timeout: 15_000 });
+    await page.locator(".sa-page:not(.sa-page-single)").waitFor({ state: "visible", timeout: 15_000 });
 
     await context.setOffline(true);
     await page.reload({ waitUntil: "domcontentloaded", timeout: 20_000 });
-    await page.locator(".student-access-shell").waitFor({ state: "visible", timeout: 15_000 });
+    await page.locator(".sa-page:not(.sa-page-single)").waitFor({ state: "visible", timeout: 15_000 });
 
     const offlineState = await page.evaluate(() => ({
       online: navigator.onLine,
       title: document.title,
       rootExists: Boolean(document.querySelector("#root")),
-      accessFormExists: Boolean(document.querySelector(".student-access-shell")),
+      accessFormExists: Boolean(document.querySelector(".sa-page:not(.sa-page-single)")),
       serviceWorkerControlsPage: Boolean(navigator.serviceWorker.controller),
     }));
     assert.equal(offlineState.online, false, "The browser must be genuinely offline during this check.");
