@@ -29,7 +29,7 @@ test("entering and leaving MIΛ skip the generic whole-page reveal without disab
   assert.match(app, /const \[pageMotionEnabled, setPageMotionEnabled\] = useState\(true\)/);
   assert.match(app, /const isMiaHandoff = nextPage === "MIΛ" \|\| currentPageRef\.current === "MIΛ"/);
   assert.match(app, /setPageMotionEnabled\(!isMiaHandoff\)/);
-  assert.match(app, /className=\{"page-content " \+\(pageMotionEnabled \? "ss-motion-reveal " : ""\)/);
+  assert.match(app, /className=\{"page-content "\+\(pageMotionEnabled \? "ss-motion-reveal " : ""\)/);
   assert.match(app, /startTransition\(\(\) => \{\s*setPage\(nextPage\);[\s\S]*?setPageMotionEnabled\(!isMiaHandoff\);\s*\}\)/);
 });
 
