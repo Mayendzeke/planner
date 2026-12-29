@@ -48,5 +48,5 @@ test("the shared Student interface uses solid surfaces and readable typography",
   assert.match(design, /background:\s*#101F36 !important/);
   assert.match(design, /font-size:\s*13px !important/);
   assert.match(design, /font-size:\s*11px !important/);
-  assert.match(design, /\.primary-button\s*\{[\s\S]*?background:\s*var\(--ss-purple\) !important/);
+  assert.match(design, /\.primary-button\s*\{[\s\S]*?background:\s*linear-gradient\(135deg, var\(--ss-purple\), var\(--ss-purple-strong\)\) !important/);
 });
