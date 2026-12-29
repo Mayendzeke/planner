@@ -62,6 +62,6 @@ test("Install and Profile footer styling is shared across regular Student tabs a
   assert.match(shared, /One shared Student footer across every route, including MIΛ/);
   assert.match(shared, /\.app-shell > #student-navigation-drawer > \.sidebar-bottom > \.install-app-link/);
   assert.match(shared, /\.app-shell > #student-navigation-drawer > \.sidebar-bottom > \.profile-card\.profile-card-with-id/);
-  assert.match(shared, /\.app-shell-mia\.app-shell-sidebar-collapsed > #student-navigation-drawer > \.sidebar-bottom > \.profile-card\.profile-card-with-id\s*\{[\s\S]*?display: flex !important/);
+  assert.match(shared, /\.app-shell-mia\.app-shell-sidebar-collapsed > #student-navigation-drawer > \.sidebar-bottom > \.profile-card\.profile-card-with-id\s*\{[\s\S]*?display: none !important/);
   assert.doesNotMatch(miaEmbedded, /app-shell-mia\.app-shell-sidebar-collapsed[^\n]*\.profile-card,/, "MIΛ must not hide the profile shortcut in compact mode.");
 });
