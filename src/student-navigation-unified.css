@@ -939,3 +939,232 @@
     animation: none !important;
   }
 }
+
+/* One shared Student footer across every route, including MIΛ.
+   Keep Install and learner identity in the same compact card treatment; MIΛ
+   must not fall back to the older generic button/profile styling. */
+@media (min-width: 761px) {
+  .app-shell > #student-navigation-drawer > .sidebar-bottom {
+    display: grid !important;
+    grid-auto-rows: max-content !important;
+    align-content: end !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    margin: 12px 0 0 !important;
+    padding: 10px 9px 8px !important;
+    border: 1px solid color-mix(in srgb,var(--glass-edge,var(--border)) 92%,rgba(255,255,255,.06)) !important;
+    border-radius: 18px !important;
+    background: linear-gradient(155deg,
+      color-mix(in srgb,var(--panel-strong) 96%,#1B385B 4%),
+      color-mix(in srgb,var(--panel) 96%,#0A1931 4%)) !important;
+    box-shadow: 0 9px 22px rgba(0,0,0,.14),
+      inset 0 1px 0 rgba(255,255,255,.075) !important;
+    overflow: hidden !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .sidebar-bottom > .install-app-link {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 43px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 11px !important;
+    border: 1px solid color-mix(in srgb,var(--mint) 28%,var(--border)) !important;
+    border-radius: 13px !important;
+    background: linear-gradient(145deg,
+      color-mix(in srgb,var(--mint) 9%,var(--panel-strong)),
+      color-mix(in srgb,var(--panel) 92%,var(--mint) 8%)) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.075),
+      0 5px 13px rgba(0,0,0,.12) !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .sidebar-bottom > .profile-card.profile-card-with-id {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 6px 34px 6px 7px !important;
+    border: 1px solid color-mix(in srgb,var(--border) 82%,var(--brand-primary) 18%) !important;
+    border-radius: 13px !important;
+    background: color-mix(in srgb,var(--panel) 88%,var(--brand-primary) 4%) !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-main {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex: 1 1 auto !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 48px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--text) !important;
+    text-align: left !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-main .avatar {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    overflow: hidden !important;
+    border-radius: 50% !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-main .avatar img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-copy {
+    display: grid !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    gap: 3px !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-copy > strong {
+    overflow: hidden !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-copy > span {
+    overflow: hidden !important;
+    font-size: 8px !important;
+    line-height: 1.25 !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-student-number {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-student-number strong {
+    font-size: 8px !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-id-copy {
+    position: absolute !important;
+    right: 7px !important;
+    bottom: 8px !important;
+    display: grid !important;
+    place-items: center !important;
+    width: 23px !important;
+    height: 23px !important;
+    margin: 0 !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 7px !important;
+    background: var(--panel-strong) !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .sidebar-bottom > .offline-status {
+    display: flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    min-height: 23px !important;
+    margin: 0 !important;
+    padding: 8px 3px 1px !important;
+    border: 0 !important;
+    border-top: 1px solid color-mix(in srgb,var(--border) 82%,transparent) !important;
+    border-radius: 0 0 9px 9px !important;
+    background: transparent !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom {
+    justify-items: center !important;
+    gap: 6px !important;
+    margin-top: 10px !important;
+    padding: 8px 4px 6px !important;
+    border-radius: 16px !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .install-app-link {
+    display: grid !important;
+    place-items: center !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    border-radius: 13px !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .install-app-link > span,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .offline-status {
+    display: none !important;
+  }
+
+  /* MIΛ's older embedded stylesheet hid this card in compact mode. Explicitly
+     retain the same avatar-only profile shortcut used by every other tab. */
+  .app-shell-mia.app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .profile-card.profile-card-with-id {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    margin: 5px auto 0 !important;
+    padding: 3px !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-main {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    min-width: 46px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    margin: 0 !important;
+    padding: 3px !important;
+    border: 1px solid rgba(169,154,251,.2) !important;
+    border-radius: 14px !important;
+    background: linear-gradient(145deg,#1D385A,#10243E) !important;
+    box-shadow: 0 7px 16px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-main .avatar {
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    border-radius: 11px !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-main .profile-copy,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-id-copy {
+    display: none !important;
+  }
+}
