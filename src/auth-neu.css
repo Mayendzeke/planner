@@ -1,0 +1,144 @@
+/* Study Space student access: dark 3D neumorphism.
+   Raised = buttons and the phone card. Inset = inputs, selected choices and notices.
+   Accessibility rules this file keeps (checked with the WCAG contrast formula):
+   - field and button outlines #5f7191 are 3.4:1 or more against the surface, so controls never rely on shadow alone;
+   - body text is 15:1, helper text 8.5:1, the dark text on the violet button is 5.4:1 or more;
+   - every control has a visible 3px focus ring, and errors use an icon, a left bar and words, never colour alone. */
+.sa-page{
+  --sa-bg:#0d1628;--sa-panel:#111c31;--sa-well:#0c1527;--sa-hi:#1a2a47;--sa-lo:#070d19;
+  --sa-line:#5f7191;--sa-text:#edf3ff;--sa-label:#c9d5ee;--sa-muted:#a9b8d3;--sa-ph:#94a5c4;
+  --sa-violet:#b3a6ff;--sa-violet-2:#8f7bf0;--sa-ink:#15103a;--sa-error:#ff9fb0;--sa-ok:#70d7b6;--sa-focus:#cfc6ff;
+  --sa-raise:7px 7px 16px var(--sa-lo),-5px -5px 13px var(--sa-hi);
+  --sa-raise-sm:5px 5px 11px var(--sa-lo),-4px -4px 9px var(--sa-hi);
+  --sa-inset:inset 5px 5px 10px #060b17,inset -4px -4px 9px #172640;
+  min-height:100dvh;display:grid;justify-items:center;align-items:start;padding:0;
+  background:radial-gradient(900px 600px at 18% 0%,#16233f,var(--sa-bg) 62%);color:var(--sa-text);font-family:inherit;
+}
+.sa-page *,.sa-page *::before,.sa-page *::after{box-sizing:border-box}
+.sa-shell{width:min(1240px,100%);display:grid;gap:18px;padding:36px 40px 28px}
+.sa-page :is(input,select,button,a,summary):focus-visible,.sa-page .sa-input:focus-within{outline:3px solid var(--sa-focus);outline-offset:2px}
+.sa-page .sa-input:focus-within input{outline:none}
+
+/* brand (markup kept from the previous screen) */
+.sa-brand .student-access-brand{display:flex;align-items:center;gap:12px;margin:0}
+.sa-brand .student-access-brand>span{width:48px;height:48px;padding:0;overflow:hidden;border-radius:14px;background:none;box-shadow:var(--sa-raise-sm);transition:none}
+.sa-brand .student-access-brand:hover>span{transform:none}
+.sa-brand .brand-logo-image{width:100%;height:100%;object-fit:cover}
+.sa-brand .student-access-brand strong{font-size:20px;letter-spacing:-.4px;color:var(--sa-text)}
+.sa-brand .student-access-brand strong span{color:var(--sa-violet)}
+.sa-brand .student-access-brand small{margin-top:3px;font-size:10px;letter-spacing:1.6px;color:var(--sa-muted)}
+
+/* layout: two halves on desktop, one card on phones */
+.sa-split{display:grid;grid-template-columns:minmax(0,1fr) 2px minmax(0,1fr);align-items:stretch;margin-top:4px}
+.sa-pane{display:grid;align-content:start;gap:18px;padding:12px 56px 20px}
+.sa-seam{position:relative;border-radius:2px;background:var(--sa-well);box-shadow:1px 0 0 var(--sa-hi)}
+.sa-seam span{position:absolute;top:50%;left:50%;width:46px;height:46px;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;border:1px solid var(--sa-line);background:var(--sa-panel);color:var(--sa-label);font-size:12px;font-weight:800;box-shadow:6px 6px 13px var(--sa-lo),-4px -4px 10px var(--sa-hi)}
+.sa-tabs{display:none}
+.sa-heading h1{margin:0;font-size:clamp(30px,3.2vw,38px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+.sa-heading p{margin:9px 0 0;color:var(--sa-muted);font-size:14px;line-height:1.55}
+.sa-heading .sa-kicker{margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--sa-muted)}
+.sa-kicker{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--sa-muted);margin:0}
+
+/* forms */
+.sa-form{display:grid;gap:15px}
+.sa-form label,.sa-page .dob-fieldset legend,.sa-sex legend{display:grid;gap:7px;font-size:12.5px;font-weight:700;color:var(--sa-label)}
+.sa-form label small,.sa-form fieldset small,.sa-page .dob-help,.sa-google small{display:block;font-weight:500;font-size:11.5px;line-height:1.5;color:var(--sa-muted)}
+.sa-form label>small:first-of-type{display:inline;margin-left:6px}
+.sa-input,.sa-form label>input:not([type=radio]):not([type=checkbox]),.sa-page .dob-select-grid select{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 14px;border:1px solid var(--sa-line);border-radius:14px;
+  background:var(--sa-well);color:var(--sa-text);box-shadow:var(--sa-inset);font:inherit;font-size:14.5px;font-weight:500}
+.sa-input input{flex:1;min-width:0;height:48px;border:0;background:transparent;color:var(--sa-text);font:inherit;font-size:14.5px;font-weight:500}
+.sa-input svg{flex:none;color:var(--sa-muted)}
+.sa-page input::placeholder{color:var(--sa-ph);opacity:1}
+.sa-page .dob-fieldset{border:0;margin:0;padding:0;display:grid;gap:7px}
+.sa-page .dob-select-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sa-page .dob-select-grid label{gap:5px;font-size:11.5px}
+.sa-page .dob-select-grid select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a9b8d3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.sa-sex{border:0;margin:0;padding:0;display:grid;gap:7px}
+.sa-sex>div{display:flex;gap:10px}
+.sa-sex label{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--sa-line);border-radius:14px;background:var(--sa-panel);box-shadow:var(--sa-raise-sm);color:var(--sa-text);font-size:14px;cursor:pointer}
+.sa-sex input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.sa-sex label:has(input:checked){background:var(--sa-well);border-color:var(--sa-violet);color:#cfc6ff;box-shadow:var(--sa-inset)}
+.sa-sex label:has(input:focus-visible){outline:3px solid var(--sa-focus);outline-offset:2px}
+.sa-eye{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;border:0;border-radius:12px;background:transparent;color:var(--sa-label);cursor:pointer}
+.sa-eye:hover{color:var(--sa-text)}
+.sa-row{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+
+/* buttons */
+.sa-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:0 18px;border:1px solid var(--sa-line);border-radius:14px;background:var(--sa-panel);color:var(--sa-text);font:inherit;font-size:14px;font-weight:700;box-shadow:var(--sa-raise);cursor:pointer;transition:box-shadow .15s,transform .15s}
+.sa-btn:hover:not(:disabled){transform:translateY(-1px)}
+.sa-btn:active:not(:disabled){transform:none;box-shadow:var(--sa-inset)}
+.sa-btn:disabled{opacity:.55;cursor:not-allowed}
+.sa-btn-primary{min-height:54px;border:0;background:linear-gradient(135deg,var(--sa-violet),var(--sa-violet-2));color:var(--sa-ink);font-size:15px;box-shadow:7px 7px 16px var(--sa-lo),-4px -4px 12px #1b2c4a,inset 0 1px 0 rgba(255,255,255,.4)}
+.google-mark{width:24px;height:24px;display:grid;place-items:center;flex:none;border-radius:50%;background:#edf3ff;color:#1a2a47;font-weight:800;font-size:13px}
+.sa-google{display:grid;gap:12px}
+.sa-google small{text-align:center}
+.sa-or{display:flex;align-items:center;gap:12px;color:var(--sa-muted);font-size:12px;font-weight:700}
+.sa-or::before,.sa-or::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--sa-well);box-shadow:0 1px 0 var(--sa-hi)}
+.sa-help{margin:0;text-align:center;color:var(--sa-muted);font-size:12.5px}
+.sa-help a,.sa-page a{color:var(--sa-focus);font-weight:700;text-underline-offset:3px}
+
+/* steps */
+.sa-steps{display:flex;align-items:center;gap:8px;margin:0;padding:0;list-style:none}
+.sa-steps li{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--sa-muted)}
+.sa-steps li+li::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--sa-well);box-shadow:0 1px 0 var(--sa-hi);margin-right:2px}
+.sa-steps li span{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--sa-line);background:var(--sa-well);box-shadow:inset 3px 3px 6px #060b17,inset -2px -2px 5px #172640;color:var(--sa-label);font-size:13px;font-weight:800}
+.sa-steps li.on{color:var(--sa-text)}
+.sa-steps li.on span{border:0;background:linear-gradient(135deg,var(--sa-violet),var(--sa-violet-2));color:var(--sa-ink);box-shadow:4px 4px 9px var(--sa-lo),-3px -3px 7px var(--sa-hi)}
+
+/* notices, terms, guardian screen */
+.sa-notice,.sa-page .student-access-notice{display:flex;gap:11px;align-items:flex-start;padding:13px 15px;border:1px solid var(--sa-line);border-left:4px solid var(--sa-violet);border-radius:14px;background:var(--sa-well);box-shadow:var(--sa-inset);color:var(--sa-label);font-size:12.5px;line-height:1.55}
+.sa-notice p,.sa-page .student-access-notice p{margin:0}
+.sa-notice[role=alert]{border-left-color:var(--sa-error);color:var(--sa-text)}
+.sa-notice svg,.sa-page .student-access-notice svg{flex:none;margin-top:2px;color:var(--sa-violet)}
+.sa-notice[role=alert] svg{color:var(--sa-error)}
+.sa-page .terms-consent-panel{display:grid;gap:12px;padding:14px;border:1px solid var(--sa-line);border-radius:16px;background:var(--sa-well);box-shadow:var(--sa-inset);font-size:12.5px;line-height:1.55;color:var(--sa-label)}
+.sa-page .terms-read-toggle{min-height:44px;border:1px solid var(--sa-line);border-radius:12px;background:var(--sa-panel);color:var(--sa-text);font:inherit;font-weight:700;box-shadow:var(--sa-raise-sm);cursor:pointer}
+.sa-page .terms-document{max-height:240px;overflow:auto;padding:12px;border-radius:12px;background:#0a1222;color:var(--sa-label)}
+.sa-page .terms-checkbox-label{display:flex;gap:10px;align-items:flex-start;font-weight:600;color:var(--sa-text)}
+.sa-page .terms-checkbox-label input{width:22px;height:22px;flex:none;accent-color:#8f7bf0}
+.sa-card{width:min(600px,100%);margin:8px auto 0;padding:28px;display:grid;gap:16px;border-radius:28px;background:var(--sa-panel);box-shadow:14px 14px 30px var(--sa-lo),-10px -10px 26px var(--sa-hi)}
+.sa-page-single .sa-shell{padding-top:48px}
+.sa-page .student-access-submit,.sa-page .guardian-link-actions .secondary-button,.sa-page .access-expiry-secondary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 18px;border:1px solid var(--sa-line);border-radius:14px;background:var(--sa-panel);color:var(--sa-text);font:inherit;font-weight:700;box-shadow:var(--sa-raise);cursor:pointer}
+.sa-page .student-access-submit{border:0;background:linear-gradient(135deg,var(--sa-violet),var(--sa-violet-2));color:var(--sa-ink)}
+.sa-page .guardian-link-actions{display:grid;gap:10px}
+.sa-page .field-label{display:grid;gap:7px;font-size:12.5px;font-weight:700;color:var(--sa-label)}
+.sa-page .field-label input{min-height:50px;padding:0 14px;border:1px solid var(--sa-line);border-radius:14px;background:var(--sa-well);color:var(--sa-text);box-shadow:var(--sa-inset);font:inherit}
+.sa-page .student-access-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:16px;background:var(--sa-panel);color:var(--sa-ok);box-shadow:var(--sa-raise-sm)}
+.sa-page .student-access-heading h1{margin:8px 0;font-size:30px;line-height:1.1}
+.sa-page .student-access-heading .eyebrow{color:var(--sa-ok);font-size:11px;font-weight:800;letter-spacing:.12em}
+.sa-page .student-access-heading p{color:var(--sa-muted);font-size:13.5px;line-height:1.6}
+
+/* modal, footer, install help */
+.sa-modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(5,9,18,.78)}
+.sa-dialog{position:relative;width:min(460px,100%);display:grid;gap:14px;padding:28px;border-radius:26px;background:var(--sa-panel);box-shadow:14px 14px 30px var(--sa-lo),-8px -8px 22px var(--sa-hi);color:var(--sa-label);font-size:14px;line-height:1.55}
+.sa-dialog h2{margin:0;font-size:22px;color:var(--sa-text)}.sa-dialog p{margin:0}
+.sa-close{position:absolute;top:10px;right:10px;margin:0}
+.sa-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:8px 56px 0}
+.sa-status{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--sa-muted);min-height:44px}
+.sa-status i{width:9px;height:9px;border-radius:50%;background:var(--sa-error)}.sa-status.on i{background:var(--sa-ok)}
+.sa-install{display:grid;justify-items:end;gap:10px;max-width:420px}
+.sa-install .secondary-button,.sa-page .student-access-install .secondary-button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--sa-line);border-radius:12px;background:var(--sa-panel);color:var(--sa-text);font:inherit;font-size:12.5px;font-weight:700;box-shadow:var(--sa-raise-sm);cursor:pointer}
+.sa-page .student-access-install-help{padding:13px 15px;border:1px solid var(--sa-line);border-radius:14px;background:var(--sa-well);box-shadow:var(--sa-inset);color:var(--sa-label);font-size:12px;line-height:1.55}
+.sa-page .student-access-install-help p{margin:6px 0 0}
+
+/* phones and narrow windows: tabs plus a single raised card */
+@media (max-width:899px){
+  .sa-shell{padding:18px 16px 18px;gap:16px}
+  .sa-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:18px;background:var(--sa-well);box-shadow:var(--sa-inset)}
+  .sa-tabs button{min-height:46px;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--sa-label);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .sa-tabs button.on{border-color:var(--sa-line);background:var(--sa-panel);color:var(--sa-text);box-shadow:var(--sa-raise-sm)}
+  .sa-tabs button:disabled{opacity:.5;cursor:not-allowed}
+  .sa-split{display:block}
+  .sa-seam{display:none}
+  .sa-page[data-mode="signin"] .sa-pane-up,.sa-page[data-mode="enrol"] .sa-pane-in{display:none}
+  .sa-pane{padding:22px 18px;border-radius:26px;background:var(--sa-panel);box-shadow:14px 14px 30px var(--sa-lo),-10px -10px 26px var(--sa-hi)}
+  .sa-heading h1{font-size:28px}
+  .sa-pane-up .sa-heading .sa-kicker{display:none}
+  .sa-foot{padding:0 4px;flex-wrap:wrap}
+  .sa-install{justify-items:start}
+  .sa-card{padding:22px 18px;border-radius:24px}
+}
+@media (max-width:380px){.sa-page .dob-select-grid{grid-template-columns:1fr 1fr}.sa-row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.sa-btn,.sa-btn:hover,.sa-btn:active{transition:none;transform:none}}
+@media (forced-colors:active){.sa-input,.sa-btn,.sa-sex label,.sa-notice{border:2px solid CanvasText}}
