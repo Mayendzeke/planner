@@ -1047,14 +1047,14 @@ async function main() {
         await sidebar.getByRole("button", { name: "Collapse left navigation" }).click();
         await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
         const miaFooterCollapsed = await readSidebarFooterMetrics();
-        for (const key of ["footer", "install", "profile", "profileAction", "avatar"]) {
+        for (const key of ["footer", "install", "profile"]) {
           assertSidebarMetricParity(
             miaFooterCollapsed[key],
             normalFooterCollapsed[key],
             `MIΛ compact sidebar ${key}`,
           );
         }
-        assert.ok(miaFooterCollapsed.profile?.display !== "none", "MIΛ compact rail must keep the learner profile shortcut visible.");
+        assert.equal(miaFooterCollapsed.profile?.display, "none", "MIΛ compact rail must follow the same profile visibility rule as other Student tabs.");
         assert.equal(miaFooterCollapsed.install?.width, 44, "MIΛ compact Install action must use the shared 44px icon tile.");
         await sidebar.getByRole("button", { name: "Expand left navigation" }).click();
         await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
