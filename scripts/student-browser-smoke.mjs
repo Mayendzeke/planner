@@ -925,7 +925,7 @@ async function main() {
         await destinationButton.hover();
         await destinationButton.focus();
         await page.waitForFunction(
-          () => performance.getEntriesByType("resource").some(entry => /(?:MiaChat|miachat)-[\\w-]+\\.js(?:\\?|$)/i.test(new URL(entry.name).pathname)),
+          () => performance.getEntriesByType("resource").some(entry => /(?:MiaChat|miachat)-[A-Za-z0-9_-]+[.]js(?:[?]|$)/i.test(new URL(entry.name).pathname)),
           undefined,
           { timeout: 15_000 },
         );
