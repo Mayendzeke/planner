@@ -592,3 +592,347 @@
     background: var(--panel-strong) !important;
   }
 }
+
+/* MIΛ-inspired final desktop contract: the outer Student sidebar behaves the
+   same on every route. The MIΛ workspace keeps its own conversation rail, but
+   never gets a separate system-menu interaction or collapsed-rail design. */
+@media (min-width: 761px) {
+  .app-shell > #student-navigation-drawer {
+    transition:
+      width 420ms cubic-bezier(.22,.78,.22,1),
+      padding 420ms cubic-bezier(.22,.78,.22,1),
+      border-radius 300ms ease,
+      box-shadow 300ms ease !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .brand {
+    position: relative !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    min-width: 0 !important;
+    min-height: 54px !important;
+    gap: 10px !important;
+    padding: 0 0 14px !important;
+    margin: 0 0 12px !important;
+    border-bottom: 1px solid rgba(217,225,239,.13) !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .brand > .brand-home-link {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 50px) !important;
+    min-height: 44px !important;
+    gap: 10px !important;
+    overflow: hidden !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .brand > .desktop-sidebar-toggle {
+    position: relative !important;
+    z-index: 2 !important;
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    place-items: center !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    margin: 0 0 0 auto !important;
+    padding: 0 !important;
+    border: 1px solid rgba(217,225,239,.18) !important;
+    border-radius: 14px !important;
+    color: #E9EEF8 !important;
+    background: linear-gradient(145deg,#1B385B,#102440) !important;
+    box-shadow: 0 7px 16px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.09) !important;
+    cursor: pointer !important;
+    transition:
+      transform 190ms cubic-bezier(.2,.75,.25,1),
+      border-color 190ms ease,
+      color 190ms ease,
+      background 190ms ease,
+      box-shadow 190ms ease !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .brand > .desktop-sidebar-toggle:hover {
+    transform: translateY(-2px) scale(1.035) !important;
+    border-color: rgba(169,154,251,.56) !important;
+    color: #E2DCFF !important;
+    background: linear-gradient(145deg,#25446D,#152D4B) !important;
+    box-shadow:
+      0 12px 22px rgba(0,0,0,.29),
+      0 0 0 3px rgba(169,154,251,.075),
+      inset 0 1px 0 rgba(255,255,255,.13) !important;
+  }
+
+  .app-shell > #student-navigation-drawer > .brand > .desktop-sidebar-toggle:active {
+    transform: translateY(1px) scale(.96) !important;
+    box-shadow: inset 3px 3px 7px rgba(0,0,0,.3),inset -2px -2px 6px rgba(255,255,255,.025) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer {
+    width: 76px !important;
+    min-width: 76px !important;
+    padding: 15px 7px 11px !important;
+    border-radius: 21px !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .brand {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    padding: 0 0 13px !important;
+    margin: 0 0 11px !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .brand > .brand-home-link {
+    display: flex !important;
+    flex: 0 0 44px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .brand > .brand-home-link > div:last-child {
+    display: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .brand-mark,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .brand-logo-image {
+    display: block !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    margin: 0 !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .brand > .desktop-sidebar-toggle {
+    position: relative !important;
+    display: grid !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    margin: 0 !important;
+    border-radius: 14px !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .nav-label,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-group-label,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .profile-copy,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .profile-card-id-copy,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .install-help {
+    display: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-nav-slot {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-nav-slot > .main-nav {
+    display: grid !important;
+    flex: 1 1 auto !important;
+    align-content: start !important;
+    justify-items: stretch !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    gap: 10px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: none !important;
+    padding: 4px 0 12px !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-nav-slot > .main-nav::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-group {
+    display: grid !important;
+    justify-items: center !important;
+    align-content: start !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 0 10px !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(217,225,239,.12) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-group:last-child {
+    padding-bottom: 0 !important;
+    border-bottom: 0 !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-item {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    min-width: 46px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border: 1px solid rgba(217,225,239,.13) !important;
+    border-radius: 15px !important;
+    color: #BDCAE0 !important;
+    background: linear-gradient(145deg,#152D4B,#102440) !important;
+    box-shadow: 0 5px 12px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.055) !important;
+    transition:
+      transform 190ms cubic-bezier(.2,.75,.25,1),
+      border-color 190ms ease,
+      color 190ms ease,
+      background 190ms ease,
+      box-shadow 190ms ease !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-item > span {
+    display: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-item > svg {
+    display: block !important;
+    flex: 0 0 20px !important;
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 !important;
+    color: inherit !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-item:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.035) !important;
+    border-color: rgba(169,154,251,.56) !important;
+    color: #EAE5FF !important;
+    background: linear-gradient(145deg,#27486F,#162F50) !important;
+    box-shadow:
+      0 11px 20px rgba(0,0,0,.28),
+      0 0 0 3px rgba(169,154,251,.055),
+      inset 0 1px 0 rgba(255,255,255,.12) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-item.active {
+    border-color: rgba(169,154,251,.58) !important;
+    color: #F1ECFF !important;
+    background: linear-gradient(145deg,rgba(169,154,251,.27),rgba(112,215,182,.10)),#172F50 !important;
+    box-shadow: inset 0 0 0 1px rgba(169,154,251,.12),0 8px 17px rgba(0,0,0,.22) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-item:active:not(:disabled) {
+    transform: translateY(1px) scale(.96) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .nav-item:focus-visible {
+    outline: 2px solid #BDB2FF !important;
+    outline-offset: 3px !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom {
+    display: grid !important;
+    flex: 0 0 auto !important;
+    justify-items: center !important;
+    gap: 7px !important;
+    width: 100% !important;
+    margin: 8px 0 0 !important;
+    padding: 9px 0 4px !important;
+    border-top: 1px solid rgba(217,225,239,.12) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .install-app-link {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .install-app-link > span,
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .offline-status {
+    display: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .profile-card {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    margin: 5px auto 0 !important;
+    padding: 3px !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .profile-card-main {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    height: 46px !important;
+    margin: 0 !important;
+    padding: 3px !important;
+    border: 1px solid rgba(169,154,251,.2) !important;
+    border-radius: 14px !important;
+    background: linear-gradient(145deg,#1D385A,#10243E) !important;
+    box-shadow: 0 7px 16px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08) !important;
+  }
+
+  .app-shell-sidebar-collapsed > #student-navigation-drawer .profile-card-main .avatar {
+    width: 36px !important;
+    height: 36px !important;
+    margin: 0 !important;
+    border-radius: 11px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-shell > #student-navigation-drawer .desktop-sidebar-toggle {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell > #student-navigation-drawer,
+  .app-shell > #student-navigation-drawer .desktop-sidebar-toggle,
+  .app-shell > #student-navigation-drawer .nav-item {
+    transition: none !important;
+    animation: none !important;
+  }
+}
