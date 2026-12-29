@@ -916,8 +916,21 @@ async function main() {
       "Subscription",
     ];
 
+    let previousDesktopDestination = "Overview";
     for (const destination of destinations) {
-      await sidebar.getByRole("button", { name: destination, exact: true }).click();
+      const destinationButton = sidebar.getByRole("button", { name: destination, exact: true });
+      if (destination === "MIΛ") {
+        // Exercise the real hover/focus preloader before the click. The chunk
+        // should be warm before React is asked to swap the workspace.
+        await destinationButton.hover();
+        await destinationButton.focus();
+        await page.waitForFunction(
+          () => performance.getEntriesByType("resource").some(entry => /(?:MiaChat|miachat)-[A-Za-z0-9_-]+[.]js(?:[?]|$)/i.test(new URL(entry.name).pathname)),
+          undefined,
+          { timeout: 15_000 },
+        );
+      }
+      await destinationButton.click();
       await page.waitForFunction(
         (expected) => document.querySelector(".page-content")?.getAttribute("data-page") === expected,
         destination,
@@ -929,6 +942,39 @@ async function main() {
         `Navigation should open the ${destination} screen.`,
       );
       assert.equal(await page.locator(".topbar").count(), 0, `${destination} must not render a redundant global toolbar.`);
+      if (destination === "MIΛ") {
+        const miaHandoff = await page.evaluate(() => {
+          const shell = document.querySelector(".app-shell");
+          const main = document.querySelector(".main-area-mia");
+          const content = document.querySelector(".page-content");
+          return {
+            appShellClass: shell?.className ?? "",
+            hasWholePageReveal: content?.classList.contains("ss-motion-reveal") ?? false,
+            pageAnimation: content ? getComputedStyle(content).animationName : "missing",
+            shellTransition: shell ? getComputedStyle(shell).transitionProperty : "missing",
+            mainTransition: main ? getComputedStyle(main).transitionProperty : "missing",
+            chunkFallbackVisible: Boolean(document.querySelector('[data-route-chunk-loading="true"]')),
+          };
+        });
+        assert.match(miaHandoff.appShellClass, /app-shell-mia/);
+        assert.equal(miaHandoff.hasWholePageReveal, false, "MIΛ must not replay the generic whole-page reveal.");
+        assert.equal(miaHandoff.pageAnimation, "none", "MIΛ's page wrapper must not run a clipping/opacity entrance animation.");
+        assert.equal(miaHandoff.shellTransition, "none", "The root Student shell must not animate between layout modes.");
+        assert.equal(miaHandoff.mainTransition, "none", "The MIΛ main workspace must not slide across the viewport.");
+        assert.equal(miaHandoff.chunkFallbackVisible, false, "The warmed MIΛ module must open without the generic route-loading panel.");
+      }
+      if (previousDesktopDestination === "MIΛ" && destination !== "MIΛ") {
+        const returnHandoff = await page.evaluate(() => ({
+          stillMia: document.querySelector(".app-shell")?.classList.contains("app-shell-mia") ?? false,
+          mainHasMiaClass: document.querySelector(".main-area")?.classList.contains("main-area-mia") ?? false,
+          hasWholePageReveal: document.querySelector(".page-content")?.classList.contains("ss-motion-reveal") ?? false,
+        }));
+        assert.equal(returnHandoff.stillMia, false, "Leaving MIΛ must return to the shared Student shell.");
+        assert.equal(returnHandoff.mainHasMiaClass, false, "Leaving MIΛ must restore the normal workspace without an intermediate layout animation.");
+        assert.equal(returnHandoff.hasWholePageReveal, false, "The first Student screen after MIΛ must not clip-reveal the entire application.");
+      } else if (destination !== "MIΛ") {
+        assert.match(await page.locator(".page-content").getAttribute("class") || "", /ss-motion-reveal/, "Normal Student-to-Student navigation should keep its existing page reveal.");
+      }
       if (destination === "Languages") {
         await page.getByRole("heading", { name: "Language learning, guided by the syllabus" }).waitFor({ state: "visible" });
       }
@@ -1178,6 +1224,7 @@ async function main() {
         await page.setViewportSize({ width: 1280, height: 900 });
         await page.waitForTimeout(100);
       }
+      previousDesktopDestination = destination;
     }
 
     // Clear the first-run privacy panel before testing navigation hit targets.
@@ -1254,6 +1301,12 @@ async function main() {
         await sidebar.getByRole("button", { name: "Languages", exact: true }).click();
         await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Languages");
         assert.equal(await page.locator(".topbar").count(), 0, "Leaving MIΛ should not restore a redundant global toolbar.");
+        const mobileReturnHandoff = await page.evaluate(() => ({
+          stillMia: document.querySelector(".app-shell")?.classList.contains("app-shell-mia") ?? false,
+          hasWholePageReveal: document.querySelector(".page-content")?.classList.contains("ss-motion-reveal") ?? false,
+        }));
+        assert.equal(mobileReturnHandoff.stillMia, false, "Leaving mobile MIΛ must restore the shared Student app shell.");
+        assert.equal(mobileReturnHandoff.hasWholePageReveal, false, "Leaving mobile MIΛ must not replay the whole-page reveal.");
       } else {
         await delay(350);
         const geometry = await page.locator(".main-area").evaluate((element) => ({

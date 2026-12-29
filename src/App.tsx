@@ -55,7 +55,26 @@ const SubjectManager = lazy(() => recoverableLazyImport(() => import("./componen
 const SubjectLabs = lazy(() => recoverableLazyImport(() => import("./components/SubjectLabs"), "components-subjectlabs"));
 const TodaySession = lazy(() => recoverableLazyImport(() => import("./components/TodaySession"), "components-todaysession"));
 const StudentFeedback = lazy(() => recoverableLazyImport(() => import("./components/StudentFeedback"), "components-studentfeedback"));
-const MiaChat = lazy(() => recoverableLazyImport(() => import("./components/MiaChat"), "components-miachat"));
+type MiaChatModule = typeof import("./components/MiaChat");
+let miaChatModulePromise: Promise<MiaChatModule> | undefined;
+
+function loadMiaChatModule(): Promise<MiaChatModule> {
+  if (!miaChatModulePromise) {
+    miaChatModulePromise = recoverableLazyImport(
+      () => import("./components/MiaChat"),
+      "components-miachat",
+    );
+  }
+  return miaChatModulePromise;
+}
+
+// Share the exact same in-flight module request with React.lazy so hover/focus
+// preloading and the eventual screen render never download MIΛ twice.
+function preloadMiaChat(): void {
+  void loadMiaChatModule().catch(() => undefined);
+}
+
+const MiaChat = lazy(loadMiaChatModule);
 const AcademicProgressionPrompt = lazy(() => recoverableLazyImport(() => import("./components/AcademicProgressionPrompt"), "academic-progression-prompt"));
 const LanguageLearningHub = lazy(() => recoverableLazyImport(() => import("./components/LanguageLearningHub"), "components-languagelearninghub"));
 const StudentTimetable = lazy(() => recoverableLazyImport(() => import("./components/StudentTimetable"), "components-studenttimetable"));
@@ -164,12 +183,20 @@ const downloadJson = (filename: string, value: unknown) => {
 
 export default function App() {
   const [page, setPage] = useState<Page>("Overview");
+  const [pageMotionEnabled, setPageMotionEnabled] = useState(true);
   const [isOnline, setIsOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
   const currentPageRef = useRef<Page>("Overview");
   const navigateToPage = useCallback((nextPage: Page) => {
     if (nextPage === "MIΛ" && !isOnline) return;
+    if (nextPage === "MIΛ") preloadMiaChat();
+    const isMiaHandoff = nextPage === "MIΛ" || currentPageRef.current === "MIΛ";
     currentPageRef.current = nextPage;
-    startTransition(() => setPage(nextPage));
+    startTransition(() => {
+      setPage(nextPage);
+      // Keep the shared page reveal for normal tab-to-tab navigation, but do
+      // not clip or animate the full window when entering or leaving MIΛ.
+      setPageMotionEnabled(!isMiaHandoff);
+    });
     setMobileMenu(false);
   }, [isOnline]);
   const mainAreaRef = useRef<HTMLElement | null>(null);
@@ -1689,7 +1716,7 @@ export default function App() {
               {items.map(({ name, icon: Icon }) => {
                 const focusRestricted = Boolean(liveFocusSession && ["Games", "My Level & Badges", "Rewards & referrals", "Friends", "Testimonials"].includes(name));
                 const miaUnavailable = name === "MIΛ" && !isOnline;
-                return <button type="button" key={name} disabled={focusRestricted || miaUnavailable} className={"nav-item nav-item-" + name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + " " + (page === name ? "active" : "")} aria-label={name} title={miaUnavailable ? "MIΛ needs an internet connection" : focusRestricted ? "Paused until your live tutor session ends" : name} aria-current={page === name ? "page" : undefined} onClick={() => { navigateToPage(name); setMobileMenu(false); }}>
+                return <button type="button" key={name} disabled={focusRestricted || miaUnavailable} className={"nav-item nav-item-" + name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + " " + (page === name ? "active" : "")} aria-label={name} title={miaUnavailable ? "MIΛ needs an internet connection" : focusRestricted ? "Paused until your live tutor session ends" : name} aria-current={page === name ? "page" : undefined} onPointerEnter={name === "MIΛ" ? preloadMiaChat : undefined} onFocus={name === "MIΛ" ? preloadMiaChat : undefined} onPointerDown={name === "MIΛ" ? preloadMiaChat : undefined} onClick={() => { navigateToPage(name); setMobileMenu(false); }}>
                   <Icon size={18}/><span>{name}</span>{name === "Planner" && openTasks.length > 0 && <span className="nav-count">{openTasks.length}</span>}
                 </button>;
               })}
@@ -1714,7 +1741,7 @@ export default function App() {
 
       <StudentLiveSessionFocus userId={cloudUserId} onChange={handleLiveFocusChange}/>
       {liveFocusSession && <section className="live-session-focus-banner" role="status" aria-live="polite"><span className="live-session-focus-indicator"/><div><strong>Focus mode is active · {liveFocusSession.title}</strong><span>{liveFocusSession.subject_name} · Your tutor has started the live lesson. Games, rewards and social features are paused until the session ends.</span></div><button type="button" onClick={() => navigateToPage("Today's Session")}>Open session</button></section>}
-      <div key={page} data-page={page} className={"page-content ss-motion-reveal "+(expiredAccess && page!=="Subscription" ? "access-locked-content" : "")} aria-disabled={expiredAccess && page!=="Subscription"}>
+      <div key={page} data-page={page} className={"page-content "+(pageMotionEnabled ? "ss-motion-reveal " : "")+(expiredAccess && page!=="Subscription" ? "access-locked-content" : "")} aria-disabled={expiredAccess && page!=="Subscription"}>
         {subscriptionExpired && !expiredAccess && page!=="Subscription" && <section className="glass-panel" role="status" aria-live="polite" style={{ marginBottom: 18, padding: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><div><strong>Your subscription has expired.</strong><p style={{ margin: "5px 0 0" }}>Materials already saved on this device and your offline study work remain available. New downloads and subscription-based online services are paused until renewal.</p></div><button type="button" className="primary-button" onClick={() => navigateToPage("Subscription")}>Review subscription</button></section>}
         {page !== "MIΛ" && <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR PERSONAL STUDY SPACE</div><h1>{page==="Learning Studio"?"Your learning studio.":page==="Languages"?"Grow your language skills.":page==="Settings"?"Your account and preferences.":page==="My profile"?"Your profile.":page==="Overview"?`${new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening"}, ${profile.preferredName.trim()||profile.fullName.split(" ")[0]||"there"}.`:page==="Today's Session"?"Your classroom is ready.":page==="Subjects"?"Your subjects.":page==="Labs"?"Explore your subject labs.":page==="Planner"?"Your study plan.":page==="Timetable"?"Your timetable, organised.":page==="Testimonials"?"Your Study Space story.":page==="Study & Exams"?"Test your knowledge.":page==="Study Materials & Resources"?"Your study materials, organised.":page==="Reading Library"?"Your reading room.":page==="Academic Calendar"?"Your academic year.":page==="Progress"?"Progress you can measure.":page==="Games"?"Games":page==="My Level & Badges"?"Your level, badges and learner leaderboard.":page==="Rewards & referrals"?"Invite friends and earn rewards.":page==="Messages"?"Your conversations.":page==="Friends"?"Your Study Space friends.":page==="Help & feedback"?"We are here to help.":page==="Subscription"?"Your Study Space plan.":"Make it yours."}</h1><p className="welcome-subtitle">{page==="Learning Studio"?"Study, practise, build visual understanding and keep your revision moving.":page==="Languages"?"Practise SiSwati vocabulary, grammar, reading, writing and examination skills with MIΛ.":page==="Settings"?"Manage reminders, privacy, account security and backups. The shared Study Space 3D design is active.":page==="My profile"?"View and update the details you choose to share.":page==="Overview"?"Welcome back. Let’s make today count.":page==="Today's Session"?"Continue your lesson, work through the worksheet, review notes and manage homework.":page==="Subjects"?"Organise the subjects that shape your learning.":page==="Labs"?"Interactive tools matched to your enrolled subjects and assigned modules.":page==="Planner"?"Keep deadlines, assignments and study tasks together.":page==="Timetable"?"View your school lessons and personal study availability in one place.":page==="Testimonials"?"Share how Study Space has helped you learn. Your testimonial stays private unless separate marketing permission is given and it is approved.":page==="Study & Exams"?"Complete teacher assignments, practise by subject and prepare for examinations.":page==="Study Materials & Resources"?"Keep your own notes and teacher-assigned learning materials together, ready to preview and study.":page==="Reading Library"?"Explore original stories and novels selected for your education level.":page==="Academic Calendar"?"Keep school terms, holidays and examinations in one place.":page==="Progress"?"Your results, learning history and MIΛ guidance.":page==="Games"?"Play, practise and build skills through short challenges.":page==="My Level & Badges"?"Track your level, celebrate earned badges and choose whether to join the learner leaderboard.":page==="Rewards & referrals"?"Share your invitation code, track successful referrals and discover your surprise rewards.":page==="Messages"?"Contact your teacher, ask for help or connect with approved classmates.":page==="Friends"?"Find learners, manage friend requests and message accepted connections.":page==="Help & feedback"?"Send a private report, share an idea or contact the Study Space team directly.":page==="Subscription"?"View your current access and choose a plan to request.":"Control your appearance, privacy and backups."}</p></div>{(page==="Overview"||page==="Planner")&&<button className="primary-button" onClick={() => openNewTask()}><Plus size={17}/> Add a task</button>}{page==="Learning Studio"&&<div className="welcome-actions"><button type="button" className="secondary-button" onClick={()=>navigateToPage("Study Materials & Resources")}><BookOpen size={15}/> Resources</button><button type="button" className="primary-button" onClick={()=>navigateToPage("Study & Exams")}><GraduationCap size={15}/> Assessments</button></div>}{page==="Today's Session"&&<button type="button" className="secondary-button" disabled={!isOnline} title={!isOnline ? "MIΛ needs an internet connection" : "Ask MIΛ"} onClick={()=>navigateToPage("MIΛ")}><Brain size={15}/> Ask MIΛ</button>}</section>}
         {profileProgressReady && !profileSetupPromptOpen && page !== "Subscription" && (profileCompletion < 100 || page === "Settings") && <section className={"profile-completion-card " + (profileCompletion === 100 ? "is-complete" : "")}>
