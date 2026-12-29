@@ -23,7 +23,7 @@ test("every Student route uses the same outer navigation component", () => {
 
 test("the desktop brand row places the same collapse control at the right edge on all routes", () => {
   assert.match(finalLayer, /\.app-shell > #student-navigation-drawer > \.brand/);
-  assert.match(finalLayer, /\.app-shell > #student-navigation-drawer > \.brand > \.desktop-sidebar-toggle\s*\{[\s\S]*?margin: 0 0 0 auto !important/);
+  assert.match(finalLayer, /\.app-shell > #student-navigation-drawer > \.brand > \.desktop-sidebar-toggle\s*\{[\s\S]*?order: 1 !important[\s\S]*?margin: 0 0 0 auto !important/);
   assert.match(finalLayer, /\.app-shell > #student-navigation-drawer > \.brand > \.desktop-sidebar-toggle:hover/);
   assert.match(finalLayer, /\.app-shell > #student-navigation-drawer > \.brand > \.desktop-sidebar-toggle:active/);
   assert.doesNotMatch(finalLayer, /\.app-shell:not\(\.app-shell-mia\)/);
