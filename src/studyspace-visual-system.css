@@ -21,15 +21,11 @@
   border:var(--ss-glass-edge)!important;
   border-bottom:var(--ss-glass-edge)!important;
   box-shadow:0 12px 28px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.12)!important;
-  -webkit-backdrop-filter:blur(var(--ss-glass-blur)) saturate(1.25)!important;
-  backdrop-filter:blur(var(--ss-glass-blur)) saturate(1.25)!important;
 }
 :root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.sidebar.glass-panel{
   background:linear-gradient(155deg,rgba(19,48,80,.96),rgba(8,23,44,.94))!important;
   border:var(--ss-glass-edge)!important;
   box-shadow:10px 0 30px rgba(0,0,0,.23),inset 1px 1px 0 rgba(255,255,255,.06),inset -1px -1px 0 rgba(0,0,0,.16)!important;
-  -webkit-backdrop-filter:blur(8px) saturate(1.12)!important;
-  backdrop-filter:blur(8px) saturate(1.12)!important;
 }
 
 /* Raised surfaces use a shared light rim, a soft lift and a darker lower edge. */
