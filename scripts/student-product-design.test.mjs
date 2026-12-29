@@ -38,8 +38,8 @@ test("decorative shimmer, ambient bloom and confetti are removed from Student pa
 });
 
 test("the product palette retains navy, purple and platinum, with green reserved for success", () => {
-  assert.match(design, /--ss-page:\s*#0A1931/);
-  assert.match(design, /--ss-purple:\s*#A99AFB/);
+  assert.match(design, /--ss-page:\s*#0D1628/);
+  assert.match(design, /--ss-purple:\s*#B3A6FF/);
   assert.match(design, /--ss-platinum:\s*#D9D9D9/);
   assert.match(design, /--ss-success:\s*#70D7B6/);
 });
