@@ -20,6 +20,7 @@ test("redesigned styles load after shared styles and retain raised desktop panel
   assert.match(css, /\.sa-pane\{[^}]*border:1px solid[^}]*box-shadow:/,
     "desktop sign-in and enrolment panels must be visibly raised");
   assert.match(css, /\.sa-page \.sa-steps\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/, "the three registration steps compact on narrow phones");
+  assert.match(css, /\.sa-page \.sa-install \.secondary-button\{width:100%;max-width:100%;white-space:normal/, "the install action wraps within the phone footer");
   assert.match(css, /\.sa-page \.sa-tabs \.student-access-action\.active/,
     "mobile selected state must override inherited legacy button styling");
 });
