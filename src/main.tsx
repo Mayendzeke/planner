@@ -23,6 +23,8 @@ import "./splash-experience.css";
 import "./student-entry-finish.css";
 import "./student-navigation-unified.css";
 import "./auth-neu.css";
+/* Final visual authority for authenticated Student pages; auth and MIΛ stay independent. */
+import "./student-product-design.css";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });
