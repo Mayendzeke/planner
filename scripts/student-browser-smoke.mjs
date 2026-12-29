@@ -1321,6 +1321,7 @@ async function main() {
 
     // Revisit every primary destination at a narrow Android-sized viewport.
     await page.setViewportSize({ width: 390, height: 844 });
+    let normalMobileFooter = null;
     for (const destination of destinations) {
       const openMenuButton = page.getByRole("button", { name: "More", exact: true });
       if (await openMenuButton.isVisible().catch(() => false)) {
@@ -1330,6 +1331,9 @@ async function main() {
       }
       await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
       await delay(350);
+      if (destination === "Today's Session") {
+        normalMobileFooter = await readSidebarFooterMetrics();
+      }
       await sidebar.getByRole("button", { name: destination, exact: true }).click();
       await page.waitForFunction(
         (expected) => document.querySelector(".page-content")?.getAttribute("data-page") === expected,
@@ -1341,6 +1345,16 @@ async function main() {
         assert.equal(await page.locator(".student-notifications-settings").isVisible(), true, "Notifications should be available inside Settings.");
       }
       if (destination === "MIΛ") {
+        const miaMobileFooter = await readSidebarFooterMetrics();
+        for (const key of ["footer", "install", "profile", "profileAction", "avatar"]) {
+          assert.deepEqual(
+            miaMobileFooter[key],
+            normalMobileFooter?.[key],
+            `MIΛ mobile sidebar ${key} geometry must match the other Student screens.`,
+          );
+        }
+        assert.notEqual(miaMobileFooter.install?.display, "none", "MIΛ mobile drawer must keep Install visible.");
+        assert.notEqual(miaMobileFooter.profile?.display, "none", "MIΛ mobile drawer must keep Profile visible.");
         assert.equal(await page.locator(".topbar").count(), 0, "MIΛ must not render the duplicate Student global toolbar on mobile.");
         assert.equal(await page.locator(".mia-header").isVisible(), true, "MIΛ must retain its own mobile workspace header.");
         assert.equal(await page.locator(".page-footer").isVisible(), false, "MIΛ should not render a redundant outer page footer.");
