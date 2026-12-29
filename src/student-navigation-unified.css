@@ -1029,6 +1029,7 @@
     min-height: 36px !important;
     overflow: hidden !important;
     border-radius: 50% !important;
+    background: linear-gradient(145deg,#1C385C,#102343) !important;
   }
 
   .app-shell > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-main .avatar img {
