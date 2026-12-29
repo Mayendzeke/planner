@@ -912,8 +912,8 @@ async function main() {
         footer: metrics(".sidebar-bottom"),
         install: metrics(".sidebar-bottom > .install-app-link"),
         profile: metrics(".sidebar-bottom > .profile-card-with-id"),
-        profileAction: metrics(".sidebar-bottom > .profile-card-main"),
-        avatar: metrics(".sidebar-bottom > .profile-card-main .avatar"),
+        profileAction: metrics(".sidebar-bottom > .profile-card-with-id > .profile-card-main"),
+        avatar: metrics(".sidebar-bottom > .profile-card-with-id > .profile-card-main .avatar"),
       };
     });
 
