@@ -892,6 +892,31 @@ async function main() {
     );
     await page.setViewportSize({ width: 1280, height: 900 });
 
+    const readSidebarFooterMetrics = () => sidebar.evaluate((element) => {
+      const round = (value) => Math.round(value * 10) / 10;
+      const metrics = (selector) => {
+        const node = element.querySelector(selector);
+        if (!node) return null;
+        const rect = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
+        return {
+          display: style.display,
+          width: round(rect.width),
+          height: round(rect.height),
+          borderRadius: style.borderRadius,
+          padding: style.padding,
+          backgroundImage: style.backgroundImage,
+        };
+      };
+      return {
+        footer: metrics(".sidebar-bottom"),
+        install: metrics(".sidebar-bottom > .install-app-link"),
+        profile: metrics(".sidebar-bottom > .profile-card-with-id"),
+        profileAction: metrics(".sidebar-bottom > .profile-card-main"),
+        avatar: metrics(".sidebar-bottom > .profile-card-main .avatar"),
+      };
+    });
+
     const destinations = [
       "Today's Session",
       "Learning Studio",
@@ -919,18 +944,50 @@ async function main() {
     let previousDesktopDestination = "Overview";
     for (const destination of destinations) {
       const destinationButton = sidebar.getByRole("button", { name: destination, exact: true });
+      let normalFooterExpanded = null;
+      let normalFooterCollapsed = null;
       if (destination === "MIΛ") {
-        // Exercise the real hover/focus preloader before the click. The chunk
-        // should be warm before React is asked to swap the workspace.
-        await destinationButton.hover();
-        await destinationButton.focus();
-        await page.waitForFunction(
-          () => performance.getEntriesByType("resource").some(entry => /(?:MiaChat|miachat)-[A-Za-z0-9_-]+[.]js(?:[?]|$)/i.test(new URL(entry.name).pathname)),
-          undefined,
+        normalFooterExpanded = await readSidebarFooterMetrics();
+
+        // Capture the ordinary Student compact footer before MIΛ so we can
+        // compare Install/Profile card geometry, not merely whether it exists.
+        await sidebar.getByRole("button", { name: "Collapse left navigation" }).click();
+        await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
+        normalFooterCollapsed = await readSidebarFooterMetrics();
+        await sidebar.getByRole("button", { name: "Expand left navigation" }).click();
+        await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
+
+        // Simulate a fast click with no preceding hover/focus. Delay the lazy
+        // chunk deliberately: the previous page must remain visible until
+        // MIΛ's component and extracted styles are ready.
+        const miaChunkRequest = page.waitForRequest(
+          request => /(?:MiaChat|miachat)-[A-Za-z0-9_-]+[.]js(?:[?].*)?$/i.test(new URL(request.url()).pathname),
           { timeout: 15_000 },
         );
+        const delayMiaChunk = async route => {
+          await new Promise(resolve => setTimeout(resolve, 650));
+          await route.continue();
+        };
+        await page.route(/(?:MiaChat|miachat)-[A-Za-z0-9_-]+[.]js/, delayMiaChunk);
+        await destinationButton.evaluate(element => (element).click());
+        await miaChunkRequest;
+        await page.waitForTimeout(120);
+        const pendingHandoff = await page.evaluate(() => ({
+          page: document.querySelector(".page-content")?.getAttribute("data-page") ?? null,
+          fallbackVisible: Boolean(document.querySelector('[data-route-chunk-loading="true"]')),
+          hasMiaShell: document.querySelector(".app-shell")?.classList.contains("app-shell-mia") ?? false,
+        }));
+        assert.equal(
+          pendingHandoff.page,
+          previousDesktopDestination,
+          "A cold MIΛ click must keep the previous Student screen mounted while its chunk loads.",
+        );
+        assert.equal(pendingHandoff.fallbackVisible, false, "A cold MIΛ click must not flash the generic Suspense screen.");
+        assert.equal(pendingHandoff.hasMiaShell, false, "The Student shell must not switch layout before MIΛ is ready.");
+        await page.unroute(/(?:MiaChat|miachat)-[A-Za-z0-9_-]+[.]js/);
+      } else {
+        await destinationButton.click();
       }
-      await destinationButton.click();
       await page.waitForFunction(
         (expected) => document.querySelector(".page-content")?.getAttribute("data-page") === expected,
         destination,
@@ -961,7 +1018,31 @@ async function main() {
         assert.equal(miaHandoff.pageAnimation, "none", "MIΛ's page wrapper must not run a clipping/opacity entrance animation.");
         assert.equal(miaHandoff.shellTransition, "none", "The root Student shell must not animate between layout modes.");
         assert.equal(miaHandoff.mainTransition, "none", "The MIΛ main workspace must not slide across the viewport.");
-        assert.equal(miaHandoff.chunkFallbackVisible, false, "The warmed MIΛ module must open without the generic route-loading panel.");
+        assert.equal(miaHandoff.chunkFallbackVisible, false, "The MIΛ module must open without the generic route-loading panel.");
+
+        const miaFooterExpanded = await readSidebarFooterMetrics();
+        for (const key of ["footer", "install", "profile", "profileAction", "avatar"]) {
+          assert.deepEqual(
+            miaFooterExpanded[key],
+            normalFooterExpanded[key],
+            `MIΛ expanded sidebar ${key} geometry must match the preceding Student tab.`,
+          );
+        }
+
+        await sidebar.getByRole("button", { name: "Collapse left navigation" }).click();
+        await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
+        const miaFooterCollapsed = await readSidebarFooterMetrics();
+        for (const key of ["footer", "install", "profile", "profileAction", "avatar"]) {
+          assert.deepEqual(
+            miaFooterCollapsed[key],
+            normalFooterCollapsed[key],
+            `MIΛ compact sidebar ${key} geometry must match the preceding Student tab.`,
+          );
+        }
+        assert.ok(miaFooterCollapsed.profile?.display !== "none", "MIΛ compact rail must keep the learner profile shortcut visible.");
+        assert.equal(miaFooterCollapsed.install?.width, 44, "MIΛ compact Install action must use the shared 44px icon tile.");
+        await sidebar.getByRole("button", { name: "Expand left navigation" }).click();
+        await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
       }
       if (previousDesktopDestination === "MIΛ" && destination !== "MIΛ") {
         const returnHandoff = await page.evaluate(() => ({
