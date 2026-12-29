@@ -1,0 +1,455 @@
+/* Study Space Student — clean product interface.
+   Inspired by the hierarchy and restraint of mature consumer products.
+   This file is intentionally loaded last. It replaces older glass, glow and
+   decorative motion layers without touching authentication, splash or MIΛ. */
+
+:root[data-theme="dark"] {
+  --ss-page: #0A1931;
+  --ss-surface: #12243D;
+  --ss-surface-raised: #172B46;
+  --ss-surface-inset: #0C1C32;
+  --ss-border: rgba(217, 217, 217, .16);
+  --ss-border-strong: rgba(217, 217, 217, .25);
+  --ss-text: #F3F6FC;
+  --ss-muted: #B8C4D7;
+  --ss-subtle: #96A7BF;
+  --ss-purple: #A99AFB;
+  --ss-purple-strong: #927DF5;
+  --ss-platinum: #D9D9D9;
+  --ss-success: #70D7B6;
+  --ss-danger: #FF9CA8;
+  --ss-card-shadow: 0 8px 20px rgba(0, 0, 0, .19);
+  --ss-control-shadow: 0 4px 10px rgba(0, 0, 0, .17);
+}
+
+/* App canvas and type. Keep the existing DM Sans family from the entry screen. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) {
+  color: var(--ss-text) !important;
+  background: var(--ss-page) !important;
+  font-family: "DM Sans", system-ui, sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.55;
+  --bg: var(--ss-page);
+  --bg2: #142944;
+  --panel: var(--ss-surface);
+  --panel-strong: var(--ss-surface-raised);
+  --border: var(--ss-border);
+  --text: var(--ss-text);
+  --muted: var(--ss-muted);
+  --subtle: var(--ss-subtle);
+  --brand-primary: var(--ss-purple);
+  --brand-primary-strong: var(--ss-purple-strong);
+  --brand-secondary: var(--ss-success);
+  --blue: var(--ss-purple);
+  --violet: var(--ss-purple);
+  --mint: var(--ss-success);
+  --ink: var(--ss-text);
+  --accent: var(--ss-purple);
+  --raised: var(--ss-card-shadow);
+  --raised-small: var(--ss-control-shadow);
+  --shadow: var(--ss-card-shadow);
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) > .main-area,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) > .main-area > .page-content {
+  color: var(--ss-text) !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .page-content {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+  animation: none !important;
+  transform: none !important;
+  clip-path: none !important;
+  filter: none !important;
+  will-change: auto !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(h1, h2, h3, h4) {
+  color: var(--ss-text) !important;
+  text-shadow: none !important;
+  font-family: "DM Sans", system-ui, sans-serif !important;
+  line-height: 1.25;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(p, li, figcaption, .subtle-note, .page-subtitle) {
+  color: var(--ss-muted);
+  text-shadow: none !important;
+  line-height: 1.6;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .welcome-row {
+  align-items: flex-end !important;
+  gap: 18px !important;
+  margin-bottom: 22px !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .welcome-row h1 {
+  margin: 8px 0 7px !important;
+  font-size: clamp(27px, 2.35vw, 34px) !important;
+  font-weight: 760 !important;
+  letter-spacing: -.7px !important;
+  line-height: 1.18 !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .welcome-subtitle {
+  max-width: 780px !important;
+  color: var(--ss-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .eyebrow {
+  gap: 6px !important;
+  color: var(--ss-purple) !important;
+  font-size: 10px !important;
+  font-weight: 750 !important;
+  letter-spacing: .09em !important;
+}
+
+/* No frosted glass, bloom, ambient fog or blurred foreground content. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia),
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) *,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) *::before,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(.ambient, [class*="glow"], [class*="sparkle"]) {
+  display: none !important;
+  filter: none !important;
+  animation: none !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) svg.lucide-sparkles {
+  display: none !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .glass-panel::before,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .glass-panel::after {
+  display: none !important;
+  content: none !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(.ss-motion-shimmer, .ss-motion-organic-shimmer) {
+  color: inherit !important;
+  background: none !important;
+  background-image: none !important;
+  background-clip: border-box !important;
+  -webkit-background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+  animation: none !important;
+  filter: none !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .ss-motion-organic-shimmer::after,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .ss-motion-confetti::after,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .ss-motion-skeleton::after {
+  display: none !important;
+  content: none !important;
+  animation: none !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(.ss-motion-tilt, .ss-motion-card-stack, .ss-motion-number, .ss-motion-reveal) {
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+/* Solid navigation: clear separation, one quiet active state, no glass material. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) > .sidebar.glass-panel {
+  background: #101F36 !important;
+  background-image: none !important;
+  border: 1px solid var(--ss-border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .2) !important;
+  isolation: isolate !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) > .main-area > .topbar {
+  background: #101F36 !important;
+  background-color: #101F36 !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--ss-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-item {
+  min-height: 40px !important;
+  color: var(--ss-muted) !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  font-size: 12.5px !important;
+  font-weight: 560 !important;
+  transform: none !important;
+  transition: color .14s ease, background-color .14s ease, border-color .14s ease !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-item:hover {
+  color: var(--ss-text) !important;
+  background: #172B46 !important;
+  border-color: var(--ss-border) !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-item.active,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-item[aria-current="page"] {
+  color: var(--ss-text) !important;
+  background: #1A304E !important;
+  border-color: rgba(169, 154, 251, .24) !important;
+  box-shadow: inset 3px 0 0 var(--ss-purple) !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-item.active svg,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-item[aria-current="page"] svg {
+  color: var(--ss-purple) !important;
+}
+
+/* Content cards are solid, differentiated by spacing and elevation, not shine. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .glass-panel:not(.sidebar), .panel, .stat-card, .focus-panel, .week-panel,
+  .planner-panel, .progress-detail, .session-history, .subject-section,
+  .settings-card, .subject-card, .dashboard-shortcut-card, .profile-card,
+  .profile-completion-card, .bottom-note, .task-modal, .assignment-card,
+  .resource-card, .lab-card, .lesson-card, .course-card, .assessment-card,
+  .achievement-card, .friend-card, .leaderboard-card, .calendar-day,
+  .upcoming-calendar, .academic-period-group, .academic-period-form
+) {
+  color: var(--ss-text) !important;
+  background: var(--ss-surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--ss-border) !important;
+  border-radius: 15px !important;
+  box-shadow: var(--ss-card-shadow) !important;
+  isolation: isolate !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .stat-card, .settings-card, .focus-panel, .week-panel, .planner-panel,
+  .progress-detail, .session-history, .subject-section, .subject-card,
+  .dashboard-shortcut-card, .task-modal
+) {
+  padding: clamp(15px, 1.5vw, 21px);
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .stat-card, .subject-card, .dashboard-shortcut-card, .quick-action-card,
+  .resource-card, .lab-card, .lesson-card, .course-card
+) {
+  transform: none !important;
+  transition: border-color .14s ease, box-shadow .14s ease !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .stat-card, .subject-card, .dashboard-shortcut-card, .quick-action-card,
+  .resource-card, .lab-card, .lesson-card, .course-card
+):hover {
+  transform: none !important;
+  border-color: rgba(169, 154, 251, .34) !important;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .22) !important;
+}
+
+/* Typography and spacing for information-dense learning pages. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .section-heading h2 {
+  font-size: 16px !important;
+  font-weight: 720 !important;
+  letter-spacing: -.2px !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .section-heading p {
+  color: var(--ss-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .stat-label, .stat-caption, .task-copy > span, .task-due, .priority,
+  .profile-copy > span, .profile-student-number, .setting-row span,
+  .danger-row span, .subtle-note, .empty-state p, .bottom-note p,
+  .goal-label, .progress-subject-heading > span:last-child, .session-row span,
+  .field-label, .privacy-hint, .inline-message, .count-chip, .note-pill,
+  .page-footer, .breadcrumb, .workspace-label, .nav-label, .nav-group-label
+) {
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .task-copy > strong, .setting-row strong, .danger-row strong,
+  .session-row strong, .progress-subject-heading strong, .profile-copy strong
+) {
+  color: var(--ss-text) !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .stat-value {
+  color: var(--ss-text) !important;
+  font-size: clamp(25px, 2.2vw, 31px) !important;
+  letter-spacing: -.6px !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .stat-icon,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .note-icon,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .empty-icon,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .session-icon,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .subject-icon {
+  background: #1A304E !important;
+  color: var(--ss-purple) !important;
+  border: 1px solid var(--ss-border) !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .stat-icon.mint,
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .note-icon {
+  color: var(--ss-success) !important;
+}
+
+/* Solid controls. Purple is the main action colour; green is reserved for success. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .primary-button {
+  min-height: 40px !important;
+  color: #15112E !important;
+  background: var(--ss-purple) !important;
+  background-image: none !important;
+  border: 1px solid var(--ss-purple) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--ss-control-shadow) !important;
+  filter: none !important;
+  font-size: 12px !important;
+  font-weight: 720 !important;
+  transform: none !important;
+  transition: background-color .14s ease, border-color .14s ease !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .primary-button:hover:not(:disabled) {
+  color: #15112E !important;
+  background: #B9AEFF !important;
+  border-color: #B9AEFF !important;
+  box-shadow: var(--ss-control-shadow) !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .secondary-button, .icon-button, .subtle-button, .desktop-sidebar-toggle,
+  .desktop-sidebar-reopen, .search-launch-button, .student-notification-trigger
+) {
+  color: var(--ss-text) !important;
+  background: #1A304E !important;
+  background-image: none !important;
+  border: 1px solid var(--ss-border-strong) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--ss-control-shadow) !important;
+  filter: none !important;
+  transform: none !important;
+  transition: color .14s ease, background-color .14s ease, border-color .14s ease !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .secondary-button, .icon-button, .subtle-button, .desktop-sidebar-toggle,
+  .desktop-sidebar-reopen, .search-launch-button, .student-notification-trigger
+):hover:not(:disabled) {
+  color: var(--ss-text) !important;
+  background: #203958 !important;
+  border-color: rgba(169, 154, 251, .38) !important;
+  box-shadow: var(--ss-control-shadow) !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select, textarea, .search-box, .goal-input input
+) {
+  color: var(--ss-text) !important;
+  background: var(--ss-surface-inset) !important;
+  background-image: none !important;
+  border: 1px solid var(--ss-border-strong) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .18) !important;
+  font-size: 13px !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(input, textarea, select)::placeholder {
+  color: #AAB8CC !important;
+  opacity: 1 !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select, textarea
+):focus {
+  border-color: var(--ss-purple) !important;
+  outline: 2px solid rgba(169, 154, 251, .24) !important;
+  outline-offset: 1px !important;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .18) !important;
+}
+
+/* Modal surfaces stay dimmed, but the page behind them is not blurred. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  .modal-backdrop, .student-feedback-backdrop, .access-expiry-backdrop,
+  .mobile-scrim, .profile-setup-overlay, .library-viewer-backdrop
+) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav {
+  background: #101F36 !important;
+  background-image: none !important;
+  border: 1px solid var(--ss-border-strong) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .3) !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav-item {
+  background: transparent !important;
+  color: var(--ss-muted) !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav-item.active {
+  background: #1A304E !important;
+  color: var(--ss-text) !important;
+  box-shadow: inset 0 -2px 0 var(--ss-purple) !important;
+}
+
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(button, a):focus-visible {
+  outline: 2px solid var(--ss-purple) !important;
+  outline-offset: 3px !important;
+}
+
+@media (max-width: 760px) {
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) > .main-area > .page-content {
+    padding-top: 16px !important;
+  }
+
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .welcome-row h1 {
+    font-size: clamp(24px, 6vw, 29px) !important;
+  }
+
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .welcome-subtitle {
+    font-size: 12px !important;
+  }
+
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .stat-label {
+    font-size: 10px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) *,
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) *::before,
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
