@@ -726,6 +726,8 @@
 
   .app-shell-sidebar-collapsed > #student-navigation-drawer > .brand > .desktop-sidebar-toggle {
     position: relative !important;
+    order: 1 !important;
+    inset: auto !important;
     display: grid !important;
     flex: 0 0 42px !important;
     width: 42px !important;
