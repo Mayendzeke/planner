@@ -214,7 +214,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
         } catch {
           // Account creation succeeded; fall back to the ordinary sign-in screen.
         }
-        setNotice("Your account is ready and your 7-day free trial has started. Your Student ID is " + registeredStudentId + ". Save this ID; you can sign in now or later with your password.");
+        setNotice("Your account is ready and your 30-day free trial has started. Your Student ID is " + registeredStudentId + ". Save this ID; you can sign in now or later with your password.");
         setPassword("");
         setMode("signin");
       } else {
@@ -314,7 +314,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
     <div className="sa-or" role="separator"><span>{mode === "enrol" ? "or fill in your details" : "or use your Student ID"}</span></div>
   </div>;
 
-  const brandBlock = <header className="sa-brand"><div className="student-access-brand"><span className="student-access-logo"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></span><div><strong>studyspace<span>.</span></strong><small>YOUR LEARNING COMPANION</small></div></div></header>;
+  const brandBlock = <header className="sa-brand"><div className="student-access-brand"><span className="student-access-logo"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></span><div><strong>Study Space</strong><small>YOUR LEARNING COMPANION</small></div></div></header>;
   const installBlock = <div className="sa-install">
         <button type="button" className="secondary-button" onClick={() => {
           if (installAvailable && onInstall) onInstall();
@@ -365,9 +365,11 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
   return <main className="sa-page" data-mode={mode}>
     <div className="sa-shell">
       {brandBlock}
-      <div className="sa-tabs" role="tablist" aria-label="Sign in or create an account">
-        <button type="button" role="tab" id="sa-tab-in" aria-selected={mode === "signin"} aria-controls="sa-pane-in" className={mode === "signin" ? "on" : ""} onClick={() => chooseMode("signin")}>Sign in</button>
-        <button type="button" role="tab" id="sa-tab-up" aria-selected={mode === "enrol"} aria-controls="sa-pane-up" className={mode === "enrol" ? "on" : ""} disabled={!enrolmentEnabled} onClick={() => chooseMode("enrol")}>{!publicEnrolmentEnabled && inviteEnrolmentEnabled ? "Redeem invitation" : "Create account"}</button>
+      <div className="student-access-actions" aria-label="Choose an account action">
+        <div className="sa-tabs" role="tablist" aria-label="Sign in or create an account">
+          <button type="button" role="tab" id="sa-tab-in" aria-selected={mode === "signin"} aria-pressed={mode === "signin"} aria-controls="sa-pane-in" className={"student-access-action " + (mode === "signin" ? "active on" : "")} onClick={() => chooseMode("signin")}><strong>Sign in</strong><small>Already have a Student ID</small></button>
+          <button type="button" role="tab" id="sa-tab-up" aria-selected={mode === "enrol"} aria-pressed={mode === "enrol"} aria-controls="sa-pane-up" className={"student-access-action " + (mode === "enrol" ? "active on" : "")} disabled={!enrolmentEnabled} onClick={() => chooseMode("enrol")}><strong>Create account</strong><small>New to Study Space</small></button>
+        </div>
       </div>
       {error && <div className="sa-notice" role="alert"><ShieldCheck size={17}/><p>{error}</p></div>}
       {notice && <div className="sa-notice" role="status"><ShieldCheck size={17}/><p>{notice}</p></div>}
@@ -375,7 +377,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
       {!online && <div className="sa-notice" role="alert"><ShieldCheck size={17}/><p>An internet connection is required for first-time enrolment and sign-in.</p></div>}
       <div className="sa-split">
         <section className="sa-pane sa-pane-in" id="sa-pane-in" role="tabpanel" aria-labelledby="sa-in-title">
-          <div className="sa-heading"><h1 id="sa-in-title">Welcome back.</h1><p>Sign in with your Study space Student ID and password.</p></div>
+          <div className="sa-heading"><h1 id="sa-in-title">Welcome back.</h1><p>Sign in with your Study Space Student ID and password.</p><small>A student email address is not required.</small></div>
           {googleBlock("signin")}
           <form className="sa-form" onSubmit={event => void submit(event, "signin")}>
             {showStudentIdField("signin") && <label>Student ID<span className="sa-input"><UserRound size={16}/><input value={signinId} onChange={e=>setSigninId(e.target.value.toUpperCase())} type="text" placeholder="e.g. STU-AB12CD34" autoComplete="username" required minLength={12} maxLength={12} pattern="STU-[A-Z0-9]{8}" title="Use the 12-character Student ID issued by StudySpace."/></span><small>12 characters, starting with STU-</small></label>}
@@ -387,7 +389,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
         <div className="sa-seam" aria-hidden="true"><span>or</span></div>
         <section className="sa-pane sa-pane-up" id="sa-pane-up" role="tabpanel" aria-labelledby="sa-up-title">
           <div className="sa-heading"><p className="sa-kicker">NEW HERE?</p><h1 id="sa-up-title">Join your class.</h1><p>{publicEnrolmentEnabled ? "Create your learner account directly. StudySpace will generate your Student ID after registration." : "Use the Student ID and one-time PIN issued by your administrator, then create your password."}</p></div>
-          {publicEnrolmentEnabled && <div className="sa-notice" role="status"><ShieldCheck size={17}/><p><strong>No invitation or Student ID is needed.</strong><br/>StudySpace will generate a unique Student ID for you after registration. Save it carefully; you will use it with your password whenever you sign in.</p></div>}
+          {publicEnrolmentEnabled && <div className="sa-notice" role="status"><ShieldCheck size={17}/><p><strong>No invitation or Student ID is needed.</strong><br/>No enrolment PIN is needed for public self-registration. StudySpace will generate a unique Student ID for you after registration. Save it carefully; you will use it with your password whenever you sign in.</p></div>}
           {!enrolmentEnabled && <div className="sa-notice" role="status"><ShieldCheck size={17}/><p>New learner enrolment is temporarily unavailable. Existing learners can continue to sign in.</p></div>}
           {!publicEnrolmentEnabled && inviteEnrolmentEnabled && <div className="sa-notice" role="status"><ShieldCheck size={17}/><p><strong>Private invitation only.</strong><br/>Public self-registration is off. Only learners with a valid, single-use Student ID and PIN issued by the StudySpace administrator can create an account.</p></div>}
           <ol className="sa-steps" aria-label="Registration progress">
@@ -445,7 +447,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
               <div className="sa-row"><button className="sa-btn" type="button" onClick={() => { setError(""); setStep(2); }}>Back</button><button className="sa-btn sa-btn-primary" type="submit" disabled={busy || !supabase || !online || !enrolmentEnabled}>{busy ? "Please wait…" : !publicEnrolmentEnabled && inviteEnrolmentEnabled ? "Redeem invitation" : "Create student account"}</button></div>
             </>}
           </form>
-          <div className="sa-notice"><ShieldCheck size={17}/><p><strong>Student ID access — no student email or enrolment PIN required.</strong><br/>StudySpace generates your Student ID after registration. Eligible adult learners receive a 7-day free trial when their account is activated. For learners under 18, the account stays locked and the trial does not begin until guardian verification is approved. When your trial or paid plan ends, your account pauses until you redeem a one-time renewal PIN issued for your Student ID. Your saved work stays linked to your account. Never share your password or renewal PIN.</p></div>
+          <div className="sa-notice"><ShieldCheck size={17}/><p><strong>Student ID access — no student email or enrolment PIN required.</strong><br/>StudySpace generates your Student ID after registration. Eligible adult learners receive a 30-day trial after activation. For learners under 18, the account stays locked and the trial does not begin until guardian verification is approved. When your trial or paid plan ends, your account pauses until you redeem the one-time 8-digit access PIN issued for your Student ID. Your saved work remains linked to your account. Never share your password or access PIN.</p></div>
         </section>
       </div>
       {expiredReason && <div className="sa-modal">
