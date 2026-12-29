@@ -186,18 +186,37 @@ export default function App() {
   const [pageMotionEnabled, setPageMotionEnabled] = useState(true);
   const [isOnline, setIsOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine);
   const currentPageRef = useRef<Page>("Overview");
+  const navigationIntentRef = useRef(0);
   const navigateToPage = useCallback((nextPage: Page) => {
     if (nextPage === "MIΛ" && !isOnline) return;
-    if (nextPage === "MIΛ") preloadMiaChat();
-    const isMiaHandoff = nextPage === "MIΛ" || currentPageRef.current === "MIΛ";
-    currentPageRef.current = nextPage;
-    startTransition(() => {
-      setPage(nextPage);
-      // Keep the shared page reveal for normal tab-to-tab navigation, but do
-      // not clip or animate the full window when entering or leaving MIΛ.
-      setPageMotionEnabled(!isMiaHandoff);
-    });
-    setMobileMenu(false);
+
+    // A route intent invalidates any earlier pending lazy navigation. This
+    // keeps a slower MIΛ chunk from stealing focus after the learner chooses
+    // a different Student tab.
+    const navigationIntent = ++navigationIntentRef.current;
+    const commitNavigation = () => {
+      if (navigationIntent !== navigationIntentRef.current) return;
+      const isMiaHandoff = nextPage === "MIΛ" || currentPageRef.current === "MIΛ";
+      currentPageRef.current = nextPage;
+      startTransition(() => {
+        setPage(nextPage);
+        // Keep the shared page reveal for normal tab-to-tab navigation, but do
+        // not clip or animate the full window when entering or leaving MIΛ.
+        setPageMotionEnabled(!isMiaHandoff);
+      });
+      setMobileMenu(false);
+    };
+
+    if (nextPage === "MIΛ") {
+      // Keep the current Student screen mounted until the companion component
+      // and its CSS are ready. This avoids showing the Suspense fallback as a
+      // brief second-screen flash on fast clicks or touch navigation.
+      setMobileMenu(false);
+      void loadMiaChatModule().then(commitNavigation).catch(commitNavigation);
+      return;
+    }
+
+    commitNavigation();
   }, [isOnline]);
   const mainAreaRef = useRef<HTMLElement | null>(null);
 
