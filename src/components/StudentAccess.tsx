@@ -367,8 +367,8 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
       {brandBlock}
       <div className="student-access-actions" aria-label="Choose an account action">
         <div className="sa-tabs" role="tablist" aria-label="Sign in or create an account">
-          <button type="button" role="tab" id="sa-tab-in" aria-selected={mode === "signin"} aria-pressed={mode === "signin"} aria-controls="sa-pane-in" className={"student-access-action " + (mode === "signin" ? "active on" : "")} onClick={() => chooseMode("signin")}><strong>Sign in</strong><small>Already have a Student ID</small></button>
-          <button type="button" role="tab" id="sa-tab-up" aria-selected={mode === "enrol"} aria-pressed={mode === "enrol"} aria-controls="sa-pane-up" className={"student-access-action " + (mode === "enrol" ? "active on" : "")} disabled={!enrolmentEnabled} onClick={() => chooseMode("enrol")}><strong>Create account</strong><small>New to Study Space</small></button>
+          <button type="button" role="tab" id="sa-tab-in" aria-selected={mode === "signin"} aria-pressed={mode === "signin"} aria-controls="sa-pane-in" className={"student-access-action" + (mode === "signin" ? " active on" : "")} onClick={() => chooseMode("signin")}><strong>Sign in</strong><small>Already have a Student ID</small></button>
+          <button type="button" role="tab" id="sa-tab-up" aria-selected={mode === "enrol"} aria-pressed={mode === "enrol"} aria-controls="sa-pane-up" className={"student-access-action" + (mode === "enrol" ? " active on" : "")} disabled={!enrolmentEnabled} onClick={() => chooseMode("enrol")}><strong>Create account</strong><small>New to Study Space</small></button>
         </div>
       </div>
       {error && <div className="sa-notice" role="alert"><ShieldCheck size={17}/><p>{error}</p></div>}
