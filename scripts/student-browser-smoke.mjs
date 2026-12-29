@@ -659,6 +659,17 @@ async function main() {
       await page.mouse.move(0, 0);
     };
     const expandedShell = await readShellGeometry();
+    const expandedBrandOrder = await sidebar.evaluate(element => {
+      const brand = element.querySelector(".brand");
+      const home = brand?.querySelector(".brand-home-link")?.getBoundingClientRect();
+      const toggle = brand?.querySelector(".desktop-sidebar-toggle")?.getBoundingClientRect();
+      return { homeRight: home?.right ?? null, toggleLeft: toggle?.left ?? null };
+    });
+    assert.ok(
+      expandedBrandOrder.homeRight !== null && expandedBrandOrder.toggleLeft !== null &&
+      expandedBrandOrder.toggleLeft >= expandedBrandOrder.homeRight - 1,
+      "The desktop collapse control must sit to the right of the Study Space logo on every Student tab."
+    );
     await assertHoverTransition(sidebar.getByRole("button", { name: "Collapse left navigation" }), "Student sidebar collapse control");
     assert.ok(expandedShell.main.left >= expandedShell.sidebar.right - 1, "Expanded workspace must start after the sidebar.");
     assert.ok(expandedShell.main.left - expandedShell.sidebar.right < 28, "Expanded sidebar gutter should remain compact.");
@@ -679,6 +690,23 @@ async function main() {
     await delay(350);
     assert.equal(await page.evaluate(() => localStorage.getItem("studyspace-sidebar-collapsed")), "true", "Sidebar collapse preference should persist.");
     const collapsedShell = await readShellGeometry();
+    const collapsedBrandOrder = await sidebar.evaluate(element => {
+      const brand = element.querySelector(".brand");
+      const home = brand?.querySelector(".brand-home-link")?.getBoundingClientRect();
+      const toggle = brand?.querySelector(".desktop-sidebar-toggle")?.getBoundingClientRect();
+      return {
+        homeBottom: home?.bottom ?? null,
+        homeCenterX: home ? home.left + home.width / 2 : null,
+        toggleTop: toggle?.top ?? null,
+        toggleCenterX: toggle ? toggle.left + toggle.width / 2 : null,
+      };
+    });
+    assert.ok(
+      collapsedBrandOrder.homeBottom !== null && collapsedBrandOrder.toggleTop !== null &&
+      collapsedBrandOrder.toggleTop >= collapsedBrandOrder.homeBottom - 1 &&
+      Math.abs(collapsedBrandOrder.homeCenterX - collapsedBrandOrder.toggleCenterX) < 1,
+      "The compact desktop collapse control must sit below and centred under the Study Space logo."
+    );
     assert.ok(collapsedShell.sidebar.width <= 82, "Collapsed sidebar should become a compact icon rail.");
     assert.equal(await page.getByRole("button", { name: "Expand left navigation" }).getAttribute("aria-expanded"), "false", "The compact rail control must expose its collapsed state.");
     const collapsedIcons = await sidebar.locator(".sidebar-nav-slot .nav-item").evaluateAll(elements => elements.map(element => {
@@ -931,11 +959,39 @@ async function main() {
         assert.equal(await page.locator(".mia-history-drawer").isVisible(), true, "Saved conversations must remain visible without their own collapse menu.");
         assert.equal(await page.locator(".mia-navigation-menu").count(), 0, "MIΛ must not render a second navigation toggle.");
         await assertHoverTransition(sidebar.getByRole("button", { name: "Collapse left navigation" }), "MIΛ outer sidebar collapse control");
+        const miaBrandOrder = await sidebar.evaluate(element => {
+          const brand = element.querySelector(".brand");
+          const home = brand?.querySelector(".brand-home-link")?.getBoundingClientRect();
+          const toggle = brand?.querySelector(".desktop-sidebar-toggle")?.getBoundingClientRect();
+          return { homeRight: home?.right ?? null, toggleLeft: toggle?.left ?? null };
+        });
+        assert.ok(
+          miaBrandOrder.homeRight !== null && miaBrandOrder.toggleLeft !== null &&
+          miaBrandOrder.toggleLeft >= miaBrandOrder.homeRight - 1,
+          "The MIΛ outer sidebar collapse control must remain to the right of the Study Space logo."
+        );
         const expandedMiaCanvasWidth = await page.locator(".mia-studio-shell").evaluate(element => element.getBoundingClientRect().width);
         await sidebar.getByRole("button", { name: "Collapse left navigation" }).click();
         await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
         await page.waitForTimeout(450);
         assert.ok((await sidebar.boundingBox())?.width <= 82, "MIΛ must use the same compact system icon rail as every other Student page.");
+        const collapsedMiaBrandOrder = await sidebar.evaluate(element => {
+          const brand = element.querySelector(".brand");
+          const home = brand?.querySelector(".brand-home-link")?.getBoundingClientRect();
+          const toggle = brand?.querySelector(".desktop-sidebar-toggle")?.getBoundingClientRect();
+          return {
+            homeBottom: home?.bottom ?? null,
+            homeCenterX: home ? home.left + home.width / 2 : null,
+            toggleTop: toggle?.top ?? null,
+            toggleCenterX: toggle ? toggle.left + toggle.width / 2 : null,
+          };
+        });
+        assert.ok(
+          collapsedMiaBrandOrder.homeBottom !== null && collapsedMiaBrandOrder.toggleTop !== null &&
+          collapsedMiaBrandOrder.toggleTop >= collapsedMiaBrandOrder.homeBottom - 1 &&
+          Math.abs(collapsedMiaBrandOrder.homeCenterX - collapsedMiaBrandOrder.toggleCenterX) < 1,
+          "The compact MIΛ collapse control must sit below and centred under the Study Space logo."
+        );
         const collapsedMiaCanvasWidth = await page.locator(".mia-studio-shell").evaluate(element => element.getBoundingClientRect().width);
         assert.ok(collapsedMiaCanvasWidth > expandedMiaCanvasWidth + 100, "MIΛ's main canvas must reclaim the width released by the outer navigation rail.");
         await assertHoverTransition(sidebar.locator(".sidebar-nav-slot .nav-item").first(), "MIΛ collapsed system-navigation icon");

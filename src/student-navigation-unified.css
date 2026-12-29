@@ -633,6 +633,7 @@
   }
 
   .app-shell > #student-navigation-drawer > .brand > .desktop-sidebar-toggle {
+    order: 1 !important;
     position: relative !important;
     z-index: 2 !important;
     display: grid !important;
@@ -725,6 +726,8 @@
 
   .app-shell-sidebar-collapsed > #student-navigation-drawer > .brand > .desktop-sidebar-toggle {
     position: relative !important;
+    order: 1 !important;
+    inset: auto !important;
     display: grid !important;
     flex: 0 0 42px !important;
     width: 42px !important;

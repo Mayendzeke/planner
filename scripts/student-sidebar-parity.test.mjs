@@ -23,7 +23,7 @@ test("every Student route uses the same outer navigation component", () => {
 
 test("the desktop brand row places the same collapse control at the right edge on all routes", () => {
   assert.match(finalLayer, /\.app-shell > #student-navigation-drawer > \.brand/);
-  assert.match(finalLayer, /\.app-shell > #student-navigation-drawer > \.brand > \.desktop-sidebar-toggle\s*\{[\s\S]*?margin: 0 0 0 auto !important/);
+  assert.match(finalLayer, /\.app-shell > #student-navigation-drawer > \.brand > \.desktop-sidebar-toggle\s*\{[\s\S]*?order: 1 !important[\s\S]*?margin: 0 0 0 auto !important/);
   assert.match(finalLayer, /\.app-shell > #student-navigation-drawer > \.brand > \.desktop-sidebar-toggle:hover/);
   assert.match(finalLayer, /\.app-shell > #student-navigation-drawer > \.brand > \.desktop-sidebar-toggle:active/);
   assert.doesNotMatch(finalLayer, /\.app-shell:not\(\.app-shell-mia\)/);
@@ -32,7 +32,7 @@ test("the desktop brand row places the same collapse control at the right edge o
 test("the collapsed 76px rail follows the MIΛ logo, control, icon and spacing pattern", () => {
   assert.match(finalLayer, /\.app-shell-sidebar-collapsed > #student-navigation-drawer\s*\{[\s\S]*?width: 76px !important/);
   assert.match(finalLayer, /\.app-shell-sidebar-collapsed > #student-navigation-drawer > \.brand\s*\{[\s\S]*?flex-direction: column !important[\s\S]*?align-items: center !important/);
-  assert.match(finalLayer, /\.app-shell-sidebar-collapsed > #student-navigation-drawer > \.brand > \.desktop-sidebar-toggle\s*\{[\s\S]*?width: 42px !important[\s\S]*?height: 40px !important/);
+  assert.match(finalLayer, /\.app-shell-sidebar-collapsed > #student-navigation-drawer > \.brand > \.desktop-sidebar-toggle\s*\{[\s\S]*?position: relative !important[\s\S]*?order: 1 !important[\s\S]*?inset: auto !important[\s\S]*?width: 42px !important[\s\S]*?height: 40px !important/);
   assert.match(finalLayer, /\.app-shell-sidebar-collapsed > #student-navigation-drawer \.nav-item\s*\{[\s\S]*?width: 46px !important[\s\S]*?height: 46px !important/);
   assert.match(finalLayer, /\.app-shell-sidebar-collapsed > #student-navigation-drawer \.nav-item:hover:not\(:disabled\)/);
   assert.match(finalLayer, /\.app-shell-sidebar-collapsed > #student-navigation-drawer \.nav-item.active/);
