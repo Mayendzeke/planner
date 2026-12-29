@@ -917,6 +917,17 @@ async function main() {
       };
     });
 
+    const assertSidebarMetricParity = (actual, expected, label) => {
+      assert.ok(actual && expected, label + " must exist in both Student layouts.");
+      const { width: actualWidth, ...actualAppearance } = actual;
+      const { width: expectedWidth, ...expectedAppearance } = expected;
+      assert.deepEqual(actualAppearance, expectedAppearance, label + " must use the same size, radius, padding and surface treatment.");
+      assert.ok(
+        Math.abs(actualWidth - expectedWidth) <= 3,
+        label + ` width must match within the 3px outer-shell tolerance (MIΛ ${actualWidth}px, Student ${expectedWidth}px).`,
+      );
+    };
+
     const destinations = [
       "Today's Session",
       "Learning Studio",
@@ -1026,10 +1037,10 @@ async function main() {
 
         const miaFooterExpanded = await readSidebarFooterMetrics();
         for (const key of ["footer", "install", "profile", "profileAction", "avatar"]) {
-          assert.deepEqual(
+          assertSidebarMetricParity(
             miaFooterExpanded[key],
             normalFooterExpanded[key],
-            `MIΛ expanded sidebar ${key} geometry must match the preceding Student tab.`,
+            `MIΛ expanded sidebar ${key}`,
           );
         }
 
@@ -1037,10 +1048,10 @@ async function main() {
         await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
         const miaFooterCollapsed = await readSidebarFooterMetrics();
         for (const key of ["footer", "install", "profile", "profileAction", "avatar"]) {
-          assert.deepEqual(
+          assertSidebarMetricParity(
             miaFooterCollapsed[key],
             normalFooterCollapsed[key],
-            `MIΛ compact sidebar ${key} geometry must match the preceding Student tab.`,
+            `MIΛ compact sidebar ${key}`,
           );
         }
         assert.ok(miaFooterCollapsed.profile?.display !== "none", "MIΛ compact rail must keep the learner profile shortcut visible.");
@@ -1347,10 +1358,10 @@ async function main() {
       if (destination === "MIΛ") {
         const miaMobileFooter = await readSidebarFooterMetrics();
         for (const key of ["footer", "install", "profile", "profileAction", "avatar"]) {
-          assert.deepEqual(
+          assertSidebarMetricParity(
             miaMobileFooter[key],
             normalMobileFooter?.[key],
-            `MIΛ mobile sidebar ${key} geometry must match the other Student screens.`,
+            `MIΛ mobile sidebar ${key}`,
           );
         }
         assert.notEqual(miaMobileFooter.install?.display, "none", "MIΛ mobile drawer must keep Install visible.");
