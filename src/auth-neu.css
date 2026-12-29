@@ -33,6 +33,7 @@
 .sa-pane{display:grid;align-content:start;gap:18px;padding:12px 56px 20px}
 .sa-seam{position:relative;border-radius:2px;background:var(--sa-well);box-shadow:1px 0 0 var(--sa-hi)}
 .sa-seam span{position:absolute;top:50%;left:50%;width:46px;height:46px;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;border:1px solid var(--sa-line);background:var(--sa-panel);color:var(--sa-label);font-size:12px;font-weight:800;box-shadow:6px 6px 13px var(--sa-lo),-4px -4px 10px var(--sa-hi)}
+.student-access-actions{display:block}
 .sa-tabs{display:none}
 .sa-heading h1{margin:0;font-size:clamp(30px,3.2vw,38px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
 .sa-heading p{margin:9px 0 0;color:var(--sa-muted);font-size:14px;line-height:1.55}
