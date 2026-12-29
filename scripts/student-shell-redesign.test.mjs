@@ -124,7 +124,8 @@ test("MIΛ fills the viewport with a permanent companion rail and one system men
   assert.match(viewport, /Desktop placement belongs to the Student app grid/);
   assert.match(viewport, /\.app-shell-mia > \.main-area\.main-area-mia\{[\s\S]*?position:relative!important[\s\S]*?grid-column:2!important/);
   assert.match(viewport, /\.app-shell-mia\.app-shell-sidebar-collapsed>\.main-area\.main-area-mia\{\s*left:auto!important/);
-  assert.match(viewport, /transition:left 420ms/);
+  assert.doesNotMatch(viewport, /transition:left 420ms/, "MIΛ must not animate the entire workspace across the viewport.");
+  assert.match(viewport, /\.app-shell-mia,[\\s\\S]*?transition: none !important/);
   assert.doesNotMatch(app, /<header className="topbar"/);
   assert.match(viewport, /display:none!important/);
 });
