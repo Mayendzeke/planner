@@ -1,5 +1,4 @@
 import "../auth-experience.css";
-import "../auth-neu.css";
 import { useEffect, useState } from "react";
 import { LockKeyhole, ShieldCheck, UserRound, MessageCircle, X, Users, Download, Eye, EyeOff } from "lucide-react";
 import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "../lib/supabase";
@@ -306,6 +305,16 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
     setMode(next); setError(""); setNotice("");
   }
 
+  function handleAccessTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, current: "signin" | "enrol") {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? "signin"
+      : event.key === "End" ? (enrolmentEnabled ? "enrol" : "signin")
+      : current === "signin" ? (enrolmentEnabled ? "enrol" : "signin") : "signin";
+    chooseMode(next);
+    document.getElementById(next === "signin" ? "sa-tab-in" : "sa-tab-up")?.focus();
+  }
+
   const showStudentIdField = (mode: "signin" | "enrol") => mode === "signin" || (mode === "enrol" && !publicEnrolmentEnabled);
 
   const googleBlock = (mode: "signin" | "enrol") => googleOAuthEnabled && (mode === "signin" || mode === "enrol") && <div className="sa-google">
@@ -367,8 +376,8 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
       {brandBlock}
       <div className="student-access-actions" aria-label="Choose an account action">
         <div className="sa-tabs" role="tablist" aria-label="Sign in or create an account">
-          <button type="button" role="tab" id="sa-tab-in" aria-selected={mode === "signin"} aria-pressed={mode === "signin"} aria-controls="sa-pane-in" className={"student-access-action" + (mode === "signin" ? " active on" : "")} onClick={() => chooseMode("signin")}><strong>Sign in</strong><small>Already have a Student ID</small></button>
-          <button type="button" role="tab" id="sa-tab-up" aria-selected={mode === "enrol"} aria-pressed={mode === "enrol"} aria-controls="sa-pane-up" className={"student-access-action" + (mode === "enrol" ? " active on" : "")} disabled={!enrolmentEnabled} onClick={() => chooseMode("enrol")}><strong>Create account</strong><small>New to Study Space</small></button>
+          <button type="button" role="tab" id="sa-tab-in" aria-selected={mode === "signin"} aria-pressed={mode === "signin"} aria-controls="sa-pane-in" tabIndex={mode === "signin" ? 0 : -1} className={"student-access-action" + (mode === "signin" ? " active on" : "")} onClick={() => chooseMode("signin")} onKeyDown={event => handleAccessTabKeyDown(event, "signin")}><strong>Sign in</strong><small>Already have a Student ID</small></button>
+          <button type="button" role="tab" id="sa-tab-up" aria-selected={mode === "enrol"} aria-pressed={mode === "enrol"} aria-controls="sa-pane-up" tabIndex={mode === "enrol" ? 0 : -1} className={"student-access-action" + (mode === "enrol" ? " active on" : "")} disabled={!enrolmentEnabled} onClick={() => chooseMode("enrol")} onKeyDown={event => handleAccessTabKeyDown(event, "enrol")}><strong>Create account</strong><small>New to Study Space</small></button>
         </div>
       </div>
       {error && <div className="sa-notice" role="alert"><ShieldCheck size={17}/><p>{error}</p></div>}
@@ -376,7 +385,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
       {!supabase && <div className="sa-notice" role="alert"><ShieldCheck size={17}/><p>Student access is not connected to the Studyspace server. Account creation and sign-in are unavailable until the administrator completes the connection.</p></div>}
       {!online && <div className="sa-notice" role="alert"><ShieldCheck size={17}/><p>An internet connection is required for first-time enrolment and sign-in.</p></div>}
       <div className="sa-split">
-        <section className="sa-pane sa-pane-in" id="sa-pane-in" role="tabpanel" aria-labelledby="sa-in-title">
+        <section className="sa-pane sa-pane-in" id="sa-pane-in" role="tabpanel" aria-labelledby="sa-in-title" tabIndex={-1}>
           <div className="sa-heading"><h1 id="sa-in-title">Welcome back.</h1><p>Sign in with your Study Space Student ID and password.</p><small>A student email address is not required.</small></div>
           {googleBlock("signin")}
           <form className="sa-form" onSubmit={event => void submit(event, "signin")}>
@@ -387,7 +396,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
           <p className="sa-help">Forgot your Student ID or password? <a href={"https://wa.me/" + supportNumber} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a></p>
         </section>
         <div className="sa-seam" aria-hidden="true"><span>or</span></div>
-        <section className="sa-pane sa-pane-up" id="sa-pane-up" role="tabpanel" aria-labelledby="sa-up-title">
+        <section className="sa-pane sa-pane-up" id="sa-pane-up" role="tabpanel" aria-labelledby="sa-up-title" tabIndex={-1}>
           <div className="sa-heading"><p className="sa-kicker">NEW HERE?</p><h1 id="sa-up-title">Join your class.</h1><p>{publicEnrolmentEnabled ? "Create your learner account directly. StudySpace will generate your Student ID after registration." : "Use the Student ID and one-time PIN issued by your administrator, then create your password."}</p></div>
           {publicEnrolmentEnabled && <div className="sa-notice" role="status"><ShieldCheck size={17}/><p><strong>No invitation or Student ID is needed.</strong><br/>No enrolment PIN is needed for public self-registration. StudySpace will generate a unique Student ID for you after registration. Save it carefully; you will use it with your password whenever you sign in.</p></div>}
           {!enrolmentEnabled && <div className="sa-notice" role="status"><ShieldCheck size={17}/><p>New learner enrolment is temporarily unavailable. Existing learners can continue to sign in.</p></div>}
