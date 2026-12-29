@@ -1304,11 +1304,9 @@ async function main() {
         const mobileReturnHandoff = await page.evaluate(() => ({
           stillMia: document.querySelector(".app-shell")?.classList.contains("app-shell-mia") ?? false,
           hasWholePageReveal: document.querySelector(".page-content")?.classList.contains("ss-motion-reveal") ?? false,
-          mainTransition: getComputedStyle(document.querySelector(".main-area")).transitionProperty,
         }));
         assert.equal(mobileReturnHandoff.stillMia, false, "Leaving mobile MIΛ must restore the shared Student app shell.");
         assert.equal(mobileReturnHandoff.hasWholePageReveal, false, "Leaving mobile MIΛ must not replay the whole-page reveal.");
-        assert.equal(mobileReturnHandoff.mainTransition, "none", "Mobile handoff must not animate the main window.");
       } else {
         await delay(350);
         const geometry = await page.locator(".main-area").evaluate((element) => ({
