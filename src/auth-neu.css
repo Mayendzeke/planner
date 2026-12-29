@@ -143,6 +143,6 @@
   .sa-install{justify-items:start}
   .sa-card{padding:22px 18px;border-radius:24px}
 }
-@media (max-width:380px){.sa-page .dob-select-grid{grid-template-columns:1fr 1fr}.sa-row{grid-template-columns:1fr}.sa-page .sa-tabs .student-access-action{min-height:52px!important;padding:7px 6px!important}.sa-page .sa-tabs .student-access-action strong{font-size:11px!important}.sa-page .sa-tabs .student-access-action small{font-size:9px!important}}
+@media (max-width:380px){.sa-page .dob-select-grid{grid-template-columns:1fr 1fr}.sa-row{grid-template-columns:1fr}.sa-page .sa-tabs .student-access-action{min-height:52px!important;padding:7px 6px!important}.sa-page .sa-tabs .student-access-action strong{font-size:11px!important}.sa-page .sa-tabs .student-access-action small{font-size:9px!important}.sa-page .sa-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;min-width:0}.sa-page .sa-steps li{display:grid;grid-template-rows:28px auto;justify-items:center;align-content:start;gap:5px;min-width:0;text-align:center;font-size:10px;line-height:1.2}.sa-page .sa-steps li+li::before{display:none}.sa-page .sa-steps li span{width:28px;height:28px}}
 @media (prefers-reduced-motion:reduce){.sa-btn,.sa-btn:hover,.sa-btn:active{transition:none;transform:none}}
 @media (forced-colors:active){.sa-input,.sa-btn,.sa-sex label,.sa-notice{border:2px solid CanvasText}}
