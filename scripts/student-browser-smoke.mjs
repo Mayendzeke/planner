@@ -299,11 +299,6 @@ async function main() {
         overflowing,
       };
     });
-    await entryPage.screenshot({
-      path: "artifacts/mia-responsive/student-access-registration-mobile-320-debug.png",
-      fullPage: true,
-      animations: "disabled",
-    });
     assert.equal(mobileTabs.buttons.length, 2);
     assert.ok(mobileTabs.buttons.every((button) => button.visible && button.width >= 100 && button.height >= 48),
       "Phone tabs must remain usable touch targets: " + JSON.stringify(mobileTabs));
@@ -312,7 +307,6 @@ async function main() {
         && mobileTabs.buttons[1].x >= mobileTabs.buttons[0].x + mobileTabs.buttons[0].width - 1,
       "Sign in and Create account tabs must sit side by side on phones: " + JSON.stringify(mobileTabs),
     );
-    console.log("STUDENT_ACCESS_320_LAYOUT", JSON.stringify(mobileTabs));
     assert.ok(mobileTabs.documentWidth <= mobileTabs.viewportWidth,
       "The redesigned access screen must not overflow horizontally at 320px: " + JSON.stringify(mobileTabs));
     await entryPage.screenshot({
