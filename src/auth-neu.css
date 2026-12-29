@@ -30,11 +30,11 @@
 
 /* layout: two halves on desktop, one card on phones */
 .sa-split{display:grid;grid-template-columns:minmax(0,1fr) 2px minmax(0,1fr);align-items:stretch;margin-top:4px}
-.sa-pane{display:grid;align-content:start;gap:18px;padding:12px 56px 20px}
+.sa-pane{display:grid;align-content:start;gap:18px;min-width:0;padding:30px clamp(22px,2.5vw,38px);border:1px solid rgba(95,113,145,.38);border-radius:24px;background:linear-gradient(145deg,#14213a,#101b30);box-shadow:12px 12px 25px var(--sa-lo),-6px -6px 18px var(--sa-hi),inset 1px 1px 0 rgba(255,255,255,.055)}
 .sa-seam{position:relative;border-radius:2px;background:var(--sa-well);box-shadow:1px 0 0 var(--sa-hi)}
 .sa-seam span{position:absolute;top:50%;left:50%;width:46px;height:46px;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;border:1px solid var(--sa-line);background:var(--sa-panel);color:var(--sa-label);font-size:12px;font-weight:800;box-shadow:6px 6px 13px var(--sa-lo),-4px -4px 10px var(--sa-hi)}
 .sa-page .student-access-actions{display:block!important;margin:0!important}
-.sa-tabs{display:none}
+.sa-page .sa-tabs{display:none}
 .sa-heading h1{margin:0;font-size:clamp(30px,3.2vw,38px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
 .sa-heading p{margin:9px 0 0;color:var(--sa-muted);font-size:14px;line-height:1.55}
 .sa-heading .sa-kicker{margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--sa-muted)}
@@ -124,22 +124,25 @@
 .sa-page .student-access-install-help p{margin:6px 0 0}
 
 /* phones and narrow windows: tabs plus a single raised card */
-@media (max-width:899px){
+@media (max-width:959px){
   .sa-shell{padding:18px 16px 18px;gap:16px}
-  .sa-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:18px;background:var(--sa-well);box-shadow:var(--sa-inset)}
-  .sa-tabs button{min-height:46px;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--sa-label);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-  .sa-tabs button.on{border-color:var(--sa-line);background:var(--sa-panel);color:var(--sa-text);box-shadow:var(--sa-raise-sm)}
-  .sa-tabs button:disabled{opacity:.5;cursor:not-allowed}
+  .sa-page .sa-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:5px;border:1px solid rgba(95,113,145,.42);border-radius:17px;background:var(--sa-well);box-shadow:var(--sa-inset)}
+  .sa-page .sa-tabs .student-access-action{display:grid!important;grid-template-rows:auto auto;justify-items:center;align-content:center;gap:3px!important;width:100%!important;min-width:0!important;min-height:54px!important;padding:8px 10px!important;border:1px solid var(--sa-line)!important;border-radius:13px!important;background:var(--sa-panel)!important;color:var(--sa-label)!important;text-align:center!important;box-shadow:var(--sa-raise-sm)!important;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+  .sa-page .sa-tabs .student-access-action.active{border-color:rgba(211,204,255,.76)!important;background:linear-gradient(145deg,#927DF5 0%,#765EDB 52%,#5D45C8 100%)!important;color:#fff!important;box-shadow:0 8px 18px rgba(93,69,200,.28),inset 1px 1px 0 rgba(255,255,255,.34)!important}
+  .sa-page .sa-tabs .student-access-action strong{display:block!important;color:inherit!important;font-size:12px!important;line-height:1.2;font-weight:800!important}
+  .sa-page .sa-tabs .student-access-action small{display:block!important;color:var(--sa-muted)!important;font-size:10px!important;line-height:1.25;font-weight:600!important;white-space:normal;overflow-wrap:anywhere}
+  .sa-page .sa-tabs .student-access-action.active small{color:rgba(255,255,255,.9)!important}
+  .sa-page .sa-tabs .student-access-action:disabled{opacity:.5!important;cursor:not-allowed!important;transform:none!important}
   .sa-split{display:block}
   .sa-seam{display:none}
   .sa-page[data-mode="signin"] .sa-pane-up,.sa-page[data-mode="enrol"] .sa-pane-in{display:none}
-  .sa-pane{padding:22px 18px;border-radius:26px;background:var(--sa-panel);box-shadow:14px 14px 30px var(--sa-lo),-10px -10px 26px var(--sa-hi)}
+  .sa-pane{padding:22px 18px;border-radius:24px;border:1px solid rgba(95,113,145,.38);background:linear-gradient(145deg,#14213a,#101b30);box-shadow:12px 12px 25px var(--sa-lo),-6px -6px 18px var(--sa-hi),inset 1px 1px 0 rgba(255,255,255,.055)}
   .sa-heading h1{font-size:28px}
   .sa-pane-up .sa-heading .sa-kicker{display:none}
   .sa-foot{padding:0 4px;flex-wrap:wrap}
   .sa-install{justify-items:start}
   .sa-card{padding:22px 18px;border-radius:24px}
 }
-@media (max-width:380px){.sa-page .dob-select-grid{grid-template-columns:1fr 1fr}.sa-row{grid-template-columns:1fr}}
+@media (max-width:380px){.sa-page .dob-select-grid{grid-template-columns:1fr 1fr}.sa-row{grid-template-columns:1fr}.sa-page .sa-tabs .student-access-action{min-height:52px!important;padding:7px 6px!important}.sa-page .sa-tabs .student-access-action strong{font-size:11px!important}.sa-page .sa-tabs .student-access-action small{font-size:9px!important}}
 @media (prefers-reduced-motion:reduce){.sa-btn,.sa-btn:hover,.sa-btn:active{transition:none;transform:none}}
 @media (forced-colors:active){.sa-input,.sa-btn,.sa-sex label,.sa-notice{border:2px solid CanvasText}}
