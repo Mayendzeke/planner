@@ -5,14 +5,16 @@ import { readFileSync } from "node:fs";
 const source = readFileSync("src/depth-experience.css", "utf8");
 const entry = readFileSync("src/main.tsx", "utf8");
 
-test("Student loads entry refinements after the depth, responsive and MIΛ visual layers", () => {
+test("Student loads entry refinements before the final shared family theme", () => {
   const imports = [...entry.matchAll(/import ["']\.\/([^"']+\.css)["'];?/g)].map(match => match[1]);
-  assert.equal(imports.at(-7), "depth-experience.css");
-  assert.equal(imports.at(-6), "responsive-shell-audit.css");
-  assert.equal(imports.at(-5), "components/MiaExperienceRefresh.css");
-  assert.equal(imports.at(-4), "splash-experience.css");
-  assert.equal(imports.at(-3), "student-entry-finish.css");
-  assert.equal(imports.at(-2), "student-navigation-unified.css");
+  assert.equal(imports.at(-8), "depth-experience.css");
+  assert.equal(imports.at(-7), "responsive-shell-audit.css");
+  assert.equal(imports.at(-6), "components/MiaExperienceRefresh.css");
+  assert.equal(imports.at(-5), "splash-experience.css");
+  assert.equal(imports.at(-4), "student-entry-finish.css");
+  assert.equal(imports.at(-3), "student-navigation-unified.css");
+  assert.equal(imports.at(-2), "auth-neu.css");
+  assert.equal(imports.at(-1), "studyspace-family-theme.css");
   assert.match(source, /--ss-depth-card:/);
   assert.match(source, /--ss-depth-control:/);
   assert.match(source, /--ss-depth-inset:/);
