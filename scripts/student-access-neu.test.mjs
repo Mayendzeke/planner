@@ -19,6 +19,7 @@ test("redesigned styles load after shared styles and retain raised desktop panel
     "the access stylesheet must follow global Student styles");
   assert.match(css, /\.sa-pane\{[^}]*border:1px solid[^}]*box-shadow:/,
     "desktop sign-in and enrolment panels must be visibly raised");
+  assert.match(css, /\.sa-page \.sa-steps\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/, "the three registration steps compact on narrow phones");
   assert.match(css, /\.sa-page \.sa-tabs \.student-access-action\.active/,
     "mobile selected state must override inherited legacy button styling");
 });
