@@ -25,7 +25,7 @@
   overflow:hidden!important;
   padding:0 18px 0 0!important;
   background:#08182D!important;
-  transition:left 420ms cubic-bezier(.22,.78,.22,1)!important;
+  transition:none!important;
 }
 .app-shell-mia>.main-area.main-area-mia>.page-content{
   display:flex!important;
@@ -1712,4 +1712,15 @@
 }
 @media(max-width:760px){
   .app-shell-mia .mia-study-panel{display:none!important}
+}
+
+/* Seamless Student ⇄ MIΛ handoff.
+   The outer app shell changes layout mode in one committed frame; it should
+   never animate the whole workspace across the viewport. Keep transitions
+   scoped to MIΛ's own controls, history drawer, composer and message actions. */
+.app-shell-mia,
+.app-shell-mia > .main-area.main-area-mia,
+.app-shell-mia > .main-area.main-area-mia > .page-content,
+.app-shell-mia > .main-area.main-area-mia > .page-content > .mia-studio-shell {
+  transition: none !important;
 }
