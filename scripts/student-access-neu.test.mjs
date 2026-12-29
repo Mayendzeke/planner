@@ -4,13 +4,30 @@ import test from "node:test";
 
 const tsx = readFileSync(new URL("../src/components/StudentAccess.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("../src/auth-neu.css", import.meta.url), "utf8");
+const main = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
 
 test("sign in and create account are both on screen, with tabs for phones", () => {
   assert.match(tsx, /className="sa-pane sa-pane-in"/);
   assert.match(tsx, /className="sa-pane sa-pane-up"/);
   assert.match(tsx, /role="tablist"/);
   assert.match(css, /grid-template-columns:minmax\(0,1fr\) 2px minmax\(0,1fr\)/, "desktop is split into two equal halves");
-  assert.match(css, /@media \(max-width:899px\)[\s\S]*\.sa-page\[data-mode="signin"\] \.sa-pane-up/, "phones show one pane at a time");
+  assert.match(css, /@media \(max-width:959px\)[\s\S]*\.sa-page\[data-mode="signin"\] \.sa-pane-up/, "tablets and phones show one pane at a time");
+});
+
+test("redesigned styles load after shared styles and retain raised desktop panels", () => {
+  assert.ok(main.indexOf('import "./auth-neu.css"') > main.indexOf('import "./student-navigation-unified.css"'),
+    "the access stylesheet must follow global Student styles");
+  assert.match(css, /\.sa-pane\{[^}]*border:1px solid[^}]*box-shadow:/,
+    "desktop sign-in and enrolment panels must be visibly raised");
+  assert.match(css, /\.sa-page \.sa-tabs \.student-access-action\.active/,
+    "mobile selected state must override inherited legacy button styling");
+});
+
+test("access tabs support keyboard navigation and a mobile single-panel mode", () => {
+  assert.match(tsx, /function handleAccessTabKeyDown/);
+  assert.match(tsx, /ArrowLeft.*ArrowRight.*Home.*End/);
+  assert.match(tsx, /tabIndex=\{mode === "signin" \? 0 : -1\}/);
+  assert.match(tsx, /tabIndex=\{mode === "enrol" \? 0 : -1\}/);
 });
 
 test("each form keeps its own Student ID and password and submits in its own mode", () => {
