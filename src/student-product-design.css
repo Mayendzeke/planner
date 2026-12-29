@@ -4,17 +4,17 @@
    decorative motion layers without touching authentication, splash or MIΛ. */
 
 :root[data-theme="dark"] {
-  --ss-page: #0A1931;
-  --ss-surface: #12243D;
-  --ss-surface-raised: #172B46;
-  --ss-surface-inset: #0C1C32;
-  --ss-border: rgba(217, 217, 217, .16);
-  --ss-border-strong: rgba(217, 217, 217, .25);
-  --ss-text: #F3F6FC;
-  --ss-muted: #B8C4D7;
-  --ss-subtle: #96A7BF;
-  --ss-purple: #A99AFB;
-  --ss-purple-strong: #927DF5;
+  --ss-page: #0D1628;
+  --ss-surface: #111C31;
+  --ss-surface-raised: #14213A;
+  --ss-surface-inset: #0C1527;
+  --ss-border: rgba(95, 113, 145, .38);
+  --ss-border-strong: rgba(95, 113, 145, .72);
+  --ss-text: #EDF3FF;
+  --ss-muted: #A9B8D3;
+  --ss-subtle: #94A5C4;
+  --ss-purple: #B3A6FF;
+  --ss-purple-strong: #8F7BF0;
   --ss-platinum: #D9D9D9;
   --ss-success: #70D7B6;
   --ss-danger: #FF9CA8;
@@ -101,6 +101,21 @@
   line-height: 1.6 !important;
 }
 
+/* Account-entry typography scale: small supporting copy remains comfortably readable. */
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(small, figcaption, .helper-text, .form-hint, .subtle-note) {
+  color: var(--ss-muted) !important;
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(label, legend, .field-label, .setting-row > div:first-child, .danger-row > div) {
+  color: var(--ss-muted);
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(input, select, textarea, button) {
+  font-family: "DM Sans", system-ui, sans-serif !important;
+}
+
 :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .eyebrow {
   gap: 6px !important;
   color: var(--ss-purple) !important;
@@ -162,7 +177,7 @@
 
 /* Solid navigation: clear separation, one quiet active state, no glass material. */
 :root[data-theme="dark"] .app-shell:not(.app-shell-mia) > .sidebar.glass-panel {
-  background: #101F36 !important;
+  background: #111C31 !important;
   background-image: none !important;
   border: 1px solid var(--ss-border) !important;
   border-radius: 20px !important;
@@ -196,14 +211,14 @@
 
 :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-item:hover {
   color: var(--ss-text) !important;
-  background: #172B46 !important;
+  background: #14213A !important;
   border-color: var(--ss-border) !important;
 }
 
 :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-item.active,
 :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .nav-item[aria-current="page"] {
   color: var(--ss-text) !important;
-  background: #1A304E !important;
+  background: #1A2A47 !important;
   border-color: rgba(169, 154, 251, .24) !important;
   box-shadow: inset 3px 0 0 var(--ss-purple) !important;
 }
@@ -316,7 +331,7 @@
 /* Solid controls. Purple is the main action colour; green is reserved for success. */
 :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .primary-button {
   min-height: 40px !important;
-  color: #15112E !important;
+  color: #15103A !important;
   background: var(--ss-purple) !important;
   background-image: none !important;
   border: 1px solid var(--ss-purple) !important;
@@ -331,7 +346,7 @@
 
 :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .primary-button:hover:not(:disabled) {
   color: #15112E !important;
-  background: #B9AEFF !important;
+  background: #C6BCFF !important;
   border-color: #B9AEFF !important;
   box-shadow: var(--ss-control-shadow) !important;
   filter: none !important;
@@ -358,7 +373,7 @@
   .desktop-sidebar-reopen, .search-launch-button, .student-notification-trigger
 ):hover:not(:disabled) {
   color: var(--ss-text) !important;
-  background: #203958 !important;
+  background: #20324E !important;
   border-color: rgba(169, 154, 251, .38) !important;
   box-shadow: var(--ss-control-shadow) !important;
   filter: none !important;
