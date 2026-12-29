@@ -1123,9 +1123,47 @@
     display: none !important;
   }
 
-  /* Match the standard Student compact rail: Install remains visible as
-     an icon tile; the Profile card is available when the rail is expanded. */
+  /* Match the standard Student compact rail exactly: keep the learner's
+     profile shortcut alongside Install rather than hiding it on the MIΛ route. */
   .app-shell-mia.app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .profile-card.profile-card-with-id {
-    display: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    min-height: 48px !important;
+    margin: 0 auto !important;
+    padding: 4px !important;
+    border: 0 !important;
+    border-radius: 15px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .app-shell-mia.app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-main {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .app-shell-mia.app-shell-sidebar-collapsed > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-card-main .avatar {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
   }
 }
