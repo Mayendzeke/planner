@@ -175,49 +175,143 @@ async function main() {
       animations: "disabled",
     });
 
-    await entryPage.locator(".student-access-card").waitFor({ state: "visible", timeout: 20_000 });
+    await entryPage.locator(".sa-page:not(.sa-page-single)").waitFor({ state: "visible", timeout: 20_000 });
     assert.ok(Date.now() - quoteFullyVisibleAt >= 8_000,
-      "Students must have at least eight seconds to read the fully displayed daily quote before the splash hands off.");
-    const measureEntryActions = async () => entryPage.locator(".student-access-actions").evaluate((root) => {
-      const buttons = [...root.querySelectorAll(".student-access-action")].map((button) => {
+      "Students must have at least eight seconds to read the fully displayed daily quote before the access screen appears.");
+
+    const measureDesktopAccess = async () => entryPage.locator(".sa-split").evaluate((root) => {
+      const box = (selector) => {
+        const element = root.querySelector(selector);
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+          x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+          visible: rect.width > 0 && rect.height > 0 && style.display !== "none",
+          background: style.backgroundImage + " " + style.backgroundColor,
+          shadow: style.boxShadow,
+        };
+      };
+      const accessTabs = document.querySelector(".sa-tabs");
+      return {
+        display: getComputedStyle(root).display,
+        signIn: box(".sa-pane-in"),
+        enrol: box(".sa-pane-up"),
+        seam: box(".sa-seam"),
+        tabsDisplay: accessTabs ? getComputedStyle(accessTabs).display : "missing",
+        documentWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+      };
+    });
+
+    const desktopAccess = await measureDesktopAccess();
+    assert.equal(desktopAccess.display, "grid", "Desktop access must use the split-panel layout.");
+    assert.ok(desktopAccess.signIn?.visible && desktopAccess.enrol?.visible,
+      "Desktop must show both Sign in and Create account panels: " + JSON.stringify(desktopAccess));
+    assert.ok(
+      Math.abs(desktopAccess.signIn.y - desktopAccess.enrol.y) <= 1
+        && desktopAccess.enrol.x >= desktopAccess.signIn.x + desktopAccess.signIn.width,
+      "Sign in and Create account panels must sit side by side: " + JSON.stringify(desktopAccess),
+    );
+    assert.ok(desktopAccess.signIn.width >= 420 && desktopAccess.enrol.width >= 420,
+      "Both desktop panels must have enough room for their fields: " + JSON.stringify(desktopAccess));
+    assert.equal(desktopAccess.tabsDisplay, "none", "Desktop uses both panels rather than the phone tab bar.");
+    assert.ok(desktopAccess.signIn.shadow !== "none" && desktopAccess.enrol.shadow !== "none",
+      "Both desktop panels must retain their raised neumorphic surfaces.");
+    assert.ok(desktopAccess.documentWidth <= desktopAccess.viewportWidth,
+      "Desktop access must not overflow horizontally.");
+    await entryPage.screenshot({
+      path: "artifacts/mia-responsive/student-access-desktop.png",
+      fullPage: true,
+      animations: "disabled",
+    });
+
+    // Keep two credential contexts independent, as both forms are visible on desktop.
+    await entryPage.locator('#sa-pane-in input[autocomplete="username"]').fill("STU-AB12CD34");
+    await entryPage.locator('#sa-pane-in input[autocomplete="current-password"]').fill("signin-secret-only");
+    await entryPage.locator('#sa-pane-up input[autocomplete="name"]').fill("QA Registration Learner");
+
+    // Tablet and phone layouts collapse to one raised card with accessible tabs.
+    await entryPage.setViewportSize({ width: 820, height: 1180 });
+    await entryPage.locator(".sa-tabs").waitFor({ state: "visible" });
+    const tabletAccess = await entryPage.evaluate(() => {
+      const tabs = document.querySelector(".sa-tabs");
+      const signIn = document.querySelector(".sa-pane-in");
+      const enrol = document.querySelector(".sa-pane-up");
+      const visible = (element) => {
+        const rect = element.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && getComputedStyle(element).display !== "none";
+      };
+      return {
+        tabDisplay: tabs ? getComputedStyle(tabs).display : "missing",
+        tabCount: tabs?.querySelectorAll('[role="tab"]').length ?? 0,
+        signInVisible: visible(signIn),
+        enrolVisible: visible(enrol),
+        documentWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+      };
+    });
+    assert.equal(tabletAccess.tabDisplay, "grid", "Tablet access must expose the tab switcher.");
+    assert.equal(tabletAccess.tabCount, 2, "Both access tabs must be present.");
+    assert.ok(tabletAccess.signInVisible && !tabletAccess.enrolVisible,
+      "The tablet must show only the selected Sign in card: " + JSON.stringify(tabletAccess));
+    assert.ok(tabletAccess.documentWidth <= tabletAccess.viewportWidth,
+      "Tablet access must not overflow horizontally.");
+    await entryPage.screenshot({
+      path: "artifacts/mia-responsive/student-access-tablet.png",
+      fullPage: true,
+      animations: "disabled",
+    });
+
+    await entryPage.locator("#sa-tab-up").click();
+    await entryPage.waitForFunction(() => document.querySelector(".sa-page")?.getAttribute("data-mode") === "enrol");
+    assert.equal(await entryPage.locator("#sa-tab-up").getAttribute("aria-selected"), "true");
+    assert.equal(await entryPage.locator("#sa-tab-in").getAttribute("aria-selected"), "false");
+    assert.equal(await entryPage.locator(".sa-pane-up").isVisible(), true);
+    assert.equal(await entryPage.locator(".sa-pane-in").isVisible(), false);
+    assert.equal(await entryPage.locator('#sa-pane-up input[autocomplete="name"]').inputValue(), "QA Registration Learner",
+      "Registration data must remain in its own form while switching tabs.");
+
+    // Verify phone-sized controls fit without horizontal scrolling.
+    await entryPage.setViewportSize({ width: 320, height: 740 });
+    const mobileTabs = await entryPage.locator(".sa-tabs").evaluate((root) => {
+      const buttons = [...root.querySelectorAll('[role="tab"]')].map((button) => {
         const rect = button.getBoundingClientRect();
-        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, visible: getComputedStyle(button).display !== "none" };
       });
       return {
         display: getComputedStyle(root).display,
-        columns: getComputedStyle(root).gridTemplateColumns,
         buttons,
         documentWidth: document.documentElement.scrollWidth,
         viewportWidth: window.innerWidth,
       };
     });
-    const desktopEntry = await measureEntryActions();
-    assert.equal(desktopEntry.display, "grid", "The account actions should use a real grid.");
-    assert.equal(desktopEntry.buttons.length, 2, "Both account actions should be present.");
+    assert.equal(mobileTabs.buttons.length, 2);
+    assert.ok(mobileTabs.buttons.every((button) => button.visible && button.width >= 100 && button.height >= 48),
+      "Phone tabs must remain usable touch targets: " + JSON.stringify(mobileTabs));
     assert.ok(
-      Math.abs(desktopEntry.buttons[0].y - desktopEntry.buttons[1].y) <= 1
-        && desktopEntry.buttons[1].x >= desktopEntry.buttons[0].x + desktopEntry.buttons[0].width - 1,
-      "Sign In and Create Account must sit side by side on desktop: " + JSON.stringify(desktopEntry),
+      Math.abs(mobileTabs.buttons[0].y - mobileTabs.buttons[1].y) <= 1
+        && mobileTabs.buttons[1].x >= mobileTabs.buttons[0].x + mobileTabs.buttons[0].width - 1,
+      "Sign in and Create account tabs must sit side by side on phones: " + JSON.stringify(mobileTabs),
     );
-    assert.ok(desktopEntry.buttons.every((button) => button.width > 120 && button.height >= 64));
+    assert.ok(mobileTabs.documentWidth <= mobileTabs.viewportWidth,
+      "The redesigned access screen must not overflow horizontally at 320px.");
     await entryPage.screenshot({
-      path: "artifacts/mia-responsive/student-entry-desktop.png",
-      fullPage: false,
+      path: "artifacts/mia-responsive/student-access-registration-mobile-320.png",
+      fullPage: true,
       animations: "disabled",
     });
 
-    await entryPage.setViewportSize({ width: 320, height: 740 });
-    const mobileEntry = await measureEntryActions();
-    assert.equal(mobileEntry.buttons.length, 2);
-    assert.ok(
-      Math.abs(mobileEntry.buttons[0].y - mobileEntry.buttons[1].y) <= 1
-        && mobileEntry.buttons[1].x >= mobileEntry.buttons[0].x + mobileEntry.buttons[0].width - 1,
-      "Sign In and Create Account must remain side by side on a 320px screen: " + JSON.stringify(mobileEntry),
-    );
-    assert.ok(mobileEntry.documentWidth <= mobileEntry.viewportWidth, "The entry screen must not overflow horizontally on a narrow phone.");
+    await entryPage.locator("#sa-tab-in").click();
+    await entryPage.waitForFunction(() => document.querySelector(".sa-page")?.getAttribute("data-mode") === "signin");
+    assert.equal(await entryPage.locator("#sa-pane-in input[autocomplete='username']").inputValue(), "STU-AB12CD34",
+      "Sign-in Student ID must remain separate from registration details.");
+    assert.equal(await entryPage.locator("#sa-pane-in input[autocomplete='current-password']").inputValue(), "signin-secret-only",
+      "Sign-in password must remain separate from the registration password.");
+    assert.ok(await entryPage.locator(".sa-pane-in").isVisible() && !(await entryPage.locator(".sa-pane-up").isVisible()));
     await entryPage.screenshot({
-      path: "artifacts/mia-responsive/student-entry-mobile-320.png",
-      fullPage: false,
+      path: "artifacts/mia-responsive/student-access-signin-mobile-320.png",
+      fullPage: true,
       animations: "disabled",
     });
     await entryContext.close();
