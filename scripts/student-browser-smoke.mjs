@@ -944,6 +944,7 @@ async function main() {
     let previousDesktopDestination = "Overview";
     for (const destination of destinations) {
       const destinationButton = sidebar.getByRole("button", { name: destination, exact: true });
+      let miaChunkWasDelayed = false;
       let normalFooterExpanded = null;
       let normalFooterCollapsed = null;
       if (destination === "MIΛ") {
@@ -969,6 +970,7 @@ async function main() {
           await route.continue();
         };
         await page.route(/(?:MiaChat|miachat)-[A-Za-z0-9_-]+[.]js/, delayMiaChunk);
+        miaChunkWasDelayed = true;
         await destinationButton.evaluate(element => (element).click());
         await miaChunkRequest;
         await page.waitForTimeout(120);
@@ -984,7 +986,6 @@ async function main() {
         );
         assert.equal(pendingHandoff.fallbackVisible, false, "A cold MIΛ click must not flash the generic Suspense screen.");
         assert.equal(pendingHandoff.hasMiaShell, false, "The Student shell must not switch layout before MIΛ is ready.");
-        await page.unroute(/(?:MiaChat|miachat)-[A-Za-z0-9_-]+[.]js/);
       } else {
         await destinationButton.click();
       }
@@ -992,6 +993,9 @@ async function main() {
         (expected) => document.querySelector(".page-content")?.getAttribute("data-page") === expected,
         destination,
       );
+      if (miaChunkWasDelayed) {
+        await page.unroute(/(?:MiaChat|miachat)-[A-Za-z0-9_-]+[.]js/);
+      }
       await page.waitForFunction(() => !document.querySelector('[data-route-chunk-loading="true"]'));
       assert.equal(
         await page.locator(".page-content").getAttribute("data-page"),
