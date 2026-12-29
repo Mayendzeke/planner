@@ -1051,7 +1051,7 @@ async function main() {
           normal: normalFooterCollapsed,
           mia: miaFooterCollapsed,
         }));
-        for (const key of ["footer", "install", "profile"]) {
+        for (const key of ["footer", "install", "profile", "profileAction", "avatar"]) {
           assertSidebarMetricParity(
             miaFooterCollapsed[key],
             normalFooterCollapsed[key],
