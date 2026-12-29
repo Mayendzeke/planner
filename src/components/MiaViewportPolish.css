@@ -1683,29 +1683,6 @@
   color:#91A6C2!important;font-size:8px!important;line-height:1.45!important;
 }
 
-/* The compact navigation keeps the profile action accessible instead of hiding it. */
-@media(min-width:761px){
-  .app-shell-mia.app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .profile-card{
-    display:flex!important;align-items:center!important;justify-content:center!important;
-    width:100%!important;margin:5px 0 0!important;padding:3px!important;gap:0!important;
-    border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;
-  }
-  .app-shell-mia.app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .profile-card-main{
-    display:grid!important;place-items:center!important;flex:0 0 46px!important;
-    width:46px!important;height:46px!important;margin:0!important;padding:3px!important;
-    border:1px solid rgba(169,154,251,.2)!important;border-radius:14px!important;
-    background:linear-gradient(145deg,#1D385A,#10243E)!important;
-    box-shadow:0 7px 16px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08)!important;
-  }
-  .app-shell-mia.app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .profile-card-main .avatar{
-    width:36px!important;height:36px!important;margin:0!important;border-radius:11px!important;
-  }
-  .app-shell-mia.app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .profile-card-main .profile-copy,
-  .app-shell-mia.app-shell-sidebar-collapsed > .sidebar .sidebar-bottom .profile-card-id-copy{
-    display:none!important;
-  }
-}
-
 /* Keep the companion rail out of narrow and mid-size layouts: chat keeps its measure. */
 @media(max-width:1279px){
   .app-shell-mia .mia-study-panel{display:none!important}
