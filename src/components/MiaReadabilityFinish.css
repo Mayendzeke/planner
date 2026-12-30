@@ -166,7 +166,7 @@
 }
 @media(prefers-reduced-motion:reduce){
   .app-shell-mia .mia-studio-shell *,
-  .app-shell > .sidebar .profile-card-main{transition:none!important}
+  .app-shell-mia > .sidebar .profile-card-main{transition:none!important}
 }
 
 
