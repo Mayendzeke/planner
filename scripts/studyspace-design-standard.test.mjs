@@ -87,18 +87,18 @@ test("Student native mobile navigation provides five direct thumb-reach destinat
   assert.match(app, /label: "Practise", page: "Study & Exams"/);
   assert.match(app, /label: "Ask MIΛ", page: "MIΛ"/);
   assert.match(app, /label: "Profile", page: "My profile"/);
-  assert.doesNotMatch(app.slice(app.indexOf('className="mobile-bottom-nav"'), app.indexOf("{globalSearchOpen&&")), /<span>More<\\/span>/);
+  assert.ok(!app.slice(app.indexOf('className="mobile-bottom-nav"'), app.indexOf("{globalSearchOpen&&")).includes("<span>More</span>"));
 });
 test("Student mobile home, all-sections sheet and install prompt respect thumb and safe-area layout", () => {
   assert.match(app, /className="mobile-app-bar"/);
   assert.match(app, /className="mobile-app-sections"/);
   assert.match(app, /className="mobile-install-banner"/);
-  assert.match(mobileNative, /bottom:calc\\(76px \\+ env\\(safe-area-inset-bottom\\)\\)/);
-  assert.match(mobileNative, /min-height:52px!important/);
-  assert.match(mobileNative, /font-size:16px!important/);
-  assert.match(mobileNative, /max-height:min\\(82dvh,760px\\)/);
+  assert.ok(mobileNative.includes("bottom:calc(76px + env(safe-area-inset-bottom))"));
+  assert.ok(mobileNative.includes("min-height:52px!important"));
+  assert.ok(mobileNative.includes("font-size:16px!important"));
+  assert.ok(mobileNative.includes("max-height:min(82dvh,760px)"));
 });
 test("Student mobile screens do not apply backdrop blur to content, navigation or dialogs", () => {
-  assert.match(mobileNative, /backdrop-filter:none!important/);
-  assert.match(family, /html body #root \\.app-shell :where\\(\\*\\)/);
+  assert.ok(mobileNative.includes("backdrop-filter:none!important"));
+  assert.ok(family.includes("html body #root .app-shell :where(*)"));
 });
