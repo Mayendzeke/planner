@@ -7,7 +7,7 @@ const css = readFileSync(new URL("../src/components/MiaExperienceRefresh.css", i
 const messages = readFileSync(new URL("../src/components/MiaMessageContent.tsx", import.meta.url), "utf8");
 const layoutFinish = readFileSync(new URL("../src/components/MiaReadabilityFinish.css", import.meta.url), "utf8");
 const navigation = readFileSync(new URL("../src/student-navigation-unified.css", import.meta.url), "utf8");
-const mobileNavigation = readFileSync(new URL("../src/student-navigation-polish.css", import.meta.url), "utf8");
+const mobileNavigation = readFileSync(new URL("../src/mobile-experience-polish.css", import.meta.url), "utf8");
 
 test("MIΛ keeps study context and learning sources inside the conversation instead of a duplicated side panel", () => {
   assert.doesNotMatch(chat, /className="mia-study-panel"/);
