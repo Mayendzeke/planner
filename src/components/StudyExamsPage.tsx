@@ -1,5 +1,5 @@
-import { Component, useState, type ErrorInfo, type ReactNode } from "react";
-import { BookOpen, CalendarDays, ClipboardCheck, FileText, GraduationCap, MessageCircle, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { BookOpen, CalendarDays, ClipboardCheck, FileText, GraduationCap, MessageCircle } from "lucide-react";
 import type { Subject } from "../data/db";
 import AssignedAssessments from "./AssignedAssessments";
 import AssessmentProgramme from "./AssessmentProgramme";
@@ -9,41 +9,6 @@ import PastPaperLibrary from "./PastPaperLibrary";
 import "./StudyExamsPage.css";
 
 type AssessmentTab = "programme" | "practice" | "assigned" | "papers" | "help";
-type ErrorBoundaryProps = { children: ReactNode };
-type ErrorBoundaryState = { failed: boolean };
-
-export class StudyExamsErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  state: ErrorBoundaryState = { failed: false };
-
-  static getDerivedStateFromError(): ErrorBoundaryState {
-    return { failed: true };
-  }
-
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("Study & Exams could not render:", error, info.componentStack);
-  }
-
-  private retry = () => this.setState({ failed: false });
-
-  render() {
-    if (this.state.failed) {
-      return (
-        <section className="study-exams-error glass-panel" role="alert">
-          <div className="study-exams-error-icon"><ShieldCheck size={24} /></div>
-          <span className="eyebrow">ASSESSMENT RECOVERY</span>
-          <h2>This part of Study &amp; Exams could not open.</h2>
-          <p>Your wider StudySpace account is still available. Try opening this section again. Previously submitted work remains saved to your account.</p>
-          <div className="study-exams-error-actions">
-            <button type="button" className="primary-button" onClick={this.retry}>Try again</button>
-            <button type="button" className="secondary-button" onClick={() => window.location.reload()}>Reload StudySpace</button>
-          </div>
-        </section>
-      );
-    }
-    return this.props.children;
-  }
-}
-
 const tabs: { id: AssessmentTab; label: string; description: string; icon: typeof BookOpen; kicker: string }[] = [
   { id: "programme", label: "My programme", description: "Set your available study periods and follow your balanced weekly assessment schedule.", icon: CalendarDays, kicker: "YOUR PERSONAL WEEKLY PROGRAMME" },
   { id: "practice", label: "Practice & exams", description: "Request stored practice tests, follow their preparation and complete saved assessments when ready.", icon: GraduationCap, kicker: "YOUR PERSONAL REVISION SPACE" },
