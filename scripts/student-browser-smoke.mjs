@@ -1338,17 +1338,18 @@ async function main() {
         assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), "MIΛ should fit the visible mobile viewport without an outer page scrollbar.");
         await page.locator(".mobile-bottom-nav").getByRole("button", { name: "Classroom", exact: true }).click();
         await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
-        await page.getByRole("button", { name: "All sections", exact: true }).click();
-        await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
-        await sidebar.getByRole("button", { name: "Languages", exact: true }).click();
-        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Languages");
-        assert.equal(await page.locator(".topbar").count(), 0, "Leaving MIΛ should not restore a redundant global toolbar.");
         const mobileReturnHandoff = await page.evaluate(() => ({
           stillMia: document.querySelector(".app-shell")?.classList.contains("app-shell-mia") ?? false,
           hasWholePageReveal: document.querySelector(".page-content")?.classList.contains("ss-motion-reveal") ?? false,
         }));
         assert.equal(mobileReturnHandoff.stillMia, false, "Leaving mobile MIΛ must restore the shared Student app shell.");
         assert.equal(mobileReturnHandoff.hasWholePageReveal, false, "Leaving mobile MIΛ must not replay the whole-page reveal.");
+
+        await page.getByRole("button", { name: "All sections", exact: true }).click();
+        await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
+        await sidebar.getByRole("button", { name: "Languages", exact: true }).click();
+        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Languages");
+        assert.equal(await page.locator(".topbar").count(), 0, "Leaving MIΛ should not restore a redundant global toolbar.");
       } else {
         await delay(350);
         const geometry = await page.locator(".main-area").evaluate((element) => ({
