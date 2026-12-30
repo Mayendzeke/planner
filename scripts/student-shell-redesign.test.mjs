@@ -393,7 +393,7 @@ test("the first viewport is compact and the sticky toolbar does not force costly
 
 test("MIΛ uses its own wordmark and functional icons instead of sparkle decoration", () => {
   assert.doesNotMatch(miaChat, /\bSparkles\b|✨/);
-  assert.match(miaChat, /mia-avatar-monogram/);
+  assert.match(miaChat, /<BookOpen size=\{16\}\/>/);
   assert.match(miaChat, /icon: Code2/);
   assert.match(miaReadability, /\.mia-message-avatar\{[\s\S]*?background:#0A1931!important/);
 });
