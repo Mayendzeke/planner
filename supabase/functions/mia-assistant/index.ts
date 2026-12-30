@@ -402,7 +402,15 @@ Deno.serve(async request => {
   const generationStartedAt = Date.now();
   try {
     const sourceHeavyChat = action === "chat" && hasExtractedTextAttachment;
-    generated = await generateWithFallback(messages, { maxTokens: action === "chat" ? (sourceHeavyChat ? 3600 : 2000) : 2400, jsonMode: true, requiredJsonKeys: ["reply"] });
+    const providerTimeoutMs = action === "chat"
+      ? (body.attachment?.data || hasExtractedTextAttachment ? 28_000 : 18_000)
+      : 35_000;
+    generated = await generateWithFallback(messages, {
+      maxTokens: action === "chat" ? (sourceHeavyChat ? 3600 : 2000) : 2400,
+      jsonMode: true,
+      requiredJsonKeys: ["reply"],
+      timeoutMs: providerTimeoutMs,
+    });
     result = parseModelResponse(generated.text);
     if (!result.reply?.trim()) throw new Error("The AI providers returned no readable educational answer.");
     result.reply = String(result.reply).trim();
