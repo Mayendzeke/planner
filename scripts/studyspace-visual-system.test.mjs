@@ -29,8 +29,8 @@ test("Student content surfaces stay solid while MIΛ keeps its separate workspac
   assert.match(product, /backdrop-filter:\s*none\s*!important/);
   assert.match(product, /\[class\*="glow"\]/);
   assert.doesNotMatch(product, /backdrop-filter:\s*blur\(/);
-  assert.match(mia, /\.mia-header[\s\S]*?blur\(8px\)/);
-  assert.match(mia, /\.mia-history-drawer[\s\S]*?blur\(7px\)/);
+  assert.match(visual, /\.app-shell-mia \.mia-header[\s\S]*?blur\(8px\)/);
+  assert.match(visual, /\.app-shell-mia \.mia-history-drawer[\s\S]*?blur\(7px\)/);
   assert.match(visual, /prefers-reduced-transparency:reduce/);
   assert.match(visual, /prefers-reduced-motion:reduce/);
 });
