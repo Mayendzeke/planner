@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const read = path => readFileSync(path, "utf8");
 const app = read("src/App.tsx");
 const page = read("src/components/StudyExamsPage.tsx");
+const boundary = read("src/components/StudyExamsErrorBoundary.tsx");
 const assigned = read("src/components/AssignedAssessments.tsx");
 const homework = read("src/components/SchoolHomeworkHelp.tsx");
 const styles = read("src/components/StudyExamsPage.css");
@@ -14,10 +15,12 @@ const studio = read("src/components/LearningStudio.tsx");
 
 test("Study & Exams is isolated behind a recovery boundary", () => {
   assert.match(app, /StudyExamsErrorBoundary><StudyExamsPage subjects=\{subjects\} curriculum=\{profile\?\.curriculum \|\| ""\} educationLevel=\{profile\?\.level \|\| ""\}\/>/);
-  assert.match(page, /componentDidCatch/);
-  assert.match(page, /getDerivedStateFromError/);
-  assert.match(page, /Try again/);
-  assert.match(page, /Reload StudySpace/);
+  assert.match(app, /lazy\(\(\) => recoverableLazyImport\(\(\) => import\("\.\/components\/StudyExamsPage"\)/);
+  assert.match(page, /import \{ StudyExamsErrorBoundary \} from "\.\/StudyExamsErrorBoundary"/);
+  assert.match(boundary, /componentDidCatch/);
+  assert.match(boundary, /getDerivedStateFromError/);
+  assert.match(boundary, /Try again/);
+  assert.match(boundary, /Reload StudySpace/);
 });
 
 test("Assessment workspace separates central practice, teacher assignments and school help", () => {
