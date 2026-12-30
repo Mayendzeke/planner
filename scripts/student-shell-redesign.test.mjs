@@ -402,3 +402,14 @@ test("Student shell avoids decorative sparkle icons and redundant workspace eyeb
   assert.doesNotMatch(appSource, /\bSparkles\b|✨/);
   assert.doesNotMatch(appSource, /YOUR PERSONAL STUDY SPACE/);
 });
+
+test("MIΛ uses direct study copy and restrained navy surfaces", () => {
+  assert.match(appSource, /STUDENT/);
+  assert.match(miaChat, /STUDY SPACE TUTOR/);
+  assert.match(miaChat, /I can help with/);
+  assert.match(miaChat, /More study tools/);
+  assert.doesNotMatch(miaChat, /personal learning companion|YOUR PERSONAL LEARNING SPACE|StudySpace account|Explore more study tools/);
+  assert.match(miaReadability, /\.mia-chat-main\{[\s\S]*?background:#0A1B34!important/);
+  assert.match(miaReadability, /\.mia-start-hero::after\{display:none!important\}/);
+  assert.match(miaReadability, /\.mia-header-new-chat,[\s\S]*?background:#665AB8!important/);
+});
