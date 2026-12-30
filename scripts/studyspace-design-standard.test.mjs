@@ -99,6 +99,6 @@ test("Student mobile home, all-sections sheet and install prompt respect thumb a
   assert.ok(mobileNative.includes("max-height:min(82dvh,760px)"));
 });
 test("Student mobile clarity rules explicitly disable backdrop blur", () => {
-  assert.ok(mobile.includes("backdrop-filter:none!important"));
+  assert.ok(mobileNative.includes("backdrop-filter:none!important"));
   assert.ok(family.includes("html body #root .app-shell :where(*)"));
 });
