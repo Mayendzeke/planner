@@ -15,7 +15,7 @@
 }
 
 /* A soft glass layer belongs to the app chrome, never to the text canvas. */
-:root[data-theme="dark"] .app-shell>.main-area>.topbar{
+:root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.main-area>.topbar{
   background:var(--ss-glass-fill)!important;
   background-color:rgba(12,32,59,.88)!important;
   border:var(--ss-glass-edge)!important;
@@ -80,7 +80,7 @@
 }
 
 @media(prefers-reduced-transparency:reduce){
-  :root[data-theme="dark"] .app-shell>.main-area>.topbar,
+  :root[data-theme="dark"] .app-shell:not(.app-shell-mia)>.main-area>.topbar,
   :root[data-theme="dark"] .app-shell>.sidebar.glass-panel,
   :root[data-theme="dark"] .app-shell-mia .mia-header,
   :root[data-theme="dark"] .app-shell-mia .mia-history-drawer{
