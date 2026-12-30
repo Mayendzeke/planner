@@ -8,6 +8,7 @@ const appStyles = readFileSync(new URL("../src/styles.css", import.meta.url), "u
 const navStyles = readFileSync(new URL("../src/student-navigation-premium.css", import.meta.url), "utf8");
 const sidebarPolish = readFileSync(new URL("../src/student-navigation-polish.css", import.meta.url), "utf8");
 const unifiedNavigation = readFileSync(new URL("../src/student-navigation-unified.css", import.meta.url), "utf8");
+const miaReadability = readFileSync(new URL("../src/components/MiaReadabilityFinish.css", import.meta.url), "utf8");
 const main = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 const mobilePolish = readFileSync(new URL("../src/mobile-experience-polish.css", import.meta.url), "utf8");
@@ -200,6 +201,10 @@ test("mobile drawer returns to its off-canvas position without shifting the page
   assert.match(appStyles, /\.app-shell > \.sidebar\.glass-panel\.sidebar-open\s*\{\s*transform:\s*translate3d\(0,\s*0,\s*0\)/);
   assert.match(appStyles, /transition:\s*transform 320ms cubic-bezier/);
   assert.match(appStyles, /\.app-shell > \.main-area\s*\{[^}]*width:\s*100%/s);
+});
+
+test("MIΛ component styling cannot mutate the shared sidebar footer", () => {
+  assert.doesNotMatch(miaReadability, /\.app-shell\s*>\s*\.sidebar|sidebar-bottom|install-app-link|offline-status/);
 });
 
 test("the install and sync footer is one rounded sidebar utility card across Student and MIΛ", () => {
