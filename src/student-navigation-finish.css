@@ -137,3 +137,11 @@
   .app-shell > .sidebar.glass-panel,
   .app-shell .mobile-bottom-nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--panel-strong)!important}
 }
+
+
+/* Keep the learner avatar surface identical in Student and MIΛ at every viewport. */
+.app-shell > #student-navigation-drawer .profile-card-main .avatar{
+  background:linear-gradient(145deg,#1C385C,#102343)!important;
+  border:1px solid var(--border)!important;
+  color:var(--blue)!important;
+}
