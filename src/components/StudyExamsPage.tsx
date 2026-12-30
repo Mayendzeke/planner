@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BookOpen, CalendarDays, ClipboardCheck, FileText, GraduationCap, MessageCircle } from "lucide-react";
 import type { Subject } from "../data/db";
+import { StudyExamsErrorBoundary } from "./StudyExamsErrorBoundary";
 import AssignedAssessments from "./AssignedAssessments";
 import AssessmentProgramme from "./AssessmentProgramme";
 import SchoolHomeworkHelp from "./SchoolHomeworkHelp";
