@@ -836,7 +836,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
         {!isFloating && <button type="button" className="mia-history-toggle" onClick={() => setHistoryCollapsed(value => !value)} aria-expanded={!historyCollapsed} aria-controls="mia-history-drawer" aria-label={historyCollapsed ? (siswatiMode ? "Vula umlando wetincociswano" : "Show conversation history") : (siswatiMode ? "Fihla umlando wetincociswano" : "Hide conversation history")} title={historyCollapsed ? "Show conversations" : "Hide conversations"}><PanelLeftClose size={18}/></button>}
         <div className="mia-brand-copy">
           <strong>MIΛ</strong>
-          <span>{siswatiMode ? "UMNGANI WEKUFUNDZA" : "LEARNING COMPANION"}</span>
+          <span>{siswatiMode ? "UMNGANI WEKUFUNDZA" : "STUDY SPACE TUTOR"}</span>
         </div>
       </div>
       <div className="mia-header-context"><strong>{messages.length ? activeConversationTitle : (siswatiMode ? "Indzawo yakho yekufundza" : "Your learning space")}</strong><span>{[learnerLevel, learnerGrade, learnerCurriculum, subjects.length ? subjects.length + (siswatiMode ? " tifundvo" : " subjects") : ""].filter(Boolean).join(" · ") || (siswatiMode ? "Kufundza" : "Learning")}</span></div>
@@ -904,7 +904,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
         <div className="mia-message-column">
           <div className="mia-message-header">
             <strong>{message.role === "assistant" ? "MIΛ" : (siswatiMode ? "Wena" : "You")}</strong>
-            <span>{message.role === "assistant" ? (siswatiMode ? "UMNGANI WEKUFUNDZA" : "LEARNING COMPANION") : (siswatiMode ? "UMLAYETO WAKHO" : "YOUR MESSAGE")}</span>
+            <span>{message.role === "assistant" ? (siswatiMode ? "UMNGANI WEKUFUNDZA" : "STUDY SPACE TUTOR") : (siswatiMode ? "UMLAYETO WAKHO" : "YOUR MESSAGE")}</span>
           </div>
           <div className="mia-message-bubble">
             {message.role === "assistant"
@@ -954,7 +954,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       </article>)}
       {restoring && messages.length === 0 && <div className="mia-message-row is-assistant" role="status"><div className="mia-message-avatar" aria-hidden="true"><span className="mia-avatar-monogram">MIΛ</span></div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> {siswatiMode ? "Silungiselela incociswano lensha…" : "Preparing a new chat…"}</div></div>}
       {restoreNotice && <div className="mia-error mia-restore-notice" role="status"><span>{restoreNotice}</span><button type="button" onClick={() => setRestoreAttempt(value => value + 1)}>{siswatiMode ? "Phindza wetame" : "Retry"}</button><button type="button" onClick={() => setRestoreNotice("")} aria-label={siswatiMode ? "Vala umlayeto" : "Dismiss message"}>{siswatiMode ? "Vala" : "Dismiss"}</button></div>}
-      {busy && <div className="mia-message-row is-assistant" role="status" aria-live="polite"><div className="mia-message-avatar" aria-hidden="true"><span className="mia-avatar-monogram">MIΛ</span></div><div className="mia-message-column"><div className="mia-message-header"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WEKUFUNDZA" : "LEARNING COMPANION"}</span></div><div className="mia-message-bubble mia-thinking"><span className="mia-thinking-dots" aria-hidden="true"><i/><i/><i/></span><span>{siswatiMode ? "MIΛ uyacabanga…" : "MIΛ is thinking…"}</span></div></div></div>}
+      {busy && <div className="mia-message-row is-assistant" role="status" aria-live="polite"><div className="mia-message-avatar" aria-hidden="true"><span className="mia-avatar-monogram">MIΛ</span></div><div className="mia-message-column"><div className="mia-message-header"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WEKUFUNDZA" : "STUDY SPACE TUTOR"}</span></div><div className="mia-message-bubble mia-thinking"><span className="mia-thinking-dots" aria-hidden="true"><i/><i/><i/></span><span>{siswatiMode ? "MIΛ uyacabanga…" : "MIΛ is thinking…"}</span></div></div></div>}
       {draft.length > 0 && <section className="mia-timetable-review">
         <div className="mia-review-heading"><CalendarDays size={17}/><div><strong>{siswatiMode ? "Hlola luhlelo lwetifundvo lolutfolakele" : "Review extracted timetable"}</strong><span>{draft.length} {siswatiMode ? "tintfo letitfolakele · Akukagcinwa lutfo" : "entries detected · Nothing saved yet"}</span></div></div>
         <div className="mia-table-scroll"><table><thead><tr><th>{siswatiMode ? "Lilanga" : "Day"}</th><th>{siswatiMode ? "Sifundvo / umsebenti" : "Subject / activity"}</th><th>{siswatiMode ? "Sikhatsi" : "Time"}</th></tr></thead><tbody>{draft.map((entry,i)=><tr key={i}>
@@ -1012,7 +1012,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       </div>
       <button type="button" className="mia-more-tools-toggle" aria-expanded={moreToolsOpen} onClick={()=>setMoreToolsOpen(value=>!value)}>
         <span className="mia-more-tools-icon"><BookOpen size={18}/></span>
-        <span className="mia-more-tools-copy"><strong>{siswatiMode ? "Lamanye emathuluzi ekufundza" : "Explore more study tools"}</strong><small>{siswatiMode ? "Emakhadi, emanotsi, kufinyeta, kubhala, lulwimi nekufundza ngekhodi." : "Flashcards, notes, summaries, writing, language and coding support."}</small></span>
+        <span className="mia-more-tools-copy"><strong>{siswatiMode ? "Lamanye emathuluzi ekufundza" : "More study tools"}</strong><small>{siswatiMode ? "Emakhadi, emanotsi, kufinyeta, kubhala, lulwimi nekufundza ngekhodi." : "Flashcards, notes, summaries, writing, language and coding support."}</small></span>
         <span className="mia-more-tools-count">{helpOptions.filter(option=>additionalHelpIds.has(option.id)&&(!option.tertiaryOnly||isTertiaryLearner)).length} tools</span>
         {moreToolsOpen ? <ChevronDown className="is-open" size={18}/> : <ChevronDown size={18}/>}
       </button>
