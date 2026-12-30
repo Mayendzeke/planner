@@ -94,7 +94,7 @@ const createWelcome = (profile: StudentProfile, subjects: Subject[], siswati = f
   if (siswati) {
     return "NginguMIΛ, umngani wakho wekufundza. Ngikulungele kukusita nge " + context + (subjectNames.length ? " ku " + subjectNames.join(", ") : "") + ". Khetsa lusito loludzingako lapha ngentasi, noma ungibute nganoma yini lephathelene nekufundza kwakho.";
   }
-  return "I’m MIΛ, your personal learning companion. I’m ready to help with " + context + (subjectNames.length ? " in " + subjectNames.join(", ") : "") + ". Choose a starting point below, or ask me anything related to your learning.";
+  return "I can help with " + context + (subjectNames.length ? " in " + subjectNames.join(", ") : "") + ". Choose a task below or type a question.";
 };
 type HelpOption = { id: string; title: string; description: string; icon: typeof BookOpen; prompt: string; tertiaryOnly?: boolean };
 const helpOptions: HelpOption[] = [
@@ -842,18 +842,17 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       <div className="mia-header-context"><strong>{messages.length ? activeConversationTitle : (siswatiMode ? "Indzawo yakho yekufundza" : "Your learning space")}</strong><span>{[learnerLevel, learnerGrade, learnerCurriculum, subjects.length ? subjects.length + (siswatiMode ? " tifundvo" : " subjects") : ""].filter(Boolean).join(" · ") || (siswatiMode ? "Kufundza" : "Learning")}</span></div>
       <div className="mia-header-actions">
         <label className="mia-teaching-mode mia-header-teaching-mode">
-          <span>{siswatiMode ? "INDLELA" : "STYLE"}</span>
           <select className="mia-teaching-mode-select" value={teachingMode} onChange={event => {
             const selectedMode = event.target.value as MiaTeachingMode;
             setTeachingMode(selectedMode);
             try { window.localStorage.setItem("studyspace-mia-teaching-mode", selectedMode); }
             catch { /* The selection remains active for this chat session when storage is unavailable. */ }
           }} aria-label={siswatiMode ? "Khetsa indlela yekufundzisa" : "Choose teaching style"}>
-            <option value="adaptive">{siswatiMode ? "Kuhambisana nami" : "Adaptive tutor"}</option>
+            <option value="adaptive">{siswatiMode ? "Kuhambisana nami" : "Adaptive"}</option>
             <option value="step_by_step">{siswatiMode ? "Tinyatselo ngelilodwa" : "Step by step"}</option>
             <option value="socratic">{siswatiMode ? "Ngibute kancane" : "Guided questions"}</option>
-            <option value="visual">{siswatiMode ? "Kufundza ngetibonwa" : "Visual learning"}</option>
-            <option value="revision">{siswatiMode ? "Kubuyeketa" : "Revision focus"}</option>
+            <option value="visual">{siswatiMode ? "Kufundza ngetibonwa" : "Visual"}</option>
+            <option value="revision">{siswatiMode ? "Kubuyeketa" : "Revision"}</option>
           </select>
         </label>
         {!isFloating && <button type="button" className="mia-header-new-chat" onClick={newChat} title={siswatiMode ? "Cala incociswano lensha" : "Start a new chat"}><Plus size={16}/><span>{siswatiMode ? "Incociswano lensha" : "New chat"}</span></button>}
@@ -868,7 +867,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
           <span>{siswatiMode ? "Khetsa incociswano lofuna kuyichubeka" : "Choose a conversation to continue"}</span>
         </div>
       </div>
-      <div className="mia-history-caption">{siswatiMode ? "Imilando yakho iyimfihlo" : "Saved to your StudySpace account"}</div>
+      <div className="mia-history-caption">{siswatiMode ? "Imilando yakho iyimfihlo" : "Saved to your Study Space account"}</div>
       <label className="mia-history-search" title={siswatiMode ? "Funa tincociswano" : "Search conversations"}><Search size={16}/><input value={historySearch} onChange={event => setHistorySearch(event.target.value)} placeholder={siswatiMode ? "Funa tincociswano…" : "Search conversations…"} aria-label={siswatiMode ? "Funa umlando weMIΛ" : "Search conversations"}/></label>
       <div className="mia-history-section-label"><span>{siswatiMode ? "TINCocisWANO TAKAMUVA" : "RECENT CHATS"}</span><span>{conversations.length}</span></div>
       <div className="mia-history-list">
@@ -882,7 +881,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
         {!historyLoading && conversations.filter(item => item.title.toLowerCase().includes(historySearch.trim().toLowerCase())).length === 0 && <div className="mia-history-empty">{historySearch ? siswatiMode ? "Kute tincociswano letihambisana nalokufunile." : "No conversations match your search." : siswatiMode ? "Kute tincociswano." : "No chats yet."}</div>}
       </div>
       {historyError && <div className="mia-history-error" role="status">{historyError}<button type="button" onClick={() => setHistoryError("")}>{siswatiMode ? "Vala" : "Dismiss"}</button></div>}
-      <div className="mia-history-footer"><span className="mia-history-status-dot"/><span>{siswatiMode ? "Umlando wakho uyimfihlo ku-akhawunti yakho yeStudySpace" : "Your history is private to your StudySpace account"}</span></div>
+      <div className="mia-history-footer"><span className="mia-history-status-dot"/><span>{siswatiMode ? "Umlando wakho uyimfihlo ku-akhawunti yakho yeStudySpace" : "Your history is private to your Study Space account"}</span></div>
     </aside>
     <div className="mia-chat-main">
     {messages.length > 0 && <nav className="mia-quick-actions" aria-label={siswatiMode ? "Tindlela tekufundza teMIΛ" : "MIΛ learning actions"}>
@@ -986,7 +985,6 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       {error && <div className="mia-error" role="alert">{error}</div>}
     {!restoring && messages.length === 0 && draft.length === 0 && <section className="mia-help-options" aria-label={siswatiMode ? "Khetsa lusito lwekufundza lweMIΛ" : "Choose MIΛ learning support"}>
       <div className="mia-start-hero">
-        <div className="mia-start-kicker"><span className="mia-start-mark"><GraduationCap size={19}/></span><span>{siswatiMode ? "INDZAWO YAKHO YEKUFUNDZA" : "YOUR PERSONAL LEARNING SPACE"}</span><i/></div>
         <h1>{siswatiMode ? (learnerName ? "Sawubona, " + learnerName + "." : "Sawubona.") : (learnerName ? "Good to see you, " + learnerName + "." : "Welcome to MIΛ.")}</h1>
         <p>{welcomeText}</p>
         <div className="mia-start-context">
@@ -997,7 +995,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
         </div>
       </div>
       <div className="mia-start-section-heading">
-        <div><span className="eyebrow">{siswatiMode ? "KUCALA LAPHA" : "START HERE"}</span><strong>{siswatiMode ? "Yini longayidzinga lamuhla?" : "What would help you today?"}</strong><small>{siswatiMode ? "Khetsa indlela yekufundza, MIΛ itakuhola." : "Choose a starting point. MIΛ will guide you from there."}</small></div>
+        <div><span className="eyebrow">{siswatiMode ? "KUCALA LAPHA" : "START HERE"}</span><strong>{siswatiMode ? "Yini longayidzinga lamuhla?" : "What would help you today?"}</strong><small>{siswatiMode ? "Khetsa indlela yekufundza, MIΛ itakuhola." : "Choose a task, or ask a question in the box below."}</small></div>
         <span className="mia-help-options-context">01 / 06</span>
       </div>
       <div className="mia-help-options-grid mia-featured-grid">
