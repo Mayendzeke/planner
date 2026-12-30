@@ -85,7 +85,7 @@ test("learning workspace headers include the new language studio", () => {
   assert.ok(app.includes('page==="Languages"?"Grow your language skills."'));
   assert.ok(app.includes('Practise SiSwati vocabulary, grammar, reading, writing'));
   assert.ok(app.includes('Study, practise, build visual understanding'));
-  assert.ok(app.includes('Manage reminders, privacy, account security and backups. The shared Study Space 3D design is active.'));
+  assert.ok(app.includes('Manage reminders, privacy, account security and backups. The same clear Study Space design is used throughout your workspace.'));
   assert.ok(app.includes('student-appearance-card'));
   assert.ok(app.includes('Study Space 3D'));
   assert.match(app, /page==="Languages"&&<LanguageLearningHub onStartPractice=\{startMiaWithPrompt\} educationLevel=/);
