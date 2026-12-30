@@ -54,6 +54,7 @@ test("Student page navigation and shared headers use purposeful, restrained icon
 
 test("all Student surfaces and embedded components stay sharp in every app theme", () => {
   assert.ok(family.includes(".app-shell :where(*)"));
+  assert.ok(family.includes(".app-shell .sidebar.glass-panel *"));
   assert.ok(family.includes("backdrop-filter:none!important"));
   assert.ok(family.includes(".student-access-glow"));
   assert.ok(family.includes("display:none!important"));
