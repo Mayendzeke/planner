@@ -832,64 +832,42 @@ async function main() {
     assert.equal(await page.getByRole("button", { name: "Collapse left navigation" }).getAttribute("aria-expanded"), "true", "The expanded control must expose its expanded state.");
     await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-sidebar-collapsed"));
 
-    // Verify the mobile drawer overlays the workspace and returns fully off-canvas.
+    // Verify native mobile navigation, the all-sections bottom sheet and touch sizing.
     await page.setViewportSize({ width: 390, height: 844 });
-    const mainWidthBeforeDrawer = await page.locator(".main-area").evaluate((element) => element.getBoundingClientRect().width);
-    assert.equal(await page.locator(".topbar").count(), 0, "Student should not render a persistent top toolbar on mobile.");
-    const mobileQuickNav = page.locator(".mobile-bottom-nav");
-    assert.equal(await mobileQuickNav.isVisible(), true, "Mobile quick navigation should remain visible without the toolbar.");
-    assert.equal(await mobileQuickNav.getByRole("button", { name: "More", exact: true }).count(), 1, "The More control should be the drawer entry point.");
-    await page.getByRole("button", { name: "More", exact: true }).click();
-    await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
-    await delay(400);
-    const openedDrawer = await sidebar.boundingBox();
-    const drawerMetrics = await sidebar.evaluate(element => {
+    assert.equal(await page.locator(".topbar").count(), 0, "The desktop toolbar must not appear on mobile.");
+    const mobileBar = page.locator(".mobile-app-bar");
+    assert.equal(await mobileBar.isVisible(), true, "The branded mobile app bar should be visible.");
+    const mobileDock = page.locator(".mobile-bottom-nav");
+    assert.equal(await mobileDock.isVisible(), true, "The five-tab dock should stay visible.");
+    for (const label of ["Today", "Classroom", "Practise", "Ask MIΛ", "Profile"]) {
+      assert.equal(await mobileDock.getByRole("button", { name: label, exact: true }).count(), 1, label + " must be a direct primary destination.");
+    }
+    assert.equal(await mobileDock.getByRole("button", { name: "More", exact: true }).count(), 0, "More must not consume a primary tab.");
+    const touchTargets = await mobileDock.locator("button").evaluateAll(elements => elements.map(element => {
       const rect = element.getBoundingClientRect();
-      const style = getComputedStyle(element);
-      return {
-        viewportWidth: window.innerWidth,
-        rectWidth: rect.width,
-        cssWidth: style.width,
-        cssMaxWidth: style.maxWidth,
-        boxSizing: style.boxSizing,
-        paddingLeft: style.paddingLeft,
-        paddingRight: style.paddingRight,
-        minWidth: style.minWidth,
-      };
-    });
-    const drawerViewportWidth = await page.evaluate(() => window.innerWidth);
-    console.log("Student mobile drawer metrics:", JSON.stringify(drawerMetrics));
-    assert.ok(openedDrawer && Math.abs(openedDrawer.x) < 1, "Mobile drawer should open flush with the left edge.");
-    assert.ok(openedDrawer && openedDrawer.width <= 270 && openedDrawer.width < drawerViewportWidth * 0.85, "Mobile drawer should leave a visible portion of the learning page uncovered: " + JSON.stringify(drawerMetrics));
-    assert.ok(await sidebar.locator(".profile-card-main").isVisible(), "The student profile card should be one clear clickable row with the learner picture and details.");
-    assert.equal(await sidebar.locator(".profile-open-icon,.profile-card-open,.student-sidebar-notifications").count(), 0, "The drawer should not duplicate the profile icon or host notifications.");
-    assert.ok(await sidebar.getByRole("navigation", { name: "Main navigation" }).isVisible(), "Mobile drawer must show its real navigation rather than a blank overlay.");
-    assert.ok(await sidebar.getByRole("button", { name: "Overview", exact: true }).isVisible(), "Mobile drawer should expose working destinations.");
-    assert.equal(await page.locator(".mobile-scrim").isVisible(), true, "Mobile drawer must show its dismissible backdrop.");
-    assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "Opening the drawer must lock background scrolling.");
-    await page.getByRole("button", { name: "Close navigation", exact: true }).click();
-    await page.waitForFunction(() => {
-      const drawer = document.querySelector("#student-navigation-drawer");
-      return Boolean(drawer && !drawer.classList.contains("sidebar-open"));
-    }, undefined, { timeout: 10_000 });
-    await page.waitForFunction(() => {
-      const drawer = document.querySelector("#student-navigation-drawer");
-      return Boolean(drawer && drawer.getBoundingClientRect().right < 0);
-    }, undefined, { timeout: 10_000 });
-    const mainWidthAfterDrawer = await page.locator(".main-area").evaluate((element) => element.getBoundingClientRect().width);
-    assert.ok(Math.abs(mainWidthAfterDrawer - mainWidthBeforeDrawer) < 1, "Closing the mobile drawer must not resize or zoom the page.");
-    assert.equal(await page.evaluate(() => document.body.style.overflow), "", "Closing the drawer must restore background scrolling.");
-
-    // Escape closes the modal drawer and returns keyboard focus to its More trigger.
-    await page.getByRole("button", { name: "More", exact: true }).click();
+      return {width:rect.width,height:rect.height};
+    }));
+    assert.ok(touchTargets.every(target => target.width >= 44 && target.height >= 44), "Every primary tab must provide at least a 44px touch target: " + JSON.stringify(touchTargets));
+    await mobileBar.getByRole("button", { name: "All sections", exact: true }).click();
     await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
+    await delay(280);
+    const bottomSheet = await sidebar.boundingBox();
+    const sheetMetrics = await sidebar.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,width:rect.width,height:rect.height,viewportWidth:innerWidth,viewportHeight:innerHeight};
+    });
+    assert.ok(bottomSheet && Math.abs(bottomSheet.x) < 1, "All sections must open as a full-width bottom sheet: " + JSON.stringify(sheetMetrics));
+    assert.ok(bottomSheet && bottomSheet.width >= 389, "All sections sheet must span the mobile viewport: " + JSON.stringify(sheetMetrics));
+    assert.ok(bottomSheet && bottomSheet.height <= 844 * .83, "All sections sheet must remain a bottom sheet, not a full-screen replacement: " + JSON.stringify(sheetMetrics));
+    assert.ok(await sidebar.locator(".profile-card-main").isVisible(), "The learner profile should remain inside All sections.");
+    assert.ok(await sidebar.getByRole("navigation", { name: "Main navigation" }).isVisible(), "All sections must show real navigation destinations.");
+    assert.ok(await sidebar.getByRole("button", { name: "Overview", exact: true }).isVisible(), "The Overview destination must remain reachable.");
+    assert.equal(await page.locator(".mobile-scrim").isVisible(), true, "The bottom sheet must have a dismissible scrim.");
+    assert.equal(await page.evaluate(() => document.body.style.overflow), "hidden", "Opening All sections must lock background scrolling.");
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
-    assert.equal(
-      await page.getByRole("button", { name: "More", exact: true }).evaluate((element) => element === document.activeElement),
-      true,
-      "Closing the mobile drawer with Escape should restore focus to the More trigger.",
-    );
+    assert.equal(await page.evaluate(() => document.body.style.overflow), "", "Closing the sheet must restore background scrolling.");
+    assert.equal(await mobileBar.getByRole("button", { name: "All sections", exact: true }).evaluate(element => element === document.activeElement), true, "Escape should return focus to the All sections control.");
     await page.setViewportSize({ width: 1280, height: 900 });
 
     const screenReviewRoot = "artifacts/studyspace-screen-review";
@@ -1291,11 +1269,11 @@ async function main() {
     // Revisit every primary destination at a narrow Android-sized viewport.
     await page.setViewportSize({ width: 390, height: 844 });
     for (const destination of destinations) {
-      const openMenuButton = page.getByRole("button", { name: "More", exact: true });
+      const openMenuButton = page.getByRole("button", { name: "All sections", exact: true });
       if (await openMenuButton.isVisible().catch(() => false)) {
         await openMenuButton.click();
       } else {
-        await page.getByRole("button", { name: "More", exact: true }).click();
+        await page.getByRole("button", { name: "All sections", exact: true }).click();
       }
       await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
       await delay(350);
@@ -1342,6 +1320,8 @@ async function main() {
         await page.getByRole("button", { name: "Show conversation history" }).click();
         await page.locator(".mia-history-drawer").waitFor({ state: "visible" });
         assert.equal(await page.locator(".mia-history-scrim").isVisible(), true, "Opening history should provide a dismissible drawer scrim.");
+        assert.equal(await page.locator(".mobile-bottom-nav").isVisible(), true, "MIΛ must retain the five primary Student tabs so learners can leave chat.");
+        assert.equal(await page.locator(".mobile-bottom-nav").getByRole("button", { name: "Classroom", exact: true }).isVisible(), true, "The Classroom shortcut must remain reachable from MIΛ.");
         const mobileScrollSurfaces = await page.evaluate(() => ({
       root: getComputedStyle(document.documentElement).overflowY,
       main: getComputedStyle(document.querySelector(".main-area-mia")).overflowY,
@@ -1356,17 +1336,20 @@ async function main() {
     await page.locator(".mia-history-scrim").click({ position: { x: 330, y: 420 } });
         await page.locator(".mia-history-drawer").waitFor({ state: "hidden" });
         assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), "MIΛ should fit the visible mobile viewport without an outer page scrollbar.");
-        await page.getByRole("button", { name: "More", exact: true }).click();
-        await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
-        await sidebar.getByRole("button", { name: "Languages", exact: true }).click();
-        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Languages");
-        assert.equal(await page.locator(".topbar").count(), 0, "Leaving MIΛ should not restore a redundant global toolbar.");
+        await page.locator(".mobile-bottom-nav").getByRole("button", { name: "Classroom", exact: true }).click();
+        await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
         const mobileReturnHandoff = await page.evaluate(() => ({
           stillMia: document.querySelector(".app-shell")?.classList.contains("app-shell-mia") ?? false,
           hasWholePageReveal: document.querySelector(".page-content")?.classList.contains("ss-motion-reveal") ?? false,
         }));
         assert.equal(mobileReturnHandoff.stillMia, false, "Leaving mobile MIΛ must restore the shared Student app shell.");
         assert.equal(mobileReturnHandoff.hasWholePageReveal, false, "Leaving mobile MIΛ must not replay the whole-page reveal.");
+
+        await page.getByRole("button", { name: "All sections", exact: true }).click();
+        await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
+        await sidebar.getByRole("button", { name: "Languages", exact: true }).click();
+        await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Languages");
+        assert.equal(await page.locator(".topbar").count(), 0, "Leaving MIΛ should not restore a redundant global toolbar.");
       } else {
         await delay(350);
         const geometry = await page.locator(".main-area").evaluate((element) => ({
@@ -1403,7 +1386,7 @@ async function main() {
       for (const width of [280, 300, 320, 360, 375, 390, 430, 768, 820, 1024, 1280, 1440, 1920]) {
         await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
         for (const destination of ["Games", "My Level & Badges"]) {
-          const moreButton = page.getByRole("button", { name: "More", exact: true });
+          const moreButton = page.getByRole("button", { name: "All sections", exact: true });
           if (await moreButton.isVisible()) {
             await moreButton.click();
             await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
@@ -1533,7 +1516,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Planner");
     await quickNav.getByRole("button", { name: "Tests", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Study & Exams");
-    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("button", { name: "All sections", exact: true }).click();
     assert.ok(await sidebar.evaluate((element) => element.classList.contains("sidebar-open")), "The floating More control should expose the full navigation drawer.");
     await sidebar.getByRole("button", { name: "MIΛ", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));

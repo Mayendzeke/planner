@@ -33,8 +33,9 @@ test("browser smoke verifies consent choices persist after a reload", () => {
   assert.match(browserSmoke, /Marketing preference must remain rejected after reload/);
 });
 
-test("mobile navigation exposes explicit open and close accessible names", () => {
-  assert.match(app, /aria-label=\{mobileMenu \? "Close More menu" : "More"\}/);
+test("mobile navigation exposes the All sections action and an explicit close name", () => {
+  assert.match(app, /aria-label="All sections"/);
+  assert.match(app, /className="mobile-app-sections"/);
   assert.match(app, /aria-label="Close navigation"/);
 });
 

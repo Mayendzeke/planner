@@ -15,8 +15,9 @@ test("student navigation places learning links before the profile card", () => {
   assert.ok(app.indexOf('<div className="nav-label">STUDY</div>') < app.indexOf('<div className="profile-card profile-card-with-id">'));
   assert.match(app, /className="desktop-sidebar-toggle"/s);
   assert.doesNotMatch(app, /desktop-sidebar-reopen|ArrowRight size=\{18\}/);
-  assert.ok(app.includes("mobileMenu ? <X size={19}/> : <Menu size={19}/>"));
-  assert.match(app, /aria-label=\{mobileMenu \? "Close More menu" : "More"\}/);
+  assert.match(app, /className="mobile-app-bar"/);
+  assert.match(app, /aria-label="All sections"/);
+  assert.match(app, /aria-label="Close navigation"/);
 });
 
 test("student privacy controls explain that no optional providers are active", () => {

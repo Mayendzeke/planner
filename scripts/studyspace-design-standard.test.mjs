@@ -9,6 +9,7 @@ const brandStyles = readFileSync(new URL("../src/brand-home-link.css", import.me
 const standard = readFileSync(new URL("../STUDYSPACE_DEVELOPMENT_STANDARD.md", import.meta.url), "utf8");
 const family = readFileSync(new URL("../src/studyspace-family-theme.css", import.meta.url), "utf8");
 const games = readFileSync(new URL("../src/components/StudentGamesPage.css", import.meta.url), "utf8");
+const mobileNative = readFileSync(new URL("../src/mobile-native-experience.css", import.meta.url), "utf8");
 const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const pullRequest = readFileSync(new URL("../.github/pull_request_template.md", import.meta.url), "utf8");
 
@@ -77,4 +78,34 @@ test("Student removes animated sidebar haze and keeps decorative learning surfac
   assert.ok(family.includes("display:none!important"));
   assert.ok(family.includes(".learning-studio-orbit i"));
   assert.ok(family.includes("background-image:none!important"));
+});
+
+
+test("Student native mobile navigation provides five direct thumb-reach destinations", () => {
+  assert.match(app, /label: "Today", page: "Overview"/);
+  assert.match(app, /label: "Classroom", page: "Learning Studio"/);
+  assert.match(app, /label: "Practise", page: "Study & Exams"/);
+  assert.match(app, /label: "Ask MIΛ", page: "MIΛ"/);
+  assert.match(app, /label: "Profile", page: "My profile"/);
+  assert.ok(!app.slice(app.indexOf('className="mobile-bottom-nav"'), app.indexOf("{globalSearchOpen&&")).includes("<span>More</span>"));
+});
+test("Student mobile home, all-sections sheet and install prompt respect thumb and safe-area layout", () => {
+  assert.match(app, /className="mobile-app-bar"/);
+  assert.match(app, /className="mobile-app-sections"/);
+  assert.match(app, /className="mobile-install-banner"/);
+  assert.ok(app.includes("!isStandalone && !installBannerDismissed"));
+  assert.ok(app.includes('installPrompt ? "Install" : "Steps"'));
+  assert.ok(mobileNative.includes("bottom:calc(76px + env(safe-area-inset-bottom))"));
+  assert.ok(mobileNative.includes("min-height:52px!important"));
+  assert.ok(family.includes("font-size:16px!important"));
+  assert.ok(mobileNative.includes("max-height:min(82dvh,760px)"));
+});
+test("Student mobile clarity rules explicitly disable backdrop blur", () => {
+  assert.ok(mobileNative.includes("backdrop-filter:none!important"));
+  assert.ok(family.includes("html body #root .app-shell :where(*)"));
+});
+
+test("Student mobile dock remains available inside MIΛ", () => {
+  assert.ok(mobileNative.includes("html body #root .app-shell .mobile-bottom-nav"));
+  assert.ok(mobileNative.includes(".app-shell.app-shell-mia>.main-area.main-area-mia"));
 });

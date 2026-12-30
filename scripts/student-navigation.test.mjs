@@ -37,25 +37,23 @@ test("student sidebar navigation is grouped by learning task", () => {
 
 test("SiSwati language learning is available in the LEARN navigation group", () => {
   assert.match(app, /names: \["Learning Studio", "MIΛ", "Subjects", "Labs", "Study Materials & Resources", "Reading Library", "Languages"\]/);
-  assert.match(app, /label: "Learn"[\s\S]*?"Reading Library", "Languages"\].includes\(page\)/);
+  assert.match(app, /label: "Classroom"[\s\S]*?"Reading Library", "Languages"\].includes\(page\)/);
   assert.match(app, /name: "Languages", icon: Languages/);
 });
 
-test("mobile quick navigation exposes five clear destinations and leaves MIΛ in the Learn sidebar", () => {
+test("mobile quick navigation exposes five direct thumb-reach destinations", () => {
   assert.match(app, /className="mobile-bottom-nav"/);
-  for (const label of ["Home", "Learn", "Planner", "Tests", "More"]) {
+  for (const label of ["Today", "Classroom", "Practise", "Ask MIΛ", "Profile"]) {
     assert.ok(mobileNav.includes('label: "' + label + '"') || mobileNav.includes("<span>" + label + "</span>"), "Missing mobile destination: " + label);
   }
-  assert.doesNotMatch(mobileNav, /MIΛ/);
-  assert.match(mobileNav, /aria-label=\{mobileMenu \? "Close More menu" : "More"\}/);
+  assert.doesNotMatch(mobileNav, /<span>More<\/span>/);
+  assert.match(app, /aria-label="Primary navigation"/);
   assert.match(app, /name: "MIΛ", icon: Brain/);
   assert.match(navStyles, /grid-template-columns: repeat\(5,minmax\(0,1fr\)\) !important/);
-  assert.match(mobileNav, /<Menu size=\{19\}\/>/);
 });
-
 test("MIΛ history is always visible and only the Student system menu collapses", () => {
   assert.match(app, /aria-controls="student-navigation-drawer"/);
-  assert.match(app, /aria-label="Quick navigation"/);
+  assert.match(app, /aria-label="Primary navigation"/);
   assert.match(mia, /className="mia-history-drawer"/);
   assert.doesNotMatch(mia, /navigationOpenLocal|setNavigationOpenLocal/);
   assert.doesNotMatch(mia, /mia-navigation-menu|mia-sidebar-collapse|mia-mobile-sidebar-scrim/);
@@ -83,11 +81,13 @@ test("Student floating navigation and page content respect mobile safe areas and
   assert.match(navStyles, /width: min\(540px,calc\(100vw - 22px\)\)/);
 });
 
-test("Student floating More dock is the single mobile navigation drawer entry", () => {
-  assert.match(app, /mobile-bottom-nav-item ss-motion-gooey/);
-  assert.match(app, /aria-label=\{mobileMenu \? "Close More menu" : "More"\}/);
+test("Student All sections header is the single mobile navigation sheet entry", () => {
+  assert.match(app, /className="mobile-app-sections"/);
+  assert.match(app, /aria-label="All sections"/);
+  assert.match(app, /mobileMenuTriggerRef\.current = event\.currentTarget/);
   assert.match(app, /className="nav-item student-sidebar-search"/);
   assert.doesNotMatch(app, /className="icon-button mobile-menu-button"/);
+  assert.doesNotMatch(mobileNav, /<span>More<\/span>/);
 });
 
 
@@ -95,6 +95,7 @@ test("Student drawer restores keyboard focus to the control that opened it", () 
   assert.match(app, /mobileMenuTriggerRef = useRef<HTMLElement \| null>\(null\)/);
   assert.match(app, /mobileMenuTriggerRef\.current = event\.currentTarget/);
   assert.match(app, /mobileMenuTriggerRef\.current \?\? document\.querySelector/);
+  assert.ok(app.includes(".mobile-app-bar [aria-controls=\"student-navigation-drawer\"]"));
   assert.match(app, /if \(trigger\?\.isConnected\) trigger\.focus\(\)/);
 });
 

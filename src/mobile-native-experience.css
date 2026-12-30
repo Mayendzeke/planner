@@ -1,0 +1,173 @@
+/* Study Space Student — native mobile ergonomics. */
+@media(max-width:760px){
+  html body #root .app-shell:not(.app-shell-mia)>.mobile-app-bar{
+    position:sticky!important;
+    top:0!important;
+    z-index:29!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:12px!important;
+    width:100%!important;
+    min-height:58px!important;
+    padding:max(7px,env(safe-area-inset-top)) 14px 7px!important;
+    border-bottom:1px solid var(--border)!important;
+    background:var(--panel-strong)!important;
+    box-shadow:0 5px 16px rgba(0,0,0,.1)!important;
+  }
+  .mobile-app-home,.mobile-app-sections{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-width:44px!important;
+    min-height:44px!important;
+    gap:9px!important;
+    border:0!important;
+    border-radius:13px!important;
+    color:var(--text)!important;
+    background:transparent!important;
+  }
+  .mobile-app-home{justify-content:flex-start!important;padding:4px 7px!important;font-size:15px!important;font-weight:800!important}
+  .mobile-app-home img{width:34px!important;height:34px!important;border-radius:9px!important}
+  .mobile-app-sections{padding:0 10px!important;border:1px solid var(--border)!important;background:var(--panel)!important;font-size:11px!important;font-weight:700!important}
+  .app-shell>.main-area{min-height:calc(100dvh - 58px)!important;padding:0 0 calc(82px + env(safe-area-inset-bottom))!important}
+  .app-shell>.main-area>.page-content{padding:17px 13px calc(22px + env(safe-area-inset-bottom))!important}
+  html body #root .app-shell:not(.app-shell-mia)>#student-navigation-drawer.sidebar{
+    position:fixed!important;
+    z-index:41!important;
+    inset:auto 0 0 0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    width:100vw!important;
+    max-width:100vw!important;
+    min-width:0!important;
+    height:auto!important;
+    max-height:min(82dvh,760px)!important;
+    padding:max(17px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))!important;
+    border-radius:24px 24px 0 0!important;
+    overflow:hidden!important;
+    transform:translateY(110%)!important;
+    transition:transform .22s cubic-bezier(.2,.75,.25,1)!important;
+    box-shadow:0 -18px 50px rgba(0,0,0,.28)!important;
+  }
+  html body #root .app-shell:not(.app-shell-mia)>#student-navigation-drawer.sidebar.sidebar-open{transform:translateY(0)!important}
+  html body #root .app-shell:not(.app-shell-mia)>#student-navigation-drawer.sidebar::before{
+    content:""!important;
+    position:absolute!important;
+    top:8px!important;
+    left:50%!important;
+    width:42px!important;
+    height:4px!important;
+    border-radius:99px!important;
+    background:var(--muted)!important;
+    opacity:.5!important;
+    transform:translateX(-50%)!important;
+  }
+  html body #root .app-shell:not(.app-shell-mia)>#student-navigation-drawer.sidebar .sidebar-nav-slot,
+  html body #root .app-shell:not(.app-shell-mia)>#student-navigation-drawer.sidebar .main-nav{
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  html body #root .app-shell:not(.app-shell-mia)>.mobile-scrim{
+    position:fixed!important;
+    z-index:40!important;
+    inset:0!important;
+    display:block!important;
+    background:rgba(3,8,20,.54)!important;
+    backdrop-filter:none!important;
+  }
+  html body #root .app-shell .mobile-bottom-nav{
+    position:fixed!important;
+    z-index:32!important;
+    left:0!important;
+    right:0!important;
+    bottom:0!important;
+    display:grid!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:2px!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-height:66px!important;
+    padding:6px 8px calc(7px + env(safe-area-inset-bottom))!important;
+    border:0!important;
+    border-top:1px solid var(--border)!important;
+    border-radius:18px 18px 0 0!important;
+    background:var(--panel-strong)!important;
+    box-shadow:0 -8px 28px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.08)!important;
+    transform:none!important;
+    overflow:visible!important;
+  }
+  html body #root .app-shell .mobile-bottom-nav-item{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-width:0!important;
+    min-height:52px!important;
+    gap:3px!important;
+    padding:4px 1px!important;
+    border:1px solid transparent!important;
+    border-radius:12px!important;
+    color:var(--muted)!important;
+    background:transparent!important;
+    font-size:10px!important;
+    line-height:1.1!important;
+    font-weight:700!important;
+  }
+  html body #root .app-shell .mobile-bottom-nav-item svg{width:20px!important;height:20px!important;flex:0 0 20px!important}
+  html body #root .app-shell .mobile-bottom-nav-item span{max-width:100%!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  html body #root .app-shell .mobile-bottom-nav-item.active{
+    color:var(--brand-primary)!important;
+    background:color-mix(in srgb,var(--brand-primary) 10%,var(--panel-strong))!important;
+    border-color:color-mix(in srgb,var(--brand-primary) 22%,var(--border))!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+  }
+  .app-shell .mobile-install-banner{
+    position:fixed!important;
+    z-index:31!important;
+    left:50%!important;
+    bottom:calc(76px + env(safe-area-inset-bottom))!important;
+    display:flex!important;
+    align-items:center!important;
+    gap:8px!important;
+    width:min(540px,calc(100vw - 20px))!important;
+    padding:10px!important;
+    border:1px solid var(--border)!important;
+    border-radius:16px!important;
+    background:var(--panel-strong)!important;
+    box-shadow:0 12px 32px rgba(0,0,0,.22)!important;
+    transform:translateX(-50%)!important;
+  }
+  .mobile-install-copy{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;gap:2px!important;min-width:0!important}
+  .mobile-install-copy strong{font-size:12px!important;color:var(--text)!important}
+  .mobile-install-copy span{font-size:10px!important;line-height:1.35!important;color:var(--muted)!important}
+  .mobile-install-cta,.mobile-install-dismiss{display:grid!important;place-items:center!important;min-width:44px!important;min-height:44px!important;border-radius:11px!important;font-size:11px!important;font-weight:800!important}
+  .mobile-install-cta{padding:0 12px!important;border:1px solid transparent!important;background:linear-gradient(145deg,#B8ACFF,#927DF5)!important;color:#101D36!important}
+  .mobile-install-dismiss{border:1px solid var(--border)!important;background:transparent!important;color:var(--muted)!important}
+  .app-shell .modal-backdrop{align-items:flex-end!important;padding:0!important}
+  .app-shell .task-modal{width:100%!important;max-width:100%!important;max-height:92dvh!important;padding:22px 16px calc(20px + env(safe-area-inset-bottom))!important;border-radius:24px 24px 0 0!important}
+  .app-shell-mia .mobile-app-bar{display:none!important}
+  /* Keep the primary navigation available while MIΛ occupies the main workspace.
+     The composer and transcript live above the fixed dock, including the gesture area. */
+  html body #root .app-shell.app-shell-mia>.main-area.main-area-mia{
+    min-height:100dvh!important;
+    height:100dvh!important;
+    padding:0 0 calc(76px + env(safe-area-inset-bottom))!important;
+    box-sizing:border-box!important;
+  }
+  html body #root .app-shell.app-shell-mia .mobile-bottom-nav{
+    display:grid!important;
+  }
+
+}
+@media(max-width:380px){
+  html body #root .app-shell .mobile-bottom-nav{padding-inline:4px!important;gap:1px!important}
+  html body #root .app-shell .mobile-bottom-nav-item{font-size:9px!important}
+  html body #root .app-shell .mobile-bottom-nav-item svg{width:19px!important;height:19px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #root .app-shell:not(.app-shell-mia)>#student-navigation-drawer.sidebar,html body #root .app-shell .mobile-bottom-nav,html body #root .app-shell .mobile-bottom-nav-item{transition:none!important}
+}
