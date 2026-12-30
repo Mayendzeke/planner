@@ -703,14 +703,6 @@
   color:#F4F0EC!important;
   box-shadow:0 6px 14px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08)!important;
 }
-.app-shell-mia .mia-message-avatar .mia-avatar-monogram{
-  display:block!important;
-  color:#F4F0EC!important;
-  font-size:8px!important;
-  font-weight:900!important;
-  letter-spacing:-.35px!important;
-  line-height:1!important;
-}
 .app-shell-mia .mia-message-bubble{
   background:#132B47!important;
   box-shadow:0 8px 20px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.045)!important;
