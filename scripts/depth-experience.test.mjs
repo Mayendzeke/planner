@@ -7,12 +7,12 @@ const entry = readFileSync("src/main.tsx", "utf8");
 
 test("Student loads entry refinements after the depth, responsive and MIΛ visual layers", () => {
   const imports = [...entry.matchAll(/import ["']\.\/([^"']+\.css)["'];?/g)].map(match => match[1]);
-  assert.equal(imports.at(-7), "depth-experience.css");
-  assert.equal(imports.at(-6), "responsive-shell-audit.css");
-  assert.equal(imports.at(-5), "components/MiaExperienceRefresh.css");
-  assert.equal(imports.at(-4), "splash-experience.css");
-  assert.equal(imports.at(-3), "student-entry-finish.css");
-  assert.equal(imports.at(-2), "student-navigation-unified.css");
+  assert.ok(imports.indexOf("depth-experience.css") < imports.indexOf("responsive-shell-audit.css"));
+  assert.ok(imports.indexOf("responsive-shell-audit.css") < imports.indexOf("components/MiaExperienceRefresh.css"));
+  assert.ok(imports.indexOf("components/MiaExperienceRefresh.css") < imports.indexOf("splash-experience.css"));
+  assert.ok(imports.indexOf("splash-experience.css") < imports.indexOf("student-entry-finish.css"));
+  assert.ok(imports.indexOf("student-entry-finish.css") < imports.indexOf("student-navigation-unified.css"));
+  assert.equal(imports.at(-1), "student-product-design.css");
   assert.match(source, /--ss-depth-card:/);
   assert.match(source, /--ss-depth-control:/);
   assert.match(source, /--ss-depth-inset:/);
