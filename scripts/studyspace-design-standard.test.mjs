@@ -43,7 +43,7 @@ test("the uniform Study Space visual standard is part of the repository release 
 
 
 test("Student page navigation and shared headers use purposeful, restrained iconography", () => {
-  assert.doesNotMatch(app, /\\bSparkles\\b/);
+  assert.doesNotMatch(app, /Sparkles/);
   assert.ok(app.includes('{ name: "Today\'s Session", icon: Clock3 },'));
   assert.ok(app.includes('<BookOpen size={14}/> YOUR PERSONAL STUDY SPACE'));
 });
