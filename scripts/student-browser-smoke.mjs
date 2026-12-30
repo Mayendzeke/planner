@@ -911,7 +911,7 @@ async function main() {
             before.backdropFilter, before.webkitBackdropFilter, before.filter,
             after.backdropFilter, after.webkitBackdropFilter, after.filter,
           ];
-          if (values.some(value => /blur\\s*\\(/i.test(value))) {
+          if (values.some(value => /blur\s*\(/i.test(value))) {
             blurred.push(element.className?.toString?.() || element.tagName.toLowerCase());
           }
           if (blurred.length >= 8) break;
