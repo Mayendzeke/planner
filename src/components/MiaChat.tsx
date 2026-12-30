@@ -900,7 +900,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     </div>}
     <div className="mia-messages" ref={scrollRef} onScroll={handleTranscriptScroll} tabIndex={0} aria-label={siswatiMode ? "Umlando wetincociswano teMIΛ" : "MIΛ conversation history"}>
       {messages.map(message => <article key={message.id} className={"mia-message-row " + (message.role === "user" ? "is-user" : "is-assistant")}>
-        {message.role === "assistant" && <div className="mia-message-avatar" aria-hidden="true"><span className="mia-avatar-monogram">MIΛ</span></div>}
+        {message.role === "assistant" && <div className="mia-message-avatar" aria-hidden="true"><BookOpen size={16}/></div>}
         <div className="mia-message-column">
           <div className="mia-message-header">
             <strong>{message.role === "assistant" ? "MIΛ" : (siswatiMode ? "Wena" : "You")}</strong>
@@ -952,9 +952,9 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
           </div>}
         </div>
       </article>)}
-      {restoring && messages.length === 0 && <div className="mia-message-row is-assistant" role="status"><div className="mia-message-avatar" aria-hidden="true"><span className="mia-avatar-monogram">MIΛ</span></div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> {siswatiMode ? "Silungiselela incociswano lensha…" : "Preparing a new chat…"}</div></div>}
+      {restoring && messages.length === 0 && <div className="mia-message-row is-assistant" role="status"><div className="mia-message-avatar" aria-hidden="true"><BookOpen size={16}/></div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> {siswatiMode ? "Silungiselela incociswano lensha…" : "Preparing a new chat…"}</div></div>}
       {restoreNotice && <div className="mia-error mia-restore-notice" role="status"><span>{restoreNotice}</span><button type="button" onClick={() => setRestoreAttempt(value => value + 1)}>{siswatiMode ? "Phindza wetame" : "Retry"}</button><button type="button" onClick={() => setRestoreNotice("")} aria-label={siswatiMode ? "Vala umlayeto" : "Dismiss message"}>{siswatiMode ? "Vala" : "Dismiss"}</button></div>}
-      {busy && <div className="mia-message-row is-assistant" role="status" aria-live="polite"><div className="mia-message-avatar" aria-hidden="true"><span className="mia-avatar-monogram">MIΛ</span></div><div className="mia-message-column"><div className="mia-message-header"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WEKUFUNDZA" : "STUDY SPACE TUTOR"}</span></div><div className="mia-message-bubble mia-thinking"><span className="mia-thinking-dots" aria-hidden="true"><i/><i/><i/></span><span>{siswatiMode ? "MIΛ uyacabanga…" : "MIΛ is thinking…"}</span></div></div></div>}
+      {busy && <div className="mia-message-row is-assistant" role="status" aria-live="polite"><div className="mia-message-avatar" aria-hidden="true"><BookOpen size={16}/></div><div className="mia-message-column"><div className="mia-message-header"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WEKUFUNDZA" : "STUDY SPACE TUTOR"}</span></div><div className="mia-message-bubble mia-thinking"><span className="mia-thinking-dots" aria-hidden="true"><i/><i/><i/></span><span>{siswatiMode ? "MIΛ uyacabanga…" : "MIΛ is thinking…"}</span></div></div></div>}
       {draft.length > 0 && <section className="mia-timetable-review">
         <div className="mia-review-heading"><CalendarDays size={17}/><div><strong>{siswatiMode ? "Hlola luhlelo lwetifundvo lolutfolakele" : "Review extracted timetable"}</strong><span>{draft.length} {siswatiMode ? "tintfo letitfolakele · Akukagcinwa lutfo" : "entries detected · Nothing saved yet"}</span></div></div>
         <div className="mia-table-scroll"><table><thead><tr><th>{siswatiMode ? "Lilanga" : "Day"}</th><th>{siswatiMode ? "Sifundvo / umsebenti" : "Subject / activity"}</th><th>{siswatiMode ? "Sikhatsi" : "Time"}</th></tr></thead><tbody>{draft.map((entry,i)=><tr key={i}>
