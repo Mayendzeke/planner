@@ -1320,6 +1320,8 @@ async function main() {
         await page.getByRole("button", { name: "Show conversation history" }).click();
         await page.locator(".mia-history-drawer").waitFor({ state: "visible" });
         assert.equal(await page.locator(".mia-history-scrim").isVisible(), true, "Opening history should provide a dismissible drawer scrim.");
+        assert.equal(await page.locator(".mobile-bottom-nav").isVisible(), true, "MIΛ must retain the five primary Student tabs so learners can leave chat.");
+        assert.equal(await page.locator(".mobile-bottom-nav").getByRole("button", { name: "Classroom", exact: true }).isVisible(), true, "The Classroom shortcut must remain reachable from MIΛ.");
         const mobileScrollSurfaces = await page.evaluate(() => ({
       root: getComputedStyle(document.documentElement).overflowY,
       main: getComputedStyle(document.querySelector(".main-area-mia")).overflowY,
@@ -1334,6 +1336,8 @@ async function main() {
     await page.locator(".mia-history-scrim").click({ position: { x: 330, y: 420 } });
         await page.locator(".mia-history-drawer").waitFor({ state: "hidden" });
         assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), "MIΛ should fit the visible mobile viewport without an outer page scrollbar.");
+        await page.locator(".mobile-bottom-nav").getByRole("button", { name: "Classroom", exact: true }).click();
+        await page.waitForFunction(() => !document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
         await page.getByRole("button", { name: "All sections", exact: true }).click();
         await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
         await sidebar.getByRole("button", { name: "Languages", exact: true }).click();
