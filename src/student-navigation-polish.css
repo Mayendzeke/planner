@@ -395,7 +395,7 @@
   backdrop-filter:blur(18px) saturate(145%)!important;
   overflow:visible!important;
 }
-.app-shell:not(.app-shell-mia) > .sidebar > .sidebar-bottom{
+.app-shell > .sidebar > .sidebar-bottom{
   display:grid!important;
   grid-auto-rows:max-content!important;
   gap:8px!important;
@@ -483,7 +483,7 @@
     padding:0 10px!important;
     border-radius:17px!important;
   }
-  .app-shell:not(.app-shell-mia) > .sidebar > .sidebar-bottom{
+  .app-shell > .sidebar > .sidebar-bottom{
     margin-top:10px!important;
     padding:9px 8px 7px!important;
     border-radius:17px!important;
