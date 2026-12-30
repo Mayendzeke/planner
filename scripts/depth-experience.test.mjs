@@ -14,7 +14,7 @@ test("Student loads entry refinements before the final shared family theme", () 
   assert.equal(imports.at(-5), "student-entry-finish.css");
   assert.equal(imports.at(-4), "student-navigation-unified.css");
   assert.equal(imports.at(-3), "auth-neu.css");
-  assert.equal(imports.at(-2), "studyspace-family-theme.css";
+  assert.equal(imports.at(-2), "studyspace-family-theme.css");
   assert.equal(imports.at(-1), "mobile-native-experience.css");
   assert.match(source, /--ss-depth-card:/);
   assert.match(source, /--ss-depth-control:/);
