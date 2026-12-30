@@ -28,8 +28,9 @@ jobs:
 
       - name: Install Chromium test runner and PowerPoint runtime
         run: |
-          npm install --no-save playwright pptxgenjs@3.12.0 regl@2.1.1
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright pptxgenjs@3.12.0 regl@2.1.1
           node -e "console.log('PowerPoint viewer regl resolved at', require.resolve('regl'))"
+          npm ls regl playwright pptxgenjs
           npx playwright install --with-deps chromium
 
       - name: Build the production bundle for an isolated browser session
