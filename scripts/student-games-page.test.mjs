@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const hub = readFileSync(new URL("../src/games/GamesHub.tsx", import.meta.url), "utf8");
 const shell = readFileSync(new URL("../src/games/VerifiedGameShell.tsx", import.meta.url), "utf8");
+const styles = readFileSync(new URL("../src/games/games.css", import.meta.url), "utf8");
 
 test("Games is a first-class page routed to the authenticated local-first hub", () => {
   assert.match(app, /\{ name: "Games", icon: Gamepad2 \}/);
@@ -25,4 +26,14 @@ test("verified challenges are shown only when the server confirms approved conte
   assert.match(hub, /VerifiedGameShell/);
   assert.match(shell, /start_studyspace_game/);
   assert.match(shell, /submit verified answer/i);
+});
+
+
+test("the Games screen uses calm Study Space iconography and shared DM Sans typography", () => {
+  assert.doesNotMatch(hub, /Sparkles/);
+  assert.match(hub, /UsersRound/);
+  assert.doesNotMatch(styles, /Manrope/);
+  assert.doesNotMatch(styles, /--game-color:#/);
+  assert.match(styles, /\.gm-icon\[class\*="gm-icon-"\][\s\S]*?color:#5D45C8/);
+  assert.match(styles, /:root\[data-theme="dark"\] \.gm-icon\[class\*="gm-icon-"\][\s\S]*?color:#C6BCFF/);
 });
