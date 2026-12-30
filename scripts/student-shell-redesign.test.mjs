@@ -10,6 +10,7 @@ const sidebarPolish = readFileSync(new URL("../src/student-navigation-polish.css
 const main = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 const mobilePolish = readFileSync(new URL("../src/mobile-experience-polish.css", import.meta.url), "utf8");
+const mobileNative = readFileSync(new URL("../src/mobile-native-experience.css", import.meta.url), "utf8");
 
 test("desktop sidebar keeps one clear collapse control and a spaced icon rail", () => {
   assert.match(app, /studyspace-sidebar-collapsed/);
@@ -44,7 +45,9 @@ test("Student keeps identity and account access in the sidebar without a top too
   assert.match(app, /<NotificationPreferencesPanel\/>/);
   assert.match(main, /mobile-experience-polish\.css/);
   assert.match(app, /className="mobile-bottom-nav"/);
-  assert.match(app, /aria-label=\{mobileMenu \? "Close More menu" : "More"\}/);
+  assert.match(app, /className="mobile-app-bar"/);
+  assert.match(app, /className="mobile-app-bar"/);
+  assert.match(app, /aria-label="All sections"/);
 });
 
 test("route transitions are subtle and respect reduced motion", () => {
@@ -56,7 +59,7 @@ test("route transitions are subtle and respect reduced motion", () => {
 test("desktop collapse does not replace the mobile drawer or bottom navigation", () => {
   assert.match(app, /id="student-navigation-drawer"/);
   assert.match(app, /className="mobile-bottom-nav"/);
-  assert.match(app, /aria-label="Quick navigation"/);
+  assert.match(app, /aria-label="Primary navigation"/);
   assert.match(appStyles, /@media\(max-width:760px\)/);
   assert.match(appStyles, /@media\(max-width:760px\)[\s\S]*?desktop-sidebar-toggle[\s\S]*?display:none/);
 });
@@ -194,13 +197,14 @@ test("sidebar shows exactly one close control at each responsive breakpoint", ()
 });
 
 
-test("mobile drawer returns to its off-canvas position without shifting the page", () => {
-  assert.match(appStyles, /\.app-shell > \.sidebar\.glass-panel\s*\{[^}]*transform:\s*translate3d\(-105%,\s*0,\s*0\)/s);
-  assert.match(appStyles, /\.app-shell > \.sidebar\.glass-panel\.sidebar-open\s*\{\s*transform:\s*translate3d\(0,\s*0,\s*0\)/);
-  assert.match(appStyles, /transition:\s*transform 320ms cubic-bezier/);
-  assert.match(appStyles, /\.app-shell > \.main-area\s*\{[^}]*width:\s*100%/s);
+test("mobile navigation presents the complete student menu as a bounded bottom sheet", () => {
+  assert.match(mobileNative, /max-height:min\(82dvh,760px\)!important/);
+  assert.match(mobileNative, /inset:auto 0 0 0!important/);
+  assert.match(mobileNative, /transform:translateY\(110%\)!important/);
+  assert.match(mobileNative, /\.sidebar-open\{transform:translateY\(0\)!important\}/);
+  assert.match(mobileNative, /env\(safe-area-inset-bottom\)/);
+  assert.match(mobileNative, /min-height:52px!important/);
 });
-
 test("the install and sync footer is one rounded sidebar utility card", () => {
   assert.match(sidebarPolish, /\.app-shell:not\(\.app-shell-mia\) > \.sidebar > \.sidebar-bottom\{[\s\S]*?border-radius:18px!important/);
   assert.match(sidebarPolish, /\.sidebar-bottom > \.install-app-link\{[\s\S]*?border-radius:13px!important/);
@@ -248,14 +252,13 @@ test("older Android browser fallback retains readable glass surfaces without col
 });
 
 
-test("mobile glass rendering limits backdrop blur to navigation surfaces", () => {
-  assert.match(appStyles, /\.app-shell \[class\*="card"\]:not\(\.sidebar\)/);
-  assert.match(appStyles, /\.student-access-card,[\s\S]*?backdrop-filter:\s*none !important/);
-  assert.match(appStyles, /\.app-shell > \.sidebar\.glass-panel\s*\{[^}]*backdrop-filter:\s*none !important/s);
-  assert.match(appStyles, /\.mobile-bottom-nav\s*\{[\s\S]*?backdrop-filter:\s*blur\(8px\)/);
-  assert.match(appStyles, /\.onboarding-glow,[\s\S]*?display:\s*none !important/);
+test("mobile content and navigation stay sharp without backdrop blur", () => {
+  assert.match(appStyles, /\.app-shell \\[class\\*="card"\\]:not\\(\\.sidebar\\)/);
+  assert.match(mobilePolish, /backdrop-filter:none!important/);
+  assert.match(mobileNative, /backdrop-filter:none!important/);
+  assert.match(mobileNative, /html body #root \\.app-shell:not\\(\\.app-shell-mia\\)/);
+  assert.match(mobilePolish, /\.onboarding-glow,[\\s\\S]*?display:\\s*none !important/);
 });
-
 test("the brand and account identity stay in the sidebar on desktop and mobile", () => {
   assert.match(main, /import "\.\/student-navigation-premium\.css"/);
   assert.match(app, /className="nav-label">STUDY/);
