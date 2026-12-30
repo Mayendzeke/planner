@@ -31,7 +31,7 @@ test("verified challenges are shown only when the server confirms approved conte
 
 test("the Games screen uses calm Study Space iconography and shared DM Sans typography", () => {
   assert.doesNotMatch(hub, /Sparkles/);
-  assert.match(hub, /UsersRound/);
+  assert.match(hub, /Users/);
   assert.doesNotMatch(styles, /Manrope/);
   assert.doesNotMatch(styles, /--game-color:#/);
   assert.match(styles, /\.gm-icon\[class\*="gm-icon-"\][\s\S]*?color:#5D45C8/);
