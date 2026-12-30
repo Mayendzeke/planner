@@ -24,6 +24,7 @@ import "./student-entry-finish.css";
 import "./student-navigation-unified.css";
 import "./auth-neu.css";
 import "./studyspace-family-theme.css";
+import "./mobile-native-experience.css";
 import { registerSW } from "virtual:pwa-register";
 
 registerSW({ immediate: true });
