@@ -93,6 +93,8 @@ test("Student mobile home, all-sections sheet and install prompt respect thumb a
   assert.match(app, /className="mobile-app-bar"/);
   assert.match(app, /className="mobile-app-sections"/);
   assert.match(app, /className="mobile-install-banner"/);
+  assert.ok(app.includes("!isStandalone && !installBannerDismissed"));
+  assert.ok(app.includes('installPrompt ? "Install" : "Steps"'));
   assert.ok(mobileNative.includes("bottom:calc(76px + env(safe-area-inset-bottom))"));
   assert.ok(mobileNative.includes("min-height:52px!important"));
   assert.ok(family.includes("font-size:16px!important"));
