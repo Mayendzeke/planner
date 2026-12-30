@@ -906,6 +906,12 @@ async function main() {
           borderRadius: style.borderRadius,
           padding: style.padding,
           backgroundImage: style.backgroundImage,
+          gap: style.gap,
+          rowGap: style.rowGap,
+          marginTop: style.marginTop,
+          marginBottom: style.marginBottom,
+          minHeight: style.minHeight,
+          lineHeight: style.lineHeight,
         };
       };
       return {
@@ -1036,7 +1042,7 @@ async function main() {
         assert.equal(miaHandoff.chunkFallbackVisible, false, "The MIΛ module must open without the generic route-loading panel.");
 
         const miaFooterExpanded = await readSidebarFooterMetrics();
-        for (const key of ["footer", "install", "profile", "profileAction", "avatar"]) {
+        for (const key of ["install", "profile", "profileAction", "avatar", "footer"]) {
           assertSidebarMetricParity(
             miaFooterExpanded[key],
             normalFooterExpanded[key],
@@ -1357,6 +1363,7 @@ async function main() {
       }
       if (destination === "MIΛ") {
         const miaMobileFooter = await readSidebarFooterMetrics();
+        console.log("MIΛ mobile sidebar footer metrics", JSON.stringify({ miaMobileFooter, normalMobileFooter }));
         for (const key of ["footer", "install", "profile", "profileAction", "avatar"]) {
           assertSidebarMetricParity(
             miaMobileFooter[key],
