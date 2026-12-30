@@ -104,3 +104,8 @@ test("Student mobile clarity rules explicitly disable backdrop blur", () => {
   assert.ok(mobileNative.includes("backdrop-filter:none!important"));
   assert.ok(family.includes("html body #root .app-shell :where(*)"));
 });
+
+test("Student mobile dock remains available inside MIΛ", () => {
+  assert.ok(mobileNative.includes("html body #root .app-shell .mobile-bottom-nav"));
+  assert.ok(mobileNative.includes(".app-shell.app-shell-mia>.main-area.main-area-mia"));
+});
