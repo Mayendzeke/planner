@@ -332,8 +332,8 @@
 :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .primary-button {
   min-height: 40px !important;
   color: #15103A !important;
-  background: linear-gradient(135deg, var(--ss-purple), var(--ss-purple-strong)) !important;
-  background-image: linear-gradient(135deg, var(--ss-purple), var(--ss-purple-strong)) !important;
+  background: var(--ss-purple-strong) !important;
+  background-image: none !important;
   border: 1px solid rgba(220, 213, 255, .42) !important;
   border-radius: 10px !important;
   box-shadow: 8px 8px 16px rgba(7, 13, 25, .58), -3px -3px 10px rgba(26, 42, 71, .22), inset 1px 1px 0 rgba(255, 255, 255, .18) !important;
@@ -346,8 +346,8 @@
 
 :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .primary-button:hover:not(:disabled) {
   color: #15112E !important;
-  background: linear-gradient(135deg, #C9C0FF, var(--ss-purple)) !important;
-  background-image: linear-gradient(135deg, #C9C0FF, var(--ss-purple)) !important;
+  background: var(--ss-purple) !important;
+  background-image: none !important;
   border-color: #B9AEFF !important;
   box-shadow: 8px 8px 17px rgba(7, 13, 25, .58), -3px -3px 10px rgba(26, 42, 71, .22), inset 1px 1px 0 rgba(255, 255, 255, .2) !important;
   filter: none !important;
