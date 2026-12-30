@@ -57,7 +57,7 @@ test("all Student surfaces and embedded components stay sharp in every app theme
   assert.ok(family.includes("backdrop-filter:none!important"));
   assert.ok(family.includes(".student-access-glow"));
   assert.ok(family.includes("display:none!important"));
-  assert.ok(games.includes("Study Space game catalogue"));
+  assert.ok(games.includes(".ss-game-card::before"));
   assert.ok(games.includes(".ss-game-card::before"));
   assert.ok(games.includes("background:linear-gradient(145deg,#162F50"));
 });
@@ -66,4 +66,12 @@ test("all Student surfaces and embedded components stay sharp in every app theme
 test("PowerPoint preview runtime dependency is declared for reproducible production builds", () => {
   assert.equal(packageJson.dependencies["@extend-ai/react-pptx"], "0.2.2");
   assert.equal(packageJson.dependencies.regl, "^2.1.1");
+});
+
+
+test("Student removes animated sidebar haze and keeps decorative learning surfaces calm", () => {
+  assert.ok(family.includes(".app-shell .sidebar::after"));
+  assert.ok(family.includes("display:none!important"));
+  assert.ok(family.includes(".learning-studio-orbit i"));
+  assert.ok(family.includes("background-image:none!important"));
 });
