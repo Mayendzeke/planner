@@ -3,7 +3,7 @@ import {
   AlarmClock, ArrowDownRight, BookOpen, CalendarDays, Check, Cloud, RefreshCw, Gift,
   ChevronRight, CircleHelp, Clock3, Download, GraduationCap, ClipboardList, LayoutDashboard, LockKeyhole,
   LifeBuoy, PanelLeftClose, ChevronLeft, Plus, Search, Settings2, Brain, Target, MessageCircle, FlaskConical, Menu,
-  Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy, Gamepad2, Trophy
+  Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy, Gamepad2, Trophy, Grid3X3
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
 import { setStudentStorageOwner, studentStorageKey } from "./lib/studentStorage";
@@ -324,6 +324,7 @@ export default function App() {
   const mobileMenuTriggerRef = useRef<HTMLElement | null>(null);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const [installBannerDismissed, setInstallBannerDismissed] = useState(false);
   const [importMessage, setImportMessage] = useState("");
   const [signOutBusy, setSignOutBusy] = useState(false);
   const [syncStatus, setSyncStatus] = useState<"checking" | "syncing" | "synced" | "offline" | "error">("checking");
@@ -1040,8 +1041,9 @@ export default function App() {
     const handleInstallPrompt = (event: Event) => {
       event.preventDefault();
       setInstallPrompt(event as InstallPromptEvent);
+      setInstallBannerDismissed(false);
     };
-    const handleInstalled = () => { setInstallPrompt(null); setInstallHelpOpen(false); };
+    const handleInstalled = () => { setInstallPrompt(null); setInstallHelpOpen(false); setInstallBannerDismissed(true); };
     window.addEventListener("beforeinstallprompt", handleInstallPrompt);
     window.addEventListener("appinstalled", handleInstalled);
     return () => {
@@ -1054,7 +1056,8 @@ export default function App() {
     if (!installPrompt) { setInstallHelpOpen(value => !value); return; }
     await installPrompt.prompt();
     const choice = await installPrompt.userChoice;
-    if (choice.outcome === "accepted") setInstallPrompt(null);
+    setInstallPrompt(null);
+    if (choice.outcome === "dismissed") setInstallBannerDismissed(true);
   }
 
   useEffect(() => {
@@ -1689,6 +1692,20 @@ export default function App() {
   <div className={"app-shell" + (page === "MIΛ" ? " app-shell-mia" : "") + (sidebarCollapsed ? " app-shell-sidebar-collapsed" : "")} data-theme={theme}>
     <CookieConsentBanner />
     <ConnectionStatus />
+    <header className="mobile-app-bar" aria-label="Study Space mobile header">
+      <button type="button" className="mobile-app-home" onClick={() => navigateToPage("Overview")} aria-label="Study Space home">
+        <img src={import.meta.env.BASE_URL + "favicon.svg"} alt="" />
+        <span>Study Space</span>
+      </button>
+      <button type="button" className="mobile-app-sections" aria-label="All sections" title="All sections" aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={(event) => { mobileMenuTriggerRef.current = event.currentTarget; setMobileMenu(value => !value); }}>
+        <Grid3X3 size={20}/><span>All sections</span>
+      </button>
+    </header>
+    {installPrompt && !installBannerDismissed && <div className="mobile-install-banner" role="region" aria-label="Install Study Space">
+      <div className="mobile-install-copy"><strong>Install Study Space</strong><span>Keep your learning tools one tap away.</span></div>
+      <button type="button" className="mobile-install-cta" onClick={() => void installStudyspace()}>Install</button>
+      <button type="button" className="mobile-install-dismiss" aria-label="Dismiss install prompt" onClick={() => setInstallBannerDismissed(true)}><X size={17}/></button>
+    </div>}
     <StudentAssignmentNotifications userId={cloudUserId} />
     <StudyspaceNotificationListener />
     <StudyspaceDailyNudges />
@@ -1839,18 +1856,16 @@ export default function App() {
         <footer className="page-footer"><span>STUDY SPACE <span className="footer-dot">●</span> BUILT FOR YOUR NEXT STEP</span><span><span className={"status-dot "+(error?"status-error":"")}/>{error?"Storage issue":syncStatus==="synced"?"Signed in · Cloud synced":syncStatus==="offline"?"Signed in · Offline cache":syncStatus==="syncing"?"Synchronising…":syncStatus==="error"?"Signed in · Sync needs attention":"Signed in · Connecting"}</span></footer>
       </div>
     </main>
-    {!expiredAccess && <nav className="mobile-bottom-nav" aria-label="Quick navigation">
+    {!expiredAccess && <nav className="mobile-bottom-nav" aria-label="Primary navigation">
       {[
-        { label: "Home", page: "Overview" as Page, icon: LayoutDashboard, active: page === "Overview" },
-        { label: "Learn", page: "Learning Studio" as Page, icon: Target, active: ["Learning Studio", "Today's Session", "Subjects", "Labs", "Study Materials & Resources", "Reading Library", "Languages"].includes(page) },
-        { label: "Planner", page: "Planner" as Page, icon: CalendarDays, active: ["Planner", "Timetable", "Academic Calendar"].includes(page) },
-        { label: "Tests", page: "Study & Exams" as Page, icon: GraduationCap, active: page === "Study & Exams" },
-      ].map(item => <button type="button" key={item.label} className={"mobile-bottom-nav-item" + (item.active ? " active" : "")} aria-current={item.active ? "page" : undefined} onClick={() => navigateToPage(item.page)}>
-        <item.icon size={19}/><span>{item.label}</span>
+        { label: "Today", page: "Overview" as Page, icon: Clock3, active: ["Overview", "Today's Session"].includes(page) },
+        { label: "Classroom", page: "Learning Studio" as Page, icon: BookOpen, active: ["Learning Studio", "Subjects", "Labs", "Study Materials & Resources", "Reading Library", "Languages"].includes(page) },
+        { label: "Practise", page: "Study & Exams" as Page, icon: GraduationCap, active: ["Study & Exams", "Games"].includes(page) },
+        { label: "Ask MIΛ", page: "MIΛ" as Page, icon: Brain, active: page === "MIΛ" },
+        { label: "Profile", page: "My profile" as Page, icon: UserRound, active: ["My profile", "Settings", "Subscription"].includes(page) },
+      ].map(item => <button type="button" key={item.label} className={"mobile-bottom-nav-item" + (item.active ? " active" : "")} aria-current={item.active ? "page" : undefined} onClick={() => { navigateToPage(item.page); setMobileMenu(false); }}>
+        <item.icon size={20} strokeWidth={2}/><span>{item.label}</span>
       </button>)}
-      <button type="button" className={"mobile-bottom-nav-item ss-motion-gooey" + (mobileMenu ? " active" : "")} aria-label={mobileMenu ? "Close More menu" : "More"} title={mobileMenu ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenu} aria-controls="student-navigation-drawer" onClick={(event) => { mobileMenuTriggerRef.current = event.currentTarget; setMobileMenu(value => !value); }}>
-        {mobileMenu ? <X size={19}/> : <Menu size={19}/>}<span>More</span>
-      </button>
     </nav>}
     {globalSearchOpen&&<div className="global-search-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setGlobalSearchOpen(false);}}>
       <section className="global-search-dialog glass-panel" role="dialog" aria-modal="true" aria-labelledby="global-search-title">
