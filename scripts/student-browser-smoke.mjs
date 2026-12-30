@@ -944,6 +944,8 @@ async function main() {
       "Testimonials",
       "Help & feedback",
       "Subscription",
+      "Settings",
+      "My profile",
     ];
 
     let previousDesktopDestination = "Overview";
