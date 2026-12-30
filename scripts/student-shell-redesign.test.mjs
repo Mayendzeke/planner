@@ -9,6 +9,7 @@ const navStyles = readFileSync(new URL("../src/student-navigation-premium.css", 
 const sidebarPolish = readFileSync(new URL("../src/student-navigation-polish.css", import.meta.url), "utf8");
 const unifiedNavigation = readFileSync(new URL("../src/student-navigation-unified.css", import.meta.url), "utf8");
 const miaReadability = readFileSync(new URL("../src/components/MiaReadabilityFinish.css", import.meta.url), "utf8");
+const miaChat = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 const main = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 const mobilePolish = readFileSync(new URL("../src/mobile-experience-polish.css", import.meta.url), "utf8");
@@ -387,4 +388,11 @@ test("the first viewport is compact and the sticky toolbar does not force costly
   assert.match(navStyles, /\.app-shell:not\(\.app-shell-mia\) > \.main-area > \.topbar\s*\{[\s\S]*?height: 56px !important;[\s\S]*?backdrop-filter: none !important;/);
   assert.match(navStyles, /\.app-shell:not\(\.app-shell-mia\) > \.main-area > \.page-content\s*\{\s*padding-top: 12px !important;/);
   assert.match(navStyles, /@media \(max-width: 760px\)[\s\S]*?height: 54px !important;[\s\S]*?padding-top: 9px !important;/);
+});
+
+test("MIΛ uses its own wordmark and functional icons instead of sparkle decoration", () => {
+  assert.doesNotMatch(miaChat, /\bSparkles\b|✨/);
+  assert.match(miaChat, /mia-avatar-monogram/);
+  assert.match(miaChat, /icon: Code2/);
+  assert.match(miaReadability, /\.mia-message-avatar\{[\s\S]*?background:#0A1931!important/);
 });
