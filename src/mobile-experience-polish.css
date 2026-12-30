@@ -265,6 +265,9 @@
     height:40px!important;
     overflow:hidden!important;
     border-radius:50%!important;
+    background:linear-gradient(145deg,#1C385C,#102343)!important;
+    border:1px solid var(--border)!important;
+    color:var(--blue)!important;
   }
   .app-shell>#student-navigation-drawer .profile-card-main .avatar img{
     width:100%!important;
