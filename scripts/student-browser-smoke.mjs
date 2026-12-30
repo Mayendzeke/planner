@@ -923,6 +923,7 @@ async function main() {
     };
 
     const destinations = [
+      "Overview",
       "Today's Session",
       "Learning Studio",
       "Languages",
