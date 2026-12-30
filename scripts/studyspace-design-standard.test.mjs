@@ -40,3 +40,10 @@ test("the uniform Study Space visual standard is part of the repository release 
   assert.ok(pullRequest.includes("Desktop and mobile layouts have been checked"));
   assert.ok(pullRequest.includes("Light and dark themes have been checked"));
 });
+
+
+test("Student page navigation and shared headers use purposeful, restrained iconography", () => {
+  assert.doesNotMatch(app, /\\bSparkles\\b/);
+  assert.ok(app.includes('{ name: "Today\'s Session", icon: Clock3 },'));
+  assert.ok(app.includes('<BookOpen size={14}/> YOUR PERSONAL STUDY SPACE'));
+});
