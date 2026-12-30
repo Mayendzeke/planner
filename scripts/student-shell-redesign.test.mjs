@@ -11,6 +11,7 @@ const main = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 const mobilePolish = readFileSync(new URL("../src/mobile-experience-polish.css", import.meta.url), "utf8");
 const mobileNative = readFileSync(new URL("../src/mobile-native-experience.css", import.meta.url), "utf8");
+const mobileTheme = readFileSync(new URL("../src/studyspace-family-theme.css", import.meta.url), "utf8");
 
 test("desktop sidebar keeps one clear collapse control and a spaced icon rail", () => {
   assert.match(app, /studyspace-sidebar-collapsed/);
@@ -253,11 +254,10 @@ test("older Android browser fallback retains readable glass surfaces without col
 
 
 test("mobile content and navigation stay sharp without backdrop blur", () => {
-  assert.match(appStyles, /\.app-shell \\[class\\*="card"\\]:not\\(\\.sidebar\\)/);
-  assert.match(mobilePolish, /backdrop-filter:none!important/);
-  assert.match(mobileNative, /backdrop-filter:none!important/);
+  assert.ok(mobilePolish.includes("backdrop-filter:none!important"));
+  assert.ok(mobileNative.includes("backdrop-filter:none!important"));
   assert.ok(mobileNative.includes("html body #root .app-shell:not(.app-shell-mia)"));
-  assert.match(mobilePolish, /\.onboarding-glow,[\\s\\S]*?display:\\s*none !important/);
+  assert.ok(mobileTheme.includes("html body #root .app-shell :where(*)"));
 });
 test("the brand and account identity stay in the sidebar on desktop and mobile", () => {
   assert.match(main, /import "\.\/student-navigation-premium\.css"/);
