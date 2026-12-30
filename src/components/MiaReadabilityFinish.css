@@ -437,35 +437,7 @@
   }
 }
 
-/* Keep the learner identity horizontal, readable and clickable in the app rail. */
-.app-shell>.sidebar .profile-card-main{
-  flex-direction:row!important;
-  align-items:center!important;
-  justify-content:flex-start!important;
-  text-align:left!important;
-  -webkit-appearance:none!important;
-  appearance:none!important;
-  background:transparent!important;
-  background-color:transparent!important;
-}
-.app-shell>.sidebar .profile-card-main>.profile-copy{
-  display:grid!important;
-  flex:1 1 auto!important;
-  justify-items:start!important;
-  align-content:center!important;
-  align-self:center!important;
-  min-width:0!important;
-  text-align:left!important;
-}
-.app-shell>.sidebar .profile-card-main>.profile-copy>*{
-  width:100%!important;
-  min-width:0!important;
-  text-align:left!important;
-}
-.app-shell>.sidebar .profile-card-id-copy{
-  flex-shrink:0!important;
-  align-self:flex-start!important;
-}
+/* Shared learner identity styling is owned by the navigation stylesheets. */
 
 /* On phones, the history drawer is contained inside the MIΛ workspace.
    It no longer becomes a viewport-wide layer that blocks Student navigation. */
