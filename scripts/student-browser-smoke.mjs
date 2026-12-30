@@ -1363,7 +1363,6 @@ async function main() {
       }
       if (destination === "MIΛ") {
         const miaMobileFooter = await readSidebarFooterMetrics();
-        console.log("MIΛ mobile sidebar footer metrics", JSON.stringify({ miaMobileFooter, normalMobileFooter }));
         for (const key of ["footer", "install", "profile", "profileAction", "avatar"]) {
           assertSidebarMetricParity(
             miaMobileFooter[key],
