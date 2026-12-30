@@ -58,8 +58,8 @@ test("all Student surfaces and embedded components stay sharp in every app theme
   assert.ok(family.includes(".student-access-glow"));
   assert.ok(family.includes("display:none!important"));
   assert.ok(games.includes(".ss-game-card::before"));
-  assert.ok(games.includes(".ss-game-card::before"));
-  assert.ok(games.includes("background:linear-gradient(145deg,#162F50"));
+  assert.ok(games.includes(".ss-game-tone-"));
+  assert.ok(family.includes("background:var(--ss-family-card)!important"));
 });
 
 
