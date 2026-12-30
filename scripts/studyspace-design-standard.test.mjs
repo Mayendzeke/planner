@@ -95,7 +95,7 @@ test("Student mobile home, all-sections sheet and install prompt respect thumb a
   assert.match(app, /className="mobile-install-banner"/);
   assert.ok(mobileNative.includes("bottom:calc(76px + env(safe-area-inset-bottom))"));
   assert.ok(mobileNative.includes("min-height:52px!important"));
-  assert.ok(mobileNative.includes("font-size:16px!important"));
+  assert.ok(family.includes("font-size:16px!important"));
   assert.ok(mobileNative.includes("max-height:min(82dvh,760px)"));
 });
 test("Student mobile clarity rules explicitly disable backdrop blur", () => {
