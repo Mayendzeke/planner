@@ -37,3 +37,12 @@ test("the Games screen uses calm Study Space iconography and shared DM Sans typo
   assert.match(styles, /\.gm-icon\[class\*="gm-icon-"\][\s\S]*?color:#5D45C8/);
   assert.match(styles, /:root\[data-theme="dark"\] \.gm-icon\[class\*="gm-icon-"\][\s\S]*?color:#C6BCFF/);
 });
+
+
+test("verified XP launches require an active network connection and fall back to offline practice", () => {
+  const hasVerifiedLine = hub.split("\\n").find(line => line.includes("const hasVerified ="));
+  assert.ok(hasVerifiedLine);
+  assert.ok(hasVerifiedLine.includes("navigator.onLine"));
+  assert.ok(hub.includes("Offline mode · local practice is available."));
+  assert.ok(hub.includes("Verified XP rounds need an internet connection"));
+});
