@@ -138,10 +138,12 @@ test("Student loads the shared 3D skin after its layout and navigation styles", 
 });
 
 
-test("Study Space uses one official cap logo while MIΛ replies use a non-branded assistant mark", () => {
+test("Study Space keeps its official cap logo while MIΛ replies use the graduate avatar", () => {
   assert.match(app, /className="brand-logo-image" src=\{import\.meta\.env\.BASE_URL \+ "favicon\.svg"\}/);
   assert.doesNotMatch(mia, /mia-company-logo|favicon\.svg/);
-  assert.match(mia, /<div className="mia-message-avatar" aria-hidden="true"><Sparkles size=\{16\}\/>/);
+  assert.ok(mia.includes("<MiaAvatar size={26}/>"));
+  assert.ok(mia.includes("className=\"mia-header-avatar\""));
+  assert.doesNotMatch(mia, /Sparkles/);
   assert.match(mia, /<div className="mia-brand-copy">/);
   assert.doesNotMatch(mia, /mia-history-brand/);
 });
