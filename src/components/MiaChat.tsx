@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Sparkles, MessageCircle, FileText, Target, Search, Pencil, Trash2, Clock3, ArrowLeft, GraduationCap, ChevronDown, Copy, Check, Volume2, Mic, PanelLeftClose } from "lucide-react";
+import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Code2, Grid3X3, MessageCircle, FileText, Target, Search, Pencil, Trash2, Clock3, ArrowLeft, GraduationCap, ChevronDown, Copy, Check, Volume2, Mic, PanelLeftClose } from "lucide-react";
 import "./MiaFullscreen.css";
 import "./MiaEmbedded.css";
 import "./MiaViewportPolish.css";
@@ -7,6 +7,7 @@ import "./MiaExperienceRefresh.css";
 import "./MiaReadabilityFinish.css";
 import "../student-navigation-unified.css";
 import MiaMessageContent from "./MiaMessageContent";
+import MiaAvatar from "./MiaAvatar";
 import { strFromU8, unzipSync } from "fflate";
 import * as pdfjs from "pdfjs-dist";
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
@@ -112,7 +113,7 @@ const helpOptions: HelpOption[] = [
   { id: "notes", title: "Make revision notes", description: "Organise key ideas, definitions and examples.", icon: FileText, prompt: "Create clear, exam-ready revision notes for the topic I name. If I attach or paste lesson notes, treat those notes as the primary source: organise and explain their actual content, preserve key definitions, facts, formulas, units and terminology, and do not silently add unsupported claims. Begin with From your notes; place useful, verified curriculum-aligned additions separately under Related context. If my notes are incomplete, identify what is missing instead of filling gaps with guesses. Match my grade, curriculum and registered subject. Include a worked example and a short self-check only where the supplied notes support them. Use headings and concise language. Do not invent syllabus requirements or references." },
   { id: "language", title: "Language practice", description: "Build vocabulary, grammar and writing skills.", icon: MessageCircle, prompt: "Act as my syllabus-first language tutor. Use my registered language subject, grade, curriculum and the verified ECESWA syllabus where one exists: EPC English 111, SiSwati 414 and French 434; JC English 101, SiSwati 207 and French 202; EGCSE English 6873 and SiSwati 6870/6871. The Language Studio embeds verified summaries and official links, not every page of each syllabus PDF. Do not claim to have read a full PDF unless I attach it. Never invent syllabus topics, set texts, exam weightings or paper formats. If a detail is not in the embedded summary, or my course has no verified syllabus in StudySpace, ask for the current school or exam-board syllabus before exam-specific work. Uploaded class notes are supplementary and must be checked against the official syllabus; identify conflicts instead of silently replacing the official curriculum. Start with one short exercise, let me answer, then correct my work and explain the correction clearly." },
   { id: "writing", title: "Improve my writing", description: "Get feedback on structure, clarity and grammar.", icon: BookOpen, prompt: "Help me improve my own school or academic writing. Review the text I provide for clarity, structure, grammar, argument and evidence. Show specific suggested edits and explain why they help. Preserve my ideas and voice; do not write a complete assignment for submission. If I have not attached or pasted my writing, ask me to provide it." },
-  { id: "coding", title: "Coding & ICT help", description: "Understand code and solve learning exercises.", icon: Sparkles, prompt: "Help me learn a computing or coding concept. Explain it at my level, inspect any code or error I provide, identify the cause, show a corrected example and explain each important change. Use safe educational examples and do not ask for passwords, API keys or private credentials." },
+  { id: "coding", title: "Coding & ICT help", description: "Understand code and solve learning exercises.", icon: Code2, prompt: "Help me learn a computing or coding concept. Explain it at my level, inspect any code or error I provide, identify the cause, show a corrected example and explain each important change. Use safe educational examples and do not ask for passwords, API keys or private credentials." },
 ];
 
 const featuredHelpIds = new Set(["topic", "homework", "practice", "revision", "materials", "plan"]);
@@ -147,7 +148,7 @@ const miaGuidedFollowUps: MiaGuidedFollowUp[] = [
     id: "simpler",
     title: "Explain more simply",
     prompt: "Re-explain the key idea in your immediately previous answer using simpler words and a different everyday analogy. Keep it appropriate to my grade and curriculum, define any essential term, and do not repeat the whole previous answer.",
-    icon: Sparkles,
+    icon: MessageCircle,
   },
   {
     id: "example",
@@ -833,6 +834,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
   return <section className={"mia-shell " + (isFloating ? "mia-floating-shell" : "mia-studio-shell mia-history-fixed" + (historyCollapsed ? " mia-history-collapsed" : ""))} aria-label={siswatiMode ? "Umsiti wekufundza weMIΛ" : "MIΛ learning assistant"}>
     <header className="mia-header">
       <div className="mia-header-leading">
+        <MiaAvatar size={34} className="mia-header-avatar"/>
         {!isFloating && <button type="button" className="mia-history-toggle" onClick={() => setHistoryCollapsed(value => !value)} aria-expanded={!historyCollapsed} aria-controls="mia-history-drawer" aria-label={historyCollapsed ? (siswatiMode ? "Vula umlando wetincociswano" : "Show conversation history") : (siswatiMode ? "Fihla umlando wetincociswano" : "Hide conversation history")} title={historyCollapsed ? "Show conversations" : "Hide conversations"}><PanelLeftClose size={18}/></button>}
         <div className="mia-brand-copy">
           <strong>MIΛ</strong>
@@ -890,7 +892,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       {helpOptions.filter(option => ["topic", "revision", "summary", "flashcards"].includes(option.id)).map(option => (
         <button type="button" key={option.id} disabled={busy} title={siswatiMode ? (siswatiHelpCopy[option.id]?.description || option.description) : option.description} onClick={() => { setMoreToolsOpen(false); void sendMessage(option.prompt); }}>{siswatiMode ? (siswatiHelpCopy[option.id]?.title || option.title) : option.title}</button>
       ))}
-      <button type="button" className="mia-active-tools-toggle" aria-expanded={moreToolsOpen} onClick={() => setMoreToolsOpen(value => !value)}><Sparkles size={13}/>{siswatiMode ? "Lamanye" : "More tools"} <ChevronDown size={13}/></button>
+      <button type="button" className="mia-active-tools-toggle" aria-expanded={moreToolsOpen} onClick={() => setMoreToolsOpen(value => !value)}><Grid3X3 size={13}/>{siswatiMode ? "Lamanye" : "More tools"} <ChevronDown size={13}/></button>
     </nav>}
     {messages.length > 0 && moreToolsOpen && <div className="mia-active-tools-panel" role="group" aria-label={siswatiMode ? "Onkhe emathuluzi ekufundza" : "All study tools"}>
       {helpOptions.filter(option => !["topic", "revision", "summary", "flashcards"].includes(option.id) && (!option.tertiaryOnly || isTertiaryLearner)).map(option => {
@@ -900,7 +902,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     </div>}
     <div className="mia-messages" ref={scrollRef} onScroll={handleTranscriptScroll} tabIndex={0} aria-label={siswatiMode ? "Umlando wetincociswano teMIΛ" : "MIΛ conversation history"}>
       {messages.map(message => <article key={message.id} className={"mia-message-row " + (message.role === "user" ? "is-user" : "is-assistant")}>
-        {message.role === "assistant" && <div className="mia-message-avatar" aria-hidden="true"><Sparkles size={16}/></div>}
+        {message.role === "assistant" && <div className="mia-message-avatar" aria-hidden="true"><MiaAvatar size={26}/></div>}
         <div className="mia-message-column">
           <div className="mia-message-header">
             <strong>{message.role === "assistant" ? "MIΛ" : (siswatiMode ? "Wena" : "You")}</strong>
@@ -952,9 +954,9 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
           </div>}
         </div>
       </article>)}
-      {restoring && messages.length === 0 && <div className="mia-message-row is-assistant" role="status"><div className="mia-message-avatar" aria-hidden="true"><Sparkles size={16}/></div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> {siswatiMode ? "Silungiselela incociswano lensha…" : "Preparing a new chat…"}</div></div>}
+      {restoring && messages.length === 0 && <div className="mia-message-row is-assistant" role="status"><div className="mia-message-avatar" aria-hidden="true"><MiaAvatar size={26}/></div><div className="mia-message-bubble mia-thinking"><LoaderCircle size={15}/> {siswatiMode ? "Silungiselela incociswano lensha…" : "Preparing a new chat…"}</div></div>}
       {restoreNotice && <div className="mia-error mia-restore-notice" role="status"><span>{restoreNotice}</span><button type="button" onClick={() => setRestoreAttempt(value => value + 1)}>{siswatiMode ? "Phindza wetame" : "Retry"}</button><button type="button" onClick={() => setRestoreNotice("")} aria-label={siswatiMode ? "Vala umlayeto" : "Dismiss message"}>{siswatiMode ? "Vala" : "Dismiss"}</button></div>}
-      {busy && <div className="mia-message-row is-assistant" role="status" aria-live="polite"><div className="mia-message-avatar" aria-hidden="true"><Sparkles size={16}/></div><div className="mia-message-column"><div className="mia-message-header"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WEKUFUNDZA" : "LEARNING COMPANION"}</span></div><div className="mia-message-bubble mia-thinking"><span className="mia-thinking-dots" aria-hidden="true"><i/><i/><i/></span><span>{siswatiMode ? "MIΛ uyacabanga…" : "MIΛ is thinking…"}</span></div></div></div>}
+      {busy && <div className="mia-message-row is-assistant" role="status" aria-live="polite"><div className="mia-message-avatar" aria-hidden="true"><MiaAvatar size={26}/></div><div className="mia-message-column"><div className="mia-message-header"><strong>MIΛ</strong><span>{siswatiMode ? "UMNGANI WEKUFUNDZA" : "LEARNING COMPANION"}</span></div><div className="mia-message-bubble mia-thinking"><span className="mia-thinking-dots" aria-hidden="true"><i/><i/><i/></span><span>{siswatiMode ? "MIΛ uyacabanga…" : "MIΛ is thinking…"}</span></div></div></div>}
       {draft.length > 0 && <section className="mia-timetable-review">
         <div className="mia-review-heading"><CalendarDays size={17}/><div><strong>{siswatiMode ? "Hlola luhlelo lwetifundvo lolutfolakele" : "Review extracted timetable"}</strong><span>{draft.length} {siswatiMode ? "tintfo letitfolakele · Akukagcinwa lutfo" : "entries detected · Nothing saved yet"}</span></div></div>
         <div className="mia-table-scroll"><table><thead><tr><th>{siswatiMode ? "Lilanga" : "Day"}</th><th>{siswatiMode ? "Sifundvo / umsebenti" : "Subject / activity"}</th><th>{siswatiMode ? "Sikhatsi" : "Time"}</th></tr></thead><tbody>{draft.map((entry,i)=><tr key={i}>
@@ -970,7 +972,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       {flashcards.length > 0 && <section className="mia-visual-flashcards" aria-label={siswatiMode ? "Emakhadi ekukhumbula" : "Interactive flashcards"}>
         <div className="mia-flashcard-heading"><div><span><Brain size={15}/> {siswatiMode ? "KUKHUMBULA NGEKUTIJWAYETA" : "ACTIVE RECALL"}</span><strong>{siswatiMode ? "Emakhadi ekukhumbula" : "Visual flashcards"}</strong><small>{siswatiMode ? "Cindzetela likhadi kute ubone imphendvulo" : "Tap the card to reveal the answer"}</small></div><span className="mia-flashcard-count">{flashcardIndex+1} / {flashcards.length}</span></div>
         <button type="button" className={"mia-flashcard "+(flashcardFlipped?"flipped":"")} onClick={()=>setFlashcardFlipped(value=>!value)} aria-label={siswatiMode ? "Phendvula likhadi" : "Flip flashcard"}>
-          <span className="mia-flashcard-decoration"><Sparkles size={19}/><i/><i/><i/></span>
+          <span className="mia-flashcard-decoration"><BookOpen size={19}/><i/><i/><i/></span>
           <span className="mia-flashcard-cue">{flashcards[flashcardIndex].visualCue || "🧠"} <small>{siswatiMode ? "LUSITO LWESITHOMBE SEKUKHUMBULA" : "VISUAL MEMORY CUE"}</small></span>
           <span className="mia-flashcard-side">{flashcardFlipped?(siswatiMode?"KHUMBULA LOKU":"REMEMBER THIS"):(siswatiMode?"CABANGA NGALOKU":"THINK ABOUT IT")}</span>
           <strong>{flashcardFlipped?flashcards[flashcardIndex].back:flashcards[flashcardIndex].front}</strong>
@@ -1011,7 +1013,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
         })}
       </div>
       <button type="button" className="mia-more-tools-toggle" aria-expanded={moreToolsOpen} onClick={()=>setMoreToolsOpen(value=>!value)}>
-        <span className="mia-more-tools-icon"><Sparkles size={18}/></span>
+        <span className="mia-more-tools-icon"><Grid3X3 size={18}/></span>
         <span className="mia-more-tools-copy"><strong>{siswatiMode ? "Lamanye emathuluzi ekufundza" : "Explore more study tools"}</strong><small>{siswatiMode ? "Emakhadi, emanotsi, kufinyeta, kubhala, lulwimi nekufundza ngekhodi." : "Flashcards, notes, summaries, writing, language and coding support."}</small></span>
         <span className="mia-more-tools-count">{helpOptions.filter(option=>additionalHelpIds.has(option.id)&&(!option.tertiaryOnly||isTertiaryLearner)).length} tools</span>
         {moreToolsOpen ? <ChevronDown className="is-open" size={18}/> : <ChevronDown size={18}/>}

@@ -132,6 +132,7 @@
   .sa-page .sa-tabs .student-access-action strong{display:block!important;color:inherit!important;font-size:12px!important;line-height:1.2;font-weight:800!important}
   .sa-page .sa-tabs .student-access-action small{display:block!important;color:var(--sa-muted)!important;font-size:10px!important;line-height:1.25;font-weight:600!important;white-space:normal;overflow-wrap:anywhere}
   .sa-page .sa-tabs .student-access-action.active small{color:rgba(255,255,255,.9)!important}
+  .sa-page .sa-tabs .student-access-action:hover:not(:disabled),.sa-page .sa-tabs .student-access-action:active:not(:disabled){transform:none!important}
   .sa-page .sa-tabs .student-access-action:disabled{opacity:.5!important;cursor:not-allowed!important;transform:none!important}
   .sa-split{display:block}
   .sa-seam{display:none}

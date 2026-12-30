@@ -818,7 +818,7 @@ async function main() {
     assert.equal(await page.getByRole("button", { name: "Expand left navigation" }).getAttribute("aria-expanded"), "false", "The compact rail control must expose its collapsed state.");
     const collapsedIcons = await sidebar.locator(".sidebar-nav-slot .nav-item").evaluateAll(elements => elements.map(element => {
       const button = element.getBoundingClientRect();
-      const icon = element.querySelector("svg")?.getBoundingClientRect();
+      const icon = element.querySelector("svg, img")?.getBoundingClientRect();
       return { width: button.width, height: button.height, iconCentered: Boolean(icon && Math.abs((button.left + button.width / 2) - (icon.left + icon.width / 2)) < 1 && Math.abs((button.top + button.height / 2) - (icon.top + icon.height / 2)) < 1) };
     }));
     assert.ok(collapsedIcons.length > 0 && collapsedIcons.every(item => item.width >= 44 && item.height >= 44 && item.iconCentered), "Collapsed navigation icons must have consistent 44px+ hit areas and centered glyphs.");
