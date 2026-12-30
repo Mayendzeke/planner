@@ -22,7 +22,6 @@ test("Student uses raised/inset neumorphism as its primary surface material", ()
 });
 
 const product = readFileSync(new URL("../src/student-product-design.css", import.meta.url), "utf8");
-const mia = readFileSync(new URL("../src/components/MiaEmbedded.css", import.meta.url), "utf8");
 
 test("Student content surfaces stay solid while MIΛ keeps its separate workspace treatment", () => {
   assert.match(product, /\.app-shell:not\(\.app-shell-mia\)/);
