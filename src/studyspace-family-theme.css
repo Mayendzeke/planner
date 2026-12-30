@@ -573,3 +573,28 @@
   backdrop-filter:none!important;
   filter:none!important;
 }
+
+
+/* Final mobile/native layer: this selector outranks legacy !important glass rules. */
+html body #root .app-shell :where(*),
+html body #root .app-shell :where(*::before,*::after){
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+html body #root .app-shell :where(.glass-panel,.panel,.mobile-bottom-nav,.mobile-scrim),
+html body #root .app-shell :where(.glass-panel::before,.glass-panel::after,.panel::before,.panel::after){
+  filter:none!important;
+}
+@media(max-width:760px){
+  html,body,#root{min-height:100dvh!important;height:auto!important}
+  body{padding-bottom:env(safe-area-inset-bottom)!important}
+  html body #root .app-shell{min-height:100dvh!important;height:auto!important}
+  html body #root .app-shell :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){
+    min-height:44px!important;
+    font-size:16px!important;
+    line-height:1.4!important;
+  }
+  html body #root .app-shell :where(button,a[role=button],[role=button]){
+    touch-action:manipulation;
+  }
+}
