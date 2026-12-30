@@ -54,6 +54,8 @@ test("Student page navigation and shared headers use purposeful, restrained icon
 test("all Student surfaces and embedded components stay sharp in every app theme", () => {
   assert.ok(family.includes(".app-shell :where(*)"));
   assert.ok(family.includes("backdrop-filter:none!important"));
+  assert.ok(family.includes(".student-access-glow"));
+  assert.ok(family.includes("display:none!important"));
   assert.ok(games.includes("Study Space game catalogue"));
   assert.ok(games.includes(".ss-game-card::before"));
   assert.ok(games.includes("background:linear-gradient(145deg,#162F50"));
