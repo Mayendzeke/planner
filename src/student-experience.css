@@ -27,36 +27,36 @@
 .app-shell:not(.app-shell-mia) .welcome-row h1{letter-spacing:-1.25px;line-height:1.16}
 .app-shell:not(.app-shell-mia) .glass-panel{border-color:color-mix(in srgb,var(--border) 90%,var(--brand-primary) 5%)}
 @media(min-width:761px){
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar{width:76px;padding:19px 8px 12px;transition:width .24s cubic-bezier(.2,.75,.25,1),padding .24s ease}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .brand{justify-content:center;padding:0 0 20px}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .brand-home-link{justify-content:center;width:100%}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .brand-home-link>div:last-child,
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .workspace-label,
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .profile-copy,
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .profile-open-icon,
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .nav-label,
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .nav-group-label,
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .streak-card>div:not(.streak-icon){display:none}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .profile-card{justify-content:center;width:48px;min-height:48px;margin:0 auto 18px;padding:6px;border-color:transparent;background:transparent}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .avatar{width:36px;height:36px}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .sidebar-nav-slot{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .sidebar-nav-slot::-webkit-scrollbar{display:none}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .nav-group{margin-bottom:9px}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .nav-item{display:flex;align-items:center;justify-content:center;width:46px;min-height:43px;margin:0 auto;padding:0;gap:0;border-radius:12px}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .nav-item>span{display:none}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .nav-item>svg{width:19px;height:19px}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .streak-card{justify-content:center;width:46px;min-height:44px;margin:0 auto 10px;padding:6px}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .streak-icon{width:32px;height:32px}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .settings-link,.app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .install-app-link{margin-bottom:7px}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .offline-status{justify-content:center;min-height:26px;padding:10px 0 2px;gap:0;font-size:0}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .offline-status .status-dot{width:7px;height:7px}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .install-help{position:absolute;z-index:40;left:82px;bottom:18px;width:250px;padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--panel-strong);box-shadow:var(--shadow)}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia)>.main-area{left:112px!important;margin-left:0!important}
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .desktop-sidebar-toggle{color:var(--brand-primary);border-color:color-mix(in srgb,var(--brand-primary) 36%,var(--border))}
- .app-shell:not(.app-shell-mia):not(.app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia)):not(.app-shell:not(.app-shell-mia)-mia) .sidebar{transition:width .24s cubic-bezier(.2,.75,.25,1)}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar{width:76px;padding:19px 8px 12px;transition:width .24s cubic-bezier(.2,.75,.25,1),padding .24s ease}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .brand{justify-content:center;padding:0 0 20px}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .brand-home-link{justify-content:center;width:100%}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .brand-home-link>div:last-child,
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .workspace-label,
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .profile-copy,
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .profile-open-icon,
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .nav-label,
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .nav-group-label,
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .streak-card>div:not(.streak-icon){display:none}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .profile-card{justify-content:center;width:48px;min-height:48px;margin:0 auto 18px;padding:6px;border-color:transparent;background:transparent}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .avatar{width:36px;height:36px}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .sidebar-nav-slot{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .sidebar-nav-slot::-webkit-scrollbar{display:none}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .nav-group{margin-bottom:9px}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .nav-item{display:flex;align-items:center;justify-content:center;width:46px;min-height:43px;margin:0 auto;padding:0;gap:0;border-radius:12px}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .nav-item>span{display:none}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .nav-item>svg{width:19px;height:19px}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .streak-card{justify-content:center;width:46px;min-height:44px;margin:0 auto 10px;padding:6px}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .streak-icon{width:32px;height:32px}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .settings-link,.app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .install-app-link{margin-bottom:7px}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .offline-status{justify-content:center;min-height:26px;padding:10px 0 2px;gap:0;font-size:0}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .offline-status .status-dot{width:7px;height:7px}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .sidebar .install-help{position:absolute;z-index:40;left:82px;bottom:18px;width:250px;padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--panel-strong);box-shadow:var(--shadow)}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia)>.main-area{left:112px!important;margin-left:0!important}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia) .desktop-sidebar-toggle{color:var(--brand-primary);border-color:color-mix(in srgb,var(--brand-primary) 36%,var(--border))}
+ .app-shell:not(.app-shell-sidebar-collapsed):not(.app-shell-mia) .sidebar{transition:width .24s cubic-bezier(.2,.75,.25,1)}
 }
 @media(min-width:761px) and (max-width:1120px){
- .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia)>.main-area{left:112px!important;padding-right:22px!important}
+ .app-shell-sidebar-collapsed:not(.app-shell-mia)>.main-area{left:112px!important;padding-right:22px!important}
 }
 @media(max-width:760px){
  .desktop-sidebar-toggle{display:none!important}
@@ -323,8 +323,8 @@
 
 /* A closing off-canvas drawer must stop catching taps immediately. */
 @media(max-width:760px){
-  .app-shell:not(.app-shell-mia) > .sidebar:not(.sidebar-open){pointer-events:none}
-  .app-shell:not(.app-shell-mia) > .sidebar.sidebar-open{pointer-events:auto}
+  .app-shell > .sidebar:not(.sidebar-open){pointer-events:none}
+  .app-shell > .sidebar.sidebar-open{pointer-events:auto}
 }
 
 
