@@ -28,7 +28,7 @@ test("removing a downloaded teacher copy never deletes personal study work", () 
 });
 
 test("offline content manager is available in student Settings", () => {
-  assert.match(app, /import OfflineContentManager from "\.\/components\/OfflineContentManager"/);
+  assert.match(app, /lazy\(\(\) => recoverableLazyImport\(\(\) => import\("\.\/components\/OfflineContentManager"\)/);
   assert.match(app, /<OfflineContentManager\s*\/>/);
 });
 

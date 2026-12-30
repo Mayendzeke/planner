@@ -8,10 +8,8 @@ import "./MiaReadabilityFinish.css";
 import "../student-navigation-unified.css";
 import MiaMessageContent from "./MiaMessageContent";
 import MiaAvatar from "./MiaAvatar";
-import { strFromU8, unzipSync } from "fflate";
-import * as pdfjs from "pdfjs-dist";
-pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
 import { supabase } from "../lib/supabase";
+import { withTimeout } from "../lib/withTimeout.js";
 import type { StudentProfile } from "./StudentOnboarding";
 import type { Subject } from "../data/db";
 
@@ -169,7 +167,8 @@ const siswatiGuidedFollowUpTitles: Record<MiaGuidedFollowUp["id"], string> = {
   check: "Hlola kucondza kwami",
 };
 
-function extractOfficeText(buffer: ArrayBuffer, extension: string): string {
+async function extractOfficeText(buffer: ArrayBuffer, extension: string): Promise<string> {
+  const { strFromU8, unzipSync } = await import("fflate");
   const archive = unzipSync(new Uint8Array(buffer));
   const readXml = (path: string) => {
     const bytes = archive[path];
@@ -229,12 +228,14 @@ async function filePayload(file: File): Promise<MiaAttachment> {
   }[extension] ?? "application/octet-stream");
 
   if (["docx", "pptx", "xlsx"].includes(extension)) {
-    const textContent = extractOfficeText(buffer, extension).trim();
+    const textContent = (await extractOfficeText(buffer, extension)).trim();
     if (!textContent) throw new Error("No readable text was found in this office document.");
     return { name: file.name, mimeType: "text/plain", textContent: textContent.slice(0, 50000) };
   }
 
   if (extension === "pdf" || mimeType === "application/pdf") {
+    const pdfjs = await import("pdfjs-dist");
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
     const document = await pdfjs.getDocument({ data: new Uint8Array(buffer) }).promise;
     try {
       const pages: string[] = [];
@@ -699,9 +700,11 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
     try {
       const uploaded = file ? await filePayload(file) : null;
       if (uploaded?.textContent && !value) setText("");
-      const { data, error: invokeError } = await invokeMiaAssistant({
+      const { data, error: invokeError } = await withTimeout(invokeMiaAssistant({
         action: "chat", message: displayMessage + (uploaded?.textContent ? "\n\nATTACHED FILE (" + uploaded.name + "):\n" + uploaded.textContent.slice(0, 20000) + (uploaded.textContent.length > 20000 ? "\n\n[STUDYSPACE EXTRACTION NOTICE: Only the first 20,000 characters were extracted. This may not include the entire file. Ask for a specific section or provide a shorter extract for complete review.]" : "") : ""), attachment: uploaded?.data ? uploaded : null, conversationId, learningLanguage: nextSiswatiMode ? "SiSwati" : undefined, learningMode: teachingMode,
-      });
+      }), uploaded?.data ? 70_000 : 50_000, uploaded?.data
+        ? "MIΛ could not finish reviewing the attachment within 70 seconds. Your message is ready to retry."
+        : "MIΛ did not respond within 50 seconds. Your message is ready to retry.");
       if (invokeError) throw new Error(await functionErrorMessage(invokeError));
       if (!data?.success || typeof data.reply !== "string") throw new Error(data?.error || (nextSiswatiMode ? "MIΛ ayikakhoni kuphendvula. Phindza wetame." : "MIΛ could not reply. Please try again."));
       setConversationId(data.conversationId);

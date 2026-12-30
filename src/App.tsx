@@ -11,10 +11,10 @@ import { clearVerifiedOfflineAccessSnapshot, readVerifiedOfflineAccessSnapshot, 
 import { prepareAssessmentProgramme, prepareAssignedTeacherStudyPacks, syncStudentWorkspace } from "./lib/cloudSync";
 import { isTertiaryLevel, normalizeEducationLevel, normalizeInstitutionType } from "./lib/educationPathways";
 import { calculateProfileCompletion } from "./lib/profileCompletion.js";
-import StudentOnboarding, { type StudentProfile } from "./components/StudentOnboarding";
-import OfflineReadinessCard from "./components/OfflineReadinessCard";
+import type { StudentProfile } from "./components/StudentOnboarding";
+
 import OfflineDeviceLock from "./components/OfflineDeviceLock";
-import OfflineContentManager from "./components/OfflineContentManager";
+
 import StudentAssignmentNotifications from "./components/StudentAssignmentNotifications";
 import NotificationPreferencesPanel from "./components/NotificationPreferencesPanel";
 import StudyspaceNotificationListener from "./components/StudyspaceNotificationListener";
@@ -23,10 +23,10 @@ import StudentAccess from "./components/StudentAccess";
 import MiaAvatar from "./components/MiaAvatar";
 import AccessPromotionNotice from "./components/AccessPromotionNotice";
 import { isJanuaryAccessPromotionActive, JANUARY_ACCESS_PROMOTION_END_UTC } from "./lib/accessPromotion";
-import GoogleRegistrationPage from "./components/GoogleRegistrationPage";
-import GuardianConsentPage from "./components/GuardianConsentPage";
-import TermsReviewPage from "./components/TermsReviewPage";
-import StudyExamsPage, { StudyExamsErrorBoundary } from "./components/StudyExamsPage";
+
+
+
+import { StudyExamsErrorBoundary } from "./components/StudyExamsErrorBoundary";
 import ConnectionStatus from "./components/ConnectionStatus";
 import "./brand-home-link.css";
 
@@ -56,6 +56,13 @@ const SubjectManager = lazy(() => recoverableLazyImport(() => import("./componen
 const SubjectLabs = lazy(() => recoverableLazyImport(() => import("./components/SubjectLabs"), "components-subjectlabs"));
 const TodaySession = lazy(() => recoverableLazyImport(() => import("./components/TodaySession"), "components-todaysession"));
 const StudentFeedback = lazy(() => recoverableLazyImport(() => import("./components/StudentFeedback"), "components-studentfeedback"));
+const StudentOnboarding = lazy(() => recoverableLazyImport(() => import("./components/StudentOnboarding"), "components-studentonboarding"));
+const GoogleRegistrationPage = lazy(() => recoverableLazyImport(() => import("./components/GoogleRegistrationPage"), "components-googleregistration"));
+const GuardianConsentPage = lazy(() => recoverableLazyImport(() => import("./components/GuardianConsentPage"), "components-guardianconsent"));
+const TermsReviewPage = lazy(() => recoverableLazyImport(() => import("./components/TermsReviewPage"), "components-termsreview"));
+const StudyExamsPage = lazy(() => recoverableLazyImport(() => import("./components/StudyExamsPage"), "components-studyexamspage"));
+const OfflineReadinessCard = lazy(() => recoverableLazyImport(() => import("./components/OfflineReadinessCard"), "components-offlinereadinesscard"));
+const OfflineContentManager = lazy(() => recoverableLazyImport(() => import("./components/OfflineContentManager"), "components-offlinecontentmanager"));
 type MiaChatModule = typeof import("./components/MiaChat");
 let miaChatModulePromise: Promise<MiaChatModule> | undefined;
 
@@ -1628,8 +1635,8 @@ export default function App() {
     setAccessRetry(value => value + 1);
   }
 
-  if (new URLSearchParams(window.location.search).has("studyspace_terms")) return <><TermsReviewPage /><CookieConsentBanner /></>;
-  if (new URLSearchParams(window.location.search).has("guardian_consent")) return <><GuardianConsentPage /><CookieConsentBanner /></>;
+  if (new URLSearchParams(window.location.search).has("studyspace_terms")) return <Suspense fallback={<StartupStatus theme={theme} message="Opening your terms review…" />}><TermsReviewPage /><CookieConsentBanner /></Suspense>;
+  if (new URLSearchParams(window.location.search).has("guardian_consent")) return <Suspense fallback={<StartupStatus theme={theme} message="Opening guardian consent…" />}><GuardianConsentPage /><CookieConsentBanner /></Suspense>;
   if (!splashElapsed) return <SplashScreen theme={theme} displayName={profile?.preferredName || cloudUserName} />;
   if (authInitializationError) return <StartupStatus theme={theme} busy={false} message="Your secure sign-in could not be checked." detail={authInitializationError} actionLabel="Refresh and retry" onAction={() => window.location.reload()} />;
   if (!supabase) return <><StudentAccess installAvailable={Boolean(installPrompt)} onInstall={() => void installStudyspace()} /><CookieConsentBanner /></>;
@@ -1650,7 +1657,7 @@ export default function App() {
     <StudentAccountSecurity required expectedUserId={cloudUserId ?? undefined} onPasswordChanged={() => setMustChangePassword(false)}/>
     <button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button>
   </section></main>;
-  if (googleRegistrationRequired) return <><GoogleRegistrationPage onComplete={() => { setGoogleRegistrationRequired(false); setAccessRetry(value => value + 1); }} onSignOut={() => void signOutStudent()}/><CookieConsentBanner /></>;
+  if (googleRegistrationRequired) return <Suspense fallback={<StartupStatus theme={theme} message="Opening account registration…" />}><GoogleRegistrationPage onComplete={() => { setGoogleRegistrationRequired(false); setAccessRetry(value => value + 1); }} onSignOut={() => void signOutStudent()}/><CookieConsentBanner /></Suspense>;
   if (accessStatusError) return <><main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>Study Space</strong></div><h1>Unable to verify access</h1><p>{accessStatusError}</p><button className="primary-button" onClick={() => setAccessRetry(value => value + 1)}>Retry access check</button><button className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button></section></main><CookieConsentBanner /></>;
   if (termsAccepted === null) return <StartupStatus theme={theme} message="Preparing your account…" detail="Checking your learner permissions and account agreement." />;
   if (termsAccepted === false) return <><main className="terms-gate-shell"><section className="terms-gate-card"><div className="terms-gate-brand"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/><strong>Study Space</strong></div>
@@ -1683,7 +1690,7 @@ export default function App() {
       <button type="button" className="secondary-button" onClick={() => void signOutStudent()}>Sign out</button>
     </section>
   </main>;
-  if (!profile) return <StudentOnboarding onComplete={finishOnboarding} initialFullName={cloudUserName} />;
+  if (!profile) return <Suspense fallback={<StartupStatus theme={theme} message="Opening your profile setup…" />}><StudentOnboarding onComplete={finishOnboarding} initialFullName={cloudUserName} /></Suspense>;
   if (!ready) return <StartupStatus theme={theme} message="Opening your learning space…" detail="Preparing your saved subjects, tasks and study sessions." />;
 
   return <OfflineDeviceLock appId="student" userId={cloudUserId} displayName={profile?.preferredName || cloudUserName} theme={theme}>

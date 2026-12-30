@@ -9,7 +9,7 @@ export type ProviderResult = {
   fallbackUsed: boolean;
   providerNotice: string | null;
 };
-type GenerationOptions = { maxTokens?: number; jsonMode?: boolean; requiredJsonKeys?: string[] };
+type GenerationOptions = { maxTokens?: number; jsonMode?: boolean; requiredJsonKeys?: string[]; timeoutMs?: number };
 
 class ProviderRequestError extends Error {
   constructor(message: string, readonly status: number) { super(message); this.name = "ProviderRequestError"; }
@@ -54,7 +54,7 @@ async function callModel(model: string, messages: ProviderMessage[], options: Re
     response = await fetch("https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(accountId) + "/ai/v1/chat/completions", {
       method: "POST",
       headers: { "Authorization": "Bearer " + apiToken, "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(35000),
+      signal: AbortSignal.timeout(options.timeoutMs),
       body: JSON.stringify({
         model,
         messages: apiMessages,
@@ -67,7 +67,7 @@ async function callModel(model: string, messages: ProviderMessage[], options: Re
       }),
     });
   } catch (error) {
-    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) throw new Error(model + " timed out after 35 seconds.");
+    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) throw new Error(model + " timed out after " + Math.round(options.timeoutMs / 1000) + " seconds.");
     throw new Error(model + " could not be reached.");
   }
   const raw = await response.text();
@@ -90,6 +90,7 @@ export async function generateWithFallback(messages: ProviderMessage[], options:
     maxTokens: Math.max(64, Math.min(6000, Math.floor(options.maxTokens ?? 1800))),
     jsonMode: options.jsonMode === true,
     requiredJsonKeys: Array.isArray(options.requiredJsonKeys) ? options.requiredJsonKeys.filter(key => typeof key === "string").slice(0, 20) : [],
+    timeoutMs: Math.max(10_000, Math.min(35_000, Math.floor(options.timeoutMs ?? 35_000))),
   };
   const credentials = cloudflareCredentials();
   if (!credentials.accountId || !credentials.apiToken) throw new Error("Cloudflare Workers AI credentials are not configured. Ask the StudySpace administrator to check server-side credentials.");
