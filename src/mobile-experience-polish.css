@@ -11,16 +11,16 @@
   html,body{scroll-behavior:auto!important;overscroll-behavior-y:auto!important}
   body{overflow-x:clip!important}
   .app-shell{display:block!important;position:relative!important;min-height:100dvh!important;overflow-x:clip!important;overflow-y:visible!important}
-  .app-shell>.main-area{display:block!important;width:100%!important;max-width:100%!important;min-height:100dvh!important;margin:0!important;padding:0 0 calc(92px + env(safe-area-inset-bottom))!important;overflow:visible!important;scroll-behavior:auto!important}
-  .app-shell>.main-area>.topbar{position:sticky!important;top:0!important;z-index:24!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important;width:100%!important;min-width:0!important;min-height:58px!important;height:58px!important;padding:6px 14px!important;border-bottom:1px solid var(--border)!important;background:color-mix(in srgb,var(--panel-strong) 90%,transparent)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
-  .app-shell>.main-area>.topbar .mobile-menu-button{display:none!important}
-  .app-shell>.main-area>.topbar .topbar-brand-home{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;margin:0!important;padding:3px!important}
-  .app-shell>.main-area>.topbar .brand-logo-image{display:block!important;width:32px!important;height:32px!important;object-fit:contain!important}
-  .app-shell>.main-area>.topbar .topbar-actions{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-end!important;min-width:0!important;max-width:none!important;gap:0!important;flex-wrap:nowrap!important}
-  .app-shell>.main-area>.topbar .topbar-actions .search-box,.app-shell>.main-area>.topbar .student-notification-center{display:none!important}
-  .app-shell>.main-area>.topbar .top-avatar{width:36px!important;height:36px!important;border-radius:50%!important;overflow:hidden!important}
-  .app-shell>.main-area>.topbar .top-avatar img{width:100%!important;height:100%!important;object-fit:cover!important}
-  .app-shell>.main-area>.page-content{width:100%!important;max-width:100%!important;margin:0!important;padding:15px 13px calc(112px + env(safe-area-inset-bottom))!important}
+  .app-shell:not(.app-shell-mia)>.main-area{display:block!important;width:100%!important;max-width:100%!important;min-height:100dvh!important;margin:0!important;padding:0 0 calc(92px + env(safe-area-inset-bottom))!important;overflow:visible!important;scroll-behavior:auto!important}
+  .app-shell:not(.app-shell-mia)>.main-area>.topbar{position:sticky!important;top:0!important;z-index:24!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;gap:8px!important;width:100%!important;min-width:0!important;min-height:58px!important;height:58px!important;padding:6px 14px!important;border-bottom:1px solid var(--border)!important;background:color-mix(in srgb,var(--panel-strong) 90%,transparent)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
+  .app-shell:not(.app-shell-mia)>.main-area>.topbar .mobile-menu-button{display:none!important}
+  .app-shell:not(.app-shell-mia)>.main-area>.topbar .topbar-brand-home{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;margin:0!important;padding:3px!important}
+  .app-shell:not(.app-shell-mia)>.main-area>.topbar .brand-logo-image{display:block!important;width:32px!important;height:32px!important;object-fit:contain!important}
+  .app-shell:not(.app-shell-mia)>.main-area>.topbar .topbar-actions{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-end!important;min-width:0!important;max-width:none!important;gap:0!important;flex-wrap:nowrap!important}
+  .app-shell:not(.app-shell-mia)>.main-area>.topbar .topbar-actions .search-box,.app-shell:not(.app-shell-mia)>.main-area>.topbar .student-notification-center{display:none!important}
+  .app-shell:not(.app-shell-mia)>.main-area>.topbar .top-avatar{width:36px!important;height:36px!important;border-radius:50%!important;overflow:hidden!important}
+  .app-shell:not(.app-shell-mia)>.main-area>.topbar .top-avatar img{width:100%!important;height:100%!important;object-fit:cover!important}
+  .app-shell:not(.app-shell-mia)>.main-area>.page-content{width:100%!important;max-width:100%!important;margin:0!important;padding:15px 13px calc(112px + env(safe-area-inset-bottom))!important}
   .app-shell .page-content>:where(*),.app-shell .page-content :where(.section-heading,.panel-heading,.welcome-row,.welcome-actions){min-width:0!important}
   .app-shell .page-content h1,.app-shell .page-content h2,.app-shell .page-content h3,.app-shell .page-content p,.app-shell .page-content strong{overflow-wrap:anywhere}
   .app-shell .sidebar-nav-slot>.main-nav{-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
@@ -89,8 +89,8 @@
   .student-messages-page .monitor-message-compose-row textarea{min-height:38px!important;max-height:90px!important}
 }
 @media(max-width:420px){
-  .app-shell>.main-area>.topbar{padding-inline:10px!important}
-  .app-shell>.main-area>.page-content{padding-inline:11px!important}
+  .app-shell:not(.app-shell-mia)>.main-area>.topbar{padding-inline:10px!important}
+  .app-shell:not(.app-shell-mia)>.main-area>.page-content{padding-inline:11px!important}
   .app-shell .mobile-bottom-nav{width:calc(100vw - 16px)!important}
   .app-shell-mia .mia-history-item{flex-basis:min(205px,68vw)!important}
   .app-shell-mia .mia-history-list{padding-bottom:7px!important}
@@ -325,10 +325,10 @@
     background:var(--panel-strong)!important;
     color:var(--muted)!important;
   }
-  .app-shell>.main-area{
+  .app-shell:not(.app-shell-mia)>.main-area{
     padding-bottom:calc(84px + env(safe-area-inset-bottom))!important;
   }
-  .app-shell>.main-area>.page-content{
+  .app-shell:not(.app-shell-mia)>.main-area>.page-content{
     padding:15px 13px 12px!important;
   }
   .app-shell .student-notifications-settings .section-heading{
