@@ -1269,11 +1269,11 @@ async function main() {
     // Revisit every primary destination at a narrow Android-sized viewport.
     await page.setViewportSize({ width: 390, height: 844 });
     for (const destination of destinations) {
-      const openMenuButton = page.getByRole("button", { name: "More", exact: true });
+      const openMenuButton = page.getByRole("button", { name: "All sections", exact: true });
       if (await openMenuButton.isVisible().catch(() => false)) {
         await openMenuButton.click();
       } else {
-        await page.getByRole("button", { name: "More", exact: true }).click();
+        await page.getByRole("button", { name: "All sections", exact: true }).click();
       }
       await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
       await delay(350);
@@ -1334,7 +1334,7 @@ async function main() {
     await page.locator(".mia-history-scrim").click({ position: { x: 330, y: 420 } });
         await page.locator(".mia-history-drawer").waitFor({ state: "hidden" });
         assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), "MIΛ should fit the visible mobile viewport without an outer page scrollbar.");
-        await page.getByRole("button", { name: "More", exact: true }).click();
+        await page.getByRole("button", { name: "All sections", exact: true }).click();
         await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
         await sidebar.getByRole("button", { name: "Languages", exact: true }).click();
         await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Languages");
@@ -1381,7 +1381,7 @@ async function main() {
       for (const width of [280, 300, 320, 360, 375, 390, 430, 768, 820, 1024, 1280, 1440, 1920]) {
         await page.setViewportSize({ width, height: width < 500 ? 844 : 900 });
         for (const destination of ["Games", "My Level & Badges"]) {
-          const moreButton = page.getByRole("button", { name: "More", exact: true });
+          const moreButton = page.getByRole("button", { name: "All sections", exact: true });
           if (await moreButton.isVisible()) {
             await moreButton.click();
             await page.waitForFunction(() => document.querySelector("#student-navigation-drawer")?.classList.contains("sidebar-open"));
@@ -1511,7 +1511,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Planner");
     await quickNav.getByRole("button", { name: "Tests", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".page-content")?.getAttribute("data-page") === "Study & Exams");
-    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("button", { name: "All sections", exact: true }).click();
     assert.ok(await sidebar.evaluate((element) => element.classList.contains("sidebar-open")), "The floating More control should expose the full navigation drawer.");
     await sidebar.getByRole("button", { name: "MIΛ", exact: true }).click();
     await page.waitForFunction(() => document.querySelector(".app-shell")?.classList.contains("app-shell-mia"));
