@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarCheck, CloudOff, UsersRound } from "lucide-react";
+import { CalendarCheck, CloudOff, Users } from "lucide-react";
 import type { StudentProfile } from "../components/StudentOnboarding";
 import { BANDS, bandFromProfile, dailySeed } from "./engine";
 import { GAMES, gameByKey } from "./registry";
@@ -138,7 +138,7 @@ export default function GamesHub({ profile, ownerId }: { profile: Partial<Studen
         })}
       </div>
 
-      <h2 className="gm-section"><UsersRound size={15} aria-hidden="true" /> Party games (pass the device around)</h2>
+      <h2 className="gm-section"><Users size={15} aria-hidden="true" /> Party games (pass the device around)</h2>
       <div className="gm-grid">
         {party.map((g) => {
           const Icon = g.icon;
