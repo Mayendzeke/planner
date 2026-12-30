@@ -29,6 +29,8 @@ test("Student content surfaces stay solid while MIΛ keeps its separate workspac
   assert.match(product, /\[class\*="glow"\]/);
   assert.doesNotMatch(product, /backdrop-filter:\s*blur\(/);
   assert.doesNotMatch(product, /linear-gradient|radial-gradient/);
+  assert.match(product, /\.app-shell svg\\.lucide-sparkles/);
+  assert.doesNotMatch(product, /app-shell:not\\(\\.app-shell-mia\\).*sparkles/);
   assert.match(visual, /\.app-shell-mia \.mia-header[\s\S]*?blur\(8px\)/);
   assert.match(visual, /\.app-shell-mia \.mia-history-drawer[\s\S]*?blur\(7px\)/);
   assert.match(visual, /prefers-reduced-transparency:reduce/);
