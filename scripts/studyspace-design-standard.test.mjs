@@ -11,7 +11,6 @@ const family = readFileSync(new URL("../src/studyspace-family-theme.css", import
 const mobileNative = readFileSync(new URL("../src/mobile-native-experience.css", import.meta.url), "utf8");
 const games = readFileSync(new URL("../src/components/StudentGamesPage.css", import.meta.url), "utf8");
 const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-const family = readFileSync(new URL("../src/studyspace-family-theme.css", import.meta.url), "utf8");
 const pullRequest = readFileSync(new URL("../.github/pull_request_template.md", import.meta.url), "utf8");
 
 test("student Study Space brand control returns to the home page", () => {
