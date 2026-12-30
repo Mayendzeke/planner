@@ -518,4 +518,7 @@
     flex-shrink:0!important;
     align-self:flex-start!important;
   }
+  .app-shell > #student-navigation-drawer > .sidebar-bottom > .profile-card .profile-student-number strong{
+    font-size:10px!important;
+  }
 }
