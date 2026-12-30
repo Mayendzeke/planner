@@ -40,9 +40,7 @@ test("the Games screen uses calm Study Space iconography and shared DM Sans typo
 
 
 test("verified XP launches require an active network connection and fall back to offline practice", () => {
-  const hasVerifiedLine = hub.split("\\n").find(line => line.includes("const hasVerified ="));
-  assert.ok(hasVerifiedLine);
-  assert.ok(hasVerifiedLine.includes("navigator.onLine"));
+  assert.match(hub, /const hasVerified = typeof navigator !== "undefined" && navigator\\.onLine/);
   assert.ok(hub.includes("Offline mode · local practice is available."));
   assert.ok(hub.includes("Verified XP rounds need an internet connection"));
 });
