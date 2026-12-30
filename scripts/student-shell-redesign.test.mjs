@@ -10,6 +10,7 @@ const sidebarPolish = readFileSync(new URL("../src/student-navigation-polish.css
 const unifiedNavigation = readFileSync(new URL("../src/student-navigation-unified.css", import.meta.url), "utf8");
 const miaReadability = readFileSync(new URL("../src/components/MiaReadabilityFinish.css", import.meta.url), "utf8");
 const miaChat = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
+const appSource = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
 const main = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 const mobilePolish = readFileSync(new URL("../src/mobile-experience-polish.css", import.meta.url), "utf8");
@@ -395,4 +396,9 @@ test("MIΛ uses its own wordmark and functional icons instead of sparkle decorat
   assert.match(miaChat, /mia-avatar-monogram/);
   assert.match(miaChat, /icon: Code2/);
   assert.match(miaReadability, /\.mia-message-avatar\{[\s\S]*?background:#0A1931!important/);
+});
+
+test("Student shell avoids decorative sparkle icons and redundant workspace eyebrows", () => {
+  assert.doesNotMatch(appSource, /\bSparkles\b|✨/);
+  assert.doesNotMatch(appSource, /YOUR PERSONAL STUDY SPACE/);
 });
