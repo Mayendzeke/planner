@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarCheck, CloudOff, Sparkles } from "lucide-react";
+import { CalendarCheck, CloudOff, Users } from "lucide-react";
 import type { StudentProfile } from "../components/StudentOnboarding";
 import { BANDS, bandFromProfile, dailySeed } from "./engine";
 import { GAMES, gameByKey } from "./registry";
@@ -116,14 +116,14 @@ export default function GamesHub({ profile, ownerId }: { profile: Partial<Studen
         {availabilityStatus === "loading" && <p className="gm-muted" role="status">Checking the approved game catalogue with Study Space…</p>}
         {availabilityStatus === "error" && <p className="gm-muted" role="status">{availabilityError} <button type="button" className="secondary-button" onClick={() => setAvailabilityRetry(value => value + 1)}>Retry check</button></p>}
         {availabilityStatus === "ready" && belowMinimumAge && <p className="gm-muted" role="status">Educational game challenges start at age 9. You can still use the offline practice activities where your account permits; verified XP rounds require an eligible learner profile.</p>}
-        {availabilityStatus === "ready" && !belowMinimumAge && <p className="gm-muted" role="status">{scoredCount(verifiedAvailability)} of 12 educational games have approved, server-verified question banks. The minimum player age is 9; there is no upper-age limit, so adult learners can play too. Choose the difficulty band that suits you.</p>}
+        {availabilityStatus === "ready" && !belowMinimumAge && (typeof navigator !== "undefined" && !navigator.onLine ? <p className="gm-muted" role="status">Offline mode · local practice is available. Verified XP rounds need an internet connection and will return when you reconnect.</p> : <p className="gm-muted" role="status">{scoredCount(verifiedAvailability)} of 12 educational games have approved, server-verified question banks. The minimum player age is 9; there is no upper-age limit, so adult learners can play too. Choose the difficulty band that suits you.</p>)}
       </div>
 
       <h2 className="gm-section">Educational games</h2>
       <div className="gm-grid">
         {scored.map((g) => {
           const Icon = g.icon;
-          const hasVerified = availabilityStatus === "ready" && isGameFeatureEnabled("verified") && verifiedAvailability[g.key] === true && Boolean(ownerId);
+          const hasVerified = typeof navigator !== "undefined" && navigator.onLine && availabilityStatus === "ready" && isGameFeatureEnabled("verified") && verifiedAvailability[g.key] === true && Boolean(ownerId);
           return (
             <article key={g.key} className="gm-card glass-panel">
               <button type="button" className="gm-card-open" onClick={() => { if (hasVerified) trackGameEvent("verified_game_opened", g.key); else trackGameEvent("game_opened", g.key); setActive({ key: g.key, mode: hasVerified ? "verified" : "practice" }); }} aria-label={`${g.title}. ${g.tagline}. ${hasVerified ? "Open published verified game and earn XP." : "Open offline practice."}`}>
@@ -138,7 +138,7 @@ export default function GamesHub({ profile, ownerId }: { profile: Partial<Studen
         })}
       </div>
 
-      <h2 className="gm-section"><Sparkles size={15} aria-hidden="true" /> Party games (pass the device around)</h2>
+      <h2 className="gm-section"><Users size={15} aria-hidden="true" /> Party games (pass the device around)</h2>
       <div className="gm-grid">
         {party.map((g) => {
           const Icon = g.icon;

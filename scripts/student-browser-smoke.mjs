@@ -386,7 +386,7 @@ async function main() {
             ["who_am_i", "Who Am I?", "Identify a concept from its clues."],
             ["memory_match", "Memory Match", "Remember positions and match each pair."],
             ["science_sorter", "Science Sorter", "Sort examples into science categories."],
-          ].map(([game_key,title,description]) => ({game_key,title,description,game_mode:"scored",content_language:"English",has_approved_content:false}));
+          ].map(([game_key,title,description]) => ({game_key,title,description,game_mode:"scored",content_language:"English",has_approved_content:true}));
           rpcData = [...scored,
             {game_key:"digital_charades",title:"Digital Charades",description:"Act out prompts on one shared device.",game_mode:"local_only",content_language:"English",has_approved_content:false},
             {game_key:"taboo_trivia",title:"Taboo Trivia",description:"Describe a word without its restricted clues.",game_mode:"local_only",content_language:"English",has_approved_content:false},
@@ -984,6 +984,9 @@ async function main() {
         `Navigation should open the ${destination} screen.`,
       );
       assert.equal(await page.locator(".topbar").count(), 0, `${destination} must not render a redundant global toolbar.`);
+      if (destination === "Games") {
+        await page.getByText(/12 of 12 educational games have approved, server-verified question banks/).waitFor({ state: "visible" });
+      }
       await page.evaluate(() => {
         window.scrollTo(0, 0);
         document.querySelector(".main-area")?.scrollTo(0, 0);

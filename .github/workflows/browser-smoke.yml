@@ -64,6 +64,7 @@ jobs:
         with:
           name: student-mia-responsive-visual-audit
           path: |
+            artifacts/studyspace-screen-review/
             artifacts/gamification-responsive/
             artifacts/mia-responsive/
           if-no-files-found: ignore
