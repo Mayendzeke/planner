@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Code2, Ellipsis, MessageCircle, FileText, Target, Search, Pencil, Trash2, Clock3, ArrowLeft, GraduationCap, ChevronDown, Copy, Check, Volume2, Mic, PanelLeftClose } from "lucide-react";
+import { Paperclip, Send, X, Plus, LoaderCircle, CalendarDays, CheckCircle2, BookOpen, ChevronLeft, ChevronRight, RotateCw, Brain, Code2, MoreHorizontal, MessageCircle, FileText, Target, Search, Pencil, Trash2, Clock3, ArrowLeft, GraduationCap, ChevronDown, Copy, Check, Volume2, Mic, PanelLeftClose } from "lucide-react";
 import "./MiaFullscreen.css";
 import "./MiaEmbedded.css";
 import "./MiaViewportPolish.css";
@@ -890,7 +890,7 @@ export default function MiaChat({ profile, subjects: suppliedSubjects, variant =
       {helpOptions.filter(option => ["topic", "revision", "summary", "flashcards"].includes(option.id)).map(option => (
         <button type="button" key={option.id} disabled={busy} title={siswatiMode ? (siswatiHelpCopy[option.id]?.description || option.description) : option.description} onClick={() => { setMoreToolsOpen(false); void sendMessage(option.prompt); }}>{siswatiMode ? (siswatiHelpCopy[option.id]?.title || option.title) : option.title}</button>
       ))}
-      <button type="button" className="mia-active-tools-toggle" aria-expanded={moreToolsOpen} onClick={() => setMoreToolsOpen(value => !value)}><Ellipsis size={13}/>{siswatiMode ? "Lamanye" : "More tools"} <ChevronDown size={13}/></button>
+      <button type="button" className="mia-active-tools-toggle" aria-expanded={moreToolsOpen} onClick={() => setMoreToolsOpen(value => !value)}><MoreHorizontal size={13}/>{siswatiMode ? "Lamanye" : "More tools"} <ChevronDown size={13}/></button>
     </nav>}
     {messages.length > 0 && moreToolsOpen && <div className="mia-active-tools-panel" role="group" aria-label={siswatiMode ? "Onkhe emathuluzi ekufundza" : "All study tools"}>
       {helpOptions.filter(option => !["topic", "revision", "summary", "flashcards"].includes(option.id) && (!option.tertiaryOnly || isTertiaryLearner)).map(option => {
