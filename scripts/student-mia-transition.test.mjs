@@ -13,7 +13,7 @@ test("MIΛ preloading and React.lazy share one recoverable in-flight module requ
   assert.match(app, /if \(!miaChatModulePromise\) \{[\s\S]*?miaChatModulePromise = recoverableLazyImport\(/);
   assert.match(app, /function preloadMiaChat\(\): void\s*\{\s*void loadMiaChatModule\(\)\.catch\(\(\) => undefined\);\s*\}/);
   assert.match(app, /const MiaChat = lazy\(loadMiaChatModule\)/);
-  assert.match(app, /if \(nextPage === "MIΛ"\) preloadMiaChat\(\)/);
+  assert.match(app, /void loadMiaChatModule\(\)\.then\(commitNavigation\)\.catch\(commitNavigation\)/);
 });
 
 test("pointer, touch-pointer and keyboard focus all warm MIΛ before navigation", () => {
@@ -45,4 +45,24 @@ test("MIΛ-local history and control transitions remain enabled", () => {
   assert.match(miaEffects, /\.app-shell-mia \.mia-history-toggle\{[\s\S]*?transition:transform/);
   assert.match(miaEffects, /\.mia-history-drawer\{[\s\S]*?transition:transform/);
   assert.match(miaEffects, /\.mia-history-toggle:hover/);
+});
+
+
+test("MIΛ waits for the shared recoverable lazy module before committing the visible route", () => {
+  assert.match(app, /const navigationIntentRef = useRef\(0\)/);
+  assert.match(app, /const navigationIntent = \+\+navigationIntentRef\.current/);
+  assert.match(app, /if \(navigationIntent !== navigationIntentRef\.current\) return/);
+  assert.match(app, /void loadMiaChatModule\(\)\.then\(commitNavigation\)\.catch\(commitNavigation\)/);
+  assert.match(app, /Keep the current Student screen mounted until the companion component/);
+});
+
+test("Install and Profile footer styling is shared across regular Student tabs and MIΛ", () => {
+  const shared = read("src/student-navigation-unified.css");
+  const miaEmbedded = read("src/components/MiaEmbedded.css");
+  assert.match(shared, /One shared Student footer across every route, including MIΛ/);
+  assert.match(shared, /\.app-shell > #student-navigation-drawer > \.sidebar-bottom > \.install-app-link/);
+  assert.match(shared, /\.app-shell > #student-navigation-drawer > \.sidebar-bottom > \.profile-card\.profile-card-with-id/);
+  assert.match(shared, /\.app-shell-sidebar-collapsed > #student-navigation-drawer \.profile-card\s*\{[\s\S]*?display: flex !important/);
+  assert.doesNotMatch(shared, /\.app-shell-mia\.app-shell-sidebar-collapsed[^\{]*\.profile-card\.profile-card-with-id/);
+  assert.doesNotMatch(miaEmbedded, /app-shell-mia\.app-shell-sidebar-collapsed[^\n]*\.profile-card,/, "MIΛ must inherit the shared compact profile styling.");
 });

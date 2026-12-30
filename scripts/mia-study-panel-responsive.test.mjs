@@ -6,6 +6,8 @@ const chat = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.u
 const css = readFileSync(new URL("../src/components/MiaExperienceRefresh.css", import.meta.url), "utf8");
 const messages = readFileSync(new URL("../src/components/MiaMessageContent.tsx", import.meta.url), "utf8");
 const layoutFinish = readFileSync(new URL("../src/components/MiaReadabilityFinish.css", import.meta.url), "utf8");
+const navigation = readFileSync(new URL("../src/student-navigation-unified.css", import.meta.url), "utf8");
+const mobileNavigation = readFileSync(new URL("../src/mobile-experience-polish.css", import.meta.url), "utf8");
 
 test("MIΛ keeps study context and learning sources inside the conversation instead of a duplicated side panel", () => {
   assert.doesNotMatch(chat, /className="mia-study-panel"/);
@@ -36,9 +38,9 @@ test("MIΛ learning cards and the learner sidebar identity remain readable on a 
   assert.match(layoutFinish, /mia-help-option-arrow\{position:absolute!important/);
   assert.match(layoutFinish, /mia-help-option-copy strong\{[\s\S]*?font-size:12px!important/);
   assert.match(layoutFinish, /mia-help-option-copy small\{[\s\S]*?font-size:10px!important/);
-  assert.match(layoutFinish, /profile-card-main\{[\s\S]*?appearance:none!important/);
-  assert.match(layoutFinish, /background:transparent!important;background-color:transparent!important/);
-  assert.match(layoutFinish, /profile-student-number strong\{[\s\S]*?font-size:10px!important/);
+  assert.match(navigation, /profile-card-main \{[\s\S]*?appearance: none !important/);
+  assert.match(navigation, /profile-card-main \{[\s\S]*?background: transparent !important/);
+  assert.match(mobileNavigation, /profile-student-number strong\{[\s\S]*?font-size:10px!important/);
 });
 
 test("mobile MIΛ starts with history tucked away and opens it as an accessible drawer", () => {

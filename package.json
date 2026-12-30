@@ -20,7 +20,8 @@
     "fflate": "^0.8.2",
     "@extend-ai/react-pptx": "0.2.2",
     "pdf-lib": "^1.17.1",
-    "docx-preview": "^0.4.1"
+    "docx-preview": "^0.4.1",
+    "regl": "2.1.1"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
