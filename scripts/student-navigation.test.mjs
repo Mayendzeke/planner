@@ -95,7 +95,7 @@ test("Student drawer restores keyboard focus to the control that opened it", () 
   assert.match(app, /mobileMenuTriggerRef = useRef<HTMLElement \| null>\(null\)/);
   assert.match(app, /mobileMenuTriggerRef\.current = event\.currentTarget/);
   assert.match(app, /mobileMenuTriggerRef\.current \?\? document\.querySelector/);
-  assert.match(app, /mobile-app-bar \\[aria-controls=\\"student-navigation-drawer\\"\\]/);
+  assert.ok(app.includes(".mobile-app-bar [aria-controls=\"student-navigation-drawer\"]"));
   assert.match(app, /if \(trigger\?\.isConnected\) trigger\.focus\(\)/);
 });
 
