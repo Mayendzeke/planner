@@ -29,4 +29,6 @@ test("Student startup defers onboarding, registration and heavy assessment works
   assert.ok(app.includes('lazy(() => recoverableLazyImport(() => import("./components/OfflineContentManager")'));
   assert.ok(!app.includes('import StudyExamsPage, { StudyExamsErrorBoundary }'));
   assert.ok(!exams.includes("export class StudyExamsErrorBoundary"));
+  assert.ok(exams.includes('import { StudyExamsErrorBoundary } from "./StudyExamsErrorBoundary"'));
+  assert.ok(read("src/components/StudyExamsErrorBoundary.tsx").includes("export class StudyExamsErrorBoundary"));
 });
