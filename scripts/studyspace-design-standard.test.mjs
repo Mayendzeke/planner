@@ -9,6 +9,7 @@ const brandStyles = readFileSync(new URL("../src/brand-home-link.css", import.me
 const standard = readFileSync(new URL("../STUDYSPACE_DEVELOPMENT_STANDARD.md", import.meta.url), "utf8");
 const family = readFileSync(new URL("../src/studyspace-family-theme.css", import.meta.url), "utf8");
 const games = readFileSync(new URL("../src/components/StudentGamesPage.css", import.meta.url), "utf8");
+const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const pullRequest = readFileSync(new URL("../.github/pull_request_template.md", import.meta.url), "utf8");
 
 test("student Study Space brand control returns to the home page", () => {
@@ -59,4 +60,10 @@ test("all Student surfaces and embedded components stay sharp in every app theme
   assert.ok(games.includes("Study Space game catalogue"));
   assert.ok(games.includes(".ss-game-card::before"));
   assert.ok(games.includes("background:linear-gradient(145deg,#162F50"));
+});
+
+
+test("PowerPoint preview runtime dependency is declared for reproducible production builds", () => {
+  assert.equal(packageJson.dependencies["@extend-ai/react-pptx"], "0.2.2");
+  assert.equal(packageJson.dependencies.regl, "^2.1.1");
 });
