@@ -363,3 +363,213 @@
     break-inside:avoid;
   }
 }
+
+
+/* 30 December 2026 clarity pass.
+   Keep tactile depth, but never blur the learner's working content. */
+:root[data-theme="dark"]{
+  --ss-glass-blur:0px;
+  --ss-family-shadow:0 10px 22px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);
+  --ss-family-shadow-hover:0 13px 26px rgba(0,0,0,.27),inset 0 1px 0 rgba(255,255,255,.04);
+  --ss-family-control-shadow:0 6px 12px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.045);
+  --ss-family-inset:inset 3px 3px 7px rgba(0,0,0,.24),inset -1px -1px 3px rgba(255,255,255,.02);
+  --ss-depth-card:var(--ss-family-shadow);
+  --ss-depth-card-hover:var(--ss-family-shadow-hover);
+  --ss-depth-control:var(--ss-family-control-shadow);
+  --ss-depth-control-hover:var(--ss-family-control-shadow);
+  --ss-depth-inset:var(--ss-family-inset);
+  --raised:var(--ss-family-shadow);
+  --raised-small:var(--ss-family-control-shadow);
+  --inset:var(--ss-family-inset);
+}
+
+/* Page content, dialogs and embedded workspaces remain fully legible.
+   Glass is expressed through colour and surface layering, not backdrop blur. */
+:root[data-theme="dark"] .app-shell .main-area,
+:root[data-theme="dark"] .app-shell .main-area :where(*){
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+
+/* Remove animated ambient haze from splash screens; retain the logo drawing. */
+.studyspace-splash .studyspace-splash-glow,
+.monitor-splash .monitor-splash-glow{
+  display:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+
+/* Keep the approved 3D feel quiet: no animated shimmer or decorative sparkle. */
+:root[data-theme="dark"] .app-shell :where(.ambient,.splash-glow,.monitor-splash-glow,.studyspace-splash-glow){
+  filter:none!important;
+  animation:none!important;
+}
+
+
+/* Final clarity enforcement across every Study Space workspace theme.
+   No page or embedded component may blur the user's actual working content. */
+.app-shell :where(*){
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+
+/* Remove only ambient and ornamental haze; keep focus, status and modal dimming. */
+.app-shell :where(.ss-game-card)::before,
+.app-shell :where(.ss-game-card)::after,
+.app-shell :where(.studyspace-splash-glow,.monitor-splash-glow){
+  display:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+
+
+/* Clean identity and sign-in surfaces: no ambient blurred colour layers. */
+.onboarding-glow,
+.splash-glow,
+.student-access-glow,
+.studyspace-splash-glow,
+.monitor-splash-glow{
+  display:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+.learning-studio-orbit i,
+.learning-studio-orbit b{
+  box-shadow:none!important;
+}
+
+
+/* Clarity-first app surface policy: content and controls stay sharp in every theme. */
+.app-shell :where(*){
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.app-shell dialog::backdrop{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+
+/* The card system is tactile, not glossy. Keep depth in the edge and shadow. */
+:root[data-theme="dark"] .app-shell .main-area :where(
+  .panel,.card,.modal-card,.modal-content,.dialog-card,.drawer-panel,.popover-panel,
+  .content-panel,.stat-card,.settings-card,.activity-panel,.quick-panel,.help-card,
+  .content-card,.dashboard-card,.metric-card,.glass-panel:not(.sidebar),
+  .focus-panel,.week-panel,.planner-panel,.progress-detail,.session-history,
+  .subject-section,.subject-card,.dashboard-shortcut-card,.task-card,.task-modal,
+  .profile-completion-card,.notification-panel,.notification-popover,
+  .notification-dropdown,.library-viewer,.study-pack-viewer,.reading-card,
+  .book-card,.library-book-card,.empty-state-card,.quick-action-card,
+  .assignment-card,.resource-card,.lab-card,.lesson-card,.course-card,
+  .assessment-card,.ss-games-heading,.ss-game-card,.ss-game-play
+){
+  border-color:var(--ss-family-border)!important;
+  box-shadow:var(--ss-family-shadow)!important;
+}
+
+/* Games use the same Study Space purple and navy instead of a rainbow of gradients. */
+:root[data-theme="dark"] .app-shell .main-area .ss-games-heading,
+:root[data-theme="dark"] .app-shell .main-area .ss-game-card,
+:root[data-theme="dark"] .app-shell .main-area .ss-game-play,
+:root[data-theme="dark"] .app-shell .main-area .ss-game-sync{
+  color:var(--ss-family-ink)!important;
+  background:var(--ss-family-card)!important;
+  border:1px solid var(--ss-family-border)!important;
+  box-shadow:var(--ss-family-shadow)!important;
+}
+:root[data-theme="dark"] .app-shell .main-area .ss-game-card::before,
+:root[data-theme="dark"] .app-shell .main-area .ss-game-card::after{
+  display:none!important;
+  content:none!important;
+  filter:none!important;
+}
+:root[data-theme="dark"] .app-shell .main-area .ss-game-card-icon.ss-game-art{
+  color:#F3F6FC!important;
+  background:linear-gradient(145deg,#A99AFB,#927DF5)!important;
+  border:1px solid rgba(217,217,217,.24)!important;
+  box-shadow:var(--ss-family-control-shadow)!important;
+}
+:root[data-theme="dark"] .app-shell .main-area .ss-game-card .ss-game-primary{
+  color:#101D36!important;
+  background:linear-gradient(145deg,#B8ACFF,#927DF5)!important;
+  border:1px solid rgba(217,217,239,.3)!important;
+  box-shadow:var(--ss-family-control-shadow)!important;
+}
+:root[data-theme="dark"] .app-shell .main-area :where([class*="ss-game-tone-"]){
+  color:#C6BCFF!important;
+  background:var(--ss-family-control)!important;
+  border-color:var(--ss-family-border)!important;
+}
+
+/* Remove idle shimmer and decorative celebration effects; keep actual state feedback. */
+.app-shell :where(.ss-motion-shimmer,.ss-motion-organic-shimmer,.ss-motion-confetti)::after{
+  animation:none!important;
+  background-image:none!important;
+}
+
+
+/* Remove the remaining non-functional haze from workspace chrome and hero art. */
+.app-shell .sidebar::after{
+  display:none!important;
+  content:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+.app-shell .main-area :where(.learning-studio-orbit,.solo-study-hero,.library-hero,.mia-flashcard.flipped){
+  background:var(--ss-family-card)!important;
+  border-color:var(--ss-family-border)!important;
+  box-shadow:var(--ss-family-shadow)!important;
+}
+.app-shell .main-area .learning-studio-orbit i,
+.app-shell .main-area .learning-studio-orbit b{
+  display:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+:root[data-theme="light"] body,
+:root[data-theme="light"] #root,
+:root[data-theme="light"] .app-shell,
+:root[data-theme="light"] .app-shell .main-area,
+.app-shell[data-theme="light"],
+.app-shell[data-theme="light"] .main-area{
+  background:#F4F0EC!important;
+  background-image:none!important;
+}
+
+
+/* Sidebar clarity override with enough specificity to beat legacy glass rules. */
+.app-shell .sidebar.glass-panel,
+.app-shell .sidebar.glass-panel *,
+.app-shell .sidebar.glass-panel::before,
+.app-shell .sidebar.glass-panel::after,
+.app-shell .sidebar.glass-panel *::before,
+.app-shell .sidebar.glass-panel *::after{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+}
+
+
+/* Last-resort specificity guard: defeat every legacy sidebar glass declaration. */
+#root .app-shell .sidebar.glass-panel,
+#root .app-shell .sidebar.glass-panel *,
+#root .app-shell .sidebar.glass-panel::before,
+#root .app-shell .sidebar.glass-panel::after,
+#root .app-shell .sidebar.glass-panel *::before,
+#root .app-shell .sidebar.glass-panel *::after{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+}
+
+
+/* The sidebar is part of the working interface, not a translucent overlay. */
+.app-shell .sidebar.glass-panel,
+.app-shell .sidebar.glass-panel *,
+.app-shell .sidebar.glass-panel::before,
+.app-shell .sidebar.glass-panel::after,
+.app-shell .sidebar.glass-panel *::before,
+.app-shell .sidebar.glass-panel *::after{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+}

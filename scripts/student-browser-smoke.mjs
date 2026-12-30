@@ -892,7 +892,47 @@ async function main() {
     );
     await page.setViewportSize({ width: 1280, height: 900 });
 
+    const screenReviewRoot = "artifacts/studyspace-screen-review";
+    await mkdir(screenReviewRoot, { recursive: true });
+    const screenSlug = (value) => value.toLowerCase().replaceAll(" ", "-").replaceAll("&", "and").replaceAll("Λ", "lambda").replaceAll("'", "").replace(/[^a-z0-9-]/g, "");
+
+    const assertWorkspaceIsCrisp = async (destination, viewportLabel) => {
+      const result = await page.evaluate(() => {
+        const root = document.querySelector(".app-shell");
+        if (!root) return { missingShell: true, blurred: [] };
+        const elements = Array.from(root.querySelectorAll("*"));
+        const blurred = [];
+        for (const element of elements) {
+          const style = getComputedStyle(element);
+          const before = getComputedStyle(element, "::before");
+          const after = getComputedStyle(element, "::after");
+          const values = [
+            style.backdropFilter, style.webkitBackdropFilter, style.filter,
+            before.backdropFilter, before.webkitBackdropFilter, before.filter,
+            after.backdropFilter, after.webkitBackdropFilter, after.filter,
+          ];
+          if (values.some(value => /blur\s*\(/i.test(value))) {
+            blurred.push({
+              element: element.className?.toString?.() || element.tagName.toLowerCase(),
+              backdropFilter: style.backdropFilter,
+              webkitBackdropFilter: style.webkitBackdropFilter,
+              filter: style.filter,
+              beforeBackdropFilter: before.backdropFilter,
+              beforeFilter: before.filter,
+              afterBackdropFilter: after.backdropFilter,
+              afterFilter: after.filter,
+            });
+          }
+          if (blurred.length >= 8) break;
+        }
+        return { missingShell: false, blurred };
+      });
+      assert.equal(result.missingShell, false, destination + " should remain inside the Student app shell.");
+      assert.deepEqual(result.blurred, [], destination + " must not blur text, surfaces or decorative pseudo-elements at " + viewportLabel + ".");
+    };
+
     const destinations = [
+      "Overview",
       "Today's Session",
       "Learning Studio",
       "Languages",
@@ -914,6 +954,8 @@ async function main() {
       "Testimonials",
       "Help & feedback",
       "Subscription",
+      "Settings",
+      "My profile",
     ];
 
     let previousDesktopDestination = "Overview";
@@ -942,6 +984,18 @@ async function main() {
         `Navigation should open the ${destination} screen.`,
       );
       assert.equal(await page.locator(".topbar").count(), 0, `${destination} must not render a redundant global toolbar.`);
+      await page.evaluate(() => {
+        window.scrollTo(0, 0);
+        document.querySelector(".main-area")?.scrollTo(0, 0);
+        document.querySelector(".page-content")?.scrollTo(0, 0);
+      });
+      await delay(120);
+      await assertWorkspaceIsCrisp(destination, "desktop 1280×900");
+      await page.screenshot({
+        path: `${screenReviewRoot}/${screenSlug(destination)}-desktop-1280x900.png`,
+        fullPage: false,
+        animations: "disabled",
+      });
       if (destination === "MIΛ") {
         const miaHandoff = await page.evaluate(() => {
           const shell = document.querySelector(".app-shell");
@@ -1252,6 +1306,12 @@ async function main() {
       );
       await page.waitForFunction(() => !document.querySelector('[data-route-chunk-loading="true"]'));
       assert.equal(await page.locator(".topbar").count(), 0, `${destination} must not render a redundant global toolbar on mobile.`);
+      await assertWorkspaceIsCrisp(destination, "mobile 390×844");
+      await page.screenshot({
+        path: `${screenReviewRoot}/${screenSlug(destination)}-mobile-390x844.png`,
+        fullPage: false,
+        animations: "disabled",
+      });
       if (destination === "Settings") {
         assert.equal(await page.locator(".student-notifications-settings").isVisible(), true, "Notifications should be available inside Settings.");
       }
@@ -1446,7 +1506,7 @@ async function main() {
       };
     });
     assert.equal(crispPageRendering.topbarBackdrop, "missing", "The Student shell should not render a redundant global toolbar.");
-    assert.match(crispPageRendering.panelBackdrop, /blur\(8px\)/, "The Student sidebar may use a restrained glass blur while text-heavy page content remains sharp.");
+    assert.equal(crispPageRendering.panelBackdrop, "none", "The entire Student workspace, including navigation and content, must stay crisp without backdrop blur.");
     assert.equal(crispPageRendering.pageTransform, "none", "Page transitions must not transform the full text layer.");
     assert.equal(crispPageRendering.pageClipPath, "none", "Page transitions must not clip/re-rasterise the whole page.");
 

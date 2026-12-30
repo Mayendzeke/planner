@@ -128,3 +128,47 @@
 .ss-game-primary,.ss-game-secondary,.ss-game-back,.ss-game-sync button{color:var(--text);border-color:var(--game-border)}.ss-game-back{background:transparent}
 .ss-game-notice,.ss-game-error{color:var(--text);border:1px solid var(--game-border)}.ss-game-result p{color:var(--game-muted);opacity:1}
 .ss-clock-wrap{color:var(--text)}.ss-game-options button:focus-visible,.ss-game-primary:focus-visible,.ss-game-secondary:focus-visible{outline-color:var(--brand-primary)}
+
+
+/* Study Space game catalogue: calm, consistent cards instead of glowing game art. */
+.ss-games-heading,
+.ss-game-card,
+.ss-game-play{
+  border:1px solid rgba(217,225,239,.14)!important;
+  border-radius:18px!important;
+  background:linear-gradient(145deg,#162F50 0%,#122846 56%,#0E213D 100%)!important;
+  box-shadow:0 10px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.04)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.ss-game-card{
+  min-height:250px!important;
+  padding:19px!important;
+  transform:none!important;
+}
+.ss-game-card-icon.ss-game-art,
+.ss-game-card-icon{
+  width:48px!important;
+  height:48px!important;
+  border-radius:13px!important;
+  color:#D8D0FF!important;
+  background:linear-gradient(145deg,#203D63,#132B49)!important;
+  border:1px solid rgba(169,154,251,.20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 5px 12px rgba(0,0,0,.16)!important;
+}
+.ss-game-card-icon.ss-game-art svg{width:23px!important;height:23px!important;stroke-width:1.9!important}
+.ss-game-card .ss-game-primary,
+.ss-game-primary{
+  min-height:42px;
+  color:#101D36!important;
+  border:1px solid rgba(221,215,255,.32)!important;
+  background:linear-gradient(145deg,#B8ACFF,#927DF5)!important;
+  box-shadow:0 6px 12px rgba(76,58,168,.16),inset 0 1px 0 rgba(255,255,255,.42)!important;
+}
+.ss-game-card .ss-game-primary:disabled{color:#B5C4D9!important;background:#142B4A!important;box-shadow:none!important;border:1px solid rgba(217,225,239,.13)!important}
+.ss-game-card h3{font-size:1.03rem!important;letter-spacing:-.01em!important}
+.ss-game-card p{font-size:.86rem!important;line-height:1.55!important}
+.ss-game-meta span{color:#C8D5E8!important;background:#102440!important;border-color:rgba(217,225,239,.12)!important}
+@media(hover:hover) and (pointer:fine){
+  .ss-game-card:hover{transform:translateY(-1px)!important;box-shadow:0 12px 24px rgba(0,0,0,.24)!important}
+}

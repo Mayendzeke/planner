@@ -7,6 +7,9 @@ const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.ur
 const fullscreen = readFileSync(new URL("../src/components/MiaFullscreen.css", import.meta.url), "utf8");
 const brandStyles = readFileSync(new URL("../src/brand-home-link.css", import.meta.url), "utf8");
 const standard = readFileSync(new URL("../STUDYSPACE_DEVELOPMENT_STANDARD.md", import.meta.url), "utf8");
+const family = readFileSync(new URL("../src/studyspace-family-theme.css", import.meta.url), "utf8");
+const games = readFileSync(new URL("../src/components/StudentGamesPage.css", import.meta.url), "utf8");
+const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const pullRequest = readFileSync(new URL("../.github/pull_request_template.md", import.meta.url), "utf8");
 
 test("student Study Space brand control returns to the home page", () => {
@@ -39,4 +42,39 @@ test("the uniform Study Space visual standard is part of the repository release 
   assert.ok(pullRequest.includes("STUDYSPACE_DEVELOPMENT_STANDARD.md"));
   assert.ok(pullRequest.includes("Desktop and mobile layouts have been checked"));
   assert.ok(pullRequest.includes("Light and dark themes have been checked"));
+});
+
+
+test("Student page navigation and shared headers use purposeful, restrained iconography", () => {
+  assert.doesNotMatch(app, /Sparkles/);
+  assert.ok(app.includes('{ name: "Today\'s Session", icon: Clock3 },'));
+  assert.ok(app.includes('<BookOpen size={14}/> YOUR PERSONAL STUDY SPACE'));
+});
+
+
+test("all Student surfaces and embedded components stay sharp in every app theme", () => {
+  assert.ok(family.includes(".app-shell :where(*)"));
+  assert.ok(family.includes(".app-shell .sidebar.glass-panel *"));
+  assert.ok(family.includes(".app-shell .sidebar.glass-panel *"));
+  assert.ok(family.includes("#root .app-shell .sidebar.glass-panel"));
+  assert.ok(family.includes("backdrop-filter:none!important"));
+  assert.ok(family.includes(".student-access-glow"));
+  assert.ok(family.includes("display:none!important"));
+  assert.ok(games.includes(".ss-game-card::before"));
+  assert.ok(games.includes(".ss-game-tone-"));
+  assert.ok(family.includes("background:var(--ss-family-card)!important"));
+});
+
+
+test("PowerPoint preview runtime dependency is declared for reproducible production builds", () => {
+  assert.equal(packageJson.dependencies["@extend-ai/react-pptx"], "0.2.2");
+  assert.equal(packageJson.dependencies.regl, "^2.1.1");
+});
+
+
+test("Student removes animated sidebar haze and keeps decorative learning surfaces calm", () => {
+  assert.ok(family.includes(".app-shell .sidebar::after"));
+  assert.ok(family.includes("display:none!important"));
+  assert.ok(family.includes(".learning-studio-orbit i"));
+  assert.ok(family.includes("background-image:none!important"));
 });
