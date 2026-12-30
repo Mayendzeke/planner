@@ -141,7 +141,7 @@ test("Student loads the shared 3D skin after its layout and navigation styles", 
 test("Study Space uses one official cap logo while MIΛ replies use a non-branded assistant mark", () => {
   assert.match(app, /className="brand-logo-image" src=\{import\.meta\.env\.BASE_URL \+ "favicon\.svg"\}/);
   assert.doesNotMatch(mia, /mia-company-logo|favicon\.svg/);
-  assert.match(mia, /<div className="mia-message-avatar" aria-hidden="true"><Sparkles size=\{16\}\/>/);
+  assert.match(mia, /<div className="mia-message-avatar" aria-hidden="true"><BookOpen size=\{16\}\/>/);
   assert.match(mia, /<div className="mia-brand-copy">/);
   assert.doesNotMatch(mia, /mia-history-brand/);
 });
