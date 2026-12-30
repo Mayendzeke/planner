@@ -16,7 +16,7 @@
 }
 
 /* Distinct page surfaces sit above the dark canvas instead of blending into it. */
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+:root[data-theme="dark"] .app-shell :where(
   .glass-panel:not(.sidebar),.panel,.stat-card,.settings-card,.content-card,
   .dashboard-card,.metric-card,.activity-panel,.quick-panel,.help-card,
   .focus-panel,.week-panel,.planner-panel,.progress-detail,.session-history,
@@ -34,7 +34,7 @@
 }
 
 /* A second, smaller elevation is reserved for nested feature tiles. */
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+:root[data-theme="dark"] .app-shell :where(
   .stat-icon,.settings-symbol,.quick-icon,.large-empty-icon,.setup-banner-icon,
   .help-icon,.session-icon,.note-icon,.empty-icon,.avatar,.profile-avatar,
   .notification-icon,.achievement-icon,.subject-icon,.lab-icon,.resource-icon,
@@ -45,7 +45,7 @@
 }
 
 /* Primary actions have a bright upper bevel and a grounded lower edge. */
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+:root[data-theme="dark"] .app-shell :where(
   .primary-button,.mia-send-button,.mia-history-new,.mia-header-new-chat,
   .pdf-mia-composer button,.pdf-mia-launcher
 ){
@@ -53,7 +53,7 @@
   box-shadow:0 11px 22px rgba(76,58,168,.28),0 2px 4px rgba(0,0,0,.18),inset 1px 1px 0 rgba(255,255,255,.43),inset -1px -2px 3px rgba(48,35,120,.25)!important;
   transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
 }
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+:root[data-theme="dark"] .app-shell :where(
   .secondary-button,.icon-button,.subtle-button,.desktop-sidebar-toggle,
   .desktop-sidebar-reopen,.mobile-menu-button,.search-launch-button,
   .student-notification-trigger,.breadcrumb-back,.mia-attach-button,
@@ -68,21 +68,21 @@
 
 /* Navigation is tactile too: resting items are subtly recessed, the current
    destination is visibly raised, and pressed destinations sink into the rail. */
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .sidebar .nav-item{
+:root[data-theme="dark"] .app-shell .sidebar .nav-item{
   border:1px solid rgba(217,225,239,.055)!important;
   background:linear-gradient(145deg,rgba(29,55,87,.48),rgba(12,30,53,.58))!important;
   box-shadow:inset 1px 1px 0 rgba(255,255,255,.045),inset -1px -2px 3px rgba(0,0,0,.12)!important;
   transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease;
 }
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .sidebar .nav-item.active,
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .sidebar .nav-item[aria-current="page"]{
+:root[data-theme="dark"] .app-shell .sidebar .nav-item.active,
+:root[data-theme="dark"] .app-shell .sidebar .nav-item[aria-current="page"]{
   border-color:rgba(169,154,251,.29)!important;
   background:linear-gradient(145deg,rgba(62,69,112,.88),rgba(28,43,76,.96))!important;
   box-shadow:0 8px 18px rgba(0,0,0,.24),inset 1px 1px 0 rgba(255,255,255,.12),inset 0 -2px 3px rgba(0,0,0,.2),inset 3px 0 0 #A99AFB!important;
 }
 
 /* Editable fields feel recessed into the desk, rather than sitting on top of it. */
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+:root[data-theme="dark"] .app-shell :where(
   .search-box,.mia-history-search,.mia-chat-history-search,.mia-compose textarea,
   .mia-guided-dialog input,.mia-guided-dialog select,.mia-guided-dialog textarea,
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
@@ -91,7 +91,7 @@
   border-color:rgba(217,225,239,.19)!important;
   box-shadow:var(--ss-depth-inset)!important;
 }
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+:root[data-theme="dark"] .app-shell :where(
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   select,textarea
 ):focus{
@@ -123,7 +123,7 @@
 }
 
 /* Compact chips and selected controls have a small physical rim, not a flat fill. */
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+:root[data-theme="dark"] .app-shell :where(
   .status-chip,.badge,.pill,.filter-chip,.nav-count,.notification-count,
   .mia-context-chip,.mia-attachment-preview,.tab-button,[role="tab"],
   button[aria-pressed="true"],button[aria-selected="true"]
@@ -131,27 +131,27 @@
   border-color:rgba(217,225,239,.16);
   box-shadow:0 3px 8px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08);
 }
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+:root[data-theme="dark"] .app-shell :where(
   button[aria-pressed="true"],button[aria-selected="true"],[role="tab"][aria-selected="true"]
 ){
   box-shadow:0 5px 12px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.13),inset 0 -2px 3px rgba(0,0,0,.2)!important;
 }
 
 /* Floating mobile controls should look like one coherent raised instrument. */
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav,
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav-item{
+:root[data-theme="dark"] .app-shell .mobile-bottom-nav,
+:root[data-theme="dark"] .app-shell .mobile-bottom-nav-item{
   border-color:rgba(217,225,239,.17)!important;
 }
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav{
+:root[data-theme="dark"] .app-shell .mobile-bottom-nav{
   box-shadow:0 18px 38px rgba(0,0,0,.36),0 3px 8px rgba(0,0,0,.18),inset 1px 1px 0 rgba(255,255,255,.12),inset -1px -2px 4px rgba(0,0,0,.22)!important;
 }
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav-item.active{
+:root[data-theme="dark"] .app-shell .mobile-bottom-nav-item.active{
   box-shadow:0 5px 12px rgba(0,0,0,.2),inset 1px 1px 0 rgba(255,255,255,.1),inset -1px -2px 3px rgba(0,0,0,.18)!important;
 }
 
 /* Desktop hover lift is restrained; touch users get a clear pressed response. */
 @media(hover:hover) and (pointer:fine){
-  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  :root[data-theme="dark"] .app-shell :where(
     .primary-button,.secondary-button,.icon-button,.subtle-button,
     .desktop-sidebar-toggle,.desktop-sidebar-reopen,.mia-quick-actions button,
     .mia-featured-option,.mia-additional-option,.mia-history-new
@@ -159,7 +159,7 @@
     transform:translateY(-2px);
     box-shadow:var(--ss-depth-control-hover)!important;
   }
-  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(
+  :root[data-theme="dark"] .app-shell :where(
     .stat-card,.settings-card,.subject-card,.dashboard-shortcut-card,
     .quick-action-card,.resource-card,.lab-card,.lesson-card,.course-card
   ):hover{
@@ -191,7 +191,7 @@
 }
 
 @media(max-width:760px){
-  :root[data-theme="dark"] .app-shell:not(.app-shell-mia) .mobile-bottom-nav{
+  :root[data-theme="dark"] .app-shell .mobile-bottom-nav{
     box-shadow:0 14px 30px rgba(0,0,0,.34),inset 1px 1px 0 rgba(255,255,255,.1),inset -1px -2px 4px rgba(0,0,0,.2)!important;
   }
 }
