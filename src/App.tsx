@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, type ReactNode, useCallback, useEffect, useM
 import {
   AlarmClock, ArrowDownRight, BookOpen, CalendarDays, Check, Cloud, RefreshCw, Gift,
   ChevronRight, CircleHelp, Clock3, Download, GraduationCap, ClipboardList, LayoutDashboard, LockKeyhole,
-  LifeBuoy, PanelLeftClose, ChevronLeft, Plus, Search, Settings2, Brain, Target, MessageCircle, FlaskConical, Menu,
+  LifeBuoy, PanelLeftClose, ChevronLeft, Plus, Search, Settings2, Target, MessageCircle, FlaskConical, Menu,
   Trash2, TrendingUp, Upload, X, CreditCard, ShieldCheck, UserRound, Users, Languages, Copy, Gamepad2, Trophy
 } from "lucide-react";
 import { plannerDb, setPlannerDbUser, type PlannerTask, type Subject, type StudySession } from "./data/db";
@@ -20,6 +20,7 @@ import NotificationPreferencesPanel from "./components/NotificationPreferencesPa
 import StudyspaceNotificationListener from "./components/StudyspaceNotificationListener";
 import StudyspaceDailyNudges from "./components/StudyspaceDailyNudges";
 import StudentAccess from "./components/StudentAccess";
+import MiaAvatar from "./components/MiaAvatar";
 import AccessPromotionNotice from "./components/AccessPromotionNotice";
 import { isJanuaryAccessPromotionActive, JANUARY_ACCESS_PROMOTION_END_UTC } from "./lib/accessPromotion";
 import GoogleRegistrationPage from "./components/GoogleRegistrationPage";
@@ -102,7 +103,7 @@ class MiaChatErrorBoundary extends Component<{ children: ReactNode }, { hasError
   render() {
     if (this.state.hasError) {
       return <section className="mia-render-error" role="alert">
-        <div className="mia-render-error-mark"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></div>
+        <div className="mia-render-error-mark"><MiaAvatar size={52}/></div>
         <h2>MIΛ could not open correctly</h2>
         <p>Your learning records are still saved. Reload the student app to try opening MIΛ again.</p>
         <button type="button" onClick={() => window.location.reload()}>Reload MIΛ</button>
@@ -122,7 +123,7 @@ const pages: { name: Page; icon: typeof LayoutDashboard }[] = [
   { name: "Overview", icon: LayoutDashboard },
   { name: "Today's Session", icon: Clock3 },
   { name: "Learning Studio", icon: Target },
-  { name: "MIΛ", icon: Brain },
+  { name: "MIΛ", icon: GraduationCap },
   { name: "Subjects", icon: BookOpen },
   { name: "Labs", icon: FlaskConical },
   { name: "Study & Exams", icon: GraduationCap },
@@ -1717,7 +1718,7 @@ export default function App() {
                 const focusRestricted = Boolean(liveFocusSession && ["Games", "My Level & Badges", "Rewards & referrals", "Friends", "Testimonials"].includes(name));
                 const miaUnavailable = name === "MIΛ" && !isOnline;
                 return <button type="button" key={name} disabled={focusRestricted || miaUnavailable} className={"nav-item nav-item-" + name.toLowerCase().replace(/[^a-z0-9]+/g,"-") + " " + (page === name ? "active" : "")} aria-label={name} title={miaUnavailable ? "MIΛ needs an internet connection" : focusRestricted ? "Paused until your live tutor session ends" : name} aria-current={page === name ? "page" : undefined} onPointerEnter={name === "MIΛ" ? preloadMiaChat : undefined} onFocus={name === "MIΛ" ? preloadMiaChat : undefined} onPointerDown={name === "MIΛ" ? preloadMiaChat : undefined} onClick={() => { navigateToPage(name); setMobileMenu(false); }}>
-                  <Icon size={18}/><span>{name}</span>{name === "Planner" && openTasks.length > 0 && <span className="nav-count">{openTasks.length}</span>}
+                  {name === "MIΛ" ? <MiaAvatar size={18}/> : <Icon size={18}/>}<span>{name}</span>{name === "Planner" && openTasks.length > 0 && <span className="nav-count">{openTasks.length}</span>}
                 </button>;
               })}
             </section>;
@@ -1780,7 +1781,7 @@ export default function App() {
               <article className="dashboard-shortcut-card ss-motion-tilt">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><Target size={19}/></span><span className="dashboard-shortcut-index">01</span></div>
                 <h3>Learn</h3><p>Lessons, focused practice and personal study support.</p>
-                <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Learning Studio")}>Learning Studio <ChevronRight size={14}/></button><button type="button" disabled={!isOnline} title={!isOnline ? "MIΛ needs an internet connection" : "Ask MIΛ"} onClick={()=>navigateToPage("MIΛ")}>Ask MIΛ <Brain size={14}/></button></div>
+                <div className="dashboard-shortcut-actions"><button type="button" onClick={()=>navigateToPage("Learning Studio")}>Learning Studio <ChevronRight size={14}/></button><button type="button" disabled={!isOnline} title={!isOnline ? "MIΛ needs an internet connection" : "Ask MIΛ"} onClick={()=>navigateToPage("MIΛ")}>Ask MIΛ <MiaAvatar size={16}/></button></div>
               </article>
               <article className="dashboard-shortcut-card ss-motion-tilt">
                 <div className="dashboard-shortcut-top"><span className="dashboard-shortcut-icon"><BookOpen size={19}/></span><span className="dashboard-shortcut-index">02</span></div>
