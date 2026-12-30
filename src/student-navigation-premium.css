@@ -64,10 +64,10 @@
   outline: 2px solid var(--brand-primary);
   outline-offset: 3px;
 }
-.app-shell > .main-area > .topbar {
+.app-shell:not(.app-shell-mia) > .main-area > .topbar {
   justify-content: flex-end;
 }
-.app-shell > .main-area > .topbar .topbar-actions {
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .topbar-actions {
   margin-left: auto;
 }
 .app-shell .desktop-sidebar-reopen {
@@ -77,12 +77,12 @@
 /* Desktop keeps the single brand anchor in the sidebar.
    On phones the off-canvas drawer is closed, so the toolbar carries the home logo. */
 @media (min-width: 761px) {
-  .app-shell .topbar-brand-home {
+  .app-shell:not(.app-shell-mia) .topbar-brand-home {
     display: none !important;
   }
 }
 @media (max-width: 760px) {
-  .app-shell .topbar-brand-home {
+  .app-shell:not(.app-shell-mia) .topbar-brand-home {
     display: inline-flex !important;
   }
 }
@@ -118,7 +118,7 @@
     align-self: center;
     margin-top: 9px;
   }
-  .app-shell > .main-area > .topbar {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar {
     min-height: 68px;
   }
 }
@@ -142,10 +142,10 @@
   .app-shell > .sidebar .desktop-sidebar-footer-toggle {
     display: none !important;
   }
-  .app-shell > .main-area > .topbar {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar {
     justify-content: flex-end;
   }
-  .app-shell > .main-area > .topbar .topbar-actions {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar .topbar-actions {
     width: 100%;
     margin-left: 0;
     justify-content: flex-end;
@@ -201,7 +201,7 @@
 }
 
 /* The top toolbar and sidebar share one continuous liquid-glass material. */
-.app-shell > .main-area > .topbar {
+.app-shell:not(.app-shell-mia) > .main-area > .topbar {
   background: linear-gradient(135deg,
     color-mix(in srgb, var(--panel-strong) 76%, transparent),
     color-mix(in srgb, var(--panel) 68%, transparent)) !important;
@@ -211,41 +211,41 @@
   -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
   backdrop-filter: blur(22px) saturate(145%) !important;
 }
-.app-shell > .main-area > .topbar .search-box {
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .search-box {
   border-color: transparent;
   background: transparent;
   box-shadow: none;
 }
-.app-shell > .main-area > .topbar .search-box:focus-within {
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .search-box:focus-within {
   border-color: color-mix(in srgb, var(--brand-primary) 38%, transparent);
   background: color-mix(in srgb, var(--panel-strong) 76%, transparent);
 }
-.app-shell > .main-area > .topbar .search-launch-button,
-.app-shell > .main-area > .topbar .icon-button {
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .search-launch-button,
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .icon-button {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
 }
-.app-shell > .main-area > .topbar .search-launch-button:hover,
-.app-shell > .main-area > .topbar .icon-button:hover {
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .search-launch-button:hover,
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .icon-button:hover {
   background: color-mix(in srgb, var(--brand-primary) 9%, transparent);
   border-color: transparent;
 }
 @media (prefers-reduced-transparency: reduce) {
-  .app-shell > .main-area > .topbar {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar {
     background: var(--panel-strong) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
 }
 
-.app-shell > .main-area > .topbar .student-notification-trigger {
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .student-notification-trigger {
   border-color: transparent;
   background: transparent;
   box-shadow: none;
 }
-.app-shell > .main-area > .topbar .student-notification-trigger:hover,
-.app-shell > .main-area > .topbar .student-notification-trigger.is-open {
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .student-notification-trigger:hover,
+.app-shell:not(.app-shell-mia) > .main-area > .topbar .student-notification-trigger.is-open {
   border-color: transparent;
   background: color-mix(in srgb, var(--brand-primary) 9%, transparent);
   color: var(--text);
@@ -291,7 +291,7 @@
     align-self: start !important;
   }
 
-  .app-shell > .main-area {
+  .app-shell:not(.app-shell-mia) > .main-area {
     position: relative !important;
     inset: auto !important;
     grid-column: 2 !important;
@@ -305,7 +305,7 @@
     box-sizing: border-box !important;
   }
 
-  .app-shell > .main-area > .topbar {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar {
     position: sticky !important;
     top: 0 !important;
     z-index: 12 !important;
@@ -328,7 +328,7 @@
     backdrop-filter: blur(18px) saturate(140%) !important;
   }
 
-  .app-shell > .main-area > .topbar .topbar-actions {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar .topbar-actions {
     display: flex !important;
     flex: 1 1 auto !important;
     width: auto !important;
@@ -338,7 +338,7 @@
     gap: 10px !important;
   }
 
-  .app-shell > .main-area > .topbar .search-box {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar .search-box {
     flex: 0 1 340px !important;
     width: min(340px, 42vw) !important;
     min-width: 150px !important;
@@ -349,12 +349,12 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,.045) !important;
   }
 
-  .app-shell > .main-area > .topbar .search-box:focus-within {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar .search-box:focus-within {
     border-color: color-mix(in srgb, var(--brand-primary) 52%, var(--border)) !important;
     background: var(--panel-strong) !important;
   }
 
-  .app-shell > .main-area > .page-content {
+  .app-shell:not(.app-shell-mia) > .main-area > .page-content {
     display: block;
     width: 100% !important;
     min-width: 0 !important;
@@ -388,10 +388,10 @@
   .app-shell .dashboard-shortcut-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .app-shell > .main-area > .topbar {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar {
     min-height: 62px !important;
   }
-  .app-shell > .main-area > .page-content {
+  .app-shell:not(.app-shell-mia) > .main-area > .page-content {
     padding-top: 24px !important;
   }
 }
@@ -407,7 +407,7 @@
     overflow-x: clip !important;
   }
 
-  .app-shell > .main-area {
+  .app-shell:not(.app-shell-mia) > .main-area {
     display: block !important;
     position: relative !important;
     inset: auto !important;
@@ -419,7 +419,7 @@
     overflow: visible !important;
   }
 
-  .app-shell > .main-area > .topbar {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar {
     position: sticky !important;
     top: 0 !important;
     z-index: 12 !important;
@@ -438,7 +438,7 @@
     backdrop-filter: blur(16px) saturate(135%) !important;
   }
 
-  .app-shell > .main-area > .topbar .topbar-actions {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar .topbar-actions {
     min-width: 0 !important;
     width: 100% !important;
     flex: 1 1 auto !important;
@@ -446,14 +446,14 @@
     gap: 6px !important;
   }
 
-  .app-shell > .main-area > .topbar .search-box {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar .search-box {
     flex: 0 1 210px !important;
     width: auto !important;
     min-width: 0 !important;
     max-width: min(58vw, 240px) !important;
   }
 
-  .app-shell > .main-area > .page-content {
+  .app-shell:not(.app-shell-mia) > .main-area > .page-content {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -478,7 +478,7 @@
 }
 
 @media (max-width: 380px) {
-  .app-shell > .main-area {
+  .app-shell:not(.app-shell-mia) > .main-area {
     padding-inline: 11px !important;
   }
   .app-shell .stats-grid,
@@ -488,7 +488,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-shell > .main-area > .topbar {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar {
     scroll-behavior: auto !important;
     transition: none !important;
   }
@@ -578,13 +578,13 @@ html {
   scroll-behavior: auto !important;
 }
 
-.app-shell > .main-area {
+.app-shell:not(.app-shell-mia) > .main-area {
   overflow: visible !important;
   overscroll-behavior: auto !important;
   scrollbar-gutter: auto !important;
 }
 
-.app-shell > .main-area > .topbar {
+.app-shell:not(.app-shell-mia) > .main-area > .topbar {
   min-height: 56px !important;
   height: 56px !important;
   padding-block: 4px !important;
@@ -594,18 +594,18 @@ html {
   backdrop-filter: none !important;
 }
 
-.app-shell > .main-area > .page-content {
+.app-shell:not(.app-shell-mia) > .main-area > .page-content {
   padding-top: 12px !important;
 }
 
 @media (max-width: 760px) {
-  .app-shell > .main-area > .topbar {
+  .app-shell:not(.app-shell-mia) > .main-area > .topbar {
     min-height: 54px !important;
     height: 54px !important;
     padding-block: 3px !important;
   }
 
-  .app-shell > .main-area > .page-content {
+  .app-shell:not(.app-shell-mia) > .main-area > .page-content {
     padding-top: 9px !important;
   }
 }
