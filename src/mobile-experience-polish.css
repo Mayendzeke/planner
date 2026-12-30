@@ -192,7 +192,7 @@
 
 /* Mobile drawer refinements: keep a useful slice of the learning page visible. */
 @media(max-width:760px){
-  .app-shell:not(.app-shell-mia)>#student-navigation-drawer.sidebar{
+  .app-shell>#student-navigation-drawer.sidebar{
     box-sizing:border-box!important;
     width:76vw!important;
     max-width:270px!important;
@@ -307,7 +307,7 @@
     min-width:0!important;
     overflow:hidden!important;
     color:var(--text)!important;
-    font-size:8px!important;
+    font-size:10px!important;
     text-overflow:ellipsis!important;
     white-space:nowrap!important;
   }
@@ -340,7 +340,7 @@
   }
 }
 @media(min-width:761px){
-  .app-shell:not(.app-shell-mia)>.sidebar>.brand .desktop-sidebar-toggle{
+  .app-shell>.sidebar>.brand .desktop-sidebar-toggle{
     order:-1!important;
     flex:0 0 40px!important;
     margin:0 9px 0 0!important;
@@ -375,7 +375,7 @@
 
 /* Desktop profile card remains a single compact clickable row in the sidebar footer. */
 @media(min-width:761px){
-  .app-shell:not(.app-shell-mia)>.sidebar>.sidebar-bottom>.profile-card.profile-card-with-id{
+  .app-shell>.sidebar>.sidebar-bottom>.profile-card.profile-card-with-id{
     position:relative!important;
     display:flex!important;
     align-items:center!important;
@@ -387,7 +387,7 @@
     border-radius:13px!important;
     background:color-mix(in srgb,var(--panel) 88%,var(--brand-primary) 4%)!important;
   }
-  .app-shell:not(.app-shell-mia)>.sidebar>.sidebar-bottom>.profile-card .profile-card-main{
+  .app-shell>.sidebar>.sidebar-bottom>.profile-card .profile-card-main{
     display:flex!important;
     align-items:center!important;
     gap:8px!important;
@@ -401,7 +401,7 @@
     color:var(--text)!important;
     text-align:left!important;
   }
-  .app-shell:not(.app-shell-mia)>.sidebar>.sidebar-bottom>.profile-card .profile-card-main .avatar{
+  .app-shell>.sidebar>.sidebar-bottom>.profile-card .profile-card-main .avatar{
     display:grid!important;
     place-items:center!important;
     flex:0 0 36px!important;
@@ -410,11 +410,11 @@
     border-radius:50%!important;
     overflow:hidden!important;
   }
-  .app-shell:not(.app-shell-mia)>.sidebar>.sidebar-bottom>.profile-card .profile-card-main .avatar img{width:100%!important;height:100%!important;object-fit:cover!important}
-  .app-shell:not(.app-shell-mia)>.sidebar>.sidebar-bottom>.profile-card .profile-copy{display:grid!important;min-width:0!important;flex:1 1 0!important;gap:3px!important}
-  .app-shell:not(.app-shell-mia)>.sidebar>.sidebar-bottom>.profile-card .profile-copy>strong{font-size:10px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
-  .app-shell:not(.app-shell-mia)>.sidebar>.sidebar-bottom>.profile-card .profile-copy>span{font-size:8px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
-  .app-shell:not(.app-shell-mia)>.sidebar>.sidebar-bottom>.profile-card .profile-student-number{display:flex!important;align-items:center!important;gap:4px!important}
-  .app-shell:not(.app-shell-mia)>.sidebar>.sidebar-bottom>.profile-card .profile-student-number strong{font-size:8px!important}
-  .app-shell:not(.app-shell-mia)>.sidebar>.sidebar-bottom>.profile-card .profile-card-id-copy{position:absolute!important;right:7px!important;bottom:8px!important;display:grid!important;place-items:center!important;width:23px!important;height:23px!important;border:1px solid var(--border)!important;border-radius:7px!important;background:var(--panel-strong)!important}
+  .app-shell>.sidebar>.sidebar-bottom>.profile-card .profile-card-main .avatar img{width:100%!important;height:100%!important;object-fit:cover!important}
+  .app-shell>.sidebar>.sidebar-bottom>.profile-card .profile-copy{display:grid!important;min-width:0!important;flex:1 1 0!important;gap:3px!important}
+  .app-shell>.sidebar>.sidebar-bottom>.profile-card .profile-copy>strong{font-size:10px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  .app-shell>.sidebar>.sidebar-bottom>.profile-card .profile-copy>span{font-size:8px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  .app-shell>.sidebar>.sidebar-bottom>.profile-card .profile-student-number{display:flex!important;align-items:center!important;gap:4px!important}
+  .app-shell>.sidebar>.sidebar-bottom>.profile-card .profile-student-number strong{font-size:8px!important}
+  .app-shell>.sidebar>.sidebar-bottom>.profile-card .profile-card-id-copy{position:absolute!important;right:7px!important;bottom:8px!important;display:grid!important;place-items:center!important;width:23px!important;height:23px!important;border:1px solid var(--border)!important;border-radius:7px!important;background:var(--panel-strong)!important}
 }
