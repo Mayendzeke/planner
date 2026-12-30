@@ -20,60 +20,60 @@
 .welcome-actions .secondary-button,.welcome-actions .primary-button{min-height:40px}
 .page-content{animation:studyspace-page-enter .24s cubic-bezier(.2,.75,.25,1) both;transform-origin:top center}
 @keyframes studyspace-page-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-.app-shell .topbar{gap:12px;min-height:72px}
-.app-shell .topbar-actions{gap:9px}
-.app-shell .page-content{padding-top:32px}
-.app-shell .welcome-row{gap:18px;margin-bottom:24px}
-.app-shell .welcome-row h1{letter-spacing:-1.25px;line-height:1.16}
-.app-shell .glass-panel{border-color:color-mix(in srgb,var(--border) 90%,var(--brand-primary) 5%)}
+.app-shell:not(.app-shell-mia) .topbar{gap:12px;min-height:72px}
+.app-shell:not(.app-shell-mia) .topbar-actions{gap:9px}
+.app-shell:not(.app-shell-mia) .page-content{padding-top:32px}
+.app-shell:not(.app-shell-mia) .welcome-row{gap:18px;margin-bottom:24px}
+.app-shell:not(.app-shell-mia) .welcome-row h1{letter-spacing:-1.25px;line-height:1.16}
+.app-shell:not(.app-shell-mia) .glass-panel{border-color:color-mix(in srgb,var(--border) 90%,var(--brand-primary) 5%)}
 @media(min-width:761px){
- .app-shell-sidebar-collapsed .sidebar{width:76px;padding:19px 8px 12px;transition:width .24s cubic-bezier(.2,.75,.25,1),padding .24s ease}
- .app-shell-sidebar-collapsed .sidebar .brand{justify-content:center;padding:0 0 20px}
- .app-shell-sidebar-collapsed .sidebar .brand-home-link{justify-content:center;width:100%}
- .app-shell-sidebar-collapsed .sidebar .brand-home-link>div:last-child,
- .app-shell-sidebar-collapsed .sidebar .workspace-label,
- .app-shell-sidebar-collapsed .sidebar .profile-copy,
- .app-shell-sidebar-collapsed .sidebar .profile-open-icon,
- .app-shell-sidebar-collapsed .sidebar .nav-label,
- .app-shell-sidebar-collapsed .sidebar .nav-group-label,
- .app-shell-sidebar-collapsed .sidebar .streak-card>div:not(.streak-icon){display:none}
- .app-shell-sidebar-collapsed .sidebar .profile-card{justify-content:center;width:48px;min-height:48px;margin:0 auto 18px;padding:6px;border-color:transparent;background:transparent}
- .app-shell-sidebar-collapsed .sidebar .avatar{width:36px;height:36px}
- .app-shell-sidebar-collapsed .sidebar .sidebar-nav-slot{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
- .app-shell-sidebar-collapsed .sidebar .sidebar-nav-slot::-webkit-scrollbar{display:none}
- .app-shell-sidebar-collapsed .sidebar .nav-group{margin-bottom:9px}
- .app-shell-sidebar-collapsed .sidebar .nav-item{display:flex;align-items:center;justify-content:center;width:46px;min-height:43px;margin:0 auto;padding:0;gap:0;border-radius:12px}
- .app-shell-sidebar-collapsed .sidebar .nav-item>span{display:none}
- .app-shell-sidebar-collapsed .sidebar .nav-item>svg{width:19px;height:19px}
- .app-shell-sidebar-collapsed .sidebar .streak-card{justify-content:center;width:46px;min-height:44px;margin:0 auto 10px;padding:6px}
- .app-shell-sidebar-collapsed .sidebar .streak-icon{width:32px;height:32px}
- .app-shell-sidebar-collapsed .sidebar .settings-link,.app-shell-sidebar-collapsed .sidebar .install-app-link{margin-bottom:7px}
- .app-shell-sidebar-collapsed .sidebar .offline-status{justify-content:center;min-height:26px;padding:10px 0 2px;gap:0;font-size:0}
- .app-shell-sidebar-collapsed .sidebar .offline-status .status-dot{width:7px;height:7px}
- .app-shell-sidebar-collapsed .sidebar .install-help{position:absolute;z-index:40;left:82px;bottom:18px;width:250px;padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--panel-strong);box-shadow:var(--shadow)}
- .app-shell-sidebar-collapsed>.main-area{left:112px!important;margin-left:0!important}
- .app-shell-sidebar-collapsed .desktop-sidebar-toggle{color:var(--brand-primary);border-color:color-mix(in srgb,var(--brand-primary) 36%,var(--border))}
- .app-shell:not(.app-shell-sidebar-collapsed):not(.app-shell-mia) .sidebar{transition:width .24s cubic-bezier(.2,.75,.25,1)}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar{width:76px;padding:19px 8px 12px;transition:width .24s cubic-bezier(.2,.75,.25,1),padding .24s ease}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .brand{justify-content:center;padding:0 0 20px}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .brand-home-link{justify-content:center;width:100%}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .brand-home-link>div:last-child,
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .workspace-label,
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .profile-copy,
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .profile-open-icon,
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .nav-label,
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .nav-group-label,
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .streak-card>div:not(.streak-icon){display:none}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .profile-card{justify-content:center;width:48px;min-height:48px;margin:0 auto 18px;padding:6px;border-color:transparent;background:transparent}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .avatar{width:36px;height:36px}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .sidebar-nav-slot{overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .sidebar-nav-slot::-webkit-scrollbar{display:none}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .nav-group{margin-bottom:9px}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .nav-item{display:flex;align-items:center;justify-content:center;width:46px;min-height:43px;margin:0 auto;padding:0;gap:0;border-radius:12px}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .nav-item>span{display:none}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .nav-item>svg{width:19px;height:19px}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .streak-card{justify-content:center;width:46px;min-height:44px;margin:0 auto 10px;padding:6px}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .streak-icon{width:32px;height:32px}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .settings-link,.app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .install-app-link{margin-bottom:7px}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .offline-status{justify-content:center;min-height:26px;padding:10px 0 2px;gap:0;font-size:0}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .offline-status .status-dot{width:7px;height:7px}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .sidebar .install-help{position:absolute;z-index:40;left:82px;bottom:18px;width:250px;padding:14px;border:1px solid var(--border);border-radius:13px;background:var(--panel-strong);box-shadow:var(--shadow)}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia)>.main-area{left:112px!important;margin-left:0!important}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia) .desktop-sidebar-toggle{color:var(--brand-primary);border-color:color-mix(in srgb,var(--brand-primary) 36%,var(--border))}
+ .app-shell:not(.app-shell-mia):not(.app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia)):not(.app-shell:not(.app-shell-mia)-mia) .sidebar{transition:width .24s cubic-bezier(.2,.75,.25,1)}
 }
 @media(min-width:761px) and (max-width:1120px){
- .app-shell-sidebar-collapsed>.main-area{left:112px!important;padding-right:22px!important}
+ .app-shell:not(.app-shell-mia)-sidebar-collapsed:not(.app-shell:not(.app-shell-mia)-mia)>.main-area{left:112px!important;padding-right:22px!important}
 }
 @media(max-width:760px){
  .desktop-sidebar-toggle{display:none!important}
  .mobile-menu-button{display:grid!important}
- .app-shell .topbar{gap:7px;min-height:66px}
- .app-shell .topbar-actions{gap:5px}
+ .app-shell:not(.app-shell-mia) .topbar{gap:7px;min-height:66px}
+ .app-shell:not(.app-shell-mia) .topbar-actions{gap:5px}
  .breadcrumb-back{display:none}
  .breadcrumb{flex:1}
  .breadcrumb-home{padding:5px 2px}
- .app-shell .page-content{padding-top:24px}
+ .app-shell:not(.app-shell-mia) .page-content{padding-top:24px}
  .welcome-actions{justify-content:flex-start;width:100%}
  .welcome-actions .secondary-button,.welcome-actions .primary-button{flex:1}
 }
 :root[data-theme="light"] .breadcrumb-back,:root[data-theme="light"] .desktop-sidebar-toggle{background:rgba(255,255,255,.88);box-shadow:0 3px 12px rgba(44,57,87,.06)}
 :root[data-theme="light"] .sidebar .nav-item.active{color:#332c72;background:linear-gradient(100deg,rgba(113,100,216,.13),rgba(38,134,110,.055))}
 @media(prefers-reduced-motion:reduce){.page-content{animation:none!important}.sidebar .nav-item,.breadcrumb-back,.desktop-sidebar-toggle{transition:none!important;transform:none!important}}
-@media(prefers-reduced-transparency:reduce){.app-shell .sidebar,.app-shell .topbar{backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){.app-shell:not(.app-shell-mia) .sidebar,.app-shell:not(.app-shell-mia) .topbar{backdrop-filter:none;-webkit-backdrop-filter:none}}
 
 /* Overview launchpad: four predictable paths through the student workspace. */
 .dashboard-shortcuts{margin:0 0 17px;padding:19px;border:1px solid var(--border);border-radius:18px;background:color-mix(in srgb,var(--panel) 84%,transparent)}
@@ -102,191 +102,191 @@
    MIΛ is intentionally excluded so its approved chat surface stays intact. */
 :root{--brand-button-text:#251d46}
 :root[data-theme="light"]{--brand-button-text:#fff}
-.app-shell .main-area{color:var(--text)}
-.app-shell .page-content{width:100%;max-width:1460px}
-.app-shell .page-content .eyebrow{font-size:10px;letter-spacing:1.05px}
-.app-shell .welcome-row{align-items:flex-end}
-.app-shell .welcome-row h1{max-width:900px;font-size:clamp(26px,2.65vw,36px);line-height:1.14}
-.app-shell .welcome-subtitle{max-width:790px;font-size:13px;line-height:1.65}
-.app-shell .primary-button{
+.app-shell:not(.app-shell-mia) .main-area{color:var(--text)}
+.app-shell:not(.app-shell-mia) .page-content{width:100%;max-width:1460px}
+.app-shell:not(.app-shell-mia) .page-content .eyebrow{font-size:10px;letter-spacing:1.05px}
+.app-shell:not(.app-shell-mia) .welcome-row{align-items:flex-end}
+.app-shell:not(.app-shell-mia) .welcome-row h1{max-width:900px;font-size:clamp(26px,2.65vw,36px);line-height:1.14}
+.app-shell:not(.app-shell-mia) .welcome-subtitle{max-width:790px;font-size:13px;line-height:1.65}
+.app-shell:not(.app-shell-mia) .primary-button{
   border:1px solid color-mix(in srgb,var(--brand-primary) 75%,white 10%);
   background:linear-gradient(135deg,color-mix(in srgb,var(--brand-primary) 90%,white 10%),var(--brand-primary-strong));
   color:var(--brand-button-text);
   box-shadow:0 8px 22px color-mix(in srgb,var(--brand-primary) 21%,transparent);
 }
-.app-shell .primary-button:hover{filter:brightness(1.07);box-shadow:0 10px 26px color-mix(in srgb,var(--brand-primary) 28%,transparent)}
-.app-shell .secondary-button{
+.app-shell:not(.app-shell-mia) .primary-button:hover{filter:brightness(1.07);box-shadow:0 10px 26px color-mix(in srgb,var(--brand-primary) 28%,transparent)}
+.app-shell:not(.app-shell-mia) .secondary-button{
   border-color:color-mix(in srgb,var(--border) 82%,var(--brand-primary) 12%);
   background:color-mix(in srgb,var(--panel-strong) 92%,transparent);
 }
-.app-shell .secondary-button:hover{border-color:color-mix(in srgb,var(--brand-primary) 42%,var(--border))}
-.app-shell .glass-panel{
+.app-shell:not(.app-shell-mia) .secondary-button:hover{border-color:color-mix(in srgb,var(--brand-primary) 42%,var(--border))}
+.app-shell:not(.app-shell-mia) .glass-panel{
   border-radius:18px;
   border-color:color-mix(in srgb,var(--border) 88%,var(--brand-primary) 8%);
   background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 98%,var(--brand-primary) 2%),var(--panel));
 }
-.app-shell .section-heading h2{font-size:17px;line-height:1.3}
-.app-shell .section-heading p{font-size:11px;line-height:1.6}
-.app-shell .stat-label{font-size:9px;letter-spacing:.9px}
-.app-shell .stat-caption{font-size:10px;line-height:1.45}
-.app-shell .task-copy strong{font-size:12px}
-.app-shell .task-copy>span{font-size:10px}
-.app-shell .task-due{font-size:10px}
-.app-shell .filter-tabs button{font-size:11px;min-height:36px}
-.app-shell .filter-tabs button.selected{
+.app-shell:not(.app-shell-mia) .section-heading h2{font-size:17px;line-height:1.3}
+.app-shell:not(.app-shell-mia) .section-heading p{font-size:11px;line-height:1.6}
+.app-shell:not(.app-shell-mia) .stat-label{font-size:9px;letter-spacing:.9px}
+.app-shell:not(.app-shell-mia) .stat-caption{font-size:10px;line-height:1.45}
+.app-shell:not(.app-shell-mia) .task-copy strong{font-size:12px}
+.app-shell:not(.app-shell-mia) .task-copy>span{font-size:10px}
+.app-shell:not(.app-shell-mia) .task-due{font-size:10px}
+.app-shell:not(.app-shell-mia) .filter-tabs button{font-size:11px;min-height:36px}
+.app-shell:not(.app-shell-mia) .filter-tabs button.selected{
   border-color:color-mix(in srgb,var(--brand-primary) 34%,var(--border));
   background:color-mix(in srgb,var(--brand-primary) 12%,var(--panel));
   color:var(--brand-primary);
 }
-.app-shell .count-chip,.app-shell .note-pill{
+.app-shell:not(.app-shell-mia) .count-chip,.app-shell:not(.app-shell-mia) .note-pill{
   border-color:color-mix(in srgb,var(--brand-primary) 25%,var(--border));
   background:color-mix(in srgb,var(--brand-primary) 10%,var(--panel));
   color:var(--brand-primary);
 }
-.app-shell .text-button{color:var(--brand-primary);font-size:11px}
-.app-shell .text-button:hover{color:var(--text)}
-.app-shell .empty-state h3{font-size:16px}
-.app-shell .empty-state p{font-size:11px;line-height:1.65}
-.app-shell .subtle-note{font-size:11px;line-height:1.65}
-.app-shell .field-label,.app-shell .timetable-editor-grid label{font-size:11px;line-height:1.45}
-.app-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
-.app-shell select,
-.app-shell textarea{
+.app-shell:not(.app-shell-mia) .text-button{color:var(--brand-primary);font-size:11px}
+.app-shell:not(.app-shell-mia) .text-button:hover{color:var(--text)}
+.app-shell:not(.app-shell-mia) .empty-state h3{font-size:16px}
+.app-shell:not(.app-shell-mia) .empty-state p{font-size:11px;line-height:1.65}
+.app-shell:not(.app-shell-mia) .subtle-note{font-size:11px;line-height:1.65}
+.app-shell:not(.app-shell-mia) .field-label,.app-shell:not(.app-shell-mia) .timetable-editor-grid label{font-size:11px;line-height:1.45}
+.app-shell:not(.app-shell-mia) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+.app-shell:not(.app-shell-mia) select,
+.app-shell:not(.app-shell-mia) textarea{
   border-color:var(--border);
   background-color:var(--panel-strong);
   color:var(--text);
 }
-.app-shell input::placeholder,
-.app-shell textarea::placeholder{color:var(--subtle);opacity:1}
-.app-shell select option{background:var(--panel-strong);color:var(--text)}
-.app-shell input:disabled,
-.app-shell select:disabled,
-.app-shell textarea:disabled{background:color-mix(in srgb,var(--panel) 70%,var(--bg));color:var(--muted);opacity:.72}
-.app-shell .search-box input{background:transparent}
-.app-shell button:focus-visible,
-.app-shell input:focus-visible,
-.app-shell select:focus-visible,
-.app-shell textarea:focus-visible{outline-color:var(--brand-primary)}
-.app-shell .theme-options button.chosen{
+.app-shell:not(.app-shell-mia) input::placeholder,
+.app-shell:not(.app-shell-mia) textarea::placeholder{color:var(--subtle);opacity:1}
+.app-shell:not(.app-shell-mia) select option{background:var(--panel-strong);color:var(--text)}
+.app-shell:not(.app-shell-mia) input:disabled,
+.app-shell:not(.app-shell-mia) select:disabled,
+.app-shell:not(.app-shell-mia) textarea:disabled{background:color-mix(in srgb,var(--panel) 70%,var(--bg));color:var(--muted);opacity:.72}
+.app-shell:not(.app-shell-mia) .search-box input{background:transparent}
+.app-shell:not(.app-shell-mia) button:focus-visible,
+.app-shell:not(.app-shell-mia) input:focus-visible,
+.app-shell:not(.app-shell-mia) select:focus-visible,
+.app-shell:not(.app-shell-mia) textarea:focus-visible{outline-color:var(--brand-primary)}
+.app-shell:not(.app-shell-mia) .theme-options button.chosen{
   border-color:color-mix(in srgb,var(--brand-primary) 50%,var(--border));
   background:color-mix(in srgb,var(--brand-primary) 12%,var(--panel));
   color:var(--brand-primary);
 }
 /* Learning Studio, resources, timetable and academic calendar */
-.app-shell .learning-studio-hero,
-.app-shell .library-hero,
-.app-shell .session-hero{
+.app-shell:not(.app-shell-mia) .learning-studio-hero,
+.app-shell:not(.app-shell-mia) .library-hero,
+.app-shell:not(.app-shell-mia) .session-hero{
   border-color:color-mix(in srgb,var(--brand-primary) 28%,var(--border));
   background:linear-gradient(125deg,color-mix(in srgb,var(--brand-primary) 11%,var(--panel)),color-mix(in srgb,var(--brand-secondary) 6%,var(--panel-strong)));
 }
-.app-shell .learning-studio-tabs button.active{
+.app-shell:not(.app-shell-mia) .learning-studio-tabs button.active{
   border-color:color-mix(in srgb,var(--brand-primary) 42%,var(--border));
   background:color-mix(in srgb,var(--brand-primary) 12%,var(--panel-strong));
 }
-.app-shell .learning-studio-tabs button.active svg{color:var(--brand-primary)}
-.app-shell .learning-studio-orbit div,
-.app-shell .learning-studio-orbit b{color:var(--brand-primary)}
-.app-shell .learning-studio-link{color:var(--brand-primary)}
-.app-shell .learning-studio-recall{
+.app-shell:not(.app-shell-mia) .learning-studio-tabs button.active svg{color:var(--brand-primary)}
+.app-shell:not(.app-shell-mia) .learning-studio-orbit div,
+.app-shell:not(.app-shell-mia) .learning-studio-orbit b{color:var(--brand-primary)}
+.app-shell:not(.app-shell-mia) .learning-studio-link{color:var(--brand-primary)}
+.app-shell:not(.app-shell-mia) .learning-studio-recall{
   border-color:color-mix(in srgb,var(--brand-primary) 24%,var(--border));
   background:linear-gradient(110deg,color-mix(in srgb,var(--brand-primary) 8%,var(--panel)),color-mix(in srgb,var(--brand-secondary) 5%,var(--panel)));
 }
-.app-shell .library-hero{border-color:color-mix(in srgb,var(--brand-primary) 30%,var(--border))}
-.app-shell .library-hero-kicker,
-.app-shell .library-dropzone>svg{color:var(--brand-primary)}
-.app-shell .library-dropzone{
+.app-shell:not(.app-shell-mia) .library-hero{border-color:color-mix(in srgb,var(--brand-primary) 30%,var(--border))}
+.app-shell:not(.app-shell-mia) .library-hero-kicker,
+.app-shell:not(.app-shell-mia) .library-dropzone>svg{color:var(--brand-primary)}
+.app-shell:not(.app-shell-mia) .library-dropzone{
   border-color:color-mix(in srgb,var(--brand-primary) 40%,var(--border));
   background:color-mix(in srgb,var(--brand-primary) 5%,var(--panel-strong));
 }
-.app-shell .library-dropzone.is-dragging{
+.app-shell:not(.app-shell-mia) .library-dropzone.is-dragging{
   border-color:var(--brand-primary);
   background:color-mix(in srgb,var(--brand-primary) 11%,var(--panel-strong));
 }
-.app-shell .library-file:hover,
-.app-shell .library-queue-item:hover{border-color:color-mix(in srgb,var(--brand-primary) 38%,var(--border))}
-.app-shell .timetable-hero-mark,
-.app-shell .academic-calendar-icon{
+.app-shell:not(.app-shell-mia) .library-file:hover,
+.app-shell:not(.app-shell-mia) .library-queue-item:hover{border-color:color-mix(in srgb,var(--brand-primary) 38%,var(--border))}
+.app-shell:not(.app-shell-mia) .timetable-hero-mark,
+.app-shell:not(.app-shell-mia) .academic-calendar-icon{
   background:color-mix(in srgb,var(--brand-primary) 12%,var(--panel));
   color:var(--brand-primary);
 }
-.app-shell .timetable-entry-time,
-.app-shell .weekly-timetable-lesson{--blue:var(--brand-primary)}
-.app-shell .academic-period-marker:not(.period-holiday):not(.period-examination):not(.period-other){background:var(--brand-primary)}
-.app-shell .academic-empty .empty-icon{
+.app-shell:not(.app-shell-mia) .timetable-entry-time,
+.app-shell:not(.app-shell-mia) .weekly-timetable-lesson{--blue:var(--brand-primary)}
+.app-shell:not(.app-shell-mia) .academic-period-marker:not(.period-holiday):not(.period-examination):not(.period-other){background:var(--brand-primary)}
+.app-shell:not(.app-shell-mia) .academic-empty .empty-icon{
   background:color-mix(in srgb,var(--brand-primary) 12%,var(--panel));
   color:var(--brand-primary);
 }
 /* Assessment, labs and communication */
-.app-shell .study-exams-tabs .study-exams-tab.is-active{
+.app-shell:not(.app-shell-mia) .study-exams-tabs .study-exams-tab.is-active{
   border-color:color-mix(in srgb,var(--brand-primary) 42%,var(--border));
   background:color-mix(in srgb,var(--brand-primary) 11%,var(--panel-strong));
 }
-.app-shell .study-exams-tab.is-active svg,
-.app-shell .study-exams-tab-intro>svg{color:var(--brand-primary)}
-.app-shell .assessment-programme-hero-icon,
-.app-shell .subject-labs-card-icon{color:var(--brand-primary)}
-.app-shell .subject-labs-card:hover{border-color:color-mix(in srgb,var(--brand-primary) 48%,var(--border))}
-.app-shell .student-friends-tabs button.is-active{
+.app-shell:not(.app-shell-mia) .study-exams-tab.is-active svg,
+.app-shell:not(.app-shell-mia) .study-exams-tab-intro>svg{color:var(--brand-primary)}
+.app-shell:not(.app-shell-mia) .assessment-programme-hero-icon,
+.app-shell:not(.app-shell-mia) .subject-labs-card-icon{color:var(--brand-primary)}
+.app-shell:not(.app-shell-mia) .subject-labs-card:hover{border-color:color-mix(in srgb,var(--brand-primary) 48%,var(--border))}
+.app-shell:not(.app-shell-mia) .student-friends-tabs button.is-active{
   border-color:var(--border);
   background:color-mix(in srgb,var(--brand-primary) 10%,var(--panel-strong));
   color:var(--brand-primary);
 }
-.app-shell .student-friends-stats svg,
-.app-shell .student-friends-empty>svg{color:var(--brand-primary)}
-.app-shell .student-friend-avatar{
+.app-shell:not(.app-shell-mia) .student-friends-stats svg,
+.app-shell:not(.app-shell-mia) .student-friends-empty>svg{color:var(--brand-primary)}
+.app-shell:not(.app-shell-mia) .student-friend-avatar{
   border-color:color-mix(in srgb,var(--brand-primary) 35%,var(--border));
   background:linear-gradient(145deg,color-mix(in srgb,var(--brand-primary) 19%,var(--panel)),color-mix(in srgb,var(--brand-secondary) 12%,var(--panel)));
 }
-.app-shell .student-message-layout{border-radius:18px}
-.app-shell .student-message-contacts{background:var(--panel-strong)}
-.app-shell .monitor-conversation-head{background:var(--panel-strong)}
-.app-shell .monitor-contact-item:hover,
-.app-shell .monitor-contact-item.is-active{background:color-mix(in srgb,var(--brand-primary) 8%,var(--panel))}
-.app-shell .monitor-message-bubble.is-outgoing{
+.app-shell:not(.app-shell-mia) .student-message-layout{border-radius:18px}
+.app-shell:not(.app-shell-mia) .student-message-contacts{background:var(--panel-strong)}
+.app-shell:not(.app-shell-mia) .monitor-conversation-head{background:var(--panel-strong)}
+.app-shell:not(.app-shell-mia) .monitor-contact-item:hover,
+.app-shell:not(.app-shell-mia) .monitor-contact-item.is-active{background:color-mix(in srgb,var(--brand-primary) 8%,var(--panel))}
+.app-shell:not(.app-shell-mia) .monitor-message-bubble.is-outgoing{
   border-color:color-mix(in srgb,var(--brand-primary) 34%,var(--border));
   background:color-mix(in srgb,var(--brand-primary) 10%,var(--panel-strong));
 }
-.app-shell .student-feedback-heading-icon{
+.app-shell:not(.app-shell-mia) .student-feedback-heading-icon{
   background:color-mix(in srgb,var(--brand-primary) 12%,var(--panel-strong));
   color:var(--brand-primary);
 }
-.app-shell .student-feedback-whatsapp{background:color-mix(in srgb,#25a56a 7%,var(--panel-strong))}
+.app-shell:not(.app-shell-mia) .student-feedback-whatsapp{background:color-mix(in srgb,#25a56a 7%,var(--panel-strong))}
 /* Keep every dense workspace legible without removing its existing data controls. */
-.app-shell .library-section-heading h3,
-.app-shell .learning-studio-card-heading h3,
-.app-shell .assessment-section-heading h3{font-size:17px;line-height:1.35}
-.app-shell .library-section-heading p,
-.app-shell .learning-studio-card-heading p,
-.app-shell .timetable-footnote,
-.app-shell .academic-calendar-footnote{font-size:11px;line-height:1.6}
-.app-shell .student-progress-stat-grid article>span{font-size:9px}
-.app-shell .student-progress-stat-grid small,
-.app-shell .student-progress-assessment-list>article span,
-.app-shell .student-progress-assessment-list>article small{font-size:10px}
-.app-shell .student-progress-chart-caption{font-size:9px}
-.app-shell .monitor-conversation-head strong,
-.app-shell .monitor-message-bubble p{font-size:12px;line-height:1.6}
-.app-shell .monitor-message-compose-row textarea,
-.app-shell .student-homework-quick-request textarea{font-size:12px;line-height:1.55}
-.app-shell .student-feedback-page .student-feedback-header h2{font-size:22px}
-.app-shell .student-feedback-page .student-feedback-header p{font-size:12px;line-height:1.65}
+.app-shell:not(.app-shell-mia) .library-section-heading h3,
+.app-shell:not(.app-shell-mia) .learning-studio-card-heading h3,
+.app-shell:not(.app-shell-mia) .assessment-section-heading h3{font-size:17px;line-height:1.35}
+.app-shell:not(.app-shell-mia) .library-section-heading p,
+.app-shell:not(.app-shell-mia) .learning-studio-card-heading p,
+.app-shell:not(.app-shell-mia) .timetable-footnote,
+.app-shell:not(.app-shell-mia) .academic-calendar-footnote{font-size:11px;line-height:1.6}
+.app-shell:not(.app-shell-mia) .student-progress-stat-grid article>span{font-size:9px}
+.app-shell:not(.app-shell-mia) .student-progress-stat-grid small,
+.app-shell:not(.app-shell-mia) .student-progress-assessment-list>article span,
+.app-shell:not(.app-shell-mia) .student-progress-assessment-list>article small{font-size:10px}
+.app-shell:not(.app-shell-mia) .student-progress-chart-caption{font-size:9px}
+.app-shell:not(.app-shell-mia) .monitor-conversation-head strong,
+.app-shell:not(.app-shell-mia) .monitor-message-bubble p{font-size:12px;line-height:1.6}
+.app-shell:not(.app-shell-mia) .monitor-message-compose-row textarea,
+.app-shell:not(.app-shell-mia) .student-homework-quick-request textarea{font-size:12px;line-height:1.55}
+.app-shell:not(.app-shell-mia) .student-feedback-page .student-feedback-header h2{font-size:22px}
+.app-shell:not(.app-shell-mia) .student-feedback-page .student-feedback-header p{font-size:12px;line-height:1.65}
 /* Breakpoints: preserve readable two-column workspaces until the layout genuinely narrows. */
 @media(min-width:761px) and (max-width:1000px){
-  .app-shell .student-message-layout{grid-template-columns:minmax(170px,.68fr) minmax(0,1.4fr)}
-  .app-shell .student-message-contact-head{padding:12px}
-  .app-shell .monitor-message-list{padding:12px}
+  .app-shell:not(.app-shell-mia) .student-message-layout{grid-template-columns:minmax(170px,.68fr) minmax(0,1.4fr)}
+  .app-shell:not(.app-shell-mia) .student-message-contact-head{padding:12px}
+  .app-shell:not(.app-shell-mia) .monitor-message-list{padding:12px}
 }
 @media(max-width:900px){
-  .app-shell .library-hero{grid-template-columns:minmax(0,1fr) auto}
-  .app-shell .student-progress-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app-shell:not(.app-shell-mia) .library-hero{grid-template-columns:minmax(0,1fr) auto}
+  .app-shell:not(.app-shell-mia) .student-progress-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:760px){
-  .app-shell .welcome-row{align-items:flex-start;flex-direction:column}
-  .app-shell .welcome-row>.primary-button,
-  .app-shell .welcome-row>.secondary-button{width:100%;justify-content:center}
-  .app-shell .library-hero{grid-template-columns:1fr}
-  .app-shell .library-hero-art{display:none}
-  .app-shell .timetable-grid-scroll{
+  .app-shell:not(.app-shell-mia) .welcome-row{align-items:flex-start;flex-direction:column}
+  .app-shell:not(.app-shell-mia) .welcome-row>.primary-button,
+  .app-shell:not(.app-shell-mia) .welcome-row>.secondary-button{width:100%;justify-content:center}
+  .app-shell:not(.app-shell-mia) .library-hero{grid-template-columns:1fr}
+  .app-shell:not(.app-shell-mia) .library-hero-art{display:none}
+  .app-shell:not(.app-shell-mia) .timetable-grid-scroll{
     justify-content:flex-start;
     overflow-x:auto;
     overflow-y:hidden;
@@ -294,42 +294,42 @@
     -webkit-overflow-scrolling:touch;
     touch-action:pan-x pan-y;
   }
-  .app-shell .student-message-layout{grid-template-columns:1fr;min-height:0}
-  .app-shell .student-message-contact-list{max-height:260px}
-  .app-shell .monitor-conversation{min-height:460px}
+  .app-shell:not(.app-shell-mia) .student-message-layout{grid-template-columns:1fr;min-height:0}
+  .app-shell:not(.app-shell-mia) .student-message-contact-list{max-height:260px}
+  .app-shell:not(.app-shell-mia) .monitor-conversation{min-height:460px}
 }
 @media(max-width:520px){
-  .app-shell .learning-studio-hero{align-items:flex-start;padding:18px}
-  .app-shell .student-progress-record-panel{padding:15px}
-  .app-shell .library-storage-card{padding:16px}
-  .app-shell .timetable-workspace{padding:14px}
-  .app-shell .student-feedback-page{padding:16px}
+  .app-shell:not(.app-shell-mia) .learning-studio-hero{align-items:flex-start;padding:18px}
+  .app-shell:not(.app-shell-mia) .student-progress-record-panel{padding:15px}
+  .app-shell:not(.app-shell-mia) .library-storage-card{padding:16px}
+  .app-shell:not(.app-shell-mia) .timetable-workspace{padding:14px}
+  .app-shell:not(.app-shell-mia) .student-feedback-page{padding:16px}
 }
 @media(prefers-reduced-motion:reduce){
-  .app-shell .primary-button,
-  .app-shell .secondary-button,
-  .app-shell .subject-labs-card{transition:none!important}
-  .app-shell .primary-button:hover,
-  .app-shell .secondary-button:hover,
-  .app-shell .subject-labs-card:hover{transform:none!important}
+  .app-shell:not(.app-shell-mia) .primary-button,
+  .app-shell:not(.app-shell-mia) .secondary-button,
+  .app-shell:not(.app-shell-mia) .subject-labs-card{transition:none!important}
+  .app-shell:not(.app-shell-mia) .primary-button:hover,
+  .app-shell:not(.app-shell-mia) .secondary-button:hover,
+  .app-shell:not(.app-shell-mia) .subject-labs-card:hover{transform:none!important}
 }
-:root[data-theme="light"] .app-shell .library-hero,
-:root[data-theme="light"] .app-shell .learning-studio-hero,
-:root[data-theme="light"] .app-shell .session-hero{
+:root[data-theme="light"] .app-shell:not(.app-shell-mia) .library-hero,
+:root[data-theme="light"] .app-shell:not(.app-shell-mia) .learning-studio-hero,
+:root[data-theme="light"] .app-shell:not(.app-shell-mia) .session-hero{
   background:linear-gradient(125deg,rgba(113,100,216,.085),rgba(38,134,110,.045)),var(--panel-strong);
 }
-:root[data-theme="light"] .app-shell .monitor-message-bubble.is-outgoing{color:#201b3a}
+:root[data-theme="light"] .app-shell:not(.app-shell-mia) .monitor-message-bubble.is-outgoing{color:#201b3a}
 
 
 /* A closing off-canvas drawer must stop catching taps immediately. */
 @media(max-width:760px){
-  .app-shell > .sidebar:not(.sidebar-open){pointer-events:none}
-  .app-shell > .sidebar.sidebar-open{pointer-events:auto}
+  .app-shell:not(.app-shell-mia) > .sidebar:not(.sidebar-open){pointer-events:none}
+  .app-shell:not(.app-shell-mia) > .sidebar.sidebar-open{pointer-events:auto}
 }
 
 
 /* Student brand home stays at the top-left; the More/menu control lives only in the bottom navigation. */
-.app-shell .topbar-brand-home {
+.app-shell:not(.app-shell-mia) .topbar-brand-home {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -344,33 +344,33 @@
   color: inherit;
   cursor: pointer;
 }
-.app-shell .topbar-brand-home:hover {
+.app-shell:not(.app-shell-mia) .topbar-brand-home:hover {
   background: color-mix(in srgb,var(--panel-strong) 82%,var(--brand-primary) 8%);
 }
-.app-shell .topbar-brand-home .brand-logo-image {
+.app-shell:not(.app-shell-mia) .topbar-brand-home .brand-logo-image {
   display: block;
   width: 36px;
   height: 36px;
   object-fit: contain;
 }
-.app-shell .topbar .mobile-menu-button,
-.app-shell .topbar .mobile-menu {
+.app-shell:not(.app-shell-mia) .topbar .mobile-menu-button,
+.app-shell:not(.app-shell-mia) .topbar .mobile-menu {
   display: none !important;
 }
 @media(max-width:760px) {
-  .app-shell .topbar-brand-home {
+  .app-shell:not(.app-shell-mia) .topbar-brand-home {
     flex-basis: 38px;
     width: 38px;
     height: 38px;
   }
-  .app-shell .topbar-brand-home .brand-logo-image {
+  .app-shell:not(.app-shell-mia) .topbar-brand-home .brand-logo-image {
     width: 33px;
     height: 33px;
   }
 }
 
 /* Clean desktop-first toolbar: search, notifications and account only. */
-.app-shell .topbar {
+.app-shell:not(.app-shell-mia) .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -379,22 +379,22 @@
   padding-inline: 2px;
   border-bottom-color: color-mix(in srgb,var(--border) 80%,transparent);
 }
-.app-shell .topbar-actions {
+.app-shell:not(.app-shell-mia) .topbar-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
   margin-left: auto;
 }
-.app-shell .search-box { width: min(320px,38vw); }
-.app-shell .topbar .top-avatar-button {
+.app-shell:not(.app-shell-mia) .search-box { width: min(320px,38vw); }
+.app-shell:not(.app-shell-mia) .topbar .top-avatar-button {
   border: 1px solid var(--border);
   background: color-mix(in srgb,var(--panel-strong) 88%,var(--brand-primary) 8%);
 }
 @media(max-width:760px) {
-  .app-shell .topbar { min-height: 62px; gap: 8px; }
-  .app-shell .topbar-actions { gap: 7px; }
-  .app-shell .search-box { width: min(230px,56vw); }
+  .app-shell:not(.app-shell-mia) .topbar { min-height: 62px; gap: 8px; }
+  .app-shell:not(.app-shell-mia) .topbar-actions { gap: 7px; }
+  .app-shell:not(.app-shell-mia) .search-box { width: min(230px,56vw); }
 }
 
 /* Keep all navigation destinations reachable when the menu grows. */
