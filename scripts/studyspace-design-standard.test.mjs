@@ -8,8 +8,10 @@ const fullscreen = readFileSync(new URL("../src/components/MiaFullscreen.css", i
 const brandStyles = readFileSync(new URL("../src/brand-home-link.css", import.meta.url), "utf8");
 const standard = readFileSync(new URL("../STUDYSPACE_DEVELOPMENT_STANDARD.md", import.meta.url), "utf8");
 const family = readFileSync(new URL("../src/studyspace-family-theme.css", import.meta.url), "utf8");
+const mobileNative = readFileSync(new URL("../src/mobile-native-experience.css", import.meta.url), "utf8");
 const games = readFileSync(new URL("../src/components/StudentGamesPage.css", import.meta.url), "utf8");
 const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+const family = readFileSync(new URL("../src/studyspace-family-theme.css", import.meta.url), "utf8");
 const pullRequest = readFileSync(new URL("../.github/pull_request_template.md", import.meta.url), "utf8");
 
 test("student Study Space brand control returns to the home page", () => {
@@ -77,4 +79,27 @@ test("Student removes animated sidebar haze and keeps decorative learning surfac
   assert.ok(family.includes("display:none!important"));
   assert.ok(family.includes(".learning-studio-orbit i"));
   assert.ok(family.includes("background-image:none!important"));
+});
+
+  
+test("Student native mobile navigation provides five direct thumb-reach destinations", () => {
+  assert.match(app, /label: "Today", page: "Overview"/);
+  assert.match(app, /label: "Classroom", page: "Learning Studio"/);
+  assert.match(app, /label: "Practise", page: "Study & Exams"/);
+  assert.match(app, /label: "Ask MIΛ", page: "MIΛ"/);
+  assert.match(app, /label: "Profile", page: "My profile"/);
+  assert.doesNotMatch(app.slice(app.indexOf('className="mobile-bottom-nav"'), app.indexOf("{globalSearchOpen&&")), /<span>More<\\/span>/);
+});
+test("Student mobile home, all-sections sheet and install prompt respect thumb and safe-area layout", () => {
+  assert.match(app, /className="mobile-app-bar"/);
+  assert.match(app, /className="mobile-app-sections"/);
+  assert.match(app, /className="mobile-install-banner"/);
+  assert.match(mobileNative, /bottom:calc\\(76px \\+ env\\(safe-area-inset-bottom\\)\\)/);
+  assert.match(mobileNative, /min-height:52px!important/);
+  assert.match(mobileNative, /font-size:16px!important/);
+  assert.match(mobileNative, /max-height:min\\(82dvh,760px\\)/);
+});
+test("Student mobile screens do not apply backdrop blur to content, navigation or dialogs", () => {
+  assert.match(mobileNative, /backdrop-filter:none!important/);
+  assert.match(family, /html body #root \\.app-shell :where\\(\\*\\)/);
 });
