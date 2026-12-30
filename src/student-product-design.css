@@ -134,13 +134,13 @@
   text-shadow: none !important;
 }
 
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) :where(.ambient, [class*="glow"], [class*="sparkle"]) {
+:root[data-theme="dark"] .app-shell :where(.ambient, [class*="glow"], [class*="sparkle"]) {
   display: none !important;
   filter: none !important;
   animation: none !important;
 }
 
-:root[data-theme="dark"] .app-shell:not(.app-shell-mia) svg.lucide-sparkles {
+:root[data-theme="dark"] .app-shell svg.lucide-sparkles {
   display: none !important;
 }
 
