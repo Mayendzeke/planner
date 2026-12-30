@@ -325,6 +325,7 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
   const [installBannerDismissed, setInstallBannerDismissed] = useState(false);
+  const [isStandalone, setIsStandalone] = useState(() => typeof window !== "undefined" && (window.matchMedia("(display-mode: standalone)").matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone)));
   const [importMessage, setImportMessage] = useState("");
   const [signOutBusy, setSignOutBusy] = useState(false);
   const [syncStatus, setSyncStatus] = useState<"checking" | "syncing" | "synced" | "offline" | "error">("checking");
@@ -1043,7 +1044,7 @@ export default function App() {
       setInstallPrompt(event as InstallPromptEvent);
       setInstallBannerDismissed(false);
     };
-    const handleInstalled = () => { setInstallPrompt(null); setInstallHelpOpen(false); setInstallBannerDismissed(true); };
+    const handleInstalled = () => { setInstallPrompt(null); setInstallHelpOpen(false); setInstallBannerDismissed(true); setIsStandalone(true); };
     window.addEventListener("beforeinstallprompt", handleInstallPrompt);
     window.addEventListener("appinstalled", handleInstalled);
     return () => {
@@ -1053,10 +1054,11 @@ export default function App() {
   }, []);
 
   async function installStudyspace() {
-    if (!installPrompt) { setInstallHelpOpen(value => !value); return; }
+    if (!installPrompt) { setMobileMenu(true); setInstallHelpOpen(true); return; }
     await installPrompt.prompt();
     const choice = await installPrompt.userChoice;
     setInstallPrompt(null);
+    if (choice.outcome === "accepted") setIsStandalone(true);
     if (choice.outcome === "dismissed") setInstallBannerDismissed(true);
   }
 
@@ -1701,9 +1703,9 @@ export default function App() {
         <Grid3X3 size={20}/><span>All sections</span>
       </button>
     </header>
-    {installPrompt && !installBannerDismissed && <div className="mobile-install-banner" role="region" aria-label="Install Study Space">
-      <div className="mobile-install-copy"><strong>Install Study Space</strong><span>Keep your learning tools one tap away.</span></div>
-      <button type="button" className="mobile-install-cta" onClick={() => void installStudyspace()}>Install</button>
+    {!isStandalone && !installBannerDismissed && <div className="mobile-install-banner" role="region" aria-label="Install Study Space">
+      <div className="mobile-install-copy"><strong>Install Study Space</strong><span>Get your learning space in its own app window.</span></div>
+      <button type="button" className="mobile-install-cta" onClick={() => void installStudyspace()}>{installPrompt ? "Install" : "Steps"}</button>
       <button type="button" className="mobile-install-dismiss" aria-label="Dismiss install prompt" onClick={() => setInstallBannerDismissed(true)}><X size={17}/></button>
     </div>}
     <StudentAssignmentNotifications userId={cloudUserId} />
