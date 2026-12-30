@@ -722,3 +722,39 @@
 }
 .app-shell-mia .mia-flashcard-decoration::before,
 .app-shell-mia .mia-flashcard-decoration::after{display:none!important}
+
+
+/* Remove ambient glow layers; keep depth through restrained navy surfaces and shadows. */
+.app-shell-mia > .main-area.main-area-mia,
+.app-shell-mia .mia-chat-main{
+  background:#0A1B34!important;
+  background-image:none!important;
+}
+.app-shell-mia .mia-start-hero{
+  background:linear-gradient(145deg,#162F50,#112642 52%,#10223D)!important;
+  border-color:rgba(217,225,239,.12)!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.05)!important;
+}
+.app-shell-mia .mia-start-hero::after{display:none!important}
+.app-shell-mia .mia-header-new-chat,
+.app-shell-mia .mia-send-button{
+  background:#665AB8!important;
+  background-image:none!important;
+  border:1px solid rgba(190,180,255,.22)!important;
+  box-shadow:0 6px 14px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  filter:none!important;
+  transform:none!important;
+}
+.app-shell-mia .mia-header-new-chat:hover,
+.app-shell-mia .mia-send-button:hover{background:#5E55AE!important;filter:none!important;transform:none!important}
+.app-shell-mia .mia-more-tools-toggle{
+  background:#132B47!important;
+  background-image:none!important;
+  border:1px solid rgba(217,225,239,.14)!important;
+  box-shadow:0 6px 14px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.05)!important;
+}
+.app-shell-mia .mia-header-teaching-mode{gap:0!important}
+.app-shell-mia .mia-teaching-mode-select{min-width:112px!important;width:112px!important;max-width:112px!important}
+@media(max-width:760px){
+  .app-shell-mia .mia-teaching-mode-select{min-width:94px!important;width:94px!important;max-width:94px!important}
+}
