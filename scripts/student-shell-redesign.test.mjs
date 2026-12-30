@@ -7,6 +7,7 @@ const styles = readFileSync(new URL("../src/student-experience.css", import.meta
 const appStyles = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 const navStyles = readFileSync(new URL("../src/student-navigation-premium.css", import.meta.url), "utf8");
 const sidebarPolish = readFileSync(new URL("../src/student-navigation-polish.css", import.meta.url), "utf8");
+const unifiedNavigation = readFileSync(new URL("../src/student-navigation-unified.css", import.meta.url), "utf8");
 const main = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
 const mia = readFileSync(new URL("../src/components/MiaChat.tsx", import.meta.url), "utf8");
 const mobilePolish = readFileSync(new URL("../src/mobile-experience-polish.css", import.meta.url), "utf8");
@@ -201,11 +202,12 @@ test("mobile drawer returns to its off-canvas position without shifting the page
   assert.match(appStyles, /\.app-shell > \.main-area\s*\{[^}]*width:\s*100%/s);
 });
 
-test("the install and sync footer is one rounded sidebar utility card", () => {
-  assert.match(sidebarPolish, /\.app-shell:not\(\.app-shell-mia\) > \.sidebar > \.sidebar-bottom\{[\s\S]*?border-radius:18px!important/);
-  assert.match(sidebarPolish, /\.sidebar-bottom > \.install-app-link\{[\s\S]*?border-radius:13px!important/);
-  assert.match(sidebarPolish, /\.sidebar-bottom > \.offline-status\{[\s\S]*?border-top:1px solid/);
-  assert.match(sidebarPolish, /\.app-shell-sidebar-collapsed:not\(\.app-shell-mia\) > \.sidebar > \.sidebar-bottom > \.install-app-link > span/);
+test("the install and sync footer is one rounded sidebar utility card across Student and MIΛ", () => {
+  assert.match(unifiedNavigation, /\.app-shell > #student-navigation-drawer > \.sidebar-bottom\s*\{[\s\S]*?border-radius:18px!important/);
+  assert.match(unifiedNavigation, /\.sidebar-bottom > \.install-app-link\s*\{[\s\S]*?border-radius:13px!important/);
+  assert.match(unifiedNavigation, /\.sidebar-bottom > \.offline-status\s*\{[\s\S]*?border-top:1px solid/);
+  assert.match(unifiedNavigation, /\.app-shell-sidebar-collapsed > #student-navigation-drawer > \.sidebar-bottom > \.install-app-link > span/);
+  assert.match(sidebarPolish, /@media\(max-width:760px\)[\s\S]*?\.app-shell > \.sidebar > \.sidebar-bottom/);
 });
 
 test("mobile visual effects degrade gracefully for older or constrained browsers", () => {
