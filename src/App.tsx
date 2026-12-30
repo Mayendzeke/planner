@@ -1787,7 +1787,7 @@ export default function App() {
         </section>
           <section className="dashboard-referral-promo glass-panel">
             <span className="dashboard-referral-promo-icon"><Gift size={21}/></span>
-            <div><span className="eyebrow">SHARE THE STUDY SPACE EXPERIENCE</span><h2>Invite a study partner. Get a surprise reward.</h2><p>Every successful referral unlocks an automatic reward for both learners.</p></div>
+            <div><span className="eyebrow">SHARE THE STUDY SPACE EXPERIENCE</span><h2>Invite a study partner. Both learners receive a reward.</h2><p>Both learners receive a reward once the referral is confirmed.</p></div>
             <button type="button" className="primary-button" onClick={()=>navigateToPage("Rewards & referrals")}>Invite &amp; earn <ChevronRight size={15}/></button>
           </section>
           <section className="dashboard-shortcuts" aria-label="Study Space quick navigation">
