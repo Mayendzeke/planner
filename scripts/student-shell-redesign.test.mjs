@@ -203,9 +203,9 @@ test("mobile drawer returns to its off-canvas position without shifting the page
 });
 
 test("the install and sync footer is one rounded sidebar utility card across Student and MIΛ", () => {
-  assert.match(unifiedNavigation, /\.app-shell > #student-navigation-drawer > \.sidebar-bottom\s*\{[\s\S]*?border-radius:18px!important/);
-  assert.match(unifiedNavigation, /\.sidebar-bottom > \.install-app-link\s*\{[\s\S]*?border-radius:13px!important/);
-  assert.match(unifiedNavigation, /\.sidebar-bottom > \.offline-status\s*\{[\s\S]*?border-top:1px solid/);
+  assert.match(unifiedNavigation, /\.app-shell > #student-navigation-drawer > \.sidebar-bottom\s*\{[\s\S]*?border-radius:\s*18px\s*!important/);
+  assert.match(unifiedNavigation, /\.sidebar-bottom > \.install-app-link\s*\{[\s\S]*?border-radius:\s*13px\s*!important/);
+  assert.match(unifiedNavigation, /\.sidebar-bottom > \.offline-status\s*\{[\s\S]*?border-top:\s*1px solid/);
   assert.match(unifiedNavigation, /\.app-shell-sidebar-collapsed > #student-navigation-drawer > \.sidebar-bottom > \.install-app-link > span/);
   assert.match(sidebarPolish, /@media\(max-width:760px\)[\s\S]*?\.app-shell > \.sidebar > \.sidebar-bottom/);
 });
