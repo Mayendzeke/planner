@@ -912,7 +912,16 @@ async function main() {
             after.backdropFilter, after.webkitBackdropFilter, after.filter,
           ];
           if (values.some(value => /blur\s*\(/i.test(value))) {
-            blurred.push(element.className?.toString?.() || element.tagName.toLowerCase());
+            blurred.push({
+              element: element.className?.toString?.() || element.tagName.toLowerCase(),
+              backdropFilter: style.backdropFilter,
+              webkitBackdropFilter: style.webkitBackdropFilter,
+              filter: style.filter,
+              beforeBackdropFilter: before.backdropFilter,
+              beforeFilter: before.filter,
+              afterBackdropFilter: after.backdropFilter,
+              afterFilter: after.filter,
+            });
           }
           if (blurred.length >= 8) break;
         }
