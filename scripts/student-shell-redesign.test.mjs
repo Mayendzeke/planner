@@ -256,7 +256,7 @@ test("mobile content and navigation stay sharp without backdrop blur", () => {
   assert.match(appStyles, /\.app-shell \\[class\\*="card"\\]:not\\(\\.sidebar\\)/);
   assert.match(mobilePolish, /backdrop-filter:none!important/);
   assert.match(mobileNative, /backdrop-filter:none!important/);
-  assert.match(mobileNative, /html body #root \\.app-shell:not\\(\\.app-shell-mia\\)/);
+  assert.ok(mobileNative.includes("html body #root .app-shell:not(.app-shell-mia)"));
   assert.match(mobilePolish, /\.onboarding-glow,[\\s\\S]*?display:\\s*none !important/);
 });
 test("the brand and account identity stay in the sidebar on desktop and mobile", () => {
