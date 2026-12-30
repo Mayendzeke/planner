@@ -18,6 +18,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Verify PowerPoint preview runtime dependency
+        run: |
+          npm ls regl
+          node --input-type=module -e "console.log('Resolved regl:', import.meta.resolve('regl'))"
       - name: Verify production Google OAuth redirect
         run: node --test scripts/google-oauth-redirect.test.mjs
       - name: Verify premium MIΛ layout and learning-tool discovery
