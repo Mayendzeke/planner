@@ -48,7 +48,7 @@ test("mobile quick navigation exposes five clear destinations and leaves MIΛ in
   }
   assert.doesNotMatch(mobileNav, /MIΛ/);
   assert.match(mobileNav, /aria-label=\{mobileMenu \? "Close More menu" : "More"\}/);
-  assert.match(app, /name: "MIΛ", icon: Brain/);
+  assert.match(app, /name: "MIΛ", icon: GraduationCap/);
   assert.match(navStyles, /grid-template-columns: repeat\(5,minmax\(0,1fr\)\) !important/);
   assert.match(mobileNav, /<Menu size=\{19\}\/>/);
 });
