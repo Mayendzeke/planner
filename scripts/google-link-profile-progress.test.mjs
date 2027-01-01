@@ -84,3 +84,22 @@ test("the Google invitation is responsive and respects reduced motion", () => {
   assert.match(styles, /@media\(max-width:520px\)\{\.google-link-prompt/);
   assert.match(styles, /prefers-reduced-motion:reduce\)\{\.google-link-prompt-backdrop/);
 });
+
+
+test("profile completion uses a guided three-step flow without removing the full profile editor", () => {
+  assert.match(profileEditor, /guidedSetup\?: boolean/);
+  assert.match(profileEditor, /Academic details/);
+  assert.match(profileEditor, /Choose your subjects/);
+  assert.match(profileEditor, /Set your study direction/);
+  assert.match(profileEditor, /continueGuidedSetup/);
+  assert.match(app, /guidedSetup=\{true\}/);
+  assert.match(styles, /\.student-setup-dialog/);
+  assert.match(styles, /\.profile-setup-step-list/);
+});
+
+test("the Google dialog accurately distinguishes identity linking from Drive storage access", () => {
+  assert.match(app, /sign-in connection, not an account merge/);
+  assert.match(app, /Drive file access is not included in the current sign-in link/);
+  assert.match(app, /No Google files are read, copied, or moved/);
+  assert.match(styles, /\.google-link-benefits/);
+});
