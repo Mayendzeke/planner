@@ -35,6 +35,7 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
   const [draft, setDraft] = useState<StudentProfile>({ ...profile, level: normalizedProfileLevel, institutionType: normalizeInstitutionType(profile.level, profile.institutionType), qualificationLevel: profile.qualificationLevel || "" });
   const [otherGradeSelected, setOtherGradeSelected] = useState(() => Boolean(profile.grade && !isStandardGrade(profile.grade, normalizedProfileLevel)));
   const [customSubject, setCustomSubject] = useState("");
+  const [subjectSearch, setSubjectSearch] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -52,6 +53,11 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
       ? tertiaryModulesFor(draft.institution, draft.course)
       : TERTIARY_SUBJECTS)
     : curriculumSubjectsFor(draft.level, draft.curriculum, draft.grade, draft.country);
+  const visibleSubjectEntries = availableSubjectEntries.filter(item =>
+    (item.name + " " + (item.code || "") + " " + (item.category || ""))
+      .toLocaleLowerCase()
+      .includes(subjectSearch.trim().toLocaleLowerCase())
+  );
 
   useEffect(() => {
     if(!supabase)return;
@@ -336,7 +342,7 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
         <div className="profile-setup-step-progress" role="progressbar" aria-label="Profile setup progress" aria-valuemin={1} aria-valuemax={3} aria-valuenow={guidedStep + 1}><span style={{ width: ((guidedStep + 1) / 3 * 100) + "%" }} /></div>
         <p>STEP {guidedStep + 1} OF 3</p>
       </nav>}
-      {(!guidedSetup || guidedStep === 0) && <div className="profile-setup-step-panel" aria-labelledby="profile-setup-step-academics">
+      {(!guidedSetup || guidedStep === 0) && <div className="profile-setup-step-panel" aria-label={guidedSetup ? undefined : "Academic details"}>
       {guidedSetup && <><h3 id="profile-setup-step-academics" className="profile-setup-step-title">First, your academic details</h3>
       <p className="profile-setup-step-description">Tell Study Space where and what you are studying. We will use this to organise your learning space.</p></>}
       <div className="profile-editor-photo-edit"><div className="profile-editor-avatar">{avatarPreview ? <img src={avatarPreview} alt="New profile picture preview"/> : avatarUrl && !removeAvatar ? <img src={avatarUrl} alt="Current profile picture"/> : <UserRound size={28}/>}</div><div><strong>Profile picture</strong><small>Optional · PNG/JPG/WebP · up to 2 MB · Private by default. Private to you and authorised administrators only; you can enable profile sharing with other learners in Friends.</small><div className="profile-editor-photo-actions"><label className="secondary-button"><ImagePlus size={14}/>{avatarFile ? "Change picture" : "Upload picture"}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => chooseAvatar(event.target.files?.[0] || null)}/></label>{(profile.avatarPath || avatarFile) && <button className="text-button" type="button" onClick={() => { setAvatarFile(null); setRemoveAvatar(true); setError(""); }}>Remove picture</button>}</div></div></div>
@@ -386,11 +392,12 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
         <label className="field-label">Number of terms<select value={draft.termCount} onChange={event => update("termCount", event.target.value)}><option value="1">1 academic year</option><option value="2">2 terms / semesters</option><option value="3">3 terms</option><option value="4">4 terms</option><option value="custom">Other / not sure</option></select></label>
       </div>
       </div>}
-      {(!guidedSetup || guidedStep === 1) && <div className="profile-setup-step-panel" aria-labelledby="profile-setup-step-subjects">
+      {(!guidedSetup || guidedStep === 1) && <div className="profile-setup-step-panel" aria-label={guidedSetup ? undefined : "Subjects"}>
       {guidedSetup && <><h3 id="profile-setup-step-subjects" className="profile-setup-step-title">Choose your subjects</h3>
       <p className="profile-setup-step-description">Select the subjects or modules you are taking. You can add any course that is missing from the list.</p></>}
-      <div className="field-label">{isTertiaryLevel(draft.level) ? "Modules / subjects" : "Subjects"} <span className="field-optional">YOUR CURRENT SELECTION</span>
-        <div className="subject-picker-list" role="group" aria-label="Available curriculum subjects">{availableSubjectEntries.map(item => <label className="subject-picker-option" key={item.name}><input type="checkbox" checked={draft.subjects.includes(item.name)} onChange={() => update("subjects", draft.subjects.includes(item.name) ? draft.subjects.filter(name => name !== item.name) : [...draft.subjects, item.name])}/><span>{item.name}{item.code ? <small> · {item.code}</small> : null}<small className="subject-category">{item.category}</small></span><i>{draft.subjects.includes(item.name) ? "Selected" : "Add"}</i></label>)}</div><p className="subtle-note">{isTertiaryLevel(draft.level)
+      <div className="field-label">{isTertiaryLevel(draft.level) ? "Modules / subjects" : "Subjects"} <span className="field-optional">YOUR CURRENT SELECTION · {draft.subjects.length} SELECTED</span>
+        <label className="subject-picker-search"><BookOpen size={15}/><input value={subjectSearch} onChange={event => setSubjectSearch(event.target.value)} placeholder="Search subjects or modules…" aria-label="Search subjects or modules"/></label>
+        <div className="subject-picker-list" role="group" aria-label="Available curriculum subjects">{visibleSubjectEntries.map(item => <label className="subject-picker-option" key={item.name}><input type="checkbox" checked={draft.subjects.includes(item.name)} onChange={() => update("subjects", draft.subjects.includes(item.name) ? draft.subjects.filter(name => name !== item.name) : [...draft.subjects, item.name])}/><span>{item.name}{item.code ? <small> · {item.code}</small> : null}<small className="subject-category">{item.category}</small></span><i>{draft.subjects.includes(item.name) ? "Selected" : "Add"}</i></label>)}{visibleSubjectEntries.length === 0 && <p className="subject-picker-empty">No matching subjects. Add your subject below.</p>}</div><p className="subtle-note">{isTertiaryLevel(draft.level)
           ? (tertiaryModulesFor(draft.institution, draft.course).length
             ? <>Code suggestions are taken from the UNESWA 2026/27 Semester I Draft II timetable and are not a complete module handbook. Add missing module names manually. <a href={ESWATINI_TERTIARY_MODULES_SOURCE} target="_blank" rel="noreferrer">Open timetable ↗</a></>
             : "No complete institution-and-programme module list is verified yet. These are general study-area suggestions; add your exact module titles manually.")
@@ -398,7 +405,7 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
         <div className="subject-picker-selected"><div>{draft.subjects.filter(name => !availableSubjectEntries.some(item => item.name === name)).map(name => <button type="button" key={name} onClick={() => update("subjects", draft.subjects.filter(item => item !== name))}>{name}<b>×</b></button>)}</div></div></div>
       <div className="subject-picker-custom"><input maxLength={80} value={customSubject} onChange={event => setCustomSubject(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSubject(); } }} placeholder={isTertiaryLevel(draft.level) ? "Add a module not listed…" : "Add a subject or course"}/><button type="button" className="secondary-button" onClick={addSubject} disabled={!customSubject.trim()}>Add</button></div>
       </div>}
-      {(!guidedSetup || guidedStep === 2) && <div className="profile-setup-step-panel" aria-labelledby="profile-setup-step-plan">
+      {(!guidedSetup || guidedStep === 2) && <div className="profile-setup-step-panel" aria-label={guidedSetup ? undefined : "Study plan"}>
       {guidedSetup && <><h3 id="profile-setup-step-plan" className="profile-setup-step-title">Set your study direction</h3>
       <p className="profile-setup-step-description">Choose a realistic goal and weekly routine. You can adjust these as your term progresses.</p></>}
       <label className="field-label">Main academic goal<select value={draft.goals} onChange={event => update("goals", event.target.value)}><option>Improve my marks</option><option>Prepare for examinations</option><option>Stay organised and meet deadlines</option><option>Build consistent study habits</option><option>Maintain strong academic performance</option></select></label>
