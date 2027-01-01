@@ -337,8 +337,8 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
         <p>STEP {guidedStep + 1} OF 3</p>
       </nav>}
       {(!guidedSetup || guidedStep === 0) && <div className="profile-setup-step-panel" aria-labelledby="profile-setup-step-academics">
-      <h3 id="profile-setup-step-academics" className="profile-setup-step-title">First, your academic details</h3>
-      <p className="profile-setup-step-description">Tell Study Space where and what you are studying. We will use this to organise your learning space.</p>
+      {guidedSetup && <><h3 id="profile-setup-step-academics" className="profile-setup-step-title">First, your academic details</h3>
+      <p className="profile-setup-step-description">Tell Study Space where and what you are studying. We will use this to organise your learning space.</p></>}
       <div className="profile-editor-photo-edit"><div className="profile-editor-avatar">{avatarPreview ? <img src={avatarPreview} alt="New profile picture preview"/> : avatarUrl && !removeAvatar ? <img src={avatarUrl} alt="Current profile picture"/> : <UserRound size={28}/>}</div><div><strong>Profile picture</strong><small>Optional · PNG/JPG/WebP · up to 2 MB · Private by default. Private to you and authorised administrators only; you can enable profile sharing with other learners in Friends.</small><div className="profile-editor-photo-actions"><label className="secondary-button"><ImagePlus size={14}/>{avatarFile ? "Change picture" : "Upload picture"}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={event => chooseAvatar(event.target.files?.[0] || null)}/></label>{(profile.avatarPath || avatarFile) && <button className="text-button" type="button" onClick={() => { setAvatarFile(null); setRemoveAvatar(true); setError(""); }}>Remove picture</button>}</div></div></div>
       <p className="profile-locked-note">Full name and country are protected account details. To correct either one, contact the StudySpace administrator. Date of birth and guardian-verification details are not editable here.</p>
       <div className="onboarding-two-col">
@@ -387,8 +387,8 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
       </div>
       </div>}
       {(!guidedSetup || guidedStep === 1) && <div className="profile-setup-step-panel" aria-labelledby="profile-setup-step-subjects">
-      <h3 id="profile-setup-step-subjects" className="profile-setup-step-title">Choose your subjects</h3>
-      <p className="profile-setup-step-description">Select the subjects or modules you are taking. You can add any course that is missing from the list.</p>
+      {guidedSetup && <><h3 id="profile-setup-step-subjects" className="profile-setup-step-title">Choose your subjects</h3>
+      <p className="profile-setup-step-description">Select the subjects or modules you are taking. You can add any course that is missing from the list.</p></>}
       <div className="field-label">{isTertiaryLevel(draft.level) ? "Modules / subjects" : "Subjects"} <span className="field-optional">YOUR CURRENT SELECTION</span>
         <div className="subject-picker-list" role="group" aria-label="Available curriculum subjects">{availableSubjectEntries.map(item => <label className="subject-picker-option" key={item.name}><input type="checkbox" checked={draft.subjects.includes(item.name)} onChange={() => update("subjects", draft.subjects.includes(item.name) ? draft.subjects.filter(name => name !== item.name) : [...draft.subjects, item.name])}/><span>{item.name}{item.code ? <small> · {item.code}</small> : null}<small className="subject-category">{item.category}</small></span><i>{draft.subjects.includes(item.name) ? "Selected" : "Add"}</i></label>)}</div><p className="subtle-note">{isTertiaryLevel(draft.level)
           ? (tertiaryModulesFor(draft.institution, draft.course).length
@@ -399,8 +399,8 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
       <div className="subject-picker-custom"><input maxLength={80} value={customSubject} onChange={event => setCustomSubject(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSubject(); } }} placeholder={isTertiaryLevel(draft.level) ? "Add a module not listed…" : "Add a subject or course"}/><button type="button" className="secondary-button" onClick={addSubject} disabled={!customSubject.trim()}>Add</button></div>
       </div>}
       {(!guidedSetup || guidedStep === 2) && <div className="profile-setup-step-panel" aria-labelledby="profile-setup-step-plan">
-      <h3 id="profile-setup-step-plan" className="profile-setup-step-title">Set your study direction</h3>
-      <p className="profile-setup-step-description">Choose a realistic goal and weekly routine. You can adjust these as your term progresses.</p>
+      {guidedSetup && <><h3 id="profile-setup-step-plan" className="profile-setup-step-title">Set your study direction</h3>
+      <p className="profile-setup-step-description">Choose a realistic goal and weekly routine. You can adjust these as your term progresses.</p></>}
       <label className="field-label">Main academic goal<select value={draft.goals} onChange={event => update("goals", event.target.value)}><option>Improve my marks</option><option>Prepare for examinations</option><option>Stay organised and meet deadlines</option><option>Build consistent study habits</option><option>Maintain strong academic performance</option></select></label>
       <div className="onboarding-two-col">
         <label className="field-label">Target mark (%)<input type="number" min="0" max="100" value={draft.targetMark} onChange={event => update("targetMark", event.target.value)}/></label>
