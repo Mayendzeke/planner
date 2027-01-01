@@ -100,7 +100,7 @@ test("profile completion uses a guided three-step flow without removing the full
 test("the Google dialog accurately distinguishes identity linking from Drive storage access", () => {
   assert.match(app, /sign-in connection, not an account merge/);
   assert.match(app, /Drive file access is not included in the current sign-in link/);
-  assert.match(app, /No Google files are read, copied, or moved/);
+  assert.match(app, /Study Space will not read, copy, or move files from Google Drive/);
   assert.match(styles, /\.google-link-benefits/);
 });
 
