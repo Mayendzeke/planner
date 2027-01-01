@@ -103,3 +103,11 @@ test("the Google dialog accurately distinguishes identity linking from Drive sto
   assert.match(app, /No Google files are read, copied, or moved/);
   assert.match(styles, /\.google-link-benefits/);
 });
+
+
+test("guided subject selection is searchable and announces the current selection count", () => {
+  assert.match(profileEditor, /subjectSearch/);
+  assert.match(profileEditor, /visibleSubjectEntries/);
+  assert.match(profileEditor, /Search subjects or modules/);
+  assert.match(profileEditor, /SELECTED/);
+});
