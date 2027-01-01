@@ -35,7 +35,7 @@ test("the daily XP animation completes before the Google invitation can appear",
 test("the Google invitation is shown only when the signed-in account has no Google identity", () => {
   assert.match(app, /identities\?\.some\(identity => identity\.provider === "google"\)/);
   assert.match(app, /setGoogleLinkPromptOpen\(true\)/);
-  assert.match(app, /Maybe later/);
+  assert.match(app, /Finish later/);
   assert.match(app, /linkIdentity\(\{/);
   assert.match(app, /current\.user\.id !== cloudUserId/);
 });
