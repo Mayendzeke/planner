@@ -167,7 +167,7 @@ async function requireDriveAccess(admin: any, learnerId: string) {
   if (!row?.drive_folder_id) throw new Error("Your personal Study Space Drive folder is not registered. Reconnect Google Drive.");
   return { accessToken: refreshed.accessToken, row, scopes };
 }
-async function connect(request: Request, body: Record<string, unknown>, ctx: Awaited<ReturnType<typeof authenticate>>) {
+async function connect(body: Record<string, unknown>, ctx: Awaited<ReturnType<typeof authenticate>>) {
   const refreshToken = typeof body.refreshToken === "string" ? body.refreshToken : "";
   if (refreshToken.length < 20 || refreshToken.length > 4096) {
     return json(400, { error: "Google did not return a secure offline Drive credential. Reconnect and approve the Drive permission." });
@@ -253,7 +253,7 @@ async function check(ctx: Awaited<ReturnType<typeof authenticate>>) {
       connection_status: status, last_error_code: status === "reauthorization_required" ? "GOOGLE_REAUTH_REQUIRED" : "DRIVE_CHECK_FAILED",
       updated_at: new Date().toISOString(),
     }).eq("learner_id", ctx.learnerId);
-    return json(200, { success: false, check: { ok: false, message } });
+    return json(200, { success: false, error: message, check: { ok: false, message } });
   }
 }
 async function disconnect(ctx: Awaited<ReturnType<typeof authenticate>>) {
@@ -363,7 +363,7 @@ Deno.serve(async request => {
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object") return json(400, { error: "Invalid request body." });
     switch (String(body.action ?? "status")) {
-      case "connect": return await connect(request, body, ctx);
+      case "connect": return await connect(body, ctx);
       case "status": return await status(ctx);
       case "check": return await check(ctx);
       case "disconnect": return await disconnect(ctx);
