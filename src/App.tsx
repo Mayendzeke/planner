@@ -33,7 +33,7 @@ import "./brand-home-link.css";
 import TermsAndConditions, { TERMS_VERSION, isAcceptedTermsVersion, type TermsAcceptanceRole } from "./components/TermsAndConditions";
 import SplashScreen from "./components/SplashScreen";
 import StartupStatus from "./components/StartupStatus";
-import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "./lib/supabase";
+import { supabase } from "./lib/supabase";
 import { completePendingGoogleDriveConnection, startGoogleDriveConnection } from "./lib/studentGoogleDrive";
 import { runLogoHandoff } from "./lib/logoTransition";
 import { withTimeout } from "./lib/withTimeout.js";
