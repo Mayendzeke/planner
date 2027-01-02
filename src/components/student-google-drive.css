@@ -1,0 +1,29 @@
+.student-drive-card{display:grid;gap:13px;padding:17px;margin:14px 0;border:1px solid var(--border);border-radius:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 86%,var(--blue) 4%),var(--panel));box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
+.student-drive-heading{display:flex;align-items:center;gap:11px;min-width:0}
+.student-drive-icon{width:37px;height:37px;display:grid;place-items:center;flex:none;border-radius:11px;background:color-mix(in srgb,var(--blue) 12%,var(--panel));color:var(--blue)}
+.student-drive-heading>div{min-width:0;flex:1}
+.student-drive-heading h3{margin:0;font:700 12px DM Sans,sans-serif;color:var(--text)}
+.student-drive-heading p{margin:4px 0 0;font-size:9px;color:var(--muted)}
+.student-drive-status{font-size:8px;padding:5px 8px;border:1px solid var(--border);border-radius:20px;color:var(--muted);white-space:nowrap}
+.student-drive-status.is-connected{color:var(--mint);border-color:color-mix(in srgb,var(--mint) 35%,var(--border));background:color-mix(in srgb,var(--mint) 8%,transparent)}
+.student-drive-description,.student-drive-footnote,.student-drive-empty{margin:0;color:var(--muted);font-size:9px;line-height:1.6}
+.student-drive-account{display:flex;align-items:center;gap:8px;color:var(--mint);font-size:10px;overflow-wrap:anywhere}
+.student-drive-actions{display:flex;gap:7px;flex-wrap:wrap}
+.student-drive-actions .secondary-button,.student-drive-upload{font-size:9px;padding:8px 10px}
+.student-drive-disconnect{margin-left:auto}
+.student-drive-file-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:7px;border-top:1px solid var(--border)}
+.student-drive-file-heading>strong{font-size:10px;color:var(--text)}
+.student-drive-upload{position:relative;overflow:hidden;cursor:pointer}
+.student-drive-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.student-drive-files{display:grid;gap:2px;max-height:235px;overflow:auto}
+.student-drive-file{display:flex;align-items:center;gap:9px;min-width:0;padding:8px 4px;border-bottom:1px solid var(--border);color:var(--muted)}
+.student-drive-file>svg{flex:none;color:var(--blue)}
+.student-drive-file-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;color:var(--text)}
+.student-drive-file small{font-size:8px;color:var(--subtle);white-space:nowrap}
+.student-drive-file .icon-button{width:28px;height:28px}
+.student-drive-connect{justify-self:start;min-height:40px}
+.student-drive-message{margin:0;padding:9px 10px;border-radius:9px;background:color-mix(in srgb,var(--mint) 8%,var(--panel));color:var(--mint);font-size:9px;line-height:1.5}
+.student-drive-message.is-error{background:color-mix(in srgb,var(--danger) 8%,var(--panel));color:var(--danger)}
+.student-drive-busy{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:9px}
+.student-drive-busy svg{animation:spin .8s linear infinite}
+@media(max-width:520px){.student-drive-card{padding:13px}.student-drive-heading{align-items:flex-start;flex-wrap:wrap}.student-drive-status{margin-left:auto}.student-drive-actions{display:grid;grid-template-columns:1fr 1fr}.student-drive-actions .secondary-button{white-space:normal}.student-drive-disconnect{margin-left:0}.student-drive-file-heading{align-items:flex-start}.student-drive-file-heading>strong{padding-top:8px}}
