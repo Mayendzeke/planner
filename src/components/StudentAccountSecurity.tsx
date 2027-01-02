@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { KeyRound, ShieldCheck, LogOut } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import StudentGoogleDriveStorage from "./StudentGoogleDriveStorage";
