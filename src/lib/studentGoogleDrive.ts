@@ -1,6 +1,6 @@
 import { supabase, STUDENT_AUTH_REDIRECT_URL } from "./supabase";
 
-export const STUDENT_GOOGLE_DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
+export const STUDENT_GOOGLE_DRIVE_SCOPES = "openid email profile https://www.googleapis.com/auth/drive.file";
 const PENDING_KEY = "studyspace-google-drive-oauth-pending";
 
 type PendingDriveLink = { userId: string; createdAt: number };
@@ -45,11 +45,14 @@ export async function startGoogleDriveConnection(expectedUserId: string): Promis
   const googleIdentity = data.user.identities?.find(identity => identity.provider === "google");
   const options = {
     redirectTo: STUDENT_AUTH_REDIRECT_URL,
-    scopes: STUDENT_GOOGLE_DRIVE_SCOPE,
+    scopes: STUDENT_GOOGLE_DRIVE_SCOPES,
     queryParams: {
       access_type: "offline",
       prompt: "consent select_account",
       include_granted_scopes: "true",
+      ...(typeof googleIdentity?.identity_data?.email === "string"
+        ? { login_hint: googleIdentity.identity_data.email }
+        : {}),
     },
   };
   const result = googleIdentity
