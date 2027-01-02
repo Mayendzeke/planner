@@ -27,6 +27,8 @@ test("the sign-in Edge Function keeps Student ID compatibility and accepts email
 test("Google email resolution is limited to one verified Google identity belonging to a learner", () => {
   assert.match(migration, /i\.provider = 'google'/);
   assert.match(migration, /email_verified/);
+  assert.match(migration, /verified_email/);
+  assert.match(migration, /'true'\) = 'true'/);
   assert.match(migration, /p\.role = 'learner'/);
   assert.match(migration, /match_count = 1/);
   assert.match(migration, /u\.email_confirmed_at is not null/);
