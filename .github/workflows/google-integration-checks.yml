@@ -8,6 +8,7 @@ on:
     paths:
       - "src/**"
       - "supabase/functions/student-sign-in/**"
+      - "supabase/functions/student-google-drive/**"
       - "supabase/migrations/**"
       - "scripts/**"
       - "docs/google-oauth-rollout.md"
@@ -46,8 +47,9 @@ jobs:
         run: |
           deno check supabase/functions/complete-google-student-registration/index.ts
           deno check supabase/functions/student-sign-in/index.ts
+          deno check supabase/functions/student-google-drive/index.ts
       - name: Test Google invitation, profile completion and linked-email sign-in
-        run: node --test scripts/google-link-profile-progress.test.mjs scripts/profile-completion.test.mjs scripts/google-registration.test.mjs scripts/student-google-email-login.test.mjs
+        run: node --test scripts/google-link-profile-progress.test.mjs scripts/profile-completion.test.mjs scripts/google-registration.test.mjs scripts/student-google-email-login.test.mjs scripts/student-google-drive.test.mjs
       - name: Build production bundle
         run: npm run build
 
