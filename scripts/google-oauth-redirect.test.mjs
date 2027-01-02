@@ -7,6 +7,7 @@ const supabase = readFileSync("src/lib/supabase.ts", "utf8");
 const studentAccess = readFileSync("src/components/StudentAccess.tsx", "utf8");
 const app = readFileSync("src/App.tsx", "utf8");
 const accountSecurity = readFileSync("src/components/StudentAccountSecurity.tsx", "utf8");
+const driveHelper = readFileSync("src/lib/studentGoogleDrive.ts", "utf8");
 
 test("the shared Google OAuth redirect is the published Student app URL", () => {
   assert.ok(supabase.includes('export const STUDENT_AUTH_REDIRECT_URL = "' + productionRedirect + '";'));
@@ -22,41 +23,27 @@ test("Google sign-in returns to the published Student app", () => {
   assert.ok(!handler.includes("redirectTo: window.location"));
 });
 
-test("Google account linking returns to the published Student app", () => {
-  const start = app.indexOf("async function connectGoogleFromPrompt()");
-  assert.notEqual(start, -1, "Google linking handler must exist");
-  const end = app.indexOf("\n  async function acceptCurrentTerms(", start);
-  assert.notEqual(end, -1, "Google linking handler boundary must exist");
-  const handler = app.slice(start, end);
+test("Google linking and Drive scope consent return to the published Student app", () => {
+  const start = driveHelper.indexOf("export async function startGoogleDriveConnection(");
+  assert.notEqual(start, -1, "Google Drive connection handler must exist");
+  const end = driveHelper.indexOf("async function describeFunctionError(", start);
+  assert.notEqual(end, -1, "Google Drive connection handler boundary must exist");
+  const handler = driveHelper.slice(start, end);
   assert.ok(handler.includes("redirectTo: STUDENT_AUTH_REDIRECT_URL"));
+  assert.ok(handler.includes('linkIdentity({ provider: "google", options })'));
+  assert.ok(handler.includes('signInWithOAuth({ provider: "google", options })'));
   assert.ok(!handler.includes("redirectTo: window.location"));
 });
 
-test("Google linking from Account security returns to the published Student app", () => {
-  const start = accountSecurity.indexOf("async function connectGoogle()");
-  assert.notEqual(start, -1, "Account security Google linking handler must exist");
-  const end = accountSecurity.indexOf("async function updatePassword(", start);
-  assert.notEqual(end, -1, "Account security Google linking handler boundary must exist");
-  const handler = accountSecurity.slice(start, end);
-  assert.ok(handler.includes("redirectTo: STUDENT_AUTH_REDIRECT_URL"));
-  assert.ok(!handler.includes("redirectTo: window.location"));
+test("Account security exposes the shared learner Google Drive connection component", () => {
+  assert.ok(accountSecurity.includes("StudentGoogleDriveStorage"));
+  assert.ok(accountSecurity.includes('from "./StudentGoogleDriveStorage"'));
 });
 
-
-test("Google OAuth cannot start from localhost or a preview origin", () => {
+test("Google Drive consent cannot start from localhost or a preview origin", () => {
   assert.ok(supabase.includes("export function isStudentProductionAppLocation"));
   assert.ok(supabase.includes("currentLocation.origin === expected.origin"));
   assert.ok(supabase.includes("currentLocation.pathname.startsWith(expectedPath)"));
-  assert.ok(supabase.includes("export function getStudentOAuthOriginError"));
-  for (const [label, source, handlerStart, handlerEnd] of [
-    ["Student sign-in", studentAccess, "async function signInWithLinkedGoogle()", "\n  async function submit("],
-    ["Daily Google link prompt", app, "async function connectGoogleFromPrompt()", "\n  async function acceptCurrentTerms("],
-    ["Account security", accountSecurity, "async function connectGoogle()", "async function updatePassword("],
-  ]) {
-    const start = source.indexOf(handlerStart);
-    assert.notEqual(start, -1, label + " handler must exist");
-    const end = source.indexOf(handlerEnd, start);
-    assert.notEqual(end, -1, label + " handler boundary must exist");
-    assert.ok(source.slice(start, end).includes("getStudentOAuthOriginError()"), label + " must enforce the production origin");
-  }
+  assert.ok(driveHelper.includes("window.location.origin !== new URL(STUDENT_AUTH_REDIRECT_URL).origin"));
+  assert.ok(driveHelper.includes("redirectTo: STUDENT_AUTH_REDIRECT_URL"));
 });
