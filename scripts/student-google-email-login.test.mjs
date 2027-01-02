@@ -11,7 +11,8 @@ test("the sign-in form accepts a Student ID or linked Google email without chang
   assert.match(access, /Student ID or linked Google email/);
   assert.match(access, /placeholder="STU-AB12CD34 or you@gmail\.com"/);
   assert.match(access, /body: \{ identifier: studentId\.trim\(\), password \}/);
-  assert.match(access, /Use your Study Space password, not your Google password/);
+  assert.match(access, /you need a Study Space password/);
+  assert.match(access, /This is not your Google password/);
   assert.match(access, /const showStudentIdField = \(mode: "signin" \| "enrol"\) => mode === "signin" \|\| \(mode === "enrol" && !publicEnrolmentEnabled\)/);
 });
 
@@ -50,4 +51,11 @@ test("the existing sign-in protections and guardian checks remain in place", () 
 test("unknown and unlinked emails use the same generic credential failure", () => {
   assert.match(edge, /Do not reveal whether an email is linked or an account exists/);
   assert.match(edge, /Student ID or linked Google email, or password, is incorrect/);
+});
+
+
+test("guardian-pending status is revealed only after the correct password is verified", () => {
+  const passwordCheck = edge.indexOf("auth.auth.signInWithPassword(");
+  const guardianResponse = edge.indexOf('profile.account_status === "pending_guardian_verification"', passwordCheck);
+  assert.ok(passwordCheck >= 0 && guardianResponse > passwordCheck);
 });
