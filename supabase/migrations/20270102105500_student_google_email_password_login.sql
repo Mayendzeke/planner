@@ -1,5 +1,8 @@
 -- Allow learners to sign in with the verified Google email already linked
 -- to their existing Study Space Auth identity, using their Study Space password.
+-- Supabase creates the Google identity row only after the provider OAuth flow
+-- succeeds. If provider metadata includes an explicit email verification claim,
+-- it must be true; providers do not consistently expose the same claim key.
 -- This resolver is callable only by the service-role Edge Function.
 create or replace function public.resolve_student_auth_email_by_google_identity(p_email text)
 returns table(auth_user_id uuid, auth_email text)
@@ -15,7 +18,7 @@ as $function$
     join public.profiles as p on p.id = u.id
     where i.provider = 'google'
       and lower(btrim(coalesce(i.email, i.identity_data ->> 'email', ''))) = lower(btrim(p_email))
-      and lower(coalesce(i.identity_data ->> 'email_verified', 'false')) = 'true'
+      and lower(coalesce(i.identity_data ->> 'email_verified', i.identity_data ->> 'verified_email', 'true')) = 'true'
       and u.email_confirmed_at is not null
       and u.deleted_at is null
       and p.role = 'learner'
