@@ -12,7 +12,7 @@ test("Student sign-in uses the Study Space wordmark and separate entry cards", (
   assert.match(access, /<strong>Study Space<\/strong>/);
   assert.match(access, /className="student-access-actions"/);
   assert.match(access, /className=\{"student-access-action"/);
-  assert.match(access, /Already have a Student ID/);
+  assert.match(access, /Already have a learner account/);
   assert.match(access, /New to Study Space/);
   assert.doesNotMatch(access, /YOUR STUDY SPACE|BookOpen|student-access-tabs/);
   assert.match(authCss, /\.student-access-actions\s*\{/);
@@ -20,7 +20,10 @@ test("Student sign-in uses the Study Space wordmark and separate entry cards", (
 });
 
 test("Student access guidance explains ID sign-in, public registration, trials and PIN renewal", () => {
-  assert.match(access, /A student email address is not required/);
+  assert.match(access, /Student ID or linked Google email/);
+  assert.match(access, /you need a Study Space password/);
+  assert.match(access, /This is not your Google password/);
+  assert.match(access, /Google email must already be linked to this Study Space account/);
   assert.match(access, /No enrolment PIN is needed/);
   assert.match(access, /30-day trial after activation/);
   assert.match(access, /guardian verification is approved/);

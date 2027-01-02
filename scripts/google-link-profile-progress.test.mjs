@@ -35,7 +35,7 @@ test("the daily XP animation completes before the Google invitation can appear",
 test("the Google invitation is shown only when the signed-in account has no Google identity", () => {
   assert.match(app, /identities\?\.some\(identity => identity\.provider === "google"\)/);
   assert.match(app, /setGoogleLinkPromptOpen\(true\)/);
-  assert.match(app, /Maybe later/);
+  assert.match(app, /Finish later/);
   assert.match(app, /linkIdentity\(\{/);
   assert.match(app, /current\.user\.id !== cloudUserId/);
 });
@@ -83,4 +83,31 @@ test("the Google invitation is responsive and respects reduced motion", () => {
   assert.match(styles, /\.google-link-prompt/);
   assert.match(styles, /@media\(max-width:520px\)\{\.google-link-prompt/);
   assert.match(styles, /prefers-reduced-motion:reduce\)\{\.google-link-prompt-backdrop/);
+});
+
+
+test("profile completion uses a guided three-step flow without removing the full profile editor", () => {
+  assert.match(profileEditor, /guidedSetup\?: boolean/);
+  assert.match(profileEditor, /Academic details/);
+  assert.match(profileEditor, /Choose your subjects/);
+  assert.match(profileEditor, /Set your study direction/);
+  assert.match(profileEditor, /continueGuidedSetup/);
+  assert.match(app, /guidedSetup=\{true\}/);
+  assert.match(styles, /\.student-setup-dialog/);
+  assert.match(styles, /\.profile-setup-step-list/);
+});
+
+test("the Google dialog accurately distinguishes identity linking from Drive storage access", () => {
+  assert.match(app, /sign-in connection, not an account merge/);
+  assert.match(app, /Drive file access is not included in the current sign-in link/);
+  assert.match(app, /Study Space will not read, copy, or move files from Google Drive/);
+  assert.match(styles, /\.google-link-benefits/);
+});
+
+
+test("guided subject selection is searchable and announces the current selection count", () => {
+  assert.match(profileEditor, /subjectSearch/);
+  assert.match(profileEditor, /visibleSubjectEntries/);
+  assert.match(profileEditor, /Search subjects or modules/);
+  assert.match(profileEditor, /SELECTED/);
 });

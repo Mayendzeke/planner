@@ -1884,27 +1884,40 @@ export default function App() {
         <strong className="daily-login-reward-total">{dailyLoginRewardTotal.toLocaleString()} total XP</strong>
       </section>
     </div>}
-    {googleLinkPromptOpen && !expiredAccess && <div className="google-link-prompt-backdrop" role="dialog" aria-modal="true" aria-labelledby="google-link-prompt-title">
-      <section className="google-link-prompt glass-panel">
+    {googleLinkPromptOpen && !expiredAccess && <div className="google-link-prompt-backdrop student-setup-overlay" role="dialog" aria-modal="true" aria-labelledby="google-link-prompt-title">
+      <section className="google-link-prompt student-setup-dialog">
         <button type="button" className="icon-button google-link-prompt-close" aria-label="Close Google connection prompt" onClick={() => setGoogleLinkPromptOpen(false)}><X size={18}/></button>
         <div className="google-link-prompt-mark" aria-hidden="true">G</div>
-        <span className="eyebrow">CONNECTED ACCOUNTS</span>
-        <h2 id="google-link-prompt-title">Connect your Google account</h2>
-        <p>Link Google to your existing Study Space account for easier sign-in. Your Student ID, learning history, subscription and saved work stay with the same Study Space account.</p>
-        <div className="google-link-prompt-note"><Cloud size={16}/><span>Google Drive backup and other Google services will be offered separately when those integrations are enabled.</span></div>
+        <span className="eyebrow">ACCOUNT CONNECTION</span>
+        <h2 id="google-link-prompt-title">Connect Google to Study Space</h2>
+        <p>Link one Google identity to this existing Study Space learner account. This is a sign-in connection, not an account merge: your Student ID, profile, subscription, learning history and saved Study Space work remain with the same learner account.</p>
+        <div className="google-link-benefits">
+          <div><strong>One learner account</strong><span>Your Study Space records stay together; Google does not replace your Student ID or account data.</span></div>
+          <div><strong>What this connection authorises today</strong><span>Google identity for sign-in and account access.</span></div>
+        </div>
+        <div className="google-link-prompt-note"><Cloud size={16}/><span>Drive file access is not included in the current sign-in link. Study Space will not read, copy, or move files from Google Drive through this step.</span></div>
         {googleLinkPromptError && <p className="inline-message error-message" role="alert">{googleLinkPromptError}</p>}
-        <button type="button" className="primary-button google-link-prompt-primary" disabled={googleLinkPromptBusy} onClick={() => void connectGoogleFromPrompt()}>{googleLinkPromptBusy ? "Opening Google…" : "Connect Google account"}</button>
-        <button type="button" className="text-button google-link-prompt-later" onClick={() => setGoogleLinkPromptOpen(false)}>Maybe later</button>
+        <button type="button" className="primary-button google-link-prompt-primary" disabled={googleLinkPromptBusy} onClick={() => void connectGoogleFromPrompt()}>{googleLinkPromptBusy ? "Opening Google…" : "Link Google account"}</button>
+        <button type="button" className="text-button google-link-prompt-later" onClick={() => setGoogleLinkPromptOpen(false)}>Finish later</button>
       </section>
     </div>}
-    {profileSetupPromptOpen && profile && !expiredAccess && page !== "MIΛ" && page !== "My profile" && <div className="profile-setup-overlay" role="dialog" aria-modal="true" aria-labelledby="profile-setup-title">
-      <section className="profile-setup-dialog glass-panel">
-        <div className="profile-setup-dialog-heading">
-          <div><span className="eyebrow">YOUR LEARNING PROFILE</span><h2 id="profile-setup-title">Complete your profile</h2><p>Confirm your education stage, grade or year, curriculum or qualification details, and subjects so MIΛ and your study plan can use the right academic context. You can do this now or choose Later and return to it.</p></div>
-          <button type="button" className="secondary-button" onClick={() => setProfileSetupPromptOpen(false)}>Later</button>
+    {profileSetupPromptOpen && profile && !expiredAccess && page !== "MIΛ" && page !== "My profile" && <div className="profile-setup-overlay student-setup-overlay" role="dialog" aria-modal="true" aria-labelledby="profile-setup-title">
+      <section className="profile-setup-dialog student-setup-dialog">
+        <div className="profile-setup-dialog-heading student-setup-heading">
+          <div>
+            <span className="eyebrow">FIRST-TIME SETUP · YOUR LEARNING PROFILE</span>
+            <h2 id="profile-setup-title">Let's personalise your study space</h2>
+            <p>Work through three short steps: academic details, subjects and study plan. Your registration identity and Study Space account remain as they are.</p>
+          </div>
+          <button type="button" className="secondary-button student-setup-later" onClick={() => setProfileSetupPromptOpen(false)}>Finish later</button>
+        </div>
+        <div className="student-setup-progress">
+          <div><span>Profile progress</span><strong>{profileCompletion}%</strong></div>
+          <div className="student-setup-progress-track" role="progressbar" aria-label="Overall profile completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={profileCompletion}><span style={{ width: profileCompletion + "%" }}/></div>
+          <p>You can return to your profile and finish the remaining details at any time.</p>
         </div>
         <Suspense fallback={<section className="glass-panel loading-panel" role="status"><div className="loader"/><strong>Opening your profile…</strong><p>Loading your saved profile details.</p></section>}>
-        <StudentProfileEditor profile={profile} avatarUrl={avatarUrl} startEditing={true} onSaved={(next, planSaved) => {
+        <StudentProfileEditor profile={profile} avatarUrl={avatarUrl} startEditing={true} guidedSetup={true} onSaved={(next, planSaved) => {
           setProfile(next);
           if (planSaved) setProfileGoalDataSaved(true);
           const nextCompletion = calculateProfileCompletion(next, Boolean(planSaved || profileGoalDataSaved), next.subjects.length, isTertiaryLevel(next.level));

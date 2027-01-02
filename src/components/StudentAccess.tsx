@@ -202,7 +202,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
         try {
           const { data: signInData, error: signInError } = await withTimeout(supabase.functions.invoke("student-sign-in", {
             body: { studentId: registeredStudentId, password }
-          }), 15000, "Your account was created, but automatic sign-in timed out. Sign in using your new Student ID.");
+          }), 15000, "Your account was created, but automatic sign-in timed out. Sign in using your Student ID or linked Google email.");
           if (!signInError && signInData?.success && signInData?.access_token && signInData?.refresh_token) {
             const { error: sessionError } = await withTimeout(supabase.auth.setSession({
               access_token: signInData.access_token,
@@ -218,10 +218,10 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
         setMode("signin");
       } else {
         const { data, error: invokeError } = await withTimeout(supabase.functions.invoke("student-sign-in", {
-          body: { studentId: studentId.trim().toUpperCase(), password }
+          body: { identifier: studentId.trim(), password }
         }), 15000, "Sign-in is taking longer than expected. Check your connection and try again.");
         if (invokeError) throw invokeError;
-        if (!data?.success || !data?.access_token || !data?.refresh_token) throw new Error(data?.error || "Student ID or password is incorrect.");
+        if (!data?.success || !data?.access_token || !data?.refresh_token) throw new Error(data?.error || "Student ID or linked Google email, or password, is incorrect.");
         const { error: sessionError } = await withTimeout(supabase.auth.setSession({
           access_token: data.access_token, refresh_token: data.refresh_token
         }), 12000, "Your secure sign-in session could not be saved. Please try again.");
@@ -320,7 +320,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
   const googleBlock = (mode: "signin" | "enrol") => googleOAuthEnabled && (mode === "signin" || mode === "enrol") && <div className="sa-google">
     <button type="button" className="sa-btn sa-btn-google" onClick={() => void signInWithLinkedGoogle()} disabled={googleBusy || busy || !supabase || !online}><span aria-hidden="true" className="google-mark">G</span>{googleBusy ? "Connecting to Google…" : mode === "enrol" ? "Sign up with Google" : "Continue with Google"}</button>
     <small>{mode === "enrol" ? "Use your Google account to verify your email. StudySpace will then collect your age and essential registration details before opening your academic profile." : "For existing learners, Google must already be linked to your StudySpace Student ID. You can link it from Settings → Account security."}</small>
-    <div className="sa-or" role="separator"><span>{mode === "enrol" ? "or fill in your details" : "or use your Student ID"}</span></div>
+    <div className="sa-or" role="separator"><span>{mode === "enrol" ? "or fill in your details" : "or use your Student ID or linked Google email"}</span></div>
   </div>;
 
   const brandBlock = <header className="sa-brand"><div className="student-access-brand"><span className="student-access-logo"><img className="brand-logo-image" src={import.meta.env.BASE_URL + "favicon.svg"} alt="Study Space"/></span><div><strong>Study Space</strong><small>YOUR LEARNING COMPANION</small></div></div></header>;
@@ -376,7 +376,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
       {brandBlock}
       <div className="student-access-actions" aria-label="Choose an account action">
         <div className="sa-tabs" role="tablist" aria-label="Sign in or create an account">
-          <button type="button" role="tab" id="sa-tab-in" aria-selected={mode === "signin"} aria-pressed={mode === "signin"} aria-controls="sa-pane-in" tabIndex={mode === "signin" ? 0 : -1} className={"student-access-action" + (mode === "signin" ? " active on" : "")} onClick={() => chooseMode("signin")} onKeyDown={event => handleAccessTabKeyDown(event, "signin")}><strong>Sign in</strong><small>Already have a Student ID</small></button>
+          <button type="button" role="tab" id="sa-tab-in" aria-selected={mode === "signin"} aria-pressed={mode === "signin"} aria-controls="sa-pane-in" tabIndex={mode === "signin" ? 0 : -1} className={"student-access-action" + (mode === "signin" ? " active on" : "")} onClick={() => chooseMode("signin")} onKeyDown={event => handleAccessTabKeyDown(event, "signin")}><strong>Sign in</strong><small>Already have a learner account</small></button>
           <button type="button" role="tab" id="sa-tab-up" aria-selected={mode === "enrol"} aria-pressed={mode === "enrol"} aria-controls="sa-pane-up" tabIndex={mode === "enrol" ? 0 : -1} className={"student-access-action" + (mode === "enrol" ? " active on" : "")} disabled={!enrolmentEnabled} onClick={() => chooseMode("enrol")} onKeyDown={event => handleAccessTabKeyDown(event, "enrol")}><strong>Create account</strong><small>New to Study Space</small></button>
         </div>
       </div>
@@ -386,19 +386,19 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
       {!online && <div className="sa-notice" role="alert"><ShieldCheck size={17}/><p>An internet connection is required for first-time enrolment and sign-in.</p></div>}
       <div className="sa-split">
         <section className="sa-pane sa-pane-in" id="sa-pane-in" role="tabpanel" aria-labelledby="sa-in-title" tabIndex={-1}>
-          <div className="sa-heading"><h1 id="sa-in-title">Welcome back.</h1><p>Sign in with your Study Space Student ID and password.</p><small>A student email address is not required.</small></div>
+          <div className="sa-heading"><h1 id="sa-in-title">Welcome back.</h1><p>Sign in with your Student ID or linked Google email and your Study Space password.</p><small>Your Google email must already be linked to this Study Space account, and you need a Study Space password. This is not your Google password.</small></div>
           {googleBlock("signin")}
           <form className="sa-form" onSubmit={event => void submit(event, "signin")}>
-            {showStudentIdField("signin") && <label>Student ID<span className="sa-input"><UserRound size={16}/><input value={signinId} onChange={e=>setSigninId(e.target.value.toUpperCase())} type="text" placeholder="e.g. STU-AB12CD34" autoComplete="username" required minLength={12} maxLength={12} pattern="STU-[A-Z0-9]{8}" title="Use the 12-character Student ID issued by StudySpace."/></span><small>12 characters, starting with STU-</small></label>}
+            {showStudentIdField("signin") && <label>Student ID or linked Google email<span className="sa-input"><UserRound size={16}/><input value={signinId} onChange={e=>setSigninId(e.target.value)} type="text" placeholder="STU-AB12CD34 or you@gmail.com" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={254} title="Enter your Study Space Student ID or the verified Google email already linked to this account."/></span><small>Use the Google email already linked in Account security, together with your Study Space password.</small></label>}
             <label>Password<span className="sa-input"><LockKeyhole size={16}/><input value={signinPassword} onChange={e=>setSigninPassword(e.target.value)} type={showSigninPassword ? "text" : "password"} placeholder="Enter your password" autoComplete="current-password" required maxLength={128}/><button type="button" className="sa-eye" onClick={()=>setShowSigninPassword(value=>!value)} aria-label={showSigninPassword ? "Hide password" : "Show password"} aria-pressed={showSigninPassword}>{showSigninPassword ? <EyeOff size={19}/> : <Eye size={19}/>}</button></span></label>
             <button className="sa-btn sa-btn-primary" type="submit" disabled={busy || !supabase || !online}>{busy ? "Please wait…" : "Sign in"}</button>
           </form>
-          <p className="sa-help">Forgot your Student ID or password? <a href={"https://wa.me/" + supportNumber} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a></p>
+          <p className="sa-help">Forgot your Student ID, linked email or password? <a href={"https://wa.me/" + supportNumber} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a></p>
         </section>
         <div className="sa-seam" aria-hidden="true"><span>or</span></div>
         <section className="sa-pane sa-pane-up" id="sa-pane-up" role="tabpanel" aria-labelledby="sa-up-title" tabIndex={-1}>
           <div className="sa-heading"><p className="sa-kicker">NEW HERE?</p><h1 id="sa-up-title">Join your class.</h1><p>{publicEnrolmentEnabled ? "Create your learner account directly. StudySpace will generate your Student ID after registration." : "Use the Student ID and one-time PIN issued by your administrator, then create your password."}</p></div>
-          {publicEnrolmentEnabled && <div className="sa-notice" role="status"><ShieldCheck size={17}/><p><strong>No invitation or Student ID is needed.</strong><br/>No enrolment PIN is needed for public self-registration. StudySpace will generate a unique Student ID for you after registration. Save it carefully; you will use it with your password whenever you sign in.</p></div>}
+          {publicEnrolmentEnabled && <div className="sa-notice" role="status"><ShieldCheck size={17}/><p><strong>No invitation or Student ID is needed.</strong><br/>No enrolment PIN is needed for public self-registration. StudySpace will generate a unique Student ID for you after registration. You can always sign in with that ID; after linking Google in Account security, you can also use your verified Google email with your Study Space password.</p></div>}
           {!enrolmentEnabled && <div className="sa-notice" role="status"><ShieldCheck size={17}/><p>New learner enrolment is temporarily unavailable. Existing learners can continue to sign in.</p></div>}
           {!publicEnrolmentEnabled && inviteEnrolmentEnabled && <div className="sa-notice" role="status"><ShieldCheck size={17}/><p><strong>Private invitation only.</strong><br/>Public self-registration is off. Only learners with a valid, single-use Student ID and PIN issued by the StudySpace administrator can create an account.</p></div>}
           <ol className="sa-steps" aria-label="Registration progress">

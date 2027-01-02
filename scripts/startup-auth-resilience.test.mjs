@@ -90,7 +90,7 @@ test("Student sign-in and enrolment are separate, individually labelled 3D actio
   assert.match(access, /className="student-access-actions"/);
   assert.match(access, /aria-label="Choose an account action"/);
   assert.match(access, /className=\{"student-access-action"/);
-  assert.match(access, /<strong>Sign in<\/strong><small>Already have a Student ID<\/small>/);
+  assert.match(access, /<strong>Sign in<\/strong><small>Already have a learner account<\/small>/);
   assert.match(access, /<strong>Create account<\/strong>/);
   assert.match(access, /aria-pressed=\{mode === "signin"\}/);
   assert.match(access, /aria-pressed=\{mode === "enrol"\}/);
