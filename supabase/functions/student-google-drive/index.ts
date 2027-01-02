@@ -48,7 +48,7 @@ function adminClient() {
   return createClient(url, serviceKey(), { auth: { persistSession: false, autoRefreshToken: false } });
 }
 function safeName(value: string): string {
-  return value.replace(/[\\/\\\\]/g, "_").replace(/[\\u0000-\\u001f]/g, "").trim().slice(0, 160);
+  return Array.from(value, character => { const code = character.charCodeAt(0); return character === "/" || character === String.fromCharCode(92) || code < 32 ? "_" : character; }).join("").trim().slice(0, 160);
 }
 function toBase64(bytes: Uint8Array): string {
   let binary = "";
