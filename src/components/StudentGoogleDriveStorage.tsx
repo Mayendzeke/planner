@@ -207,7 +207,7 @@ export default function StudentGoogleDriveStorage({ expectedUserId }: { expected
       <div><h3 id="student-drive-heading">Personal Google Drive</h3><p>Your own Drive folder for Study Space files.</p></div>
       <span className={"student-drive-status " + (connected ? "is-connected" : "")}>{loading ? "Checking" : connected ? "Connected" : "Not connected"}</span>
     </div>
-    <p className="student-drive-description">Study Space can save and retrieve files in its own folder in your Google Drive. It cannot browse your entire Drive or access unrelated personal files.</p>
+    <p className="student-drive-description">Study Space saves and retrieves files in a separate folder in your Google Drive. It cannot browse your entire Drive or access unrelated personal files.</p>
     {connected ? <>
       <div className="student-drive-account"><ShieldCheck size={15}/><span>{connection?.account_email}</span></div>
       <div className="student-drive-actions">
@@ -223,6 +223,6 @@ export default function StudentGoogleDriveStorage({ expectedUserId }: { expected
     {error && <p className="student-drive-message is-error" role="alert">{error}</p>}
     {notice && <p className="student-drive-message" role="status">{notice}</p>}
     {busy && <span className="student-drive-busy"><LoaderCircle size={13}/> Working securely with Google Drive…</span>}
-    <p className="student-drive-footnote">Access is limited to files created in the Study Space folder or files you explicitly select for Study Space. Disconnecting removes Study Space's saved access; it does not delete your files.</p>
+    <p className="student-drive-footnote">Access is limited to the files saved in the Study Space folder. Disconnecting removes Study Space's saved access; it does not delete your files.</p>
   </section>;
 }
