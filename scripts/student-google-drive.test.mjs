@@ -12,7 +12,7 @@ const app = read("../src/App.tsx");
 const workflow = read("../.github/workflows/google-integration-checks.yml");
 
 test("learner Drive access uses the narrow Drive file scope and offline authorization", () => {
-  assert.match(helper, /https:\/\/www\.googleapis\.com\/auth\/drive\.file/);
+  assert.match(helper, /openid email profile https:\/\/www\.googleapis\.com\/auth\/drive\.file/);
   assert.match(helper, /access_type:\s*"offline"/);
   assert.match(helper, /prompt:\s*"consent select_account"/);
   assert.match(helper, /include_granted_scopes:\s*"true"/);
