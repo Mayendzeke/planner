@@ -386,7 +386,7 @@ export default function StudentAccess({ installAvailable = false, onInstall }: {
       {!online && <div className="sa-notice" role="alert"><ShieldCheck size={17}/><p>An internet connection is required for first-time enrolment and sign-in.</p></div>}
       <div className="sa-split">
         <section className="sa-pane sa-pane-in" id="sa-pane-in" role="tabpanel" aria-labelledby="sa-in-title" tabIndex={-1}>
-          <div className="sa-heading"><h1 id="sa-in-title">Welcome back.</h1><p>Sign in with your Student ID or linked Google email and your Study Space password.</p><small>Your Google email must already be connected to this Study Space account. Use your Study Space password, not your Google password.</small></div>
+          <div className="sa-heading"><h1 id="sa-in-title">Welcome back.</h1><p>Sign in with your Student ID or linked Google email and your Study Space password.</p><small>Your Google email must already be linked to this Study Space account, and you need a Study Space password. This is not your Google password.</small></div>
           {googleBlock("signin")}
           <form className="sa-form" onSubmit={event => void submit(event, "signin")}>
             {showStudentIdField("signin") && <label>Student ID or linked Google email<span className="sa-input"><UserRound size={16}/><input value={signinId} onChange={e=>setSigninId(e.target.value)} type="text" placeholder="STU-AB12CD34 or you@gmail.com" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={254} title="Enter your Study Space Student ID or the verified Google email already linked to this account."/></span><small>Use the Google email already linked in Account security, together with your Study Space password.</small></label>}
