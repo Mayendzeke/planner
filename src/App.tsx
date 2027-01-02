@@ -1898,7 +1898,7 @@ export default function App() {
           <div><strong>One learner account</strong><span>Google is linked to your existing Study Space account; it does not create a second learner profile.</span></div>
           <div><strong>Personal file storage</strong><span>Study Space can save and retrieve files inside its own folder in your Google Drive.</span></div>
         </div>
-        <div className="google-link-prompt-note"><Cloud size={16}/><span>Google grants access only to files created by Study Space or files you explicitly choose for it. It cannot browse your whole Drive or read unrelated personal files. You can disconnect access in Account security at any time.</span></div>
+        <div className="google-link-prompt-note"><Cloud size={16}/><span>Google grants access only to files saved by Study Space in its own folder. It cannot browse your whole Drive or read unrelated personal files. You can disconnect access in Account security at any time.</span></div>
         {googleLinkPromptError && <p className="inline-message error-message" role="alert">{googleLinkPromptError}</p>}
         <button type="button" className="primary-button google-link-prompt-primary" disabled={googleLinkPromptBusy} onClick={() => void connectGoogleFromPrompt()}>{googleLinkPromptBusy ? "Opening Google…" : "Connect Google + Drive"}</button>
         <button type="button" className="text-button google-link-prompt-later" onClick={() => setGoogleLinkPromptOpen(false)}>Finish later</button>
