@@ -22,7 +22,7 @@ test("Student sign-in uses the Study Space wordmark and separate entry cards", (
 test("Student access guidance explains ID sign-in, public registration, trials and PIN renewal", () => {
   assert.match(access, /Student ID or linked Google email/);
   assert.match(access, /Use your Study Space password, not your Google password/);
-  assert.match(access, /Google email must already be connected to this StudySpace account/);
+  assert.match(access, /Google email must already be connected to this Study Space account/);
   assert.match(access, /No enrolment PIN is needed/);
   assert.match(access, /30-day trial after activation/);
   assert.match(access, /guardian verification is approved/);
