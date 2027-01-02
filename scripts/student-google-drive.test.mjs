@@ -48,7 +48,7 @@ test("the Drive Edge Function authenticates each learner and checks the linked G
   assert.match(edge, /auth\.getUser\(token\)/);
   assert.match(edge, /profile\.role !== "learner"/);
   assert.match(edge, /profile\.account_status !== "active"/);
-  assert.match(edge, /identity\.email_verified !== true/);
+  assert.match(edge, /user\.email_verified !== true/);
   assert.match(edge, /linkedEmail !== identity\.email\.trim\(\)\.toLowerCase\(\)/);
   assert.match(edge, /linkedSubject !== identity\.sub/);
   assert.match(edge, /eq\("learner_id", learnerId\)/);
