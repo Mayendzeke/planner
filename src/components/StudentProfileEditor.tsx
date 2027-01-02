@@ -145,7 +145,7 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
     update("preferredDays", next);
   }
 
-  function continueGuidedSetup() {
+  async function continueGuidedSetup() {
     setError("");
     if (guidedStep === 0) {
       if (!draft.level || !draft.grade.trim() || (!isTertiaryLevel(draft.level) && !draft.curriculum.trim())) {
@@ -161,7 +161,72 @@ export default function StudentProfileEditor({ profile, onSaved, avatarUrl = "",
       setError("Choose at least one subject or module to continue.");
       return;
     }
-    setGuidedStep(current => Math.min(2, current + 1));
+    if (!supabase || saving) return;
+    setSaving(true);
+    try {
+      const { data: sessionState, error: sessionError } = await supabase.auth.getSession();
+      const learnerId = sessionState.session?.user.id;
+      if (sessionError || !learnerId) throw new Error("Your secure session has expired. Sign in again.");
+
+      if (guidedStep === 0) {
+        const { error: profileError } = await supabase.rpc("update_studyspace_learner_academic_profile", {
+          p_full_name: draft.fullName.trim(),
+          p_preferred_name: draft.preferredName.trim(),
+          p_country: draft.country.trim(),
+          p_institution: draft.institution.trim(),
+          p_education_level: draft.level,
+          p_grade: draft.grade.trim(),
+          p_curriculum: draft.curriculum,
+          p_academic_year: draft.academicYear.trim(),
+          p_course: isTertiaryLevel(draft.level) ? draft.course.trim() : "",
+          p_institution_type: isTertiaryLevel(draft.level) ? draft.institutionType : "School",
+          p_qualification_level: isTertiaryLevel(draft.level) ? draft.qualificationLevel : "",
+        });
+        if (profileError) throw new Error("Your academic details could not be saved: " + profileError.message);
+        const next = {
+          ...draft,
+          fullName: draft.fullName.trim(),
+          preferredName: draft.preferredName.trim(),
+          country: draft.country.trim(),
+          institution: draft.institution.trim(),
+          grade: draft.grade.trim(),
+          academicYear: draft.academicYear.trim(),
+        };
+        setDraft(next);
+        onSaved(next, false);
+        setNotice("Academic details saved to your Study Space account.");
+      } else if (guidedStep === 1) {
+        const { data: existingRows, error: subjectLoadError } = await supabase.from("student_subjects")
+          .select("name").eq("learner_id", learnerId);
+        if (subjectLoadError) throw new Error("Your current subjects could not be checked: " + subjectLoadError.message);
+        const current = new Set((existingRows || []).map(row => String(row.name)));
+        const desired = new Set(draft.subjects.map(name => name.trim()).filter(Boolean));
+        for (const removed of current) {
+          if (!desired.has(removed)) {
+            const { error: removeError } = await supabase.from("student_subjects")
+              .delete().eq("learner_id", learnerId).eq("name", removed);
+            if (removeError) throw new Error("A removed subject could not be updated: " + removeError.message);
+          }
+        }
+        const additions = [...desired].filter(name => !current.has(name));
+        if (additions.length) {
+          const { error: addError } = await supabase.from("student_subjects").upsert(
+            additions.map(name => ({ learner_id: learnerId, name })),
+            { onConflict: "learner_id,name", ignoreDuplicates: true }
+          );
+          if (addError) throw new Error("Your new subjects could not be saved: " + addError.message);
+        }
+        const next = { ...draft, subjects: [...desired] };
+        setDraft(next);
+        onSaved(next, false);
+        setNotice("Your subjects have been saved. Set your study plan next.");
+      }
+      setGuidedStep(current => Math.min(2, current + 1));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "This setup step could not be saved. Check your connection and try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   function addSubject() {

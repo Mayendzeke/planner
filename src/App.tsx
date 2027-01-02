@@ -29,6 +29,7 @@ import { isJanuaryAccessPromotionActive, JANUARY_ACCESS_PROMOTION_END_UTC } from
 import { StudyExamsErrorBoundary } from "./components/StudyExamsErrorBoundary";
 import ConnectionStatus from "./components/ConnectionStatus";
 import "./brand-home-link.css";
+import "./onboarding-flow-polish.css";
 
 import TermsAndConditions, { TERMS_VERSION, isAcceptedTermsVersion, type TermsAcceptanceRole } from "./components/TermsAndConditions";
 import SplashScreen from "./components/SplashScreen";
@@ -1892,10 +1893,13 @@ export default function App() {
         <h2 id="google-link-prompt-title">Connect Google to Study Space</h2>
         <p>Link one Google identity to this existing Study Space learner account. This is a sign-in connection, not an account merge: your Student ID, profile, subscription, learning history and saved Study Space work remain with the same learner account.</p>
         <div className="google-link-benefits">
-          <div><strong>One learner account</strong><span>Your Study Space records stay together; Google does not replace your Student ID or account data.</span></div>
-          <div><strong>What this connection authorises today</strong><span>Google identity for sign-in and account access.</span></div>
+          <div><span className="google-link-benefit-kicker">CONNECTED IN THIS STEP</span><strong>Google sign-in identity</strong><span>Your Google identity is linked to the Study Space account already open on this device. You can use it to sign in to this same learner profile.</span></div>
+          <div><span className="google-link-benefit-kicker">STAYS IN STUDY SPACE</span><strong>Your learner records</strong><span>Your Student ID, profile, subjects, goals, subscriptions, learning history and saved Study Space work remain attached to this one account.</span></div>
         </div>
-        <div className="google-link-prompt-note"><Cloud size={16}/><span>Drive file access is not included in the current sign-in link. Study Space will not read, copy, or move files from Google Drive through this step.</span></div>
+        <div className="google-link-storage-state">
+          <Cloud size={18}/>
+          <div><strong>Google Drive storage · Not connected</strong><span>This sign-in link does not grant access to your personal Drive. A separate Drive permission is required before Study Space can save files there. No Drive files are read, copied, moved or uploaded by this step.</span></div>
+        </div>
         {googleLinkPromptError && <p className="inline-message error-message" role="alert">{googleLinkPromptError}</p>}
         <button type="button" className="primary-button google-link-prompt-primary" disabled={googleLinkPromptBusy} onClick={() => void connectGoogleFromPrompt()}>{googleLinkPromptBusy ? "Opening Google…" : "Link Google account"}</button>
         <button type="button" className="text-button google-link-prompt-later" onClick={() => setGoogleLinkPromptOpen(false)}>Finish later</button>
@@ -1905,16 +1909,20 @@ export default function App() {
       <section className="profile-setup-dialog student-setup-dialog">
         <div className="profile-setup-dialog-heading student-setup-heading">
           <div>
-            <span className="eyebrow">FIRST-TIME SETUP · YOUR LEARNING PROFILE</span>
-            <h2 id="profile-setup-title">Let's personalise your study space</h2>
-            <p>Work through three short steps: academic details, subjects and study plan. Your registration identity and Study Space account remain as they are.</p>
+            <span className="eyebrow">YOUR LEARNING PROFILE · 3 GUIDED STEPS</span>
+            <h2 id="profile-setup-title">Build your learning space</h2>
+            <p>Set your school or programme, choose the subjects you are taking, then create a study plan. Each completed step is saved to the same Study Space learner account linked to your Student ID.</p>
           </div>
           <button type="button" className="secondary-button student-setup-later" onClick={() => setProfileSetupPromptOpen(false)}>Finish later</button>
         </div>
         <div className="student-setup-progress">
-          <div><span>Profile progress</span><strong>{profileCompletion}%</strong></div>
+          <div><span>Profile completion</span><strong>{profileCompletion}%</strong></div>
           <div className="student-setup-progress-track" role="progressbar" aria-label="Overall profile completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={profileCompletion}><span style={{ width: profileCompletion + "%" }}/></div>
-          <p>You can return to your profile and finish the remaining details at any time.</p>
+          <p>Academic details and subjects are saved as you continue. Your study plan is saved when you finish the final step. You can return to My profile at any time.</p>
+        </div>
+        <div className="profile-setup-account-note">
+          <div><strong>One learner account</strong><span>Your Student ID, personal details, academic profile and learning records stay linked together.</span></div>
+          <div><strong>Google Drive storage</strong><span>Drive access is separate from profile setup and is not granted by Google sign-in.</span></div>
         </div>
         <Suspense fallback={<section className="glass-panel loading-panel" role="status"><div className="loader"/><strong>Opening your profile…</strong><p>Loading your saved profile details.</p></section>}>
         <StudentProfileEditor profile={profile} avatarUrl={avatarUrl} startEditing={true} guidedSetup={true} onSaved={(next, planSaved) => {

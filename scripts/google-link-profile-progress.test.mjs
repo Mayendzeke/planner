@@ -97,11 +97,24 @@ test("profile completion uses a guided three-step flow without removing the full
   assert.match(styles, /\.profile-setup-step-list/);
 });
 
-test("the Google dialog accurately distinguishes identity linking from Drive storage access", () => {
+test("the Google dialog accurately distinguishes identity linking from personal Drive storage access", () => {
   assert.match(app, /sign-in connection, not an account merge/);
-  assert.match(app, /Drive file access is not included in the current sign-in link/);
-  assert.match(app, /Study Space will not read, copy, or move files from Google Drive/);
-  assert.match(styles, /\.google-link-benefits/);
+  assert.match(app, /Google Drive storage · Not connected/);
+  assert.match(app, /A separate Drive permission is required before Study Space can save files there/);
+  assert.match(app, /No Drive files are read, copied, moved or uploaded by this step/);
+  assert.match(app, /Drive access is separate from profile setup and is not granted by Google sign-in/);
+  assert.ok(styles.includes(".google-link-benefits"));
+  assert.ok(read("src/onboarding-flow-polish.css").includes(".google-link-storage-state"));
+});
+
+test("guided setup saves academic details and subjects before allowing the learner to continue", () => {
+  assert.ok(profileEditor.includes("async function continueGuidedSetup()"));
+  assert.ok(profileEditor.includes("update_studyspace_learner_academic_profile"));
+  assert.ok(profileEditor.includes('from("student_subjects")'));
+  assert.ok(profileEditor.includes("onSaved(next, false)"));
+  assert.ok(profileEditor.includes("Academic details saved to your Study Space account"));
+  assert.ok(profileEditor.includes("Your subjects have been saved"));
+  assert.ok(app.includes("Academic details and subjects are saved as you continue"));
 });
 
 
