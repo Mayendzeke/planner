@@ -119,17 +119,11 @@ Deno.serve(async request => {
     }
   }
 
-  // Do not reveal whether an email is linked or an account exists.
-  if (profile?.role === "learner" && profile.account_status === "pending_guardian_verification") {
-    await admin.from("student_auth_attempts").insert({
-      identifier_hash: identifierHash, source_hash: sourceHash, action: "signin", was_successful: false,
-    });
-    return json(403, {
-      error: "Your account is registered but is still pending guardian verification. Send your guardian invitation link to your parent or legal guardian, or ask a StudySpace representative to record consent in person. You will be able to sign in after StudySpace approves the verification.",
-      guardian_verification_pending: true,
-    });
-  }
-  if (!profile || profile.role !== "learner" || profile.account_status !== "active" || !authEmail) {
+  // Do not reveal whether an email is linked or an account exists. Only
+  // active learners and guardian-pending learners proceed to password checks.
+  if (!profile || profile.role !== "learner"
+    || !["active", "pending_guardian_verification"].includes(profile.account_status)
+    || !authEmail) {
     await admin.from("student_auth_attempts").insert({
       identifier_hash: identifierHash, source_hash: sourceHash, action: "signin", was_successful: false,
     });
@@ -145,6 +139,17 @@ Deno.serve(async request => {
       identifier_hash: identifierHash, source_hash: sourceHash, action: "signin", was_successful: false,
     });
     return json(401, { error: "Student ID or linked Google email, or password, is incorrect." });
+  }
+
+  // Verify the password before revealing that a learner is pending guardian approval.
+  if (profile.account_status === "pending_guardian_verification") {
+    await admin.from("student_auth_attempts").insert({
+      identifier_hash: identifierHash, source_hash: sourceHash, action: "signin", was_successful: false,
+    });
+    return json(403, {
+      error: "Your account is registered but is still pending guardian verification. Send your guardian invitation link to your parent or legal guardian, or ask a StudySpace representative to record consent in person. You will be able to sign in after StudySpace approves the verification.",
+      guardian_verification_pending: true,
+    });
   }
 
   await admin.from("student_auth_attempts").insert({
