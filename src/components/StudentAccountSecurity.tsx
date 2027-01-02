@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { KeyRound, ShieldCheck, LogOut, Link2 } from "lucide-react";
-import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "../lib/supabase";
+import { KeyRound, ShieldCheck, LogOut } from "lucide-react";
+import { supabase } from "../lib/supabase";
+import StudentGoogleDriveStorage from "./StudentGoogleDriveStorage";
 
 async function edgeFunctionError(reason: unknown, fallback: string): Promise<string> {
   if (reason && typeof reason === "object" && "context" in reason) {
@@ -62,46 +63,10 @@ export default function StudentAccountSecurity({ required = false, expectedUserI
   const [signingOutOthers, setSigningOutOthers] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [googleLinked, setGoogleLinked] = useState(false);
   const [privacyRequestType, setPrivacyRequestType] = useState<"deletion" | "access" | "correction" | "restriction">("deletion");
-  const [linkingGoogle, setLinkingGoogle] = useState(false);
   const googleOAuthEnabled = import.meta.env.VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED === "true";
 
-  useEffect(() => {
-    const client = supabase;
-    if (!client) return;
-    let active = true;
-    const loadGoogleIdentity = async () => {
-      const { data, error: userError } = await client.auth.getUser();
-      if (active && !userError) setGoogleLinked(Boolean(data.user?.identities?.some(identity => identity.provider === "google")));
-    };
-    void loadGoogleIdentity();
-    const { data: { subscription } } = client.auth.onAuthStateChange(() => { void loadGoogleIdentity(); });
-    return () => { active = false; subscription.unsubscribe(); };
-  }, []);
 
-  async function connectGoogle() {
-    if (!googleOAuthEnabled || !supabase || linkingGoogle || googleLinked) return;
-    const originError = getStudentOAuthOriginError();
-    if (originError) { setError(originError); return; }
-    setError(""); setNotice(""); setLinkingGoogle(true);
-    try {
-      const accessToken = await getVerifiedAccessToken(expectedUserId);
-      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError || !sessionData.session || sessionData.session.access_token !== accessToken) {
-        throw new Error("Your secure session changed. Sign in again before connecting Google.");
-      }
-      const { data: identityData, error: identityError } = await supabase.auth.linkIdentity({
-        provider: "google",
-        options: { redirectTo: STUDENT_AUTH_REDIRECT_URL, queryParams: { prompt: "select_account" } },
-      });
-      if (identityError) throw identityError;
-      if (identityData?.url) window.location.assign(identityData.url);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Google could not be connected to this account.");
-      setLinkingGoogle(false);
-    }
-  }
 
   async function updatePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -165,7 +130,7 @@ export default function StudentAccountSecurity({ required = false, expectedUserI
     </form>
     {error && <p className="inline-message error-message" role="alert">{error}</p>}
     {notice && <p className="inline-message" role="status">{notice}</p>}
-    {!required && googleOAuthEnabled && <div className="setting-row"><div><strong>Google account</strong><span>{googleLinked ? "A Google identity is linked to this StudySpace account." : "Link your Google account to make future Google services available."}</span></div><button type="button" className="secondary-button" onClick={() => void connectGoogle()} disabled={linkingGoogle || googleLinked}><Link2 size={15}/>{googleLinked ? "Google connected" : linkingGoogle ? "Connecting…" : "Connect Google"}</button></div>}
+    {!required && googleOAuthEnabled && <StudentGoogleDriveStorage expectedUserId={expectedUserId}/>}
     {!required && <div className="setting-row"><div><strong>Other signed-in devices</strong><span>Sign out other browser sessions without signing out this device.</span></div><button type="button" className="secondary-button" onClick={() => void signOutOtherDevices()} disabled={signingOutOthers}><LogOut size={15}/>{signingOutOthers ? "Signing out…" : "Sign out other devices"}</button></div>}
     {!required && <section className="privacy-request-panel" aria-labelledby="privacy-request-heading">
       <div><h3 id="privacy-request-heading">Privacy &amp; data requests</h3><p>Request a copy of your information, a correction, restriction or account/data deletion. Your account is not deleted immediately; Study Space will verify the request and explain any records that must legally be retained.</p></div>
