@@ -313,7 +313,11 @@ async function upload(ctx: Awaited<ReturnType<typeof authenticate>>, body: Recor
     const response = await fetch(uploadUrl, {
       method: "PATCH",
       headers: { Authorization: "Bearer " + accessToken, "Content-Type": mimeType, Accept: "application/json" },
-      body: new Blob([bytes], { type: mimeType }),
+      body: (() => {
+        const uploadBuffer = new ArrayBuffer(bytes.byteLength);
+        new Uint8Array(uploadBuffer).set(bytes);
+        return uploadBuffer;
+      })(),
       signal: AbortSignal.timeout(60000),
     });
     const uploaded = await response.json().catch(() => ({}));
