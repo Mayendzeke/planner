@@ -32,14 +32,16 @@ test("the daily XP animation completes before the Google invitation can appear",
   assert.match(styles, /prefers-reduced-motion:reduce\)\{\.daily-login-reward-backdrop/);
 });
 
-test("the Google invitation is shown only when the signed-in account has no Google identity", () => {
-  assert.match(app, /identities\?\.some\(identity => identity\.provider === "google"\)/);
+test("the Google invitation is shown whenever personal Drive is not connected", () => {
+  const driveHelper = read("src/lib/studentGoogleDrive.ts");
+  assert.match(app, /driveStatus\?\.connection\?\.connection_status === "connected"/);
   assert.match(app, /setGoogleLinkPromptOpen\(true\)/);
   assert.match(app, /Finish later/);
-  assert.match(app, /linkIdentity\(\{/);
-  assert.match(app, /current\.user\.id !== cloudUserId/);
+  assert.match(driveHelper, /data\.user\.identities\?\.find\(identity => identity\.provider === "google"\)/);
+  assert.match(driveHelper, /linkIdentity\(\{ provider: "google", options \}\)/);
+  assert.match(driveHelper, /signInWithOAuth\(\{ provider: "google", options \}\)/);
+  assert.match(driveHelper, /data\.user\.id !== expectedUserId/);
 });
-
 test("Google sign-in and account linking respect the production OAuth flag", () => {
   assert.match(access, /VITE_STUDYSPACE_GOOGLE_OAUTH_ENABLED === "true"/);
   assert.match(access, /googleOAuthEnabled && \(mode === "signin" \|\| mode === "enrol"\)/);
@@ -97,14 +99,15 @@ test("profile completion uses a guided three-step flow without removing the full
   assert.match(styles, /\.profile-setup-step-list/);
 });
 
-test("the Google dialog accurately distinguishes identity linking from Drive storage access", () => {
-  assert.match(app, /sign-in connection, not an account merge/);
-  assert.match(app, /Drive file access is not included in the current sign-in link/);
-  assert.match(app, /Study Space will not read, copy, or move files from Google Drive/);
+test("the Google dialog explains learner-owned Drive storage and limited file scope", () => {
+  assert.match(app, /Connect Google \+ personal Drive/);
+  assert.match(app, /your own Google Drive/);
+  assert.match(app, /cannot browse your whole Drive/);
+  assert.match(app, /disconnect access in Account security/);
   assert.match(styles, /\.google-link-benefits/);
+  const driveHelper = read("src/lib/studentGoogleDrive.ts");
+  assert.match(driveHelper, /https:\/\/www\.googleapis\.com\/auth\/drive\.file/);
 });
-
-
 test("guided subject selection is searchable and announces the current selection count", () => {
   assert.match(profileEditor, /subjectSearch/);
   assert.match(profileEditor, /visibleSubjectEntries/);
