@@ -45,7 +45,7 @@ test("the existing sign-in protections and guardian checks remain in place", () 
   assert.match(edge, /pending_guardian_verification/);
   assert.match(edge, /guardian_verification_pending: true/);
   assert.match(edge, /Cache-Control/);
-  assert.match(edge, /profile\.account_status !== "active"/);
+  assert.match(edge, /!\["active", "pending_guardian_verification"\]\.includes\(profile\.account_status\)/);
 });
 
 test("unknown and unlinked emails use the same generic credential failure", () => {
