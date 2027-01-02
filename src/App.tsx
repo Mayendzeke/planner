@@ -34,6 +34,7 @@ import TermsAndConditions, { TERMS_VERSION, isAcceptedTermsVersion, type TermsAc
 import SplashScreen from "./components/SplashScreen";
 import StartupStatus from "./components/StartupStatus";
 import { getStudentOAuthOriginError, STUDENT_AUTH_REDIRECT_URL, supabase } from "./lib/supabase";
+import { completePendingGoogleDriveConnection, startGoogleDriveConnection } from "./lib/studentGoogleDrive";
 import { runLogoHandoff } from "./lib/logoTransition";
 import { withTimeout } from "./lib/withTimeout.js";
 import { recoverableLazyImport } from "./lib/lazyImportRecovery";
@@ -435,6 +436,25 @@ export default function App() {
     return () => { alive = false; subscription.unsubscribe(); };
   }, []);
 
+  // Complete the provider-token handoff only after Supabase has restored the learner session.
+  // The Google refresh token is sent directly to the server-side Vault flow and is never
+  // written to application storage or returned to the component tree.
+  useEffect(() => {
+    if (!cloudAuthReady || !cloudUserId || !supabase) return;
+    let active = true;
+    void completePendingGoogleDriveConnection(cloudUserId).then(result => {
+      if (!active || !result.handled) return;
+      if (result.error) {
+        setGoogleLinkPromptError(result.error);
+        setGoogleLinkPromptOpen(true);
+      } else {
+        setGoogleLinkPromptError("");
+        setGoogleLinkPromptOpen(false);
+      }
+    });
+    return () => { active = false; };
+  }, [cloudAuthReady, cloudUserId]);
+
   // Session metadata can be stale in a tab that was already open when Monitor
   // resets a learner's password. Ask Auth for the current user and re-check
   // periodically so an existing tab is also moved to the password gate.
@@ -759,11 +779,16 @@ export default function App() {
       try {
         const { data, error: userError } = await supabase!.auth.getUser();
         if (!active || userError || !data.user || data.user.id !== learnerId) return;
-        const alreadyLinked = Boolean(data.user.identities?.some(identity => identity.provider === "google"));
-        if (alreadyLinked) {
+        const { data: driveStatus, error: driveStatusError } = await supabase!.functions.invoke("student-google-drive", {
+          body: { action: "status" },
+        });
+        if (!active) return;
+        if (!driveStatusError && driveStatus?.connection?.connection_status === "connected") {
           googlePromptScheduledUserRef.current = learnerId;
           return;
         }
+        // The connection prompt also appears for learners who linked Google before
+        // Drive storage was added; they must grant the additional Drive file scope.
         googlePromptScheduledUserRef.current = learnerId;
         setGoogleLinkPromptError("");
         setGoogleLinkPromptOpen(true);
@@ -1581,38 +1606,16 @@ export default function App() {
   }
 
   async function connectGoogleFromPrompt() {
-    const originError = getStudentOAuthOriginError();
-    if (originError) {
-      setGoogleLinkPromptError(originError);
-      return;
-    }
-    if (!supabase || !cloudUserId || googleLinkPromptBusy) {
-      setGoogleLinkPromptError("Google connection is unavailable because your Study Space sign-in session is not ready. Refresh the app and try again.");
+    if (!cloudUserId || googleLinkPromptBusy) {
+      setGoogleLinkPromptError("Google Drive connection is unavailable because your Study Space sign-in session is not ready. Refresh the app and try again.");
       return;
     }
     setGoogleLinkPromptBusy(true);
     setGoogleLinkPromptError("");
     try {
-      const { data: current, error: currentError } = await supabase.auth.getUser();
-      if (currentError || !current.user || current.user.id !== cloudUserId) {
-        throw new Error("Your Study Space session could not be verified. Sign in again before connecting Google.");
-      }
-      if (current.user.identities?.some(identity => identity.provider === "google")) {
-        setGoogleLinkPromptOpen(false);
-        return;
-      }
-      const { data, error: linkError } = await supabase.auth.linkIdentity({
-        provider: "google",
-        options: {
-          redirectTo: STUDENT_AUTH_REDIRECT_URL,
-          queryParams: { prompt: "select_account" },
-        },
-      });
-      if (linkError) throw linkError;
-      if (!data?.url) throw new Error("Google did not return an authorisation page. Try again from Settings → Account security.");
-      window.location.assign(data.url);
+      await startGoogleDriveConnection(cloudUserId);
     } catch (reason) {
-      setGoogleLinkPromptError(reason instanceof Error ? reason.message : "Google could not be connected right now. Try again later.");
+      setGoogleLinkPromptError(reason instanceof Error ? reason.message : "Google Drive could not be connected right now. Try again later.");
       setGoogleLinkPromptBusy(false);
     }
   }
@@ -1889,15 +1892,15 @@ export default function App() {
         <button type="button" className="icon-button google-link-prompt-close" aria-label="Close Google connection prompt" onClick={() => setGoogleLinkPromptOpen(false)}><X size={18}/></button>
         <div className="google-link-prompt-mark" aria-hidden="true">G</div>
         <span className="eyebrow">ACCOUNT CONNECTION</span>
-        <h2 id="google-link-prompt-title">Connect Google to Study Space</h2>
-        <p>Link one Google identity to this existing Study Space learner account. This is a sign-in connection, not an account merge: your Student ID, profile, subscription, learning history and saved Study Space work remain with the same learner account.</p>
+        <h2 id="google-link-prompt-title">Connect Google + personal Drive</h2>
+        <p>Link Google to this learner account and let Study Space create a private <strong>Study Space</strong> folder in your own Google Drive. Your Student ID, password, profile, subscription and learning records stay with this same learner account.</p>
         <div className="google-link-benefits">
-          <div><strong>One learner account</strong><span>Your Study Space records stay together; Google does not replace your Student ID or account data.</span></div>
-          <div><strong>What this connection authorises today</strong><span>Google identity for sign-in and account access.</span></div>
+          <div><strong>One learner account</strong><span>Google is linked to your existing Study Space account; it does not create a second learner profile.</span></div>
+          <div><strong>Personal file storage</strong><span>Study Space can save and retrieve files inside its own folder in your Google Drive.</span></div>
         </div>
-        <div className="google-link-prompt-note"><Cloud size={16}/><span>Drive file access is not included in the current sign-in link. Study Space will not read, copy, or move files from Google Drive through this step.</span></div>
+        <div className="google-link-prompt-note"><Cloud size={16}/><span>Google grants access only to files created by Study Space or files you explicitly choose for it. It cannot browse your whole Drive or read unrelated personal files. You can disconnect access in Account security at any time.</span></div>
         {googleLinkPromptError && <p className="inline-message error-message" role="alert">{googleLinkPromptError}</p>}
-        <button type="button" className="primary-button google-link-prompt-primary" disabled={googleLinkPromptBusy} onClick={() => void connectGoogleFromPrompt()}>{googleLinkPromptBusy ? "Opening Google…" : "Link Google account"}</button>
+        <button type="button" className="primary-button google-link-prompt-primary" disabled={googleLinkPromptBusy} onClick={() => void connectGoogleFromPrompt()}>{googleLinkPromptBusy ? "Opening Google…" : "Connect Google + Drive"}</button>
         <button type="button" className="text-button google-link-prompt-later" onClick={() => setGoogleLinkPromptOpen(false)}>Finish later</button>
       </section>
     </div>}
