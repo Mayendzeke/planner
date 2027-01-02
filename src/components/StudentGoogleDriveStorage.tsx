@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Cloud, ExternalLink, FileDown, FileText, FolderOpen, Link2, LoaderCircle, RefreshCw, ShieldCheck, Trash2, Upload } from "lucide-react";
+import { Cloud, ExternalLink, Download, FileText, FolderOpen, Link2, LoaderCircle, RefreshCw, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { startGoogleDriveConnection } from "../lib/studentGoogleDrive";
 import { supabase } from "../lib/supabase";
 import "./student-google-drive.css";
@@ -216,7 +216,7 @@ export default function StudentGoogleDriveStorage({ expectedUserId }: { expected
         <button type="button" className="secondary-button student-drive-disconnect" onClick={() => void disconnect()} disabled={busy}><Trash2 size={14}/> Disconnect</button>
       </div>
       <div className="student-drive-file-heading"><strong>Your Study Space files</strong><label className="secondary-button student-drive-upload"><Upload size={14}/>{busy ? "Working…" : "Add file"}<input ref={fileInput} type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp" disabled={busy} onChange={event => void uploadFile(event.target.files?.[0])}/></label></div>
-      {files.length ? <div className="student-drive-files">{files.map(file => <div className="student-drive-file" key={file.id}><FileText size={15}/><span className="student-drive-file-name" title={file.name}>{file.name}</span><small>{sizeLabel(file.size)}</small><button type="button" className="icon-button" aria-label={"Download " + file.name} title="Download" disabled={busy} onClick={() => void downloadFile(file)}><FileDown size={15}/></button></div>)}</div> : <p className="student-drive-empty">Your Study Space folder is ready. Files you add here will appear in this list.</p>}
+      {files.length ? <div className="student-drive-files">{files.map(file => <div className="student-drive-file" key={file.id}><FileText size={15}/><span className="student-drive-file-name" title={file.name}>{file.name}</span><small>{sizeLabel(file.size)}</small><button type="button" className="icon-button" aria-label={"Download " + file.name} title="Download" disabled={busy} onClick={() => void downloadFile(file)}><Download size={15}/></button></div>)}</div> : <p className="student-drive-empty">Your Study Space folder is ready. Files you add here will appear in this list.</p>}
     </> : <>
       <button type="button" className="primary-button student-drive-connect" onClick={() => void connect()} disabled={busy || loading}><Link2 size={15}/>{busy ? "Opening Google…" : "Connect Google + Drive"}</button>
     </>}
